@@ -108,6 +108,7 @@ textarea{width:100%;line-height:1.8}
 <script src="cards.js?v=0ab40046"></script>
 <script src="badges.js?v=d67358e1"></script>
 <script src="elim.js?v=53aa350c"></script>
+<script src="levels.js?v=90faff7a"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -377,7 +378,7 @@ function record(sid,cid,q,ok){const m=st.mastery[cid]||(st.mastery[cid]={r:0,w:0
  if(!ok&&!st.wrong.some(w=>w.q.q===q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid,cid,q,box:0,due:addDays(today(),1),d:today()});
  activity();save();header()}
 function cScore(cid){const m=st.mastery[cid];if(!m||m.r+m.w===0)return null;return(m.r+1)/(m.r+m.w+2)}
-function estLevel(s){const sc=s.c.map(c=>cScore(c.id));if(sc.every(x=>x==null))return null;const tried=sc.filter(x=>x!=null),v=tried.reduce((a,x)=>a+x,0)/tried.length;return v<.4?0:v<.55?1:v<.65?2:v<.75?3:v<.85?4:v<.92?5:6}
+function estLevel(s){const sc=s.c.map(c=>cScore(c.id));if(sc.every(x=>x==null))return null;const tried=sc.filter(x=>x!=null),v=tried.reduce((a,x)=>a+x,0)/tried.length;return LevelCore.capLevel(s.id,v)}/* 換算規則在 levels.js（依會考官方級距） */
 const target=s=>st.targets[s.id]??1;
 
 /* ===== AI ===== */
@@ -683,7 +684,6 @@ function pickMock(s){const n=MOCK[s.id][0],all=[];
  let out=[];for(const d of [1,2,3])out.push(...by(d).slice(0,want[d]));
  if(out.length<n)out.push(...shuffle(all.filter(x=>!out.includes(x))).slice(0,n-out.length));
  return shuffle(out).map(x=>Object.assign({},x,{order:shuffle(x.q.o.map((_,i)=>i)),pick:null}))}
-const pctLevel=p=>p<.3?0:p<.5?1:p<.6?2:p<.7?3:p<.8?4:p<.9?5:6;
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
  wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考：題數比較少、時間按比例縮短，基礎、進階、挑戰大約 4：4：2。寫完才對答案，最像真的考試。'));
@@ -717,7 +717,7 @@ function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(m
  let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
   const m=st.mastery[it.cid]||(st.mastery[it.cid]={r:0,w:0});ok?m.r++:m.w++;
   if(!ok&&!st.wrong.some(w=>w.q.q===it.q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid:run.sid,cid:it.cid,q:it.q,box:0,due:addDays(today(),1),d:today()})}
- run.r=r;run.lv=pctLevel(r/run.items.length);
+ run.r=r;run.lv=LevelCore.capLevel(run.sid,r/run.items.length);
  st.mocks.unshift({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv});st.mocks=st.mocks.slice(0,30);
  activity();save();render()}
 function mockResult(wrap,run,s){
@@ -725,6 +725,7 @@ function mockResult(wrap,run,s){
  const weak=Object.entries(wrongBy).sort((a,b)=>b[1]-a[1]).slice(0,4);
  wrap.append(h('div',{class:'card'},h('h3',{},s.name+' 模擬考結果'),
   h('div',{class:'lvl'},h('b',{},run.r+' / '+run.items.length),h('span',{},'粗估等級'),h('b',{},LV[run.lv]),h('span',{class:'mute'},'目標 '+LV[target(s)])),
+  h('p',{class:'small mute'},'依 '+LevelCore.LEVEL_YEAR+' 年會考的官方級距換算：把答對比例放大到正式考卷的題數再查表。正式會考每年門檻會依試題難度微調。'),
   h('p',{class:'small mute'},'等級是依答對比例粗估的，會考正式的等級要看全國考生的表現，這裡只供參考。錯的題目已放進錯題本。'),
   weak.length?h('div',{},h('h3',{style:'margin-top:12px'},'最該先補的觀念'),...weak.map(([t,n])=>h('p',{style:'margin:4px 0'},'．'+t+'（錯 '+n+' 題）'))):h('p',{},'全對！可以把目標往上調。'),
   h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{mockRun=null;render()}},'回模擬考列表'),h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
