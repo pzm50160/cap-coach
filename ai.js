@@ -349,6 +349,19 @@
       throw aiError('all_exhausted', '所有 AI 目前都不能用', { reasons });
     }
 
+    // 「測試金鑰」按鈕：只測指定那一家（不管排第幾）。成功就記用量、恢復可用；失敗只回報原因，不改設定。
+    async function testProvider(id) {
+      const s = settings(), key = s.keys[id];
+      if (!PROVIDERS[id] || !key) throw aiError('no_key', '還沒有填這一家的金鑰');
+      const model = modelFor(id, 'default', s), t0 = now();
+      const r = await tryProvider(id, key, model, 'default', [{ role: 'user', content: '這是連線測試，請只回答「OK」。' }], []);
+      if (!r.ok) return { ok: false, type: r.type, reason: REASON[r.type] || '失敗' };
+      const l = log(); l.push({ t: now(), provider: id, model, feature: 'test', label: '測試連線', in: r.in, out: r.out, cost: costOf(priceFor(id, model, s), r.in, r.out) });
+      if (l.length > LOG_MAX) l.splice(0, l.length - LOG_MAX); store.set(K.log, l);
+      const st = state(); delete st[id]; store.set(K.state, st);
+      return { ok: true, model, ms: now() - t0 };
+    }
+
     function supportsImages() { const s = settings(); return configured(s).some(id => PROVIDERS[id].images); }
 
     async function fetchBalance(id) {
@@ -362,7 +375,7 @@
       return parseBalance(id, await res.json());
     }
 
-    return { sample, settings, saveSettings, status, log, today, supportsImages, fetchBalance, summary: () => usageSummary(log(), now()) };
+    return { sample, settings, saveSettings, status, log, today, supportsImages, fetchBalance, testProvider, summary: () => usageSummary(log(), now()) };
   }
 
   const AICore = { PROVIDERS, PRICES, FREE_LIMITS, classifyError, nextResetTime, costOf, createAI, usageSummary, freeEstimate, depositRemaining, rankings, parseBalance };

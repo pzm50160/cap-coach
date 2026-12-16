@@ -100,7 +100,7 @@ textarea{width:100%;line-height:1.8}
 </style>
 <main><div class="wrap" id="view"></div></main>
 <footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a></footer>
-<script src="ai.js?v=2e339b64"></script>
+<script src="ai.js?v=73316686"></script>
 <script src="cards.js?v=0ab40046"></script>
 <script src="badges.js?v=d67358e1"></script>
 <script>
@@ -403,7 +403,8 @@ const AICOST=[
  {k:'grade',m:'批改',n:'作文：AI 批改（用較強的模型）',lo:3000,hi:6000},
  {k:'sent',m:'升級這句',n:'作文：句子升級',lo:600,hi:1000},
  {k:'admin',m:'分欄',n:'題庫管理：AI 分欄（只有擁有者用）',lo:800,hi:1500},
- {k:'admin',m:'起草解析',n:'題庫管理：AI 起草解析（只有擁有者用）',lo:800,hi:1500}];
+ {k:'admin',m:'起草解析',n:'題庫管理：AI 起草解析（只有擁有者用）',lo:800,hi:1500},
+ {k:'test',m:'測試連線',n:'AI 設定：測試金鑰（每次很少）',lo:20,hi:300}];
 const fmtK=n=>n>=1000?(Math.round(n/100)/10)+' 千':String(n);
 function costOf(label){return AICOST.find(c=>label.includes(c.m))}
 function aiBtn(label,fn){const c=costOf(label);const full=c?label+'（約 '+fmtK(c.lo)+'～'+fmtK(c.hi)+' token）':label;
@@ -884,13 +885,24 @@ VIEWS.ai=()=>{
  const when=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const draw=()=>list.replaceChildren(...order.map((id,i)=>{const p=P[id],info=stt.providers.find(x=>x.id===id);
   const inp=h('input',{type:'password',value:keys[id]||'',placeholder:'貼上 '+p.name+' 的金鑰',autocomplete:'off','aria-label':p.name+' 金鑰',style:'flex:1;min-width:200px',oninput:e=>{keys[id]=e.target.value.trim()}});
+ const prob=info&&info.problem?h('span',{class:'small',style:'color:var(--red)'},info.problem+(info.until<8e15?'（'+when(info.until)+' 恢復）':'')):null;
+ const res=h('p',{class:'small',style:'margin:6px 0 0'});/* 測試結果 */
+ const tb=h('button',{class:'btn',onclick:async()=>{res.style.color='';
+  if(!keys[id]){res.textContent='請先貼上金鑰，按下面的「儲存設定」，再測試。';return}
+  if(keys[id]!==(aiCore.settings().keys[id]||'')){res.textContent='金鑰改過還沒儲存，請先按下面的「儲存設定」，再測試。';return}
+  tb.disabled=true;res.textContent='測試中…（送一個很短的問題給 '+p.name+'）';
+  try{const r=await aiCore.testProvider(id);
+   if(r.ok){res.style.color='var(--ok)';res.textContent='✔ 成功！'+p.name+' 可以用了（模型 '+r.model+'，花了 '+(r.ms/1000).toFixed(1)+' 秒）';if(prob)prob.remove();aiImages=aiCore.supportsImages()}
+   else{res.style.color='var(--red)';res.textContent='✘ 失敗：'+r.reason}}
+  catch(e){res.style.color='var(--red)';res.textContent='✘ '+(e.message||'測試失敗')}
+  tb.disabled=false}},'測試');
   return h('div',{class:'card'},
    h('div',{class:'row'},h('b',{},(i+1)+'. '+p.name),h('span',{class:'tag'},p.freePlan?'有免費方案':'要先儲值'),p.images?h('span',{class:'tag'},'可以看照片'):null,
-    info&&info.problem?h('span',{class:'small',style:'color:var(--red)'},info.problem+(info.until<8e15?'（'+when(info.until)+' 恢復）':'')):null),
+    prob),
    h('div',{class:'row',style:'margin-top:8px'},inp,
     h('button',{class:'btn',disabled:i===0,onclick:()=>{[order[i-1],order[i]]=[order[i],order[i-1]];draw()}},'往前'),
     h('button',{class:'btn',disabled:i===order.length-1,onclick:()=>{[order[i+1],order[i]]=[order[i],order[i+1]];draw()}},'往後'),
-    h('a',{href:p.keyUrl,target:'_blank',rel:'noopener',class:'small'},'去申請金鑰')))}));
+    h('a',{href:p.keyUrl,target:'_blank',rel:'noopener',class:'small'},'去申請金鑰'),tb),res)}));
  draw();
  const maxCalls=h('input',{type:'number',min:0,value:s.dailyMaxCalls||'',placeholder:'不限',style:'width:110px'});
  const maxUSD=h('input',{type:'number',min:0,step:'0.01',value:s.dailyMaxUSD||'',placeholder:'不限',style:'width:110px'});
