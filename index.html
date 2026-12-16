@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>會考搶分教練</title>
+<meta name="robots" content="noindex,nofollow"><!-- 先不讓搜尋引擎收錄，只給拿到網址的學生用；要公開推廣時刪掉這行 -->
+<meta name="claude:search" content="國中教育會考的學習網頁 App，給程度較弱的國三生使用。包含每日計畫、會考倒數、六科程度診斷、三分鐘微課程、錯題間隔複習、AI 家教，以及可選目標級分的作文練習與批改。黃色答案卡風格的讀書計畫與題庫工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5b5b57,#a9a9a3);--card:light-dark(#f5f5f0,#1d1f24);--line:light-dark(#e2e2da,#30333a);--y:light-dark(#ffd400,#e8bf00);--blue:light-dark(#2343ff,#8d9dff);--red:light-dark(#d62828,#ff6b6b);--ok:light-dark(#2343ff,#8d9dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}h2{font-size:clamp(24px,4vw,32px);font-weight:900}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hero{background:var(--y);color:#141414}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;padding-block:28px 34px;align-items:center}
+#hero h1{font-size:clamp(34px,6vw,52px);font-weight:900;letter-spacing:.02em}
+.count{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.count b{font-size:clamp(56px,11vw,96px);font-weight:900;line-height:1}
+.count span{font-weight:700}
+.streak{display:inline-block;margin-top:8px;padding:4px 12px;border:2px solid #141414;border-radius:99px;font-weight:700;font-size:14px}
+#plan{background:#fff;color:#141414;border:3px solid #141414;border-radius:16px;padding:18px;box-shadow:8px 8px 0 #141414}
+#plan h3{margin-bottom:10px}
+.task{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:2px dashed #ccc;padding:12px 2px;cursor:pointer;color:#141414;min-height:44px}
+.task:first-of-type{border-top:0}
+.bub{flex:none;width:30px;height:30px;border:3px solid #141414;border-radius:50%}
+.task.done .bub{background:#141414}
+.task small{display:block;color:#555;font-size:14px}
+@media(max-width:760px){#hero .wrap{grid-template-columns:minmax(0,1fr)}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+nav a{flex:none;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:700;min-height:44px}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+</style>
+<header id="hero">
+ <div class="wrap">
+  <div>
+   <h1>會考搶分教練</h1>
+   <p style="margin:0;font-weight:700">不用全部都會，先把最容易拿的分拿到。</p>
+   <div class="count"><span>距離會考還有</span><b id="days">—</b><span>天</span></div>
+   <span class="streak" id="streak">今天還沒開始</span>
+  </div>
+  <div id="plan"><h3>今天的任務（約 20 分鐘）</h3><div id="tasks"></div></div>
+ </div>
+</header>
+<nav><div class="wrap" id="nav"></div></nav>
+<style>
+main{padding-block:26px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button{min-height:44px;padding:6px 16px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--y);color:#141414;border-color:var(--y)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--blue)}
+.lvl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lvl b{font-size:28px;font-weight:900}
+select,input[type=date],input[type=text],input[type=password],input[type=number],textarea{min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{width:100%;line-height:1.8}
+.q{border:2px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;background:var(--bg)}
+.qt{font-weight:700;font-size:17px;white-space:pre-wrap}
+.passage{background:var(--card);padding:12px;border-radius:10px;white-space:pre-wrap}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.fb{margin-top:10px;padding:12px;border-radius:10px;background:var(--card)}
+.lesson{font-size:17px;white-space:pre-wrap;border-left:6px solid var(--y);padding:4px 0 4px 16px}
+.ai{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:14px;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chat{display:grid;gap:10px;margin:14px 0}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.me{justify-self:end;background:var(--y);color:#141414}.bot{background:var(--card)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--card);font-size:14px;margin:2px}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps>div::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--y);color:#141414;font-weight:900;display:grid;place-items:center}
+.big{font-size:56px;font-weight:900;line-height:1}
+</style>
+<main><div class="wrap" id="view"></div></main>
+<footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a></footer>
+<script src="ai.js?v=2e339b64"></script>
+<script src="cards.js?v=0ab40046"></script>
+<script src="badges.js?v=d67358e1"></script>
+<script>
+{
+/* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
+const SUBJ=[
+{id:'chi',name:'國文',c:[
+ {id:'chi1',t:'找主旨',l:'主旨就是「作者最想讓你知道的那一句話」。\n\n1. 先看第一段和最後一段，主旨最常藏在這兩個地方。\n2. 故事、例子都是用來支持主旨的，它們本身不是主旨。\n3. 選項如果只講到文章的一小部分，通常是陷阱。',q:[
+  {p:'小明每天放學都去圖書館。剛開始他只看漫畫，後來慢慢讀起小說、科普書。一年後，他發現自己寫作文不再卡住，上課也更聽得懂。閱讀，悄悄改變了他。',q:'這段文字的主旨是？',o:['小明喜歡看漫畫','圖書館的書種類很多','持續閱讀能讓人進步','寫作文很困難'],a:2,e:'最後一句「閱讀，悄悄改變了他」就是主旨，前面都是例子。'},
+  {p:'媽媽總說：「飯可以少吃一口，謝謝不能少說一句。」她自己也是這樣，連對送貨員都笑著道謝。',q:'作者想表達媽媽的什麼特質？',o:['很節儉','有禮貌、懂得感謝','話很多','很會煮飯'],a:1,e:'媽媽說的話和做的事都在講「道謝」，所以是有禮貌、懂得感謝。'}]},
+ {id:'chi2',t:'成語用法',l:'看到成語，先問兩件事：\n\n1. 字面是什麼意思？\n2. 它是用在「好事」還是「壞事」？\n\n常考陷阱：\n．差強人意＝大致還算滿意（不是很差）\n．美輪美奐＝形容建築物漂亮，不能形容電影\n．三心二意＝不專心，是缺點',q:[
+  {q:'下列哪一個句子的成語用得正確？',o:['他這次考得差強人意，大致還算滿意','這部電影情節曲折，真是美輪美奐','他做事總是三心二意，值得大家學習','老師的話讓我茅塞頓開，反而更糊塗了'],a:0,e:'差強人意就是「大致令人滿意」，用法正確。其他三個都用錯地方。'},
+  {q:'「他平常不用功，考前才＿＿＿＿，當然來不及。」空格最適合填入？',o:['臨時抱佛腳','未雨綢繆','按部就班','一鳴驚人'],a:0,e:'「考前才」用功，就是臨時抱佛腳。未雨綢繆是提早準備，意思相反。'}]},
+ {id:'chi3',t:'修辭判斷',l:'只要先記三種最常考的：\n\n．譬喻：用「像、好像、是」把 A 比成 B。例：他的笑容像太陽。\n．轉化（擬人）：把東西當成人來寫。例：花兒在跳舞。\n．誇飾：故意說得很誇張。例：我餓到可以吃下一頭牛。',q:[
+  {q:'「月亮躲進雲裡，害羞地不肯出來。」使用了哪一種修辭？',o:['譬喻','轉化（擬人）','誇飾','設問'],a:1,e:'月亮會「害羞」，是把月亮當成人來寫，所以是轉化。'},
+  {q:'「他的聲音大得連隔壁鎮都聽得到。」使用了哪一種修辭？',o:['誇飾','譬喻','對偶','排比'],a:0,e:'聲音不可能傳到隔壁鎮，故意說得很誇張，就是誇飾。'}]},
+ {id:'chi4',t:'文言文常見字',l:'文言文不用每個字都懂，先搞定最常出現的幾個字：\n\n．之：常當「的」，或代名詞「它、他」。\n．其：他的、自己的。\n．而：連接前後，可能是「而且」也可能是「但是」。\n\n技巧：先找動詞，再把字一個一個換成白話，讀起來通順就對了。',q:[
+  {q:'「學而時習之」中的「之」指的是什麼？',o:['學過的東西','老師','時間','朋友'],a:0,e:'學了之後時常複習「它」，這個「它」就是學過的東西。'},
+  {q:'「各得其所」的「其」意思最接近？',o:['他們的、自己的','那裡','和','非常'],a:0,e:'各得其所＝每個人都得到自己適合的位置，「其」是自己的。'}]}
+]},
+{id:'eng',name:'英語閱讀',c:[
+ {id:'eng1',t:'時態看時間詞',l:'看到時間詞，就知道動詞要怎麼變：\n\n．yesterday、last week、ago → 過去式（played）\n．now、Look!、Listen! → 現在進行式（is playing）\n．every day、usually、always → 現在簡單式，主詞是「他、她、它」要加 s（plays）',q:[
+  {q:'Tom ____ basketball every Sunday.',o:['play','plays','playing','played'],a:1,e:'every Sunday 是「每週日」，主詞 Tom 是「他」，所以要加 s：plays。'},
+  {q:'Look! The kids ____ in the park.',o:['run','ran','are running','runs'],a:2,e:'Look! 表示「正在發生」，用現在進行式 are running。'}]},
+ {id:'eng2',t:'關鍵字找答案',l:'閱讀題不用整篇看懂！\n\n1. 先看題目，圈出人名、數字、時間。\n2. 回到文章找到一模一樣的字。\n3. 答案通常就在那個字的前後一兩句。',q:[
+  {p:'Amy gets up at 6:30. She takes the bus to school at 7:15. School starts at 8:00.',q:'Amy 幾點搭公車？',o:['6:30','7:15','8:00','7:30'],a:1,e:'找關鍵字 bus，同一句寫著 7:15。'},
+  {p:'Ben has two pets, a dog and a cat. The dog is named Lucky. The cat is named Mimi. Ben likes Lucky more because it can play ball with him.',q:'Ben 比較喜歡哪隻寵物？為什麼？',o:['Mimi，因為很可愛','Lucky，因為會陪他玩球','Lucky，因為很安靜','Mimi，因為會抓老鼠'],a:1,e:'找關鍵字 more 和 because：喜歡 Lucky，因為可以陪他玩球。'}]},
+ {id:'eng3',t:'連接詞',l:'三個最常考的連接詞：\n\n．because＝因為（後面接「原因」）\n．so＝所以（後面接「結果」）\n．but＝但是（前後意思相反）\n\n技巧：把句子翻成中文，看前後是「因果」還是「相反」。',q:[
+  {q:'I was tired, ____ I went to bed early.',o:['because','so','but','or'],a:1,e:'「我很累，所以早睡」，後面是結果，用 so。'},
+  {q:'He is rich, ____ he is not happy.',o:['so','because','but','and then'],a:2,e:'「有錢，但是不快樂」，前後相反，用 but。'}]},
+ {id:'eng4',t:'比較級與最高級',l:'．兩個東西比 → 形容詞加 er ＋ than（tall → taller than）\n．比較長的字用 more（more beautiful）\n．三個以上比「最」→ the ＋ est（the tallest）\n．特別的：good → better → best',q:[
+  {q:'My brother is ____ than me.',o:['tall','taller','tallest','more tall'],a:1,e:'有 than 表示兩個比較，用 taller。'},
+  {q:'This is the ____ movie I have ever seen.',o:['good','better','best','more good'],a:2,e:'「我看過最好的」是最高級，good 的最高級是 best。'}]}
+]},
+{id:'lis',name:'英語聽力',c:[
+ {id:'lis1',t:'數字與時間',l:'聽力最常在數字上出錯：\n\n．thirteen（13）重音在後面，thirty（30）重音在前面。\n．half past seven＝7 點 30 分\n．a quarter to eight＝差 15 分 8 點＝7:45\n\n會考聽力是三選一。按下播放，聽兩次也沒關係。',q:[
+  {say:'The movie starts at a quarter to eight.',q:'電影幾點開始？',o:['7:45','8:15','8:45'],a:0,e:'a quarter to eight＝差 15 分 8 點＝7:45。'},
+  {say:'This shirt is fifteen dollars.',q:'這件襯衫多少錢？',o:['15 元','50 元','5 元'],a:0,e:'fifteen 是 15，fifty 才是 50。'}]},
+ {id:'lis2',t:'抓疑問詞選回應',l:'聽到問句，只要抓住「第一個字」：\n\n．What → 什麼東西\n．Where → 地點\n．When → 時間\n．How → 怎麼樣、方式\n．How about...? → 提議，回答「好啊」之類\n\n選跟疑問詞對得上的回答。',q:[
+  {say:'Where did you go last weekend?',q:'最適合的回答是？',o:['I went to the beach.','I am fine, thank you.','At seven o\'clock.'],a:0,e:'Where 問地點，回答 the beach（海邊）。'},
+  {say:'How about having pizza for dinner?',q:'最適合的回答是？',o:['Sounds great!','It is on the table.','I am twelve.'],a:0,e:'How about 是提議，回答「聽起來很棒」。'}]},
+ {id:'lis3',t:'對話最後的決定',l:'對話常常「先說一個，再改掉」。\n\n聽到 but、actually、How about 就要注意，後面的才是最後決定，答案通常在對話的最後。',q:[
+  {say:'Woman: Let\'s take the bus to the zoo. Man: The bus is too slow. How about the MRT? Woman: OK, good idea.',q:'他們最後怎麼去動物園？',o:['公車','捷運','走路'],a:1,e:'公車被嫌太慢，改搭 MRT（捷運），女生說好。'},
+  {say:'Man: Is your birthday on May fifth? Girl: No, it is on May fifteenth.',q:'女孩的生日是哪一天？',o:['5 月 5 日','5 月 15 日','5 月 50 日'],a:1,e:'女孩說 No，更正為 fifteenth（15 日）。'}]},
+ {id:'lis4',t:'聽關鍵字判斷地點',l:'聽到特定的字，就知道在哪裡：\n\n．menu、order → 餐廳\n．borrow、books、quiet → 圖書館\n．ticket、platform → 車站\n．doctor、medicine → 醫院',q:[
+  {say:'Can I see the menu, please? I would like to order the chicken.',q:'這段話最可能在哪裡聽到？',o:['餐廳','圖書館','醫院'],a:0,e:'menu（菜單）、order（點餐）→ 餐廳。'},
+  {say:'Please be quiet. You can borrow three books at a time.',q:'這段話最可能在哪裡聽到？',o:['圖書館','超市','公園'],a:0,e:'quiet、borrow books → 圖書館。'}]}
+]},
+{id:'math',name:'數學',c:[
+ {id:'m1',t:'負數運算',l:'記住兩條規則就好：\n\n．乘除：同號得正，異號得負。(−3)×(−4)=12，(−3)×4=−12\n．加減：同號就相加；異號就「大減小」，符號跟絕對值大的。−8＋3=−5\n\n順序：先乘除，後加減。',q:[
+  {q:'(−3)×(−4)＋(−5)＝？',o:['7','−17','17','−7'],a:0,e:'先乘：(−3)×(−4)=12，再加 −5：12−5=7。'},
+  {q:'−8＋3＝？',o:['−5','5','−11','11'],a:0,e:'異號：8−3=5，8 比較大且是負的，所以是 −5。'}]},
+ {id:'m2',t:'一元一次方程式',l:'目標：把 x 留在一邊，數字搬到另一邊。\n\n1. 搬過去要變號（＋變−，−變＋）。\n2. 最後兩邊同除以 x 前面的數。\n3. 算完代回去檢查一次。\n\n例：3x−5=10 → 3x=15 → x=5',q:[
+  {q:'3x − 5 ＝ 10，x ＝？',o:['5','3','15','−5'],a:0,e:'3x=10+5=15，x=15÷3=5。'},
+  {q:'2(x＋1) ＝ 10，x ＝？',o:['4','5','6','9'],a:0,e:'兩邊除以 2：x+1=5，所以 x=4。'}]},
+ {id:'m3',t:'打折與百分比',l:'．打 8 折＝原價 × 0.8\n．打 75 折＝原價 × 0.75\n．漲價 20%＝原價 × 1.2\n．降價 20%＝原價 × 0.8\n\n「折」是台灣說法，8 折就是付 80%。',q:[
+  {q:'一本書原價 500 元，打 8 折後是多少元？',o:['400','420','80','480'],a:0,e:'500×0.8=400 元。'},
+  {q:'一件衣服原價 800 元，打 75 折後是多少元？',o:['600','750','200','560'],a:0,e:'800×0.75=600 元。'}]},
+ {id:'m4',t:'畢氏定理',l:'直角三角形：兩股平方相加＝斜邊平方。\n\na² ＋ b² ＝ c²（c 是最長的斜邊）\n\n背起來超好用的組合：3-4-5、6-8-10、5-12-13、9-12-15',q:[
+  {q:'直角三角形兩股長是 6 和 8，斜邊長是多少？',o:['10','14','12','48'],a:0,e:'6²+8²=36+64=100，√100=10（就是 3-4-5 放大兩倍）。'},
+  {q:'直角三角形斜邊 13，一股 5，另一股是多少？',o:['12','8','18','√194'],a:0,e:'13²−5²=169−25=144，√144=12。'}]}
+]},
+{id:'soc',name:'社會',c:[
+ {id:'s1',t:'經度與時差',l:'地球轉一圈 360 度要 24 小時，所以：\n\n．經度每差 15 度，時間差 1 小時。\n．越東邊的地方越早天亮，時間比較「快」。例如台灣比倫敦快 8 小時。\n．台灣是 UTC＋8，英國倫敦冬天是 UTC＋0，差 8 小時。',q:[
+  {q:'台灣（UTC＋8）中午 12 點時，倫敦（UTC＋0，不考慮夏令時間）是幾點？',o:['清晨 4 點','晚上 8 點','中午 12 點','下午 4 點'],a:0,e:'倫敦比台灣慢 8 小時：12−8=4，清晨 4 點。'},
+  {q:'兩地經度相差 45 度，時間相差幾小時？',o:['3 小時','4 小時','45 小時','1 小時'],a:0,e:'45÷15=3 小時。'}]},
+ {id:'s2',t:'中央政府五院',l:'用「做什麼事」來記：\n\n．行政院：執行政策、管國家大小事\n．立法院：制定法律、審查預算\n．司法院：審判\n．考試院：國家考試、選拔公務員\n．監察院：彈劾、糾正失職官員',q:[
+  {q:'負責制定法律、審查國家預算的是？',o:['立法院','行政院','司法院','監察院'],a:0,e:'「立法」就是制定法律，預算也是立法院審。'},
+  {q:'舉辦國家考試、選拔公務人員的是？',o:['考試院','行政院','立法院','司法院'],a:0,e:'名字直接告訴你：考試院。'}]},
+ {id:'s3',t:'臺灣史順序',l:'口訣：「荷西 → 鄭 → 清 → 日 → 戰後」\n\n．荷蘭、西班牙：17 世紀初來臺\n．鄭氏：鄭成功趕走荷蘭人\n．清朝：統治約 200 年\n．日治：1895 年馬關條約後\n．戰後：1945 年起',q:[
+  {q:'下列時期的先後順序，何者正確？',o:['荷蘭 → 鄭氏 → 清 → 日治','鄭氏 → 荷蘭 → 清 → 日治','清 → 荷蘭 → 鄭氏 → 日治','荷蘭 → 清 → 鄭氏 → 日治'],a:0,e:'照口訣：荷西 → 鄭 → 清 → 日。'},
+  {q:'臺灣在簽訂哪一個條約後由日本統治？',o:['馬關條約','南京條約','北京條約','天津條約'],a:0,e:'1895 年馬關條約，清朝把臺灣割讓給日本。'}]},
+ {id:'s4',t:'供給與需求',l:'先判斷：是「買的人」變了，還是「賣的東西」變了？\n\n．想買的人變多（需求增加）→ 價格上漲\n．東西變少（供給減少）→ 價格上漲\n．東西變多（供給增加）→ 價格下跌',q:[
+  {q:'颱風過後菜園受損，蔬菜產量大減，菜價通常會？',o:['上漲','下跌','不變','變成免費'],a:0,e:'蔬菜變少（供給減少），價格上漲。'},
+  {q:'夏天天氣熱，想買冰品的人變多，冰品價格通常會？',o:['上漲','下跌','不變','先跌再漲'],a:0,e:'想買的人變多（需求增加），價格上漲。'}]}
+]},
+{id:'sci',name:'自然',c:[
+ {id:'n1',t:'光合作用',l:'植物的「做飯」過程：\n\n．原料：二氧化碳 ＋ 水（＋陽光）\n．產物：葡萄糖（養分）＋ 氧氣\n．地點：葉綠體\n\n口訣：吸進二氧化碳，吐出氧氣。',q:[
+  {q:'光合作用的產物是？',o:['葡萄糖和氧氣','二氧化碳和水','氧氣和水','葡萄糖和二氧化碳'],a:0,e:'產物是葡萄糖和氧氣，二氧化碳和水是原料。'},
+  {q:'光合作用主要在哪一個構造進行？',o:['葉綠體','粒線體','細胞核','液胞'],a:0,e:'葉綠體有葉綠素，能吸收光。粒線體是做呼吸作用的。'}]},
+ {id:'n2',t:'速度計算',l:'速度 ＝ 距離 ÷ 時間\n距離 ＝ 速度 × 時間\n時間 ＝ 距離 ÷ 速度\n\n注意單位要一致：公尺配秒，公里配小時。',q:[
+  {q:'小明 20 秒跑了 120 公尺，平均速度是多少？',o:['6 公尺/秒','2400 公尺/秒','100 公尺/秒','0.6 公尺/秒'],a:0,e:'120÷20=6 公尺/秒。'},
+  {q:'汽車以時速 60 公里開了 3 小時，共開了多遠？',o:['180 公里','20 公里','63 公里','120 公里'],a:0,e:'60×3=180 公里。'}]},
+ {id:'n3',t:'酸鹼性',l:'．pH 小於 7：酸性（醋、檸檬汁）\n．pH 等於 7：中性（純水）\n．pH 大於 7：鹼性（肥皂水、小蘇打水）\n\n酸性會讓藍色石蕊試紙變紅；鹼性會讓紅色石蕊試紙變藍。',q:[
+  {q:'pH＝3 的溶液是哪一種？',o:['酸性','中性','鹼性','無法判斷'],a:0,e:'3 小於 7，是酸性。'},
+  {q:'酸性溶液會讓藍色石蕊試紙變成什麼顏色？',o:['紅色','綠色','黃色','不變色'],a:0,e:'口訣：酸變紅。'}]},
+ {id:'n4',t:'遺傳機率',l:'．每對基因：一個來自爸爸，一個來自媽媽。\n．大寫是顯性（A），小寫是隱性（a）。\n．只有 aa 才會表現隱性性狀。\n\n畫格子：Aa × Aa → AA、Aa、Aa、aa\n所以 aa 的機率是 1/4。',q:[
+  {q:'父母的基因型都是 Aa，孩子表現隱性性狀（aa）的機率是？',o:['1/4','1/2','3/4','0'],a:0,e:'四格裡只有一格是 aa，所以是 1/4。'},
+  {q:'一對基因的來源是？',o:['一個來自父親，一個來自母親','兩個都來自母親','兩個都來自父親','自己產生的'],a:0,e:'每對基因各來自父母一個。'}]}
+]}
+];
+/* ===== 第二批觀念：每科再 4 個常考單元（原創題） ===== */
+const MORE={
+chi:[
+ {id:'chi5',t:'常考錯別字',l:'會考常考「長得像、唸起來一樣」的字。先記住這幾組：\n\n．再：又一次、以後（再見、再接再厲）\n．在：位置、正在（在家、正在）\n．迫不及待（不是「急」）、一鼓作氣（不是「股」）、按部就班（不是「步」）\n\n寫作文時，不確定的字就換一個會寫的詞，最安全。',q:[
+  {q:'下列哪一個詞語沒有錯字？',o:['再接再厲','迫不急待','一股作氣','按步就班'],a:0,e:'正確寫法是：迫不及待、一鼓作氣、按部就班。'},
+  {q:'「明天我會＿＿來看你。」空格應填入哪一個字？',o:['再','在','載','才'],a:0,e:'「以後又一次」來看你，用「再」。'}]},
+ {id:'chi6',t:'句子哪裡不通順',l:'最常考的三種「病句」：\n\n．意思重複：「大約十點左右」（大約和左右重複了）\n．缺少主詞：「經過這次活動，使我學到很多。」（經過和使一起用，句子沒有主詞了。改成「這次活動使我學到很多」）\n．搭配不對：「提高生活品質」可以，「改善水準提高」就亂了',q:[
+  {q:'下列哪一個句子沒有語病？',o:['他大約十點左右會到','這本書的作者是我的老師','我們要改善大家的生活水準提高','現場大約有一百多人'],a:1,e:'「大約…左右」「大約…多」都是意思重複，第三句兩種說法混在一起。'},
+  {q:'「經過這次活動，使我學到很多。」這句話的問題是什麼？',o:['缺少主詞','有錯別字','用詞太誇張','沒有問題'],a:0,e:'「經過」和「使」一起用，句子就沒有主詞了。去掉其中一個就通順。'}]},
+ {id:'chi7',t:'找證據、小心絕對字',l:'閱讀題的正確選項，一定能在文章裡找到證據。\n\n．選項有「只、一定、全部、從不」這類絕對的字，常常是錯的。\n．問心情時，看轉折詞：「雖然……但……」，「但」後面才是重點。',q:[
+  {p:'臺灣黑熊胸前有白色的 V 字形斑紋，主要住在中、高海拔的山區。牠是雜食性動物，食物以植物為主。',q:'根據這段文字，下列敘述何者正確？',o:['臺灣黑熊只吃肉','臺灣黑熊胸前有 V 字形斑紋','臺灣黑熊主要住在平地','臺灣黑熊是草食動物'],a:1,e:'文章寫「胸前有白色的 V 字形斑紋」。「只吃肉」用了絕對字，而且文章說以植物為主。'},
+  {p:'小美說：「這次比賽我們雖然輸了，但大家都盡力了，我覺得很值得。」',q:'小美的心情最可能是？',o:['非常生氣','雖然遺憾，但覺得滿足','十分得意','完全不在乎'],a:1,e:'「雖然輸了」有遺憾，「但……很值得」是重點，所以是滿足。'}]},
+ {id:'chi8',t:'文言文：古今意思不同',l:'有些字在古文裡的意思跟現在不一樣，常考：\n\n．走＝跑、逃跑\n．去＝離開\n．妻子＝妻子和兒女（例：〈桃花源記〉「率妻子邑人來此絕境」）\n\n看到這些字，先想古代的意思。',q:[
+  {q:'「棄甲曳兵而走」的「走」，意思最接近？',o:['逃跑','慢慢走路','前往','散步'],a:0,e:'丟下盔甲、拖著兵器「逃跑」。古文的走是跑。'},
+  {q:'《孟子》「委而去之」的「去」，意思是？',o:['離開','前往','去年','過去'],a:0,e:'古文的「去」是離開，不是現在說的「前往」。'}]}],
+eng:[
+ {id:'eng5',t:'代名詞指誰',l:'看到 it、they、them、she，往前找「最近、而且單複數對得上」的名詞。\n\n．it：一個東西或動物\n．they / them：兩個以上\n．he / she：一個男生或女生',q:[
+  {p:'Lisa bought two apples and a cake. She ate the cake after dinner and gave them to her brother.',q:'them 指的是什麼？',o:['兩顆蘋果','蛋糕','她的哥哥','晚餐'],a:0,e:'them 是複數，前面的複數名詞是 two apples。蛋糕已經被她吃掉了。'},
+  {p:'My dog is very smart. It can open the door by itself.',q:'It 指的是什麼？',o:['我的狗','門','我','房子'],a:0,e:'會開門的是 my dog，It 指的就是狗。'}]},
+ {id:'eng6',t:'Do / Does / Did 問句',l:'．主詞是 I、you、we、they → Do\n．主詞是 he、she、it、一個人名 → Does\n．問過去（yesterday、last）→ Did，不管主詞是誰\n\n用了 Does 或 Did，後面的動詞要變回原形（like，不是 likes）。',q:[
+  {q:'____ your sister like music?',o:['Do','Does','Is','Are'],a:1,e:'your sister 是「她」，用 Does。'},
+  {q:'____ you go to school yesterday?',o:['Do','Does','Did','Are'],a:2,e:'yesterday 是過去，用 Did。'}]},
+ {id:'eng7',t:'可數與不可數',l:'．可以一個一個數的（books、friends）→ many、a few\n．不能一個一個數的（milk、water、money）→ much、a little\n．a lot of 兩種都可以用，但一定要有 of',q:[
+  {q:'There is ____ milk in the bottle.',o:['a little','a few','many','few of'],a:0,e:'milk 不能一瓶一滴地數，用 a little。'},
+  {q:'I have ____ friends in this city.',o:['a few','a little','much','a lot'],a:0,e:'friends 可以數，用 a few。a lot 後面少了 of。'}]},
+ {id:'eng8',t:'看懂告示和廣告',l:'告示題不用每個字都懂，先找：\n\n．數字（價錢、時間、50% off）\n．No（禁止）、only（只有）\n．must（一定要）\n\n50% off＝打五折。',q:[
+  {p:'SALE! All T-shirts 50% off. This weekend only. Open 10 a.m. to 8 p.m.',q:'根據這個廣告，下列何者正確？',o:['T 恤打五折','T 恤平日也有特價','店家早上 8 點開門','店裡所有商品都打五折'],a:0,e:'All T-shirts 50% off＝所有 T 恤打五折，而且只有這個週末。'},
+  {p:'Library Rules: No food or drinks. Please keep your voice down. Return books in two weeks.',q:'在這間圖書館可以做什麼？',o:['小聲說話','吃午餐','借書三週再還','大聲聊天'],a:0,e:'keep your voice down＝小聲一點，所以小聲說話可以。'}]}],
+lis:[
+ {id:'lis5',t:'電話留言',l:'留言題聽三件事：\n\n．誰打來的（This is……）\n．為什麼（because 後面就是原因）\n．接下來要做什麼（Let\'s……、I will……）',q:[
+  {say:'Hello, this is Mike. I can\'t go to the movie tonight because I have a fever. Let\'s go next Saturday.',q:'Mike 為什麼今晚不能去看電影？',o:['他發燒了','他要上課','電影票賣完了'],a:0,e:'because I have a fever＝因為他發燒了。'},
+  {say:'Hi Mom, it\'s Amy. I will be home late today. I have basketball practice after school.',q:'Amy 今天為什麼會晚回家？',o:['要練籃球','要去補習','要去看電影'],a:0,e:'basketball practice＝籃球練習。'}]},
+ {id:'lis6',t:'天氣與提醒',l:'天氣常用字：\n\n．sunny 晴天、rainy 下雨、cloudy 陰天、windy 風很大\n．cold 冷、hot 熱\n\n小心時間：now（現在）和 tonight、tomorrow（之後）的天氣可能不一樣。',q:[
+  {say:'It is going to rain this afternoon, so don\'t forget your umbrella.',q:'說話的人提醒你什麼？',o:['帶雨傘','穿外套','戴帽子'],a:0,e:'umbrella＝雨傘，因為下午會下雨。'},
+  {say:'It is sunny now, but it will be cold and windy tonight.',q:'今天晚上的天氣如何？',o:['又冷風又大','晴朗溫暖','下大雨'],a:0,e:'but 後面講 tonight：cold and windy。sunny 是現在。'}]},
+ {id:'lis7',t:'聽數字再算一下',l:'有些題目要你把聽到的數字加減乘。\n\n．聽到數字馬上寫在紙上。\n．each＝每一個，every fifteen minutes＝每 15 分鐘一班。',q:[
+  {say:'Apples are twenty dollars each. I want three.',q:'總共要付多少錢？',o:['60 元','23 元','20 元'],a:0,e:'每顆 20 元，買 3 顆：20×3＝60 元。'},
+  {say:'The bus comes every fifteen minutes. The last one left at three ten.',q:'下一班公車幾點來？',o:['3:25','3:15','3:50'],a:0,e:'上一班 3:10 開走，每 15 分鐘一班：3:10＋15 分＝3:25。'}]},
+ {id:'lis8',t:'位置與方向',l:'．next to 旁邊、across from 對面、behind 後面\n．under 下面、on 上面、in 裡面\n．turn left 左轉、turn right 右轉、go straight 直走\n\n聽到 not 要特別小心，後面是「不是」。',q:[
+  {say:'Go straight and turn left at the bank. The post office is next to the park.',q:'郵局在哪裡？',o:['公園旁邊','銀行對面','學校後面'],a:0,e:'next to the park＝公園旁邊。'},
+  {say:'The cat is under the table, not on the chair.',q:'貓在哪裡？',o:['桌子下面','椅子上面','桌子上面'],a:0,e:'under the table＝桌子下面，not on the chair 是說不在椅子上。'}]}],
+math:[
+ {id:'m5',t:'二元一次聯立方程式',l:'兩個式子、兩個未知數，用「加減消去法」：\n\n1. 兩式相加或相減，讓 x 或 y 其中一個消失。\n2. 解出一個，再代回去求另一個。\n\n例：x＋y＝10，x−y＝4\n兩式相加：2x＝14，x＝7，代回 y＝3',q:[
+  {q:'x＋y＝10，x−y＝4，x＝？',o:['7','3','6','14'],a:0,e:'兩式相加：2x＝14，x＝7。'},
+  {q:'x＋y＝5，2x＋y＝8，y＝？',o:['2','3','5','8'],a:0,e:'第二式減第一式：x＝3，代回 3＋y＝5，y＝2。'}]},
+ {id:'m6',t:'平均數與中位數',l:'．平均數＝全部加起來 ÷ 個數\n．中位數＝從小排到大，最中間那一個\n（個數是偶數時，中間兩個相加 ÷ 2）\n\n算中位數一定要「先排序」，這是最常錯的地方。',q:[
+  {q:'4、6、8、10 這四個數的平均數是多少？',o:['7','28','6','8'],a:0,e:'(4＋6＋8＋10)÷4＝28÷4＝7。'},
+  {q:'2、8、3、9、5 這五個數的中位數是多少？',o:['5','3','8','5.4'],a:0,e:'先排序：2、3、5、8、9，最中間是 5。5.4 是平均數。'}]},
+ {id:'m7',t:'機率',l:'機率＝符合條件的情形數 ÷ 全部的情形數\n\n．骰子有 6 種結果\n．袋子裡 3 紅 2 藍，抽到紅球的機率是 3/5\n\n先數「全部有幾種」，再數「我要的有幾種」。',q:[
+  {q:'擲一顆公正的骰子，擲出點數比 4 大的機率是多少？',o:['1/3','1/2','2/3','1/6'],a:0,e:'比 4 大的有 5、6 兩種，全部 6 種：2/6＝1/3。'},
+  {q:'袋中有 3 顆紅球、2 顆藍球，隨機抽一顆，抽到藍球的機率是？',o:['2/5','3/5','1/2','2/3'],a:0,e:'藍球 2 顆，全部 5 顆：2/5。'}]},
+ {id:'m8',t:'一次函數代入',l:'y＝ax＋b 這種式子，題目通常只要你「代進去」：\n\n．給 x 求 y：把 x 的數字放進去算。\n．說「通過某個點 (1, 5)」：代表 x＝1 時 y＝5，代進去解未知數。',q:[
+  {q:'y＝2x＋1，當 x＝3 時，y＝？',o:['7','6','5','9'],a:0,e:'2×3＋1＝7。'},
+  {q:'y＝2x＋b 的圖形通過點 (1, 5)，b＝？',o:['3','5','7','2'],a:0,e:'代入 x＝1、y＝5：5＝2＋b，b＝3。'}]}],
+soc:[
+ {id:'s5',t:'臺灣的季風與雨季',l:'．冬天吹東北季風：北部、東北部冬天多雨（基隆被叫做雨港）。\n．夏天吹西南季風，加上颱風和午後雷陣雨：南部雨水集中在夏天，冬天比較乾。',q:[
+  {q:'臺灣北部和東北部冬天常下雨，主要原因是？',o:['東北季風帶來水氣','西南季風','颱風','地震'],a:0,e:'冬天的東北季風從海上帶來水氣，迎風的北部、東北部就容易下雨。'},
+  {q:'臺灣南部的雨水主要集中在哪個季節？',o:['夏季','冬季','春季','全年平均'],a:0,e:'南部夏天多雨、冬天乾燥。'}]},
+ {id:'s6',t:'人民的權利與義務',l:'憲法寫的人民義務有三個：\n\n．納稅\n．服兵役\n．受國民教育（這個「既是權利、也是義務」）\n\n投票、言論自由、工作都是「權利」。',q:[
+  {q:'下列哪一個是憲法規定的人民義務？',o:['納稅','投票','言論自由','工作'],a:0,e:'三大義務：納稅、服兵役、受國民教育。其他都是權利。'},
+  {q:'「受國民教育」屬於下列哪一種？',o:['既是權利也是義務','只是權利','只是義務','都不是'],a:0,e:'憲法規定受國民教育是人民的權利，也是義務。'}]},
+ {id:'s7',t:'工業革命',l:'．18 世紀從英國開始。\n．關鍵：瓦特改良蒸汽機，機器取代手工。\n．影響：工廠變多、人口往城市集中、交通（火車、輪船）變快，但也出現環境污染、工人工時過長等問題。',q:[
+  {q:'工業革命最早在哪一個國家開始？',o:['英國','美國','法國','日本'],a:0,e:'18 世紀從英國開始。'},
+  {q:'下列何者是工業革命帶來的影響？',o:['人口往城市集中','大家都搬回農村','手工業成為主流','交通變得更慢'],a:0,e:'工廠集中在城市，大量人口移到城市工作。'}]},
+ {id:'s8',t:'機會成本',l:'做選擇時，你放棄的選項中「價值最高的那一個」，就是機會成本。\n\n例：星期六可以打工賺 800 元，也可以和朋友去公園。選了去公園，機會成本就是那 800 元的打工收入。',q:[
+  {q:'小華星期六可以打工賺 800 元，或接受朋友免費招待去看電影。他選擇看電影，機會成本是？',o:['放棄的 800 元打工收入','電影票的錢','看電影的快樂','沒有機會成本'],a:0,e:'電影是免費的，他放棄的是打工的 800 元。'},
+  {q:'小美可以讀書、打球、打工。她最想讀書，第二想打工，第三想打球。她選了讀書，機會成本是？',o:['打工','打球','讀書','三個都是'],a:0,e:'放棄的選項裡，價值最高（第二想做）的是打工。'}]}],
+sci:[
+ {id:'n5',t:'密度與浮沉',l:'密度＝質量 ÷ 體積（單位常用 g/cm³）\n\n．水的密度是 1 g/cm³\n．比 1 小 → 浮在水上（木頭、油）\n．比 1 大 → 沉下去（鐵、石頭）',q:[
+  {q:'一塊物體質量 60 g、體積 20 cm³，密度是多少？',o:['3 g/cm³','1200 g/cm³','40 g/cm³','0.33 g/cm³'],a:0,e:'60÷20＝3 g/cm³。'},
+  {q:'密度 0.8 g/cm³ 的木塊放進水裡，會怎樣？',o:['浮在水面','沉到水底','一下浮一下沉','溶解在水中'],a:0,e:'0.8 比水的 1 小，會浮起來。'}]},
+ {id:'n6',t:'電路：歐姆定律',l:'電壓 V ＝ 電流 I × 電阻 R\n\n．I＝V÷R，R＝V÷I\n．串聯（排成一條）：總電阻相加\n\n單位：電壓「伏特 V」、電流「安培 A」、電阻「歐姆 Ω」。',q:[
+  {q:'電池電壓 6 V，接上 2 Ω 的電阻，電流是多少？',o:['3 A','12 A','4 A','8 A'],a:0,e:'I＝V÷R＝6÷2＝3 A。'},
+  {q:'2 Ω 和 3 Ω 的電阻串聯，總電阻是多少？',o:['5 Ω','6 Ω','1 Ω','1.2 Ω'],a:0,e:'串聯直接相加：2＋3＝5 Ω。'}]},
+ {id:'n7',t:'食物鏈',l:'箭頭方向＝「被誰吃」，也是能量流動的方向。\n\n．生產者：植物，自己做養分（第一個）\n．消費者：吃別人的動物\n\n某種生物變少：牠吃的東西會變多，吃牠的動物會變少。',q:[
+  {q:'食物鏈「草 → 兔子 → 狐狸」中，誰是生產者？',o:['草','兔子','狐狸','陽光'],a:0,e:'草會行光合作用自己做養分，是生產者。'},
+  {q:'食物鏈「草 → 蚱蜢 → 青蛙 → 蛇」中，如果蛇大量減少，短時間內青蛙的數量會？',o:['增加','減少','不變','全部消失'],a:0,e:'吃青蛙的蛇變少了，青蛙被吃得少，數量會先增加。'}]},
+ {id:'n8',t:'四季與晝夜',l:'．晝夜交替：因為地球「自轉」。\n．四季變化：因為地球的自轉軸是傾斜的，繞太陽「公轉」時，陽光直射的位置會改變。\n\n常見陷阱：四季不是因為地球離太陽遠近不同。',q:[
+  {q:'地球有四季變化，主要原因是？',o:['地軸傾斜，公轉時陽光直射位置改變','地球離太陽忽遠忽近','月球的引力','地球自轉速度改變'],a:0,e:'地軸傾斜加上公轉，讓陽光直射位置一年中來回移動。'},
+  {q:'地球自轉造成下列哪一個現象？',o:['晝夜交替','四季變化','月相變化','颱風形成'],a:0,e:'地球自轉一圈約一天，造成白天和黑夜輪流。'}]}]
+};
+for(const s of SUBJ)s.c.push(...(MORE[s.id]||[]));
+/* ===== 第三批：每個觀念一題進階或挑戰題（d：1 基礎、2 進階、3 挑戰） ===== */
+const HARD={
+chi1:{d:2,p:'爺爺的菜園不大，卻總是長得很好。有人問他祕訣，他笑著說：「哪有什麼祕訣，就是每天去看看它們。」原來，再小的事，只要天天用心，也會有收穫。',q:'這段文字的主旨是？',o:['菜園要大才種得好','持續用心就會有收穫','爺爺很會種菜','種菜的祕訣不能告訴別人'],a:1,e:'最後一句「只要天天用心，也會有收穫」就是主旨。'},
+chi2:{d:3,q:'「這場比賽兩隊實力＿＿＿＿，比分一路緊咬到最後一秒。」空格最適合填入？',o:['旗鼓相當','一枝獨秀','望塵莫及','勢如破竹'],a:0,e:'比分緊咬表示實力差不多，用「旗鼓相當」。一枝獨秀是只有一個特別好。'},
+chi3:{d:2,q:'下列哪一句使用了「譬喻」？',o:['時間像小偷，偷走了我的暑假','風在窗外輕輕唱歌','我等你等了一萬年','你為什麼還不來呢？'],a:0,e:'有「像」，把時間比成小偷，是譬喻。風唱歌是轉化，一萬年是誇飾。'},
+chi4:{d:3,q:'《論語》「人不知而不慍」（別人不了解我，我也不生氣）的「而」，意思最接近？',o:['卻','而且','所以','如果'],a:0,e:'前後意思相反（別人不了解，我卻不生氣），「而」當「卻」。'},
+chi5:{d:2,q:'下列哪一個詞語沒有錯字？',o:['莫名其妙','名列前矛','匪夷所私','再接再勵'],a:0,e:'正確是：名列前茅、匪夷所思、再接再厲。'},
+chi6:{d:3,q:'下列哪一個句子沒有語病？',o:['透過這次比賽，讓我認識了很多朋友','這次比賽讓我認識了很多朋友','我們應該要盡量避免不要遲到','他的身高大約一百七十公分左右'],a:1,e:'「透過…讓」缺主詞；「避免不要」意思變相反；「大約…左右」重複。'},
+chi7:{d:2,p:'研究發現，每天睡不到六小時的學生，上課時比較難專心，記憶力也比較差。不過，睡太多也不一定比較好，規律的作息才是關鍵。',q:'根據這段文字，下列敘述何者正確？',o:['睡得越多越好','規律的作息很重要','睡不夠不會影響記憶力','所有學生都睡不到六小時'],a:1,e:'最後一句說規律作息才是關鍵。「越多越好」「所有」都找不到證據。'},
+chi8:{d:3,q:'白居易詩句「可憐九月初三夜」的「可憐」，意思最接近？',o:['可愛','值得同情','很貧窮','很寒冷'],a:0,e:'古文的「可憐」常常是「可愛」的意思，和現在不同。'},
+eng1:{d:2,q:'I ____ my homework when my mom came home yesterday.',o:['was doing','do','am doing','will do'],a:0,e:'過去某個時間點「正在做」，用過去進行式 was doing。'},
+eng2:{d:2,p:'The school trip is on Friday. Students should meet at the school gate at 7:30. Bring your lunch and water. If it rains, the trip will move to next Monday.',q:'如果星期五下雨，會怎麼樣？',o:['改到下星期一','取消不去','照常出發','改到星期六'],a:0,e:'找關鍵字 rains：the trip will move to next Monday。'},
+eng3:{d:3,q:'____ it was raining, we still went hiking.',o:['Although','Because','So','If'],a:0,e:'「雖然下雨，我們還是去爬山」，前後相反，用 Although。'},
+eng4:{d:2,q:'Of all the students, Mary runs ____.',o:['the fastest','faster','fast than','more fast'],a:0,e:'Of all the students（所有學生裡）是三個以上比，用最高級 the fastest。'},
+eng5:{d:2,p:'Tom and his sister cleaned the house. Their mother was happy and gave them some cookies.',q:'them 指的是誰？',o:['Tom 和他的姊妹','媽媽','房子','餅乾'],a:0,e:'媽媽把餅乾給「他們」，是打掃房子的 Tom 和他的姊妹。'},
+eng6:{d:2,q:'Ben doesn\'t ____ coffee.',o:['drink','drinks','drank','drinking'],a:0,e:'doesn\'t 後面動詞用原形 drink。'},
+eng7:{d:2,q:'How ____ water do you drink every day?',o:['much','many','few','a few'],a:0,e:'water 不可數，問多少用 How much。'},
+eng8:{d:3,p:'Swimming Pool. Open Tuesday to Sunday, 9 a.m. to 6 p.m. Closed on Mondays. Children under 10 must swim with an adult.',q:'根據這個告示，下列何者正確？',o:['8 歲的小孩要有大人陪','星期一有開放','晚上 8 點才關門','10 歲以下不能進來'],a:0,e:'Children under 10 must swim with an adult：10 歲以下要有大人陪。'},
+lis1:{d:2,say:'The train leaves at half past nine.',q:'火車幾點開？',o:['9:30','9:15','8:30'],a:0,e:'half past nine＝9 點 30 分。'},
+lis2:{d:2,say:'When is your English test?',q:'最適合的回答是？',o:['On Friday.','In the classroom.','It is easy.'],a:0,e:'When 問時間，回答 On Friday（星期五）。'},
+lis3:{d:3,say:'Boy: Let\'s meet at the library at two. Girl: I have piano class until two thirty. How about three? Boy: OK, see you then.',q:'他們最後約幾點見面？',o:['3:00','2:00','2:30'],a:0,e:'女孩上鋼琴課到 2:30，提議 three，男孩說 OK。'},
+lis4:{d:2,say:'Your seat is twelve A. The plane will take off in twenty minutes.',q:'這段話最可能在哪裡聽到？',o:['飛機上','電影院','教室'],a:0,e:'plane take off＝飛機起飛。'},
+lis5:{d:2,say:'Hi, this is Jenny. Please call me back after eight tonight.',q:'Jenny 希望你什麼時候回電？',o:['今晚八點以後','今晚八點以前','明天早上'],a:0,e:'after eight tonight＝今晚八點以後。'},
+lis6:{d:2,say:'It was hot yesterday, but today it is cool and cloudy.',q:'今天的天氣如何？',o:['涼爽、多雲','很熱','下大雨'],a:0,e:'but 後面講 today：cool and cloudy。很熱是昨天。'},
+lis7:{d:3,say:'A ticket is one hundred dollars for adults and half price for children. We are two adults and one child.',q:'他們總共要付多少錢？',o:['250 元','300 元','150 元'],a:0,e:'大人 100×2＝200，小孩半價 50，共 250 元。'},
+lis8:{d:2,say:'The bookstore is across from the bank, behind the bus stop.',q:'書店在銀行的哪裡？',o:['對面','旁邊','裡面'],a:0,e:'across from the bank＝銀行對面。'},
+m1:{d:2,q:'(−2)³ ＋ 4 × (−3) ＝？',o:['−20','4','−4','20'],a:0,e:'(−2)³＝−8，4×(−3)＝−12，−8＋(−12)＝−20。'},
+m2:{d:3,q:'3(x − 2) ＝ 2x ＋ 1，x ＝？',o:['7','5','−7','3'],a:0,e:'3x−6＝2x＋1，3x−2x＝1＋6，x＝7。'},
+m3:{d:2,q:'一件商品原價 1000 元，先漲價 20%，再打 8 折，最後賣多少元？',o:['960','1000','1040','800'],a:0,e:'1000×1.2＝1200，1200×0.8＝960。漲 20% 再打 8 折不會回到原價。'},
+m4:{d:3,q:'長方形的長是 12、寬是 5，對角線長是多少？',o:['13','17','√119','60'],a:0,e:'對角線把長方形分成直角三角形：12²＋5²＝169，√169＝13。'},
+m5:{d:3,q:'雞和兔子共 10 隻，腳共有 28 隻，兔子有幾隻？',o:['4','6','7','3'],a:0,e:'設雞 x、兔 y：x＋y＝10，2x＋4y＝28。第二式除以 2 減第一式：y＝4。'},
+m6:{d:2,q:'2、10、4、6 這四個數的中位數是多少？',o:['5','5.5','6','4'],a:0,e:'排序：2、4、6、10，偶數個取中間兩個平均：(4＋6)÷2＝5。5.5 是平均數。'},
+m7:{d:3,q:'同時擲兩枚公正的硬幣，出現「一正一反」的機率是多少？',o:['1/2','1/4','1/3','3/4'],a:0,e:'全部情形：正正、正反、反正、反反共 4 種，一正一反有 2 種：2/4＝1/2。'},
+m8:{d:3,q:'一次函數的圖形通過 (0, 1) 和 (2, 5)，當 x＝3 時，y＝？',o:['7','6','9','5'],a:0,e:'x 增加 2、y 增加 4，斜率是 2，式子是 y＝2x＋1，x＝3 時 y＝7。'},
+s1:{d:3,q:'臺北（UTC＋8）星期一晚上 10 點時，紐約（UTC−5，不考慮夏令時間）是什麼時候？',o:['星期一上午 9 點','星期二上午 11 點','星期一晚上 9 點','星期日晚上 9 點'],a:0,e:'兩地差 8−(−5)＝13 小時，紐約比較慢：22−13＝9，同一天上午 9 點。'},
+s2:{d:2,q:'官員違法失職時，可以對他提出彈劾的是哪一院？',o:['監察院','考試院','立法院','行政院'],a:0,e:'監察院負責彈劾、糾正失職的官員。'},
+s3:{d:2,q:'臺灣從 1895 年到 1945 年由日本統治，大約是多少年？',o:['50 年','20 年','100 年','8 年'],a:0,e:'1945−1895＝50 年。'},
+s4:{d:3,q:'某年沒有颱風，香蕉大豐收，但大家想買香蕉的量沒有改變。香蕉價格通常會？',o:['下跌','上漲','不變','先漲後跌'],a:0,e:'香蕉變多（供給增加），需求不變，價格下跌。'},
+s5:{d:2,q:'基隆有「雨港」之稱，主要是哪個季節特別多雨？',o:['冬季','夏季','春季','沒有特定季節'],a:0,e:'冬季東北季風帶來水氣，基隆冬天特別多雨。'},
+s6:{d:3,q:'下列何者屬於人民的「參政權」？',o:['投票選總統','到學校上課','開店做生意','參加宗教活動'],a:0,e:'選舉、罷免等屬於參政權。上學、做生意、宗教是其他權利。'},
+s7:{d:3,q:'工業革命初期，工廠工人的生活常出現什麼問題？',o:['工時長、環境差','工作時間很短','人人都變富有','城市人口減少'],a:0,e:'工廠初期工時很長、環境髒亂擁擠，還有童工問題。'},
+s8:{d:2,q:'小安這一小時可以看漫畫、寫作業，或幫忙顧店賺 200 元。他選了寫作業，另外兩項中他比較想顧店賺錢。機會成本是？',o:['顧店賺的 200 元','看漫畫','寫作業','沒有機會成本'],a:0,e:'放棄的選項中價值最高的是顧店的 200 元。'},
+n1:{d:2,q:'把植物放在完全黑暗的地方一段時間，它的光合作用會？',o:['停止或大幅減少','變得更旺盛','完全不受影響','改成吸收氧氣來進行'],a:0,e:'光合作用需要光，沒有光就無法進行。'},
+n2:{d:3,q:'一台車 30 分鐘行駛 45 公里，平均時速是多少？',o:['90 公里/小時','1.5 公里/小時','45 公里/小時','15 公里/小時'],a:0,e:'30 分鐘＝0.5 小時，45÷0.5＝90 公里/小時。單位要先換成小時。'},
+n3:{d:2,q:'在檸檬汁裡加入小蘇打水，溶液的酸性會？',o:['變弱（酸鹼中和）','變強','完全不變','變成強酸'],a:0,e:'小蘇打水是鹼性，和酸混合會中和，酸性變弱。'},
+n4:{d:3,q:'父親的基因型是 AA，母親是 aa，孩子表現隱性性狀的機率是？',o:['0','1/4','1/2','1'],a:0,e:'孩子一定從父親得到 A，基因型都是 Aa，表現顯性，所以是 0。'},
+n5:{d:3,q:'鐵的密度約 7.9 g/cm³，水銀約 13.6 g/cm³。把鐵釘放進水銀裡會？',o:['浮起來','沉下去','懸在中間','溶解'],a:0,e:'鐵的密度比水銀小，所以會浮在水銀上。'},
+n6:{d:3,q:'3 Ω 的電阻接在 9 V 電源上。如果電壓不變、電阻換成 6 Ω，電流會變成多少？',o:['1.5 A','3 A','6 A','0.5 A'],a:0,e:'I＝V÷R＝9÷6＝1.5 A。電阻變兩倍，電流變一半。'},
+n7:{d:2,q:'在食物鏈中，哪一層所擁有的能量最多？',o:['生產者','初級消費者','最高級消費者','分解者'],a:0,e:'能量一層一層往上傳時會減少，最底層的生產者最多。'},
+n8:{d:3,q:'夏至這一天，太陽直射在哪一條緯線上？',o:['北回歸線','赤道','南回歸線','北極圈'],a:0,e:'夏至時太陽直射北回歸線，北半球白天最長。'}
+};
+/* 原本題目的難度：預設基礎，少數較難的標進階 */
+const D2=['chi6:0','chi7:0','eng2:1','lis3:0','lis7:1','m5:1','m6:1','s1:0','s8:1','n4:0','n6:1'];
+for(const s of SUBJ)for(const c of s.c){c.q.forEach((q,i)=>{q.d=q.d||(D2.includes(c.id+':'+i)?2:1);q.id=c.id+'-'+i;q.cid=c.id});
+ if(HARD[c.id]){const q=Object.assign({},HARD[c.id]);q.id=c.id+'-h';q.cid=c.id;c.q.push(q)}}
+const MATH_OPEN=[
+ {q:'小華買了 3 枝筆和 2 本筆記本，共花了 130 元。已知一本筆記本比一枝筆貴 15 元，請問一枝筆多少元？請寫出算式與過程。',ans:'設筆一枝 x 元，筆記本 x＋15 元。3x＋2(x＋15)=130，5x＋30=130，5x=100，x=20。一枝筆 20 元。'},
+ {q:'一個直角三角形的兩股長分別是 9 公分和 12 公分，請求出斜邊長，並說明理由。',ans:'由畢氏定理，斜邊²=9²＋12²=81＋144=225，斜邊=15 公分。'}
+];
+const LV=['C','B','B+','B++','A','A+','A++'];
+const TOPICS=['那一次，我學會了堅持','我想對自己說的話','生活中的小確幸','一件讓我改變想法的事','如果能重來一次','我心中的榜樣','失敗教會我的事'];
+const MAT_Q=['說一件你曾經失敗、很挫折的事，後來怎麼了？','誰是你最想感謝的人？他（她）做過什麼讓你印象很深的事？','你最喜歡或最常做的一件事是什麼？為什麼喜歡？','說一個讓你印象很深的地方或畫面（例如阿公家、球場、夜市）。','你曾經改變過什麼想法或習慣？是什麼讓你改變？'];
+const ESSAY_GOAL={
+ 3:{name:'3 級分：保底',d:['一定要寫完，沒寫完最傷分','每段都要回到題目，不離題','至少分成四段','不會寫的字，換一個會寫的詞']},
+ 4:{name:'4 級分：平均',d:['每段要有一個具體的事件或畫面，不要只講道理','結尾回到題目，說出你學到或感受到什麼','句子通順，不要一句話寫到底，適時用句號','錯字盡量少，標點要用對']},
+ 5:{name:'5 級分：好',d:['用一兩個修辭（譬喻、轉化）讓畫面更生動','要有轉折：本來怎麼想 → 發生什麼 → 現在怎麼想','開頭用一個畫面或一句話吸引人','用詞有變化，不要一直重複同一個詞']},
+ 6:{name:'6 級分：頂標',d:['從自己的小事延伸到對人生、對他人的體會','素材獨特，寫出只有你才寫得出來的細節','整篇有節奏、有起伏，結尾有餘韻','用詞精準，句子長短交錯']}
+};
+const SKELETON=[
+ {t:'開頭：點題',d:'3～4 句。一定要寫出題目的關鍵字。',s:'說到「（題目關鍵字）」，我總會想起……'},
+ {t:'中間一：主要事件',d:'寫一件真實的事：時間、地點、人物、發生什麼、你的感受。',s:'那是國二的夏天，……'},
+ {t:'中間二：轉折或第二個例子',d:'寫出想法的改變，或補一個相關例子。',s:'原本我以為……，直到……我才發現……'},
+ {t:'結尾：回扣題目',d:'再寫一次題目關鍵字，說出你的收穫或決定。',s:'現在我明白了，……'}
+];
+
+/* ===== 狀態 ===== */
+const KEY='cap-coach-v1';
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,savedAt:0});
+let st=def();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(def(),s)}catch(e){}
+let dbDoc=null,saveT=0;
+function save(){st.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(()=>{if(dbDoc)dbDoc.set({json:JSON.stringify(st)}).catch(()=>{})},900)}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const dayDiff=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const subj=id=>SUBJ.find(s=>s.id===id);
+const findC=cid=>{for(const s of SUBJ)for(const c of s.c)if(c.id===cid)return{s,c};return null};
+
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(v==null||v===false)continue;if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x==='class')e.className=v;else e.setAttribute(x,v===true?'':v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:String(c))}return e}
+
+function activity(){const t=today();if(st.last!==t){st.streak=st.last===addDays(t,-1)?st.streak+1:1;st.last=t}st.done[t]=(st.done[t]||0)+1}
+function record(sid,cid,q,ok){const m=st.mastery[cid]||(st.mastery[cid]={r:0,w:0});ok?m.r++:m.w++;
+ if(!ok&&!st.wrong.some(w=>w.q.q===q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid,cid,q,box:0,due:addDays(today(),1)});
+ activity();save();header()}
+function cScore(cid){const m=st.mastery[cid];if(!m||m.r+m.w===0)return null;return(m.r+1)/(m.r+m.w+2)}
+function estLevel(s){const sc=s.c.map(c=>cScore(c.id));if(sc.every(x=>x==null))return null;const tried=sc.filter(x=>x!=null),v=tried.reduce((a,x)=>a+x,0)/tried.length;return v<.4?0:v<.55?1:v<.65?2:v<.75?3:v<.85?4:v<.92?5:6}
+const target=s=>st.targets[s.id]??1;
+
+/* ===== AI ===== */
+let sample=null,aiImages=false,tts=null;
+/* aiCore：不在 Claude 上執行時（自己的網址），改用 ai.js 的多家 AI。curFeature：目前按的是哪個 AI 功能；curLabel：是哪一題／哪個觀念（按鈕自己設定），都是記錄用量用。 */
+let aiCore=null,curFeature='',curLabel='';
+const aiReady=()=>!!sample&&(!aiCore||aiCore.status().available);
+async function ask(prompt,opts={}){if(!sample)throw new Error('AI 目前無法使用');const r=await sample(prompt,aiCore?Object.assign({feature:curFeature,label:curLabel},opts):opts);return r.text}
+async function askJSON(prompt,opts={}){if(!sample)throw new Error('AI 目前無法使用');
+ try{if(sample.json)return await sample.json(prompt,opts)}catch(e){if(e&&e.code)throw e}
+ const t=await ask(prompt+'\n只輸出 JSON，不要其他文字。',opts);const m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t)}
+function errMsg(e){
+ if(e&&e.code==='no_keys')return'還沒有設定 AI 金鑰。請到「AI 設定」頁填入金鑰，其他不用 AI 的功能照常可以用。';
+ if(e&&e.code==='daily_cap')return e.message+'（在「AI 設定」頁設定的上限）。明天會恢復，不用 AI 的功能照常可以用。';
+ if(e&&e.code==='no_image_provider')return'你設定的 AI 都不能看照片。請改用打字描述題目，或在「AI 設定」加一家能看照片的 AI（例如 Gemini）。';
+ if(e&&e.code==='all_exhausted')return'所有 AI 目前都不能用：'+(e.reasons||[]).map(r=>r.name+' '+r.reason).join('；')+'。不用 AI 的功能照常可以用。';
+ if(e&&e.message==='verify')return'這次 AI 出的題目沒有通過驗算，為了避免教錯，先不顯示。請再按一次。';if(e&&e.code==='rate_limited')return'AI 使用太頻繁，請等一下再試。';if(e&&e.code==='not_granted')return'你沒有允許使用 AI，所以這個功能先關閉。';return'AI 暫時無法回應，請稍後再試。'}
+/* 會用到 AI 的功能與大約用量（token 估計值） */
+const AICOST=[
+ {k:'simple',m:'再講簡單一點',n:'微課程：再講簡單一點',lo:800,hi:1200},
+ {k:'gen',m:'AI 再出一題',n:'AI 出新題（含驗算，沒過會重出）',lo:1500,hi:6000},
+ {k:'explain',m:'教我',n:'答錯時的白話講解（含確認小題）',lo:1500,hi:3000},
+ {k:'explain',m:'換一種講法',n:'',lo:1500,hi:3000},
+ {k:'tutor',m:'送出',n:'AI 家教：每送出一則訊息（對話越長越多，附照片另加）',lo:500,hi:2500},
+ {k:'mathopen',m:'看我的過程',n:'數學非選擇題：AI 看過程',lo:1000,hi:1500},
+ {k:'mat',m:'素材卡',n:'作文：整理素材卡',lo:1500,hi:3000},
+ {k:'topic',m:'拆解題目',n:'作文：題目拆解',lo:1000,hi:2000},
+ {k:'grade',m:'批改',n:'作文：AI 批改（用較強的模型）',lo:3000,hi:6000},
+ {k:'sent',m:'升級這句',n:'作文：句子升級',lo:600,hi:1000},
+ {k:'admin',m:'分欄',n:'題庫管理：AI 分欄（只有擁有者用）',lo:800,hi:1500},
+ {k:'admin',m:'起草解析',n:'題庫管理：AI 起草解析（只有擁有者用）',lo:800,hi:1500}];
+const fmtK=n=>n>=1000?(Math.round(n/100)/10)+' 千':String(n);
+function costOf(label){return AICOST.find(c=>label.includes(c.m))}
+function aiBtn(label,fn){const c=costOf(label);const full=c?label+'（約 '+fmtK(c.lo)+'～'+fmtK(c.hi)+' token）':label;
+ const b=h('button',{class:'btn',title:aiCore?'會使用 AI，扣你自己設定的 AI 額度':'會使用 AI，扣你自己的 Claude 額度',onclick:async()=>{if(!aiReady())return;b.disabled=true;b.textContent='思考中…';curFeature=c?c.k:'';curLabel='';
+  try{await fn();if(c){const t=today(),u=st.aiUse||(st.aiUse={});const d=u[t]||(u[t]={});d[c.k]=(d[c.k]||0)+1;save()}}finally{b.disabled=!aiReady();b.textContent=full}}},full);b.disabled=!aiReady();b.dataset.ai='1';return b}
+function speak(text){
+ if(tts){tts.speak(text,{language:'en',rate:.9}).catch(()=>fallbackSpeak(text));return}
+ fallbackSpeak(text)}
+function fallbackSpeak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+/* ===== 題目元件 ===== */
+function quiz(q,onDone){
+ const box=h('div',{class:'q'});
+ if(q.p)box.append(h('div',{class:'passage'},q.p));
+ if(q.say)box.append(h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'mute small'},'可以重複播放')));
+ if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
+ box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,q.q));
+ const order=shuffle(q.o.map((_,i)=>i)),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true});let done=false;
+ order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done)return;done=true;const ok=oi===q.a;
+  [...list.children].forEach((x,j)=>{x.disabled=true;if(order[j]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+  fb.append(h('b',{},ok?'答對了！':'這題錯了，已放進錯題本。'),' ',q.e||'');
+  if(!ok)fb.append(explainBox(q,oi));
+  if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
+  fb.hidden=false;onDone&&onDone(ok)}},'('+'ABCD'[k]+') '+q.o[oi]);list.append(b)});
+ box.append(list,fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));return box}
+const DN={1:'基礎',2:'進階',3:'挑戰'};
+/* 答錯時的白話講解 */
+function findWrong(q){return st.wrong.find(w=>w.q.q===q.q)}
+function showExplain(box,x){box.replaceChildren(
+ x.why?h('p',{style:'margin:6px 0'},h('b',{},'可能是這裡想錯了：'),x.why):null,
+ h('b',{},'正確的想法：'),h('div',{class:'steps',style:'margin:8px 0'},(x.steps||[]).map(t=>h('div',{},h('p',{style:'margin:8px 0'},t)))),
+ x.tip?h('p',{style:'margin:6px 0;padding:10px;border-radius:10px;background:var(--y);color:#141414'},h('b',{},'記住這句：'),x.tip):null)}
+async function makeExplain(q,pick,prev){
+ const f=q.cid?findC(q.cid):null;
+ const r=await askJSON('你是很有耐心的國中家教，學生程度比較弱、容易沒信心。學生剛剛答錯一題，請用國中生一看就懂的白話，教他正確的想法。不要責備，不要堆專有名詞，每句話短一點。正確答案以我給的為準，不可以改。\n'+
+  (f?'這題的觀念：'+f.s.name+'「'+f.c.t+'」\n觀念說明：'+f.c.l+'\n':'')+(q.p?'短文：'+q.p+'\n':'')+(q.say?'聽力內容：'+q.say+'\n':'')+'題目：'+q.q+'\n選項：\n'+q.o.map((o,i)=>i+'. '+o).join('\n')+'\n正確答案：'+q.a+'. '+q.o[q.a]+'\n學生選的：'+(pick==null?'沒作答':pick+'. '+q.o[pick])+'\n'+
+  (prev?'上次已經這樣講過，學生還是不懂，這次請換一個完全不同的角度或生活例子：\n'+JSON.stringify(prev)+'\n':'')+
+  '回傳 JSON：{"why":"猜學生為什麼會選這個錯的答案，一兩句","steps":["正確想法，一步一句，2 到 4 步"],"tip":"一句好記的口訣或生活比喻","check":{"q":"一題和原題很像、但數字或情境不同的小題","o":['+(q.o.length===3?'"選項","選項","選項"':'"選項","選項","選項","選項"')+'],"a":正確選項索引數字,"e":"一句解析"}}',{modelTier:'default'});
+ return{why:String(r.why||''),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).slice(0,5),tip:String(r.tip||''),check:r.check}}
+function explainBox(q,pick){
+ const wrap=h('div',{style:'margin-top:12px;border-top:2px dashed var(--line);padding-top:12px'}),body=h('div',{}),chk=h('div',{});
+ wrap.append(h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':q.o[pick])+'」，正確答案是「'+q.o[q.a]+'」。'));
+ const f=q.cid?findC(q.cid):null;
+ if(f)wrap.append(h('details',{},h('summary',{},'回顧這個觀念：'+f.c.t),h('div',{class:'lesson',style:'margin-top:8px;font-size:16px'},f.c.l)));
+ const w=findWrong(q),pre=q.id&&EXPL[q.id];let saved=w&&w.explain;
+ if(!saved&&pre&&Array.isArray(pre.steps)&&pre.steps.length){const why=pre.why&&pick!=null?pre.why[String(pick)]:'';saved={why:String(why||''),steps:pre.steps.map(String),tip:String(pre.tip||'')};
+  wrap.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'預先準備好的講解（不扣 token）：'));showExplain(body,saved);if(w){w.explain=saved;save()}}
+ else if(saved){wrap.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'上次的講解：'));showExplain(body,saved)}
+ const btn=aiBtn(saved?'還是不懂，換一種講法':'看不懂？用最簡單的方法教我',async()=>{curLabel=(f?f.s.name+'・'+f.c.t+'・':'')+String(q.q||'').slice(0,20);
+  try{const x=await makeExplain(q,pick,saved||null);showExplain(body,x);
+   const ww=findWrong(q);if(ww){ww.explain={why:x.why,steps:x.steps,tip:x.tip};save()}
+   chk.replaceChildren();const c=x.check;
+   if(c&&Array.isArray(c.o)&&c.o.length===q.o.length&&+c.a>=0&&+c.a<c.o.length){
+    const cq={q:String(c.q||''),o:c.o.map(String),a:+c.a,e:String(c.e||''),say:'',p:'',cid:q.cid,src:'確認小題（已驗算）',d:1};
+    let ok=false;try{ok=await checkQ(cq)}catch(e){}
+    if(ok)chk.append(h('p',{style:'margin:12px 0 0;font-weight:700'},'換你試試看，確認真的懂了：'),quiz(cq,good=>{chk.append(h('p',{},good?'太好了，你懂了！':'沒關係，再看一次上面的步驟，或按「換一種講法」。'))}))}}
+  catch(e){body.replaceChildren(h('p',{class:'mute'},errMsg(e)))}});
+ wrap.append(body,h('div',{class:'row',style:'margin-top:8px'},btn),chk);return wrap}
+function reportBtn(q){const wrap=h('span',{});const b=h('button',{class:'btn',style:'min-height:36px;padding:4px 12px;font-size:14px',onclick:()=>{
+ const ta=h('input',{type:'text',placeholder:'哪裡有問題？例如：答案好像是 B'}),msg=h('span',{});
+ const send=h('button',{class:'btn',onclick:async()=>{if(!dbRoot){msg.textContent='需要登入 Claude 才能回報。';return}send.disabled=true;
+  try{await dbRoot.doc('reports/'+Date.now()+Math.random().toString(36).slice(2,7)).set({qid:String(q.id||''),q:String(q.q).slice(0,300),o:q.o.map(String),a:q.a,note:ta.value.trim().slice(0,300),date:today()});wrap.replaceChildren('謝謝回報，會盡快檢查。')}
+  catch(e){msg.textContent='回報失敗：網頁擁有者需要給你「可參與」以上的分享權限才能回報。';send.disabled=false}}},'送出');
+ wrap.replaceChildren(ta,send,msg)}},'這題有問題？');wrap.append(b);return wrap}
+
+/* ===== 頁首：倒數與今日任務 ===== */
+function planTasks(){const t=today(),out=[];
+ const due=st.wrong.filter(w=>w.due<=t).length;
+ if(due)out.push({t:'複習錯題 '+due+' 題',s:'錯過的題目，再答對才算真的會',go:()=>go('review')});
+ const cdue=CARDS&&window.CardCore?CardCore.dueCount(CARDS.decks,st.cards,t):0;
+ if(cdue)out.push({t:'學習卡複習 '+cdue+' 張',s:'翻卡複習，忘掉之前再記一次',go:()=>go('cards')});
+ let best=null;
+ for(const s of SUBJ){const e=estLevel(s),gap=target(s)-(e??-1);for(const c of s.c){const sc=cScore(c.id)??0;const v=gap*2+(1-sc);if(!best||v>best.v)best={v,s,c}}}
+ if(best)out.push({t:best.s.name+'：'+best.c.t,s:'3 分鐘看懂，再做幾題',go:()=>{cur.sid=best.s.id;cur.cid=best.c.id;go('learn')}});
+ const notDiag=SUBJ.find(s=>estLevel(s)==null);
+ if(notDiag)out.push({t:'診斷：'+notDiag.name,s:'8 題找出卡住的地方',go:()=>{cur.diag=notDiag.id;go('diag')}});
+ const lastEssay=st.essays[0];
+ if(!lastEssay||dayDiff(lastEssay.d,t)>=2)out.push({t:'作文：練一段開頭',s:'10 分鐘，照著架構寫就好',go:()=>{cur.etab='write';go('essay')}});
+ return out.slice(0,4)}
+function header(){
+ const d=dayDiff(today(),st.examDate);document.getElementById('days').textContent=d>=0?d:'0';
+ const n=st.done[today()]||0;
+ document.getElementById('streak').textContent=st.last===today()?'連續 '+st.streak+' 天｜今天做了 '+n+(window.BadgeCore?' / '+BadgeCore.goalStatus(n,st.dailyGoal).goal:'')+' 題':(st.streak&&st.last===addDays(today(),-1)?'已連續 '+st.streak+' 天，今天別斷掉':'今天還沒開始');
+ const box=document.getElementById('tasks');box.replaceChildren(...planTasks().map(x=>h('button',{class:'task',onclick:x.go},h('span',{class:'bub'}),h('span',{},x.t,h('small',{},x.s)))));
+ checkBadges()}
+
+/* ===== 路由 ===== */
+const ROUTES=[['home','總覽'],['diag','程度診斷'],['learn','微課程'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['usage','AI 用量',1],['bank','題庫管理',1]];
+const cur={sid:'chi',cid:null,diag:null,etab:'goal',tsid:'math'};
+function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:document.querySelector('nav').offsetTop})}
+function render(){const r=(location.hash||'#home').slice(1),R=ROUTES.some(x=>x[0]===r)?r:'home';
+ document.getElementById('nav').replaceChildren(...ROUTES.filter(x=>!x[2]).map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===R?'page':null},n)));
+ const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());header()}
+window.addEventListener('hashchange',render);
+
+const VIEWS={};
+/* 總覽 */
+VIEWS.home=()=>{
+ const date=h('input',{type:'date',value:st.examDate,onchange:e=>{if(e.target.value){st.examDate=e.target.value;save();header()}}});
+ return h('div',{},
+  aiCore&&!aiCore.status().available?h('div',{class:'card',style:'margin-bottom:18px'},h('p',{},'AI 功能目前不能用（還沒填金鑰，或今天的額度都用完了）。不用 AI 的功能照常可以用。'),h('button',{class:'btn',onclick:()=>go('ai')},'去 AI 設定')):null,
+  goalCard(),
+  h('h2',{},'每一科：現在在哪、想到哪'),
+  h('p',{class:'mute'},'先選每一科的目標。程度不好也沒關係，從 C 拉到 B 就是最值得的一步。目前等級是依照你在這裡做題的結果粗估的，不是會考正式的換算，做越多越準。'),
+  h('div',{class:'grid'},SUBJ.map(s=>{const e=estLevel(s),t=target(s);
+   const sel=h('select',{'aria-label':s.name+'目標',onchange:ev=>{st.targets[s.id]=+ev.target.value;save();render()}},LV.map((l,i)=>h('option',{value:i,selected:i===t},'目標 '+l)));
+   return h('div',{class:'card'},h('h3',{},s.name),
+    h('div',{class:'lvl'},h('span',{class:'mute'},'目前粗估'),h('b',{},e==null?'？':LV[e]),h('span',{class:'mute'},'→'),sel),
+    h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.round((e+1)/(t+1)*100>100?100:(e+1)/(t+1)*100))+'%'})),
+    h('p',{class:'small mute'},e==null?'還沒診斷':e>=t?'已達目標，可以把目標往上調':'還差 '+(t-e)+' 個等級'),
+    h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{cur.diag=s.id;go('diag')}},'診斷'),h('button',{class:'btn',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'去學')))})),
+  h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'作文目標'),h('p',{},'目前目標：'+ESSAY_GOAL[st.essayTarget].name),h('button',{class:'btn',onclick:()=>{cur.etab='goal';go('essay')}},'調整作文目標')),
+  badgeCard(),
+  aiUsageCard(),
+  h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'會考日期'),h('p',{class:'small mute'},'預設 2027 年 5 月 15 日是依往年時程推估的，正式日期公布後請在這裡修改。'),date));
+};
+function aiUsageCard(){
+ const days=[...Array(7)].map((_,i)=>addDays(today(),-i)),u=st.aiUse||{};let lo=0,hi=0,n=0;
+ for(const d of days)for(const k in u[d]||{}){const c=AICOST.find(x=>x.k===k);if(!c)continue;n+=u[d][k];lo+=c.lo*u[d][k];hi+=c.hi*u[d][k]}
+ return h('details',{class:'card',style:'margin-top:18px'},h('summary',{style:'cursor:pointer'},h('b',{},'哪些功能會用到 AI（扣 token）'),' ',h('span',{class:'small mute'},'近 7 天用了 '+n+' 次，約 '+fmtK(lo)+'～'+fmtK(hi)+' token')),
+  h('p',{class:'small'},'會用到 AI 的按鈕，上面都標了大約用量，扣的是按按鈕那個人自己的 '+(aiCore?'AI 金鑰':'Claude')+' 額度。數字是估計值，實際會因題目和回答長短而不同。'),
+  aiCore?h('p',{},h('a',{href:'#usage'},'看實際用量明細與剩餘額度')):null,
+  h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},h('tbody',{},AICOST.filter(c=>c.n).map(c=>h('tr',{style:'border-top:1px solid var(--line)'},h('td',{style:'padding:6px 4px'},c.n),h('td',{style:'padding:6px 4px;white-space:nowrap;text-align:right'},fmtK(c.lo)+'～'+fmtK(c.hi)))))),
+  h('p',{class:'small',style:'margin-top:10px'},h('b',{},'不用 AI、不扣 token 的功能：'),'程度診斷、微課程的內建題目、錯題本複習、模擬考、學習報告、作文目標與架構、計時、歷屆試題練習、上次存下來的講解。'+(aiCore?'聽力朗讀用的是瀏覽器內建的語音，不用 AI 額度。':'聽力朗讀用的是 Claude 的語音功能，不算在上面的估計裡。')+''))}
+/* 診斷 */
+VIEWS.diag=()=>{
+ const wrap=h('div',{});const s=subj(cur.diag||'chi');
+ wrap.append(h('h2',{},'程度診斷'),h('p',{class:'mute'},'每科 8 題，每題代表一個重要觀念。不會就猜，這不是考試，是幫你找出要先補哪裡。'),
+  h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.diag=x.id;render()}},x.name))));
+ const qs=s.c.map(c=>({c,q:c.q[0]}));/* 每個觀念一題 */let i=0;const res=[];const area=h('div',{});wrap.append(area);
+ const step=()=>{if(i>=qs.length){
+   const e=estLevel(s);
+   area.replaceChildren(h('div',{class:'card'},h('h3',{},'診斷結果'),h('div',{class:'lvl'},h('span',{},'粗估等級'),h('b',{},e==null?'？':LV[e])),
+    h('div',{style:'margin:10px 0'},res.map(r=>h('p',{style:'margin:4px 0'},(r.ok?'會了：':'要補：')+r.c.t))),
+    h('div',{class:'row'},(()=>{const weak=res.find(r=>!r.ok);return weak?h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=weak.c.id;go('learn')}},'先補「'+weak.c.t+'」'):h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'全對！去挑戰 AI 題目')})(),
+     h('button',{class:'btn',onclick:()=>render()},'重新診斷'))));return}
+  const {c,q}=qs[i];
+  area.replaceChildren(h('p',{class:'mute'},'第 '+(i+1)+' / '+qs.length+' 題｜'+c.t),quiz(q,ok=>{res.push({c,ok});record(s.id,c.id,q,ok);
+   area.append(h('button',{class:'btn pri',onclick:()=>{i++;step()}},i+1<qs.length?'下一題':'看結果'))}))};
+ step();return wrap};
+/* 微課程 */
+VIEWS.learn=()=>{
+ const s=subj(cur.sid),wrap=h('div',{});
+ wrap.append(h('h2',{},'微課程'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.sid=x.id;cur.cid=null;render()}},x.name))));
+ if(!cur.cid){
+  wrap.append(h('p',{class:'mute'},'一次只學一件事。藍色條是你這個觀念的熟練度。'),
+   h('div',{class:'grid'},s.c.map(c=>{const sc=cScore(c.id);return h('button',{class:'card',style:'text-align:left;border:0;cursor:pointer;color:inherit',onclick:()=>{cur.cid=c.id;render()}},
+    h('h3',{},c.t),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((sc??0)*100)+'%'})),h('span',{class:'small mute'},(sc==null?'還沒練習':'熟練度 '+Math.round(sc*100)+'%')+'｜'+c.q.length+' 題'+(c.auto?'｜新觀念':'')))})));
+  wrap.append(pastSection(s));
+  if(s.id==='math')wrap.append(mathOpen());
+  return wrap}
+ const c=s.c.find(x=>x.id===cur.cid);
+ const simp=h('div',{});
+ wrap.append(h('button',{class:'btn',onclick:()=>{cur.cid=null;render()}},'← 回 '+s.name+' 觀念列表'),
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},c.t),h('div',{class:'lesson'},c.l),
+   h('div',{class:'row',style:'margin-top:14px'},aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=s.name+'・'+c.t;
+    const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+s.name+'：'+c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+c.l,{modelTier:'quick'}).catch(e=>errMsg(e));
+    simp.replaceChildren(h('div',{class:'ai'},t))})),simp));
+ const area=h('div',{});wrap.append(h('h3',{style:'margin-top:22px'},'馬上練習'),area);
+ const sc=cScore(c.id);let want=sc==null?(target(s)>=3?2:1):sc<.5?1:sc<.8?2:3;const used=new Set();
+ area.append(h('p',{class:'small mute'},'題目會依你的表現調整：答對就往上一級，答錯就回到簡單一點的。'));
+ const next=()=>{const left=c.q.filter(q=>!used.has(q.id));if(!left.length)return more();
+  left.sort((a,b)=>Math.abs((a.d||1)-want)-Math.abs((b.d||1)-want)||(a.d||1)-(b.d||1));const q=left[0];used.add(q.id);
+  area.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)));
+   area.append(h('button',{class:'btn pri',onclick:e=>{e.target.remove();next()}},c.q.some(x=>!used.has(x.id))?'下一題':'繼續'))}))};
+ const more=()=>{const holder=h('div',{});
+  area.append(h('div',{class:'card',style:'margin-top:14px'},h('p',{},'內建題目做完了！要再多練，可以讓 AI 依照你的目標出新題目。'),aiBtn('AI 再出一題',async()=>{curLabel=s.name+'・'+c.t;
+   try{const q=await genQ(s,c,want);holder.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)))}))}catch(e){holder.append(h('p',{class:'mute'},errMsg(e)))}}),holder))};
+ next();return wrap};
+async function makeQ(s,c,d){d=d||1;const t=LV[target(s)],lis=s.id==='lis',n=lis?3:4;
+ const q=await askJSON('請為台灣國中教育會考「'+s.name+'」科的觀念「'+c.t+'」出一題原創的'+(lis?'三':'四')+'選一選擇題，不要抄歷屆試題，內容必須符合國中課本、正確無誤，且只有一個正確答案。學生目標等級是 '+t+'（C 最低、A++ 最高），難度：'+['','基礎（課本基本題，一個步驟）','進階（需要兩個步驟，或放在生活情境裡）','挑戰（接近會考中偏難的題目）'][d]+'。'+(lis?'這是聽力題：請提供 say（要唸出來的英文，30 字內），題目 q 用繁體中文問。':s.id==='eng'?'題目和選項用英文，若有短文放在 p。':'題目用繁體中文。')+'\n解析 e 用繁體中文白話說明，60 字內。\n回傳 JSON 格式：{"p":"短文或空字串","say":"聽力英文或空字串","q":"題目","o":['+Array.from({length:n},(_,i)=>'"選項'+(i+1)+'"').join(',')+'],"a":正確選項索引數字0到'+(n-1)+',"e":"解析"}',{modelTier:'default'});
+ if(!q||!Array.isArray(q.o)||q.o.length!==n||!(q.a>=0&&q.a<n))throw new Error('bad');
+ return{p:String(q.p||''),say:String(q.say||''),q:String(q.q),o:q.o.map(String),a:+q.a,e:String(q.e||''),src:'AI 出題（已由另一次 AI 獨立驗算答案）',d,id:'ai-'+Date.now(),cid:c.id}}
+async function checkQ(q){
+ const v=await askJSON('你是嚴格的台灣國中老師。請「自己獨立作答」下面這題，並檢查題目本身有沒有錯。\n'+(q.p?'短文：'+q.p+'\n':'')+(q.say?'聽力內容：'+q.say+'\n':'')+'題目：'+q.q+'\n選項：\n'+q.o.map((o,i)=>i+'. '+o).join('\n')+'\n回傳 JSON：{"answer":你認為正確的選項編號數字,"only_one":是否恰好只有一個正確答案 true 或 false,"problem":"題目、選項或觀念若有錯誤、不清楚、超出國中範圍就說明，沒有就空字串"}',{modelTier:'complex'});
+ return v&&+v.answer===q.a&&v.only_one===true&&!String(v.problem||'').trim()}
+async function genQ(s,c,d){for(let i=0;i<3;i++){let q;try{q=await makeQ(s,c,d)}catch(e){if(e&&e.code)throw e;continue}
+ let ok=false;try{ok=await checkQ(q)}catch(e){if(e&&e.code)throw e}
+ if(ok)return q}
+ throw new Error('verify')}
+/* ===== 歷屆試題 ===== */
+let dbRoot=null,bank=[],bankState='loading',assetsNs=null;
+let EXPL={};
+async function loadExpl(){if(!dbRoot)return;try{let cur=null;do{const snap=await dbRoot.collection('expl').get();for(const d of snap.docs)EXPL[d.id]=d.data();cur=null}while(cur)}catch(e){}}
+let extraLoaded=false;
+async function loadExtra(){if(!dbRoot||extraLoaded)return;extraLoaded=true;
+ try{const [cs,xs]=await Promise.all([dbRoot.collection('concepts').get(),dbRoot.collection('extra').get()]);
+  const byC={};for(const d of xs.docs){const x=d.data();if(x.status!=='live'||!x.cid)continue;
+   const o=Array.isArray(x.o)?x.o.map(String):[];if(o.length<3||!(+x.a>=0&&+x.a<o.length))continue;
+   (byC[x.cid]=byC[x.cid]||[]).push({id:d.id,d:[1,2,3].includes(+x.d)?+x.d:1,p:String(x.p||''),say:String(x.say||''),q:String(x.q||''),o,a:+x.a,e:String(x.e||''),src:'自動新增題（'+String(x.added||'')+'，已驗算）',cid:String(x.cid)})}
+  for(const d of cs.docs){const c=d.data();const s=subj(c.sid);if(!s||c.status!=='live'||findC(d.id)||!byC[d.id])continue;s.c.push({id:d.id,t:String(c.t||''),l:String(c.l||''),q:[],auto:1})}
+  for(const cid in byC){const f=findC(cid);if(!f)continue;for(const q of byC[cid])if(!f.c.q.some(x=>x.id===q.id))f.c.q.push(q)}
+  render()}catch(e){}}
+async function loadBank(){if(!dbRoot)return;try{const snap=await dbRoot.collection('bank').get();bank=snap.docs.map(d=>Object.assign({id:d.id},d.data()));bankState='ok'}catch(e){bankState='err'}
+ const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='bank')render()}
+const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'+(subj(b.sid)||{name:''}).name+'科 第 '+b.no+' 題';
+function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
+function pastSection(s){
+ const items=bank.filter(b=>b.sid===s.id),area=h('div',{});
+ const box=h('div',{class:'card',style:'margin-top:22px'},h('h3',{},'歷屆試題'),
+  h('p',{class:'mute small'},bankState==='loading'?'載入中…':bankState==='err'||!dbRoot?'目前無法讀取歷屆試題（可能需要登入 Claude）。':items.length?'目前有 '+items.length+' 題。做真的考古題，最能知道會考怎麼考。':'這一科還沒有放入歷屆試題。'));
+ if(items.length)box.append(h('button',{class:'btn pri',onclick:()=>{const lv=estLevel(s),want=lv==null?(target(s)>=3?2:1):lv<=1?1:lv<=3?2:3,near=items.filter(x=>Math.abs((+x.d||2)-want)<=(items.some(y=>(+y.d||2)===want)?0:1)),pool=near.length?near:items,b=pool[Math.floor(Math.random()*pool.length)],q=toQ(b);
+  area.replaceChildren(quiz(q,ok=>record(s.id,b.cid||('past-'+s.id),q,ok)))}},'隨機練一題'),area);
+ return box}
+VIEWS.bank=()=>{
+ const wrap=h('div',{});
+ wrap.append(h('h2',{},'題庫管理：放入歷屆試題'),
+  h('div',{class:'card'},h('p',{style:'margin-top:0'},'使用規則（心測中心的聲明）：只能用在非營利目的、每題要註明出處、不能拼裝造成誤解，並要以書面通知心測中心。這裡存的每一題都會自動顯示出處。'),
+   h('p',{class:'small mute'},'步驟：到教育會考網站下載歷屆試題和答案 → 複製一題貼在下面 → 讓 AI 幫忙分欄（AI 只整理格式，不改字、不作答）→ 從官方答案選正確答案 → 檢查後儲存。有圖的題目，請把原卷上的圖截圖後上傳。'),
+   h('a',{href:'https://cap.rcpet.edu.tw/'},'教育會考網站（cap.rcpet.edu.tw）')));
+ if(!dbRoot){wrap.append(h('p',{class:'card',style:'margin-top:14px'},'需要登入 Claude 才能管理題庫。'));return wrap}
+ const subSel=h('select',{},SUBJ.filter(x=>x.id!=='lis').map(x=>h('option',{value:x.id},x.name)));
+ const cSel=h('select',{});const fillC=()=>cSel.replaceChildren(h('option',{value:''},'不分觀念'),...subj(subSel.value).c.map(c=>h('option',{value:c.id},c.t)));fillC();subSel.addEventListener('change',()=>{fillC();drawList()});
+ const year=h('input',{type:'text',placeholder:'年度，例如 114',inputmode:'numeric',style:'width:9em'}),no=h('input',{type:'text',placeholder:'題號',inputmode:'numeric',style:'width:6em'});
+ const raw=h('textarea',{rows:5,placeholder:'把考卷上的一整題（含選項）複製貼上'});
+ const P=h('textarea',{rows:3,placeholder:'題組短文（沒有就空白）'}),Q=h('textarea',{rows:3,placeholder:'題目'}),O=[0,1,2,3].map(i=>h('input',{type:'text',placeholder:'選項 '+'ABCD'[i],style:'width:100%'}));
+ const dif=h('select',{},h('option',{value:'2'},'難度：進階'),h('option',{value:'1'},'難度：基礎'),h('option',{value:'3'},'難度：挑戰'));
+ const ans=h('select',{},h('option',{value:''},'選擇官方答案'),...[0,1,2,3].map(i=>h('option',{value:i},'('+'ABCD'[i]+')')));
+ const E=h('textarea',{rows:3,placeholder:'白話解析（可以請 AI 起草，再自己檢查）'}),msg=h('p',{class:'small'});
+ const pic=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp'}),picNote=h('span',{class:'small mute'},assetsNs?'有圖的題目才需要':'目前無法上傳圖片（需要編輯權限）');if(!assetsNs)pic.disabled=true;
+ const parse=aiBtn('AI 幫我分欄',async()=>{if(!raw.value.trim())return;
+  try{const r=await askJSON('下面是從會考考卷 PDF 複製的一道選擇題，格式可能亂掉。請只做分欄整理：不要修改、刪減或補上任何文字，不要作答。若原文提到圖、表而文字裡看不到內容，請把 hasFigure 設為 true。\n回傳 JSON：{"p":"題組短文，沒有就空字串","q":"題幹","o":["去掉(A)代號的選項內容","...","...","..."],"hasFigure":true 或 false}\n\n原文：\n'+raw.value,{modelTier:'default'});
+   P.value=String(r.p||'');Q.value=String(r.q||'');(Array.isArray(r.o)?r.o:[]).slice(0,4).forEach((x,i)=>O[i].value=String(x));
+   msg.textContent=r.hasFigure?'注意：這題有圖，請把原卷的圖截圖後用「附上題目圖片」上傳。':'分好了，請逐字和原卷對照一次。'}catch(e){msg.textContent=errMsg(e)}});
+ const draft=aiBtn('AI 起草解析',async()=>{if(ans.value===''){msg.textContent='請先選官方答案，AI 才能照答案寫解析。';return}
+  const t=await ask('你是國中老師，學生程度比較弱。下面這題的官方正確答案是 ('+'ABCD'[+ans.value]+')。請用繁體中文寫 100 字內的白話解析，說明為什麼是這個答案、其他選項錯在哪。不要改變答案，不要用 Markdown 符號。\n'+(P.value?'短文：'+P.value+'\n':'')+'題目：'+Q.value+'\n'+O.map((o,i)=>'('+'ABCD'[i]+') '+o.value).join('\n'),{modelTier:'complex'}).catch(e=>errMsg(e));
+  E.value=t});
+ const saveB=h('button',{class:'btn pri',onclick:async()=>{
+  const o=O.map(x=>x.value.trim()).filter(Boolean);
+  if(!/^\d{2,3}$/.test(year.value.trim())||!/^\d{1,2}$/.test(no.value.trim())){msg.textContent='請填年度（例如 114）和題號。';return}
+  if(!Q.value.trim()||o.length!==4){msg.textContent='題目和四個選項都要有。';return}
+  if(ans.value===''){msg.textContent='請選官方答案。';return}
+  const doc={sid:subSel.value,cid:cSel.value,year:year.value.trim(),no:no.value.trim(),p:P.value.trim(),q:Q.value.trim(),o,a:+ans.value,e:E.value.trim(),d:+dif.value};
+  saveB.disabled=true;
+  if(pic.files[0]&&assetsNs){try{const up=await assetsNs.upload(pic.files[0]);doc.img=up.id}catch(e){msg.textContent='圖片上傳失敗：'+(e&&e.message?e.message:'請換一張圖片再試');saveB.disabled=false;return}}
+  try{await dbRoot.doc('bank/'+doc.sid+'-'+doc.year+'-'+doc.no).set(doc);msg.textContent='已儲存：'+srcOf(doc);[raw,P,Q,E,no,pic].forEach(x=>x.value='');O.forEach(x=>x.value='');ans.value='';await loadBank();drawList()}
+  catch(e){msg.textContent='儲存失敗：只有這個網頁的擁有者可以新增題目。'}
+  saveB.disabled=false}},'儲存這一題');
+ const list=h('div',{});
+ const drawList=()=>{const items=bank.filter(b=>b.sid===subSel.value).sort((a,b)=>(a.year+a.no.padStart(2,'0'))<(b.year+b.no.padStart(2,'0'))?-1:1);
+  list.replaceChildren(h('h3',{style:'margin-top:22px'},subj(subSel.value).name+' 已放入 '+items.length+' 題'),...items.map(b=>h('div',{class:'row',style:'border-top:1px solid var(--line);padding:8px 0'},h('span',{style:'flex:1'},b.year+' 年第 '+b.no+' 題：'+String(b.q).slice(0,40)),
+   h('button',{class:'btn',onclick:async()=>{try{await dbRoot.doc('bank/'+b.id).delete();await loadBank();drawList()}catch(e){msg.textContent='刪除失敗：只有擁有者可以刪除。'}}},'刪除'))))};
+ drawList();
+ wrap.append(h('div',{class:'card',style:'margin-top:14px;display:grid;gap:10px'},
+  h('div',{class:'row'},subSel,year,no,cSel),raw,h('div',{class:'row'},parse),P,Q,...O,
+  h('div',{class:'row'},h('b',{},'附上題目圖片'),pic,picNote),h('div',{class:'row'},ans,dif,draft),E,h('div',{class:'row'},saveB),msg),list);
+ return wrap};
+function mathOpen(){
+ const box=h('div',{class:'card',style:'margin-top:22px'},h('h3',{},'非選擇題練習'),h('p',{class:'mute small'},'會考數學有 2 題非選擇題，寫出過程就有機會拿部分分數。寫完讓 AI 看你的過程。'));
+ MATH_OPEN.forEach(m=>{const ta=h('textarea',{rows:5,placeholder:'把算式和過程寫在這裡，一行一個步驟'}),out=h('div',{});
+  box.append(h('div',{class:'q'},h('p',{class:'qt'},m.q),ta,h('div',{class:'row',style:'margin-top:8px'},aiBtn('請 AI 看我的過程',async()=>{curLabel='數學非選：'+m.q.slice(0,20);
+   if(!ta.value.trim()){out.replaceChildren(h('p',{class:'mute'},'先寫一點過程，寫錯也沒關係。'));return}
+   const t=await ask('你是國中會考數學非選擇題的閱卷老師，學生程度比較弱。\n題目：'+m.q+'\n參考解法：'+m.ans+'\n學生的作答：\n'+ta.value+'\n\n請用繁體中文、白話短句回覆：\n1. 參考給分（0～3 分，只是參考）\n2. 哪幾步做對了（先肯定）\n3. 第一個出錯或缺少的步驟是哪裡，給一個提示，不要直接寫出完整答案\n不要用 Markdown 符號，200 字內。',{modelTier:'default'}).catch(e=>errMsg(e));
+   out.replaceChildren(h('div',{class:'ai'},t))}),h('details',{},h('summary',{},'看參考解法'),h('p',{},m.ans))),out))});
+ return box}
+/* 模擬考（縮小版） */
+const MOCK={chi:[20,35],eng:[20,30],lis:[10,12],math:[12,40],soc:[20,35],sci:[20,35]};
+let mockRun=null,mockTimer=0;
+function pickMock(s){const n=MOCK[s.id][0],all=[];
+ for(const c of s.c)for(const q of c.q)all.push({q,cid:c.id});
+ for(const b of bank.filter(b=>b.sid===s.id)){const q=toQ(b);all.push({q,cid:b.cid||('past-'+s.id)})}
+ const by=d=>shuffle(all.filter(x=>(x.q.d||1)===d)),want={1:Math.round(n*.4),2:Math.round(n*.4)};want[3]=n-want[1]-want[2];
+ let out=[];for(const d of [1,2,3])out.push(...by(d).slice(0,want[d]));
+ if(out.length<n)out.push(...shuffle(all.filter(x=>!out.includes(x))).slice(0,n-out.length));
+ return shuffle(out).map(x=>Object.assign({},x,{order:shuffle(x.q.o.map((_,i)=>i)),pick:null}))}
+const pctLevel=p=>p<.3?0:p<.5?1:p<.6?2:p<.7?3:p<.8?4:p<.9?5:6;
+VIEWS.mock=()=>{
+ const wrap=h('div',{});clearInterval(mockTimer);
+ wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考：題數比較少、時間按比例縮短，基礎、進階、挑戰大約 4：4：2。寫完才對答案，最像真的考試。'));
+ if(!mockRun){
+  wrap.append(h('div',{class:'grid'},SUBJ.map(s=>{const last=st.mocks.find(m=>m.sid===s.id);
+   return h('div',{class:'card'},h('h3',{},s.name),h('p',{class:'small mute'},MOCK[s.id][0]+' 題｜'+MOCK[s.id][1]+' 分鐘'),
+    last?h('p',{class:'small'},'上次：'+last.d+'，答對 '+last.r+'/'+last.n+'，粗估 '+LV[last.lv]):h('p',{class:'small mute'},'還沒考過'),
+    h('button',{class:'btn pri',onclick:()=>{mockRun={sid:s.id,items:pickMock(s),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false};render()}},'開始'))})),
+   st.mocks.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的模擬考'),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:4px 0'},m.d+'｜'+subj(m.sid).name+'｜'+m.r+'/'+m.n+'｜粗估 '+LV[m.lv]))):null);
+  return wrap}
+ const run=mockRun,s=subj(run.sid);
+ if(run.done)return mockResult(wrap,run,s);
+ const tm=h('b',{}),bar=h('div',{class:'bar'},h('i',{style:'width:'+Math.round(run.i/run.items.length*100)+'%'}));
+ const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(mockTimer);finishMock()}};tick();mockTimer=setInterval(tick,1000);
+ const it=run.items[run.i],q=it.q;
+ const box=h('div',{class:'q'});
+ if(q.p)box.append(h('div',{class:'passage'},q.p));
+ if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
+ if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
+ box.append(h('p',{class:'qt'},q.q),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+q.o[oi]))));
+ const left=run.items.filter(x=>x.pick==null).length;
+ wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(run.i+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
+  h('div',{class:'row'},h('button',{class:'btn',disabled:run.i===0,onclick:()=>{run.i--;render()}},'上一題'),
+   run.i<run.items.length-1?h('button',{class:'btn pri',onclick:()=>{run.i++;render()}},'下一題'):null,
+   h('button',{class:'btn',onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;return}finishMock()}},'交卷'),
+   h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);mockRun=null;render()}},'放棄')));
+ const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},'還有 '+left+' 題沒作答，確定要交卷嗎？'),h('button',{class:'btn pri',onclick:finishMock},'確定交卷'));
+ wrap.append(confirmBox);
+ return wrap};
+function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(mockTimer);run.done=true;
+ let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
+  const m=st.mastery[it.cid]||(st.mastery[it.cid]={r:0,w:0});ok?m.r++:m.w++;
+  if(!ok&&!st.wrong.some(w=>w.q.q===it.q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid:run.sid,cid:it.cid,q:it.q,box:0,due:addDays(today(),1)})}
+ run.r=r;run.lv=pctLevel(r/run.items.length);
+ st.mocks.unshift({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv});st.mocks=st.mocks.slice(0,30);
+ activity();save();render()}
+function mockResult(wrap,run,s){
+ const wrongBy={};for(const it of run.items)if(it.pick!==it.q.a){const f=findC(it.cid);const k=f?f.c.t:'歷屆試題';wrongBy[k]=(wrongBy[k]||0)+1}
+ const weak=Object.entries(wrongBy).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ wrap.append(h('div',{class:'card'},h('h3',{},s.name+' 模擬考結果'),
+  h('div',{class:'lvl'},h('b',{},run.r+' / '+run.items.length),h('span',{},'粗估等級'),h('b',{},LV[run.lv]),h('span',{class:'mute'},'目標 '+LV[target(s)])),
+  h('p',{class:'small mute'},'等級是依答對比例粗估的，會考正式的等級要看全國考生的表現，這裡只供參考。錯的題目已放進錯題本。'),
+  weak.length?h('div',{},h('h3',{style:'margin-top:12px'},'最該先補的觀念'),...weak.map(([t,n])=>h('p',{style:'margin:4px 0'},'．'+t+'（錯 '+n+' 題）'))):h('p',{},'全對！可以把目標往上調。'),
+  h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{mockRun=null;render()}},'回模擬考列表'),h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
+ wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),...run.items.map((it,i)=>{const q=it.q,ok=it.pick===q.a;
+  return h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?'答對　':'答錯　')+q.q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
+   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':q.o[it.pick])+'｜正確答案：'+q.o[q.a]),h('p',{class:'small mute'},q.e||''),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
+ return wrap}
+/* 學習報告 */
+VIEWS.report=()=>{
+ const t=today(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),cnt=days.map(d=>st.done[d]||0),max=Math.max(1,...cnt);
+ const weak=[];for(const s of SUBJ)for(const c of s.c){const m=st.mastery[c.id];if(m&&m.r+m.w>=2)weak.push({s,c,sc:cScore(c.id)})}
+ weak.sort((a,b)=>a.sc-b.sc);
+ const lines=['【會考搶分教練 學習報告】'+t,'距離會考 '+Math.max(0,dayDiff(t,st.examDate))+' 天，連續學習 '+(st.last===t||st.last===addDays(t,-1)?st.streak:0)+' 天',
+  '近 7 天做題：'+cnt.reduce((a,b)=>a+b,0)+' 題',
+  ...SUBJ.map(s=>{const e=estLevel(s);return s.name+'：目前粗估 '+(e==null?'未診斷':LV[e])+'，目標 '+LV[target(s)]}),
+  weak.length?'最需要加強：'+weak.slice(0,3).map(w=>w.s.name+'「'+w.c.t+'」').join('、'):'',
+  st.essays.length?'最近作文：'+st.essays.slice(0,3).map(e=>e.level+' 級分').join('、')+'（目標 '+st.essayTarget+' 級分）':'',
+  '錯題本待複習：'+st.wrong.filter(w=>w.due<=t).length+' 題'].filter(Boolean);
+ const copyMsg=h('span',{class:'small mute'});
+ return h('div',{},h('h2',{},'學習報告'),h('p',{class:'mute'},'給自己看，也可以複製下來傳給家長或老師。'),
+  h('div',{class:'grid'},
+   h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
+    days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
+   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})))})),
+   h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'每個觀念至少做 2 題後，這裡會列出來。')),
+   h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.length?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
+  h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'可以傳給家長的文字'),h('div',{class:'ai'},lines.join('\n')),
+   h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));copyMsg.textContent='已複製'}catch(e){copyMsg.textContent='無法自動複製，請直接選取上面的文字'}}},'複製文字'),copyMsg)))};
+/* 錯題本 */
+VIEWS.review=()=>{
+ const t=today(),due=st.wrong.filter(w=>w.due<=t),wrap=h('div',{});
+ wrap.append(h('h2',{},'錯題本'),h('p',{class:'mute'},'錯的題目會在隔 1 天、3 天、7 天後再出現。連續答對 3 次，就算真的會了，會自動移出。'),
+  h('div',{class:'grid'},h('div',{class:'card'},h('div',{class:'big'},String(due.length)),h('p',{},'今天要複習')),h('div',{class:'card'},h('div',{class:'big'},String(st.wrong.length)),h('p',{},'錯題本裡全部'))));
+ const area=h('div',{});wrap.append(area);
+ if(!due.length){area.append(h('p',{style:'margin-top:16px'},st.wrong.length?'今天的複習做完了，明天再來！':'目前沒有錯題。去做診斷或微課程吧。'));
+  if(st.wrong.length)area.append(h('h3',{style:'margin-top:18px'},'接下來的複習'),...st.wrong.slice().sort((a,b)=>a.due<b.due?-1:1).slice(0,12).map(w=>{const f=findC(w.cid);return h('p',{class:'small'},w.due+'｜'+(f?f.s.name+'・'+f.c.t:'')+'｜已連續答對 '+w.box+' 次')}));
+  return wrap}
+ let i=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('p',{style:'margin-top:16px;font-weight:700'},'今天的錯題複習完成！'),h('button',{class:'btn pri',onclick:()=>go('home')},'回總覽'));return}
+  const w=due[i],f=findC(w.cid);
+  const hint=w.explain?h('details',{class:'card',style:'margin-top:10px'},h('summary',{},'先看提示：上次的講解'),(()=>{const b=h('div',{});showExplain(b,w.explain);return b})()):null;
+  area.replaceChildren(h('p',{class:'mute',style:'margin-top:16px'},(i+1)+' / '+due.length+'｜'+(f?f.s.name+'・'+f.c.t:'')),hint||'',quiz(Object.assign(w.q,{cid:w.q.cid||w.cid}),ok=>{
+   const m=st.mastery[w.cid]||(st.mastery[w.cid]={r:0,w:0});ok?m.r++:m.w++;
+   if(ok){w.box++;if(w.box>=3){st.wrong=st.wrong.filter(x=>x!==w);st.graduated=(st.graduated||0)+1}else w.due=addDays(t,[1,3,7][w.box])}else{w.box=0;w.due=addDays(t,1)}
+   activity();save();header();
+   area.append(h('p',{class:'small'},ok?(w.box>=3?'連續答對 3 次，這題畢業了！':'下次複習：'+w.due):'沒關係，明天再試一次。'),h('button',{class:'btn pri',onclick:()=>{i++;step()}},'下一題'))}))};
+ step();return wrap};
+/* AI 家教 */
+const chats={};
+VIEWS.tutor=()=>{
+ const s=subj(cur.tsid),log=chats[s.id]||(chats[s.id]=[]),wrap=h('div',{});
+ wrap.append(h('h2',{},'AI 家教'),h('p',{class:'mute'},'卡住就問。家教不會直接給答案，會一步一步提示你，讓你自己想出來。'),
+  h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.tsid=x.id;render()}},x.name))));
+ if(!aiReady())wrap.append(h('p',{class:'card'},aiCore?'目前沒有可以用的 AI（還沒填金鑰，或今天的額度都用完了）。請到「AI 設定」頁查看，其他功能仍可正常使用。':'AI 連線中…如果一直沒有出現，代表這個環境無法使用 AI，其他功能仍可正常使用。'));
+ const list=h('div',{class:'chat'});const draw=()=>list.replaceChildren(...(log.length?log:[{role:'assistant',content:'嗨！把你不會的題目打給我，或拍照上傳。我們一起一步一步解。'}]).map(m=>h('div',{class:'msg '+(m.role==='user'?'me':'bot')},m.content)));draw();
+ const ta=h('textarea',{rows:3,placeholder:'例如：這題 2x+3=11 我不知道第一步要做什麼'});let img=null;
+ const file=h('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{img=e.target.files[0]||null;imgLabel.textContent=img?'已附上照片：'+img.name:''}});
+ const imgLabel=h('span',{class:'small mute'});
+ const SYS='你是台灣國中教育會考的'+s.name+'家教，學生程度比較弱、容易放棄。規則：用繁體中文、口語、短句。不要直接給完整答案，先給一個小提示，再問學生下一步怎麼做；學生說還是不會，再多給一點提示；學生答對要具體稱讚。每次回覆 120 字內，不要用 Markdown 符號。';
+ const send=aiBtn('送出',async()=>{curLabel=s.name+' 家教';const text=ta.value.trim();if(!text&&!img)return;
+  log.push({role:'user',content:(text||'請看照片中的題目')+(img?'（附照片）':'')});ta.value='';draw();
+  /* 省 token：只帶最近 6 則對話；家教規則放在帶出去的第一則學生訊息前面 */
+  const recent=log.slice(-6);while(recent.length&&recent[0].role!=='user')recent.shift();
+  const msgs=recent.map((m,k)=>({role:m.role,content:k===0?SYS+'\n\n學生說：'+m.content:m.content}));
+  const opts={modelTier:'default'};if(img&&aiImages)opts.images=[img];img=null;imgLabel.textContent='';file.value='';
+  const t=await ask(msgs,opts).catch(e=>errMsg(e));log.push({role:'assistant',content:t});draw()});
+ wrap.append(list,ta,h('div',{class:'row',style:'margin-top:8px'},send,aiImages?h('button',{class:'btn',onclick:()=>file.click()},'附上題目照片'):null,file,imgLabel,h('button',{class:'btn',onclick:()=>{log.length=0;draw()}},'清除對話')));
+ return wrap};
+/* 作文 */
+const ETABS=[['goal','目標與架構'],['mat','我的素材庫'],['topic','題目拆解'],['write','寫作與批改'],['sent','句子升級']];
+VIEWS.essay=()=>{
+ const wrap=h('div',{});
+ wrap.append(h('h2',{},'作文：選你想拿的級分'),h('p',{class:'mute'},'寫作測驗分 1～6 級分（4 級分是一般水準），看四個面向：立意取材、結構組織、遣詞造句、錯別字與標點。先求穩，再求好。'),
+  h('div',{class:'tabs'},ETABS.map(([k,n])=>h('button',{'aria-pressed':String(cur.etab===k),onclick:()=>{cur.etab=k;render()}},n))));
+ wrap.append(ESSAY[cur.etab]());return wrap};
+const ESSAY={};
+ESSAY.goal=()=>{const g=st.essayTarget;
+ const all=[];for(let k=3;k<=g;k++)all.push(...ESSAY_GOAL[k].d.map(d=>({k,d})));
+ return h('div',{},
+  h('div',{class:'tabs'},[3,4,5,6].map(k=>h('button',{'aria-pressed':String(k===g),onclick:()=>{st.essayTarget=k;save();render()}},ESSAY_GOAL[k].name))),
+  h('div',{class:'grid'},
+   h('div',{class:'card'},h('h3',{},'要拿 '+g+' 級分，你只要做到這些'),...all.map(x=>h('p',{style:'margin:6px 0'},h('span',{class:'tag'},x.k+' 級'),' '+x.d))),
+   h('div',{class:'card'},h('h3',{},'萬用四段架構'),h('div',{class:'steps'},SKELETON.map(p=>h('div',{},h('div',{},h('b',{},p.t),h('p',{style:'margin:2px 0'},p.d),h('p',{class:'small mute',style:'margin:0'},'可以這樣開始：'+p.s))))))),
+  h('p',{class:'small mute',style:'margin-top:12px'},'小提醒：50 分鐘的考試，建議 5 分鐘想、40 分鐘寫、5 分鐘檢查錯字。'))};
+ESSAY.mat=()=>{
+ const box=h('div',{}),ans=MAT_Q.map(()=>h('textarea',{rows:2,placeholder:'隨便說，用口語也可以'}));
+ const out=h('div',{class:'grid',style:'margin-top:14px'});
+ const draw=()=>out.replaceChildren(...st.materials.map((m,i)=>h('div',{class:'card'},h('h3',{},m.title),h('p',{},m.story),h('div',{},(m.fits||[]).map(f=>h('span',{class:'tag'},f))),h('button',{class:'btn',style:'margin-top:8px',onclick:()=>{st.materials.splice(i,1);save();draw()}},'刪除'))));
+ box.append(h('p',{},'作文最怕「沒東西寫」。回答下面幾個問題，AI 會把你自己的故事整理成可以直接用的素材卡。考試時，不管什麼題目，從這幾張卡挑一張改一改就能用。'),
+  ...MAT_Q.map((q,i)=>h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+q),ans[i])),
+  aiBtn('幫我整理成素材卡',async()=>{const pairs=MAT_Q.map((q,i)=>ans[i].value.trim()?'問：'+q+'\n答：'+ans[i].value.trim():'').filter(Boolean);
+   if(!pairs.length){out.prepend(h('p',{class:'mute'},'至少回答一題喔。'));return}
+   try{const r=await askJSON('你是國中作文老師。下面是學生回答的生活經驗。請把每一則整理成一張作文素材卡。不要編造學生沒說的事情，可以把描寫寫得更具體、通順。\n回傳 JSON 陣列：[{"title":"素材名稱，10 字內","story":"用第一人稱寫成約 80 字、可以直接放進作文的段落","fits":["適合的題目類型，例如：堅持、感謝、成長、改變"]}]\n\n'+pairs.join('\n\n'),{modelTier:'default'});
+    if(Array.isArray(r)){r.forEach(m=>st.materials.push({title:String(m.title||'素材'),story:String(m.story||''),fits:Array.isArray(m.fits)?m.fits.map(String).slice(0,5):[]}));save();draw()}}
+   catch(e){out.prepend(h('p',{class:'mute'},errMsg(e)))}}),
+  h('h3',{style:'margin-top:20px'},'我的素材卡（'+st.materials.length+'）'),out);
+ draw();return box};
+ESSAY.topic=()=>{
+ const sel=h('select',{},TOPICS.map(t=>h('option',{},t))),own=h('input',{type:'text',placeholder:'或輸入老師出的題目'}),out=h('div',{});
+ return h('div',{},h('p',{},'考試時最重要的是前 5 分鐘：看懂題目、決定寫什麼。這裡專門練這一步，不用寫完整篇。'),
+  h('div',{class:'row'},sel,own,aiBtn('幫我拆解題目',async()=>{curLabel='作文拆題：'+(own.value.trim()||sel.value);const topic=own.value.trim()||sel.value;
+   const mats=st.materials.map((m,i)=>(i+1)+'. '+m.title+'：'+m.story).join('\n')||'（學生還沒有素材卡）';
+   try{const r=await askJSON('你是國中會考作文老師。學生目標 '+st.essayTarget+' 級分。題目：「'+topic+'」。\n學生的素材卡：\n'+mats+'\n請用繁體中文、白話回覆 JSON：{"key":"題目的關鍵字，以及一定要寫到的重點","trap":"最容易離題的寫法","plan":["第一段要寫什麼","第二段","第三段","第四段"],"use":"建議用哪一張素材卡、怎麼改，沒有素材卡就建議寫什麼生活經驗"}',{modelTier:'default'});
+    out.replaceChildren(h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'「'+topic+'」'),h('p',{},h('b',{},'關鍵字：'),String(r.key||'')),h('p',{},h('b',{},'小心離題：'),String(r.trap||'')),
+     h('div',{class:'steps'},(Array.isArray(r.plan)?r.plan:[]).map(p=>h('div',{},h('p',{style:'margin:8px 0'},String(p))))),h('p',{},h('b',{},'可以用的素材：'),String(r.use||''))))}
+   catch(e){out.replaceChildren(h('p',{class:'mute'},errMsg(e)))}})),out)};
+ESSAY.write=()=>{
+ const sel=h('select',{},TOPICS.map(t=>h('option',{},t))),ta=h('textarea',{rows:14,placeholder:'照著四段架構寫。只想練開頭也可以，寫一段就送出。'}),cnt=h('span',{class:'small mute'},'0 字'),out=h('div',{}),tm=h('b',{},'50:00');
+ let timer=0,left=3000;
+ ta.addEventListener('input',()=>{cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'});
+ const tbtn=h('button',{class:'btn',onclick:()=>{if(timer){clearInterval(timer);timer=0;tbtn.textContent='繼續計時';return}
+  timer=setInterval(()=>{left--;tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(timer);timer=0;tm.textContent='時間到'}},1000);tbtn.textContent='暫停'}},'開始 50 分鐘計時');
+ const hist=st.essays.slice(0,6);
+ return h('div',{},h('div',{class:'row'},sel,tbtn,tm),h('div',{style:'margin-top:10px'},ta),h('div',{class:'row',style:'margin-top:8px'},cnt,
+  aiBtn('請 AI 依我的目標批改',async()=>{curLabel='作文批改：'+sel.value;const text=ta.value.trim();if(text.length<20){out.replaceChildren(h('p',{class:'mute'},'至少寫一段（20 字以上）再送出。'));return}
+   const g=st.essayTarget;
+   try{const r=await askJSON('你是台灣國中教育會考寫作測驗的閱卷老師。評分 1～6 級分，看四個面向：立意取材、結構組織、遣詞造句、錯別字格式標點。如果學生只寫了一段，請依那一段的表現給「這段的水準」並說明是片段。\n學生的目標是 '+g+' 級分。批改原則：先具體稱讚；只給「達到目標最需要改的 1～2 件事」，不要一次挑很多毛病；建議要具體可以馬上做。若已達目標，就給往上一級的建議。\n題目：「'+sel.value+'」\n作文：\n'+text+'\n\n用繁體中文回傳 JSON：{"level":級分數字,"why":"一句話說明為什麼是這個級分","good":["做得好的地方，最多 2 點"],"fix":["最需要改的地方，最多 2 點"],"typo":["發現的錯別字，例如 在→再，沒有就空陣列"],"example":"挑文中一句，示範改寫：原句 → 改寫"}',{modelTier:'complex'});
+    const lv=+r.level||0;st.essays.unshift({d:today(),topic:sel.value,level:lv,len:text.length});st.essays=st.essays.slice(0,20);activity();save();header();
+    const L=a=>Array.isArray(a)?a.map(String):[];
+    out.replaceChildren(h('div',{class:'card',style:'margin-top:14px'},
+     h('div',{class:'lvl'},h('span',{},'這篇約'),h('b',{},lv+' 級分'),h('span',{class:'mute'},'目標 '+g+' 級分｜'+(lv>=g?'達標了！':'還差 '+(g-lv)+' 級'))),
+     h('p',{},String(r.why||'')),h('h3',{},'做得好'),...L(r.good).map(x=>h('p',{style:'margin:4px 0'},'．'+x)),
+     h('h3',{style:'margin-top:12px'},lv>=g?'想再往上，可以試試':'要達到 '+g+' 級分，先改這些'),...L(r.fix).map(x=>h('p',{style:'margin:4px 0'},'．'+x)),
+     L(r.typo).length?h('p',{},h('b',{},'錯別字：'),L(r.typo).join('、')):null,
+     r.example?h('div',{class:'ai'},'示範改寫：\n'+String(r.example)):null,
+     h('p',{class:'small mute'},'AI 給的級分只是參考，實際閱卷可能有落差。')))}
+   catch(e){out.replaceChildren(h('p',{class:'mute'},errMsg(e)))}})),out,
+  hist.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的作文'),...hist.map(e=>h('p',{class:'small',style:'margin:4px 0'},e.d+'｜'+e.topic+'｜'+e.level+' 級分｜'+e.len+' 字'))):null)};
+ESSAY.sent=()=>{
+ const inp=h('textarea',{rows:3,placeholder:'例如：我很難過，因為比賽輸了。'}),out=h('div',{});
+ return h('div',{},h('p',{},'貼上一句你寫的普通句子，AI 會依你的目標級分示範怎麼改得更具體、更生動。'),inp,h('div',{class:'row',style:'margin-top:8px'},aiBtn('幫我升級這句',async()=>{if(!inp.value.trim())return;
+  const t=await ask('你是國中作文老師。學生目標是會考寫作 '+st.essayTarget+' 級分。請把下面這句話改寫成 2 個版本：一個是剛好達到 '+st.essayTarget+' 級分程度、學生自己學得會的版本；一個是再好一點的版本。每個版本後面用一句話說明改了什麼（例如：加入畫面、用了譬喻）。用繁體中文，不要用 Markdown 符號。\n\n原句：'+inp.value.trim(),{modelTier:'default'}).catch(e=>errMsg(e));
+  out.replaceChildren(h('div',{class:'ai'},t))})),out)};
+
+/* ===== 多家 AI 設定（不在 Claude 上執行時才用得到） ===== */
+const AI_DEFAULT_ORDER=['gemini','groq','openrouter','deepseek','openai','claude'];/* 有免費方案的排前面 */
+function aiStore(){return{get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}}}
+function toast(text){/* 多則提示由上往下排，不會疊在一起 */
+ let box=document.getElementById('toasts');if(!box){box=h('div',{id:'toasts',style:'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:grid;gap:8px;z-index:99;max-width:90vw'});document.body.append(box)}
+ const t=h('div',{role:'status',style:'background:#141414;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px'},text);box.append(t);setTimeout(()=>t.remove(),5000)}
+function initAI(){if(!window.AICore)return;
+ aiCore=AICore.createAI({store:aiStore(),fetch:(u,i)=>fetch(u,i),onNotice:toast});
+ sample=(p,o)=>aiCore.sample(p,o);aiImages=aiCore.supportsImages()}
+VIEWS.ai=()=>{
+ const wrap=h('div',{});
+ if(!aiCore){wrap.append(h('h2',{},'AI 設定'),h('p',{class:'card'},'這個版本在 Claude 上執行，AI 用的是你的 Claude 額度，不需要設定金鑰。'));return wrap}
+ const P=AICore.PROVIDERS,s=aiCore.settings(),stt=aiCore.status();
+ const order=[...s.order.filter(id=>P[id]),...AI_DEFAULT_ORDER.filter(id=>!s.order.includes(id))];
+ const keys=Object.assign({},s.keys);
+ const list=h('div',{style:'display:grid;gap:10px'});
+ const when=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const draw=()=>list.replaceChildren(...order.map((id,i)=>{const p=P[id],info=stt.providers.find(x=>x.id===id);
+  const inp=h('input',{type:'password',value:keys[id]||'',placeholder:'貼上 '+p.name+' 的金鑰',autocomplete:'off','aria-label':p.name+' 金鑰',style:'flex:1;min-width:200px',oninput:e=>{keys[id]=e.target.value.trim()}});
+  return h('div',{class:'card'},
+   h('div',{class:'row'},h('b',{},(i+1)+'. '+p.name),h('span',{class:'tag'},p.freePlan?'有免費方案':'要先儲值'),p.images?h('span',{class:'tag'},'可以看照片'):null,
+    info&&info.problem?h('span',{class:'small',style:'color:var(--red)'},info.problem+(info.until<8e15?'（'+when(info.until)+' 恢復）':'')):null),
+   h('div',{class:'row',style:'margin-top:8px'},inp,
+    h('button',{class:'btn',disabled:i===0,onclick:()=>{[order[i-1],order[i]]=[order[i],order[i-1]];draw()}},'往前'),
+    h('button',{class:'btn',disabled:i===order.length-1,onclick:()=>{[order[i+1],order[i]]=[order[i],order[i+1]];draw()}},'往後'),
+    h('a',{href:p.keyUrl,target:'_blank',rel:'noopener',class:'small'},'去申請金鑰')))}));
+ draw();
+ const maxCalls=h('input',{type:'number',min:0,value:s.dailyMaxCalls||'',placeholder:'不限',style:'width:110px'});
+ const maxUSD=h('input',{type:'number',min:0,step:'0.01',value:s.dailyMaxUSD||'',placeholder:'不限',style:'width:110px'});
+ const msg=h('span',{class:'small mute'});
+ const saveBtn=h('button',{class:'btn',onclick:()=>{
+  aiCore.saveSettings(Object.assign({},s,{keys:Object.fromEntries(Object.entries(keys).filter(([,v])=>v)),order:order.slice(),dailyMaxCalls:+maxCalls.value>0?+maxCalls.value:null,dailyMaxUSD:+maxUSD.value>0?+maxUSD.value:null}));
+  aiImages=aiCore.supportsImages();msg.textContent='已儲存。';setTimeout(render,600)}},'儲存設定');
+ const clearBtn=h('button',{class:'btn',onclick:()=>{if(!confirm('確定要清除這台電腦上所有 AI 金鑰嗎？清除後要重新貼上才能用 AI。'))return;aiCore.saveSettings(Object.assign({},s,{keys:{}}));aiImages=false;render()}},'清除所有金鑰');
+ wrap.append(h('h2',{},'AI 設定'),
+  h('div',{class:'card'},h('h3',{},'先看這裡'),
+   h('p',{},'把你有的 AI 金鑰貼進來，可以填好幾家。使用時照下面的順序，第一家額度用完會自動換下一家。'),
+   h('p',{class:'small'},'・金鑰只存在這台電腦的瀏覽器裡，只會送到該家 AI 公司，不會傳到其他地方。用學校或公用電腦時，用完請按「清除所有金鑰」。'),
+   h('p',{class:'small'},'・各家 AI 通常要求 18 歲以上才能申請，國中生請家長用家長的帳號幫忙申請。'),
+   h('p',{class:'small'},'・建議把有免費方案的排前面（例如 Gemini），比較省錢。'),
+   h('p',{class:'small'},'・部分免費方案可能會拿你送出的內容去訓練 AI。寫作文、問問題時，不要寫真實姓名、學校、住址等私人資料。')),
+  h('h3',{style:'margin-top:18px'},'金鑰與使用順序'),list,
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'每天用量上限（家長可以設定）'),
+   h('div',{class:'row'},h('label',{},'每天最多用 AI ',maxCalls,' 次')),
+   h('div',{class:'row',style:'margin-top:8px'},h('label',{},'每天最多花 ',maxUSD,' 美元（只算要付費的 AI）')),
+   h('p',{class:'small mute'},'空白代表不限。到達上限後，AI 按鈕當天會停用，其他功能照常可以用。')),
+  h('div',{class:'row',style:'margin-top:14px'},saveBtn,clearBtn,msg));
+ wrap.insertBefore(h('p',{},h('a',{href:'#usage',class:'btn'},'看 AI 用量與剩餘額度')),wrap.children[1]);
+ return wrap};
+
+/* ===== AI 用量（交接說明 3.4～3.6）：每家剩餘額度、今天、最近 7 天、排行、明細 ===== */
+const fmtUSD=x=>x==null?'未知':'US$ '+(x!==0&&Math.abs(x)<0.01?x.toFixed(4):x.toFixed(2));
+const fmtTok=n=>(n||0).toLocaleString('zh-TW');
+function featName(k){const c=AICOST.find(x=>x.k===k&&x.n);return c?c.n.split('（')[0]:(k||'（其他）')}
+function balanceText(id,r){
+ if(id==='openrouter')return[r.freeLimit!=null?h('p',{style:'margin:4px 0'},'免費模型今天已用 '+r.freeUsed+' / '+r.freeLimit+' 次，還剩 ',h('b',{},String(r.freeRemaining)),' 次。'):null,
+  h('p',{style:'margin:4px 0'},r.keyRemaining!=null?'這把金鑰還能花 '+fmtUSD(r.keyRemaining)+'。':'這把金鑰沒有設花費上限，累計花了 '+fmtUSD(r.usage)+'。')].filter(Boolean);
+ if(id==='deepseek')return[h('p',{style:'margin:4px 0'},'帳戶餘額：',h('b',{},r.balances.map(b=>(b.currency==='CNY'?'人民幣 ':b.currency==='USD'?'美元 ':b.currency+' ')+b.amount.toFixed(2)).join('、')||'0'),r.available?'':'（餘額不足，暫時不能用）')];
+ return[]}
+VIEWS.usage=()=>{
+ const wrap=h('div',{});
+ if(!aiCore){wrap.append(h('h2',{},'AI 用量'),h('p',{class:'card'},'這個版本在 Claude 上執行，用量請到 Claude 的設定頁查看。'));return wrap}
+ const P=AICore.PROVIDERS,s=aiCore.settings(),log=aiCore.log(),sum=aiCore.summary();
+ const when=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const saveS=patch=>{aiCore.saveSettings(Object.assign({},aiCore.settings(),patch));render()};
+ const line=(name,b)=>h('p',{style:'margin:4px 0'},h('b',{},name+'：'),b.calls+' 次，'+fmtTok(b.tokens)+' token（輸入 '+fmtTok(b.in)+'／輸出 '+fmtTok(b.out)+'），花費 '+fmtUSD(b.cost)+(b.costUnknown?'，另有 '+b.costUnknown+' 次價格不明':''));
+ const card=id=>{const p=P[id],u=sum[id],free=p.freePlan&&!s.paid[id],box=h('div',{style:'margin:8px 0'});
+  if(p.balanceUrl){const out=h('div',{});
+   const btn=h('button',{class:'btn',disabled:!s.keys[id],onclick:async()=>{btn.disabled=true;out.replaceChildren(h('span',{class:'small mute'},'查詢中…'));
+    try{out.replaceChildren(...balanceText(id,await aiCore.fetchBalance(id)))}catch(e){out.replaceChildren(h('span',{class:'small',style:'color:var(--red)'},e.message||'查詢失敗'))}btn.disabled=false}},'查詢剩餘額度');
+   box.append(h('div',{class:'row'},btn,h('span',{class:'small mute'},'向 '+p.name+' 查詢實際數字')),out)}
+  if(free){const lim=Object.assign({},AICore.FREE_LIMITS[id],(s.limits||{})[id]),e=AICore.freeEstimate(u.today,lim);
+   const rpd=h('input',{type:'number',min:0,value:lim.rpd||'',placeholder:'不限',style:'width:100px'}),tpd=h('input',{type:'number',min:0,value:lim.tpd||'',placeholder:'不限',style:'width:120px'});
+   box.append(h('p',{style:'margin:6px 0'},'今天大約還能用 ',h('b',{style:'font-size:22px'},e.estimate==null?'—':String(e.estimate)),' 次',
+     h('span',{class:'small mute'},e.estimate==null?'（填上每日上限才能估算）':'（'+[e.byCalls!=null?'照次數算剩 '+e.byCalls+' 次':'',e.byTokens!=null?'照 token 算約 '+e.byTokens+' 次':''].filter(Boolean).join('，')+'，取較少的）')),
+    h('p',{class:'small mute',style:'margin:4px 0'},'免費額度在 '+when(u.resetAt)+' 歸零。'),
+    h('details',{},h('summary',{class:'small',style:'cursor:pointer'},'修改免費上限（照你帳號頁面上的數字）'),
+     h('div',{class:'row',style:'margin-top:8px'},h('label',{class:'small'},'每天 ',rpd,' 次'),h('label',{class:'small'},'每天 ',tpd,' token'),
+      h('button',{class:'btn',onclick:()=>saveS({limits:Object.assign({},s.limits,{[id]:Object.assign({},lim,{rpd:+rpd.value||0,tpd:+tpd.value||0})})})},'儲存')),
+     h('p',{class:'small mute'},'預設值是 2026 年 12 月查到的公開數字，各家可能會調整。空白代表沒有這項限制。')))}
+  else if(!p.balanceUrl){const dep=(s.deposits||{})[id],r=AICore.depositRemaining(dep,log,id);
+   const usd=h('input',{type:'number',min:0,step:'0.01',placeholder:'例如 5',style:'width:100px'});
+   box.append(r?h('p',{style:'margin:6px 0'},'大約還剩 ',h('b',{style:'font-size:22px'},fmtUSD(r.remaining)),h('span',{class:'small mute'},'（'+when(dep.since)+' 填的餘額 '+fmtUSD(dep.usd)+'，之後花了 '+fmtUSD(r.spent)+(r.unknown?'，另有 '+r.unknown+' 次價格不明':'')+'）'))
+     :h('p',{class:'small mute'},p.name+' 沒有查詢餘額的功能。填上你現在的餘額，網頁會扣掉之後的花費來估算。'),
+    h('div',{class:'row'},h('label',{class:'small'},'我現在的餘額是 ',usd,' 美元'),h('button',{class:'btn',onclick:()=>{if(!(+usd.value>0))return;saveS({deposits:Object.assign({},s.deposits,{[id]:{usd:+usd.value,since:Date.now()}})})}},'記下來')),
+    h('p',{class:'small mute'},'剛儲值時填儲值金額；之後隨時可以照該家網站上的餘額重填。估算照價格表計算，實際以該家網站為準。'))}
+  return h('div',{class:'card'},h('div',{class:'row'},h('b',{style:'font-size:18px'},p.name),h('span',{class:'tag'},free?'免費方案':'付費'),s.keys[id]?null:h('span',{class:'small mute'},'（已經沒有金鑰，只顯示過去紀錄）')),
+   box,line(u.resetAt?'今天（從上次歸零起算）':'今天',u.today),line('最近 7 天',u.week))};
+ const ids=AI_DEFAULT_ORDER.filter(id=>s.keys[id]||sum[id].week.calls);
+ const td=(t,r)=>h('td',{style:'padding:6px 4px'+(r?';text-align:right;white-space:nowrap':'')},t);
+ const table=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},
+  h('thead',{},h('tr',{},head.map((x,i)=>h('th',{style:'padding:6px 4px;text-align:'+(i?'right':'left')},x)))),h('tbody',{},rows)));
+ const rk=AICore.rankings(log);
+ const rows=log.slice().reverse();let showAll=false;
+ const tb=h('tbody',{}),more=h('button',{class:'btn',style:'margin-top:8px',onclick:()=>{showAll=true;drawRows()}},'顯示全部 '+rows.length+' 筆');
+ const drawRows=()=>{tb.replaceChildren(...(showAll?rows:rows.slice(0,50)).map(r=>h('tr',{style:'border-top:1px solid var(--line)'},
+  td(when(r.t)),td((P[r.provider]?P[r.provider].name:r.provider)+'・'+r.model),td(featName(r.feature)+(r.label?'｜'+r.label:'')),td(fmtTok(r.in)+' / '+fmtTok(r.out),1),td(fmtUSD(r.cost),1))));more.hidden=showAll||rows.length<=50};
+ drawRows();
+ wrap.append(h('h2',{},'AI 用量'),h('p',{class:'mute'},'每一次用 AI 都會記錄在這台電腦。剩餘額度是估算值，實際以各家網站為準。',h('a',{href:'#ai'},'回 AI 設定')),
+  ids.length?h('div',{style:'display:grid;gap:12px'},ids.map(card)):h('p',{class:'card'},'還沒有設定任何 AI 金鑰，也還沒有用量紀錄。',h('a',{href:'#ai'},'去 AI 設定')),
+  h('h3',{style:'margin-top:22px'},'最耗 token 的功能'),
+  rk.byFeature.length?table(['功能','次數','token'],rk.byFeature.map(x=>h('tr',{style:'border-top:1px solid var(--line)'},td(featName(x.key)),td(String(x.calls),1),td(fmtTok(x.tokens),1)))):h('p',{class:'small mute'},'還沒有紀錄。'),
+  h('h3',{style:'margin-top:22px'},'最耗 token 的題目（前 10 名）'),
+  rk.byLabel.length?table(['題目或觀念','次數','token'],rk.byLabel.map(x=>h('tr',{style:'border-top:1px solid var(--line)'},td(x.key),td(String(x.calls),1),td(fmtTok(x.tokens),1)))):h('p',{class:'small mute'},'還沒有紀錄。'),
+  h('h3',{style:'margin-top:22px'},'完整明細'),
+  rows.length?h('div',{},h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:14px'},
+   h('thead',{},h('tr',{},['時間','哪家・模型','功能｜題目','輸入 / 輸出 token','花費'].map((x,i)=>h('th',{style:'padding:6px 4px;text-align:'+(i>2?'right':'left')},x)))),tb)),more):h('p',{class:'small mute'},'還沒有紀錄。'));
+ return wrap};
+
+/* ===== 學習卡（成語、易錯字、英文單字、數學公式、英聽對話） ===== */
+const NEW_PER_SESSION=10;/* 每一輪最多幾張新卡，避免一次塞太多 */
+let CARDS=null,cardRun=null,listenRate=0.85;
+function loadCards(){fetch('data/cards.json?v=dfbad759').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if((location.hash||'').slice(1)==='cards')render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
+function listenPlayer(c){
+ const note=h('span',{class:'small mute'});
+ const play=()=>{try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  for(const l of c.lines){const u=new SpeechSynthesisUtterance(l.en);u.lang='en-US';u.rate=listenRate;
+   if(vs.length>1)u.voice=vs[l.who==='A'?0:1];else u.pitch=l.who==='A'?1.15:0.85;/* 兩個人用不同聲音 */
+   speechSynthesis.speak(u)}}catch(e){note.textContent='這台裝置不能朗讀英文。'}};
+ return h('div',{class:'row'},h('button',{class:'btn pri',onclick:play},'播放對話'),
+  h('div',{class:'tabs',style:'margin:0'},[['慢',0.7],['正常',0.85],['快',1]].map(([n,v])=>h('button',{'aria-pressed':String(listenRate===v),onclick:()=>{listenRate=v;render()}},n))),note)}
+function cardSession(wrap){const r=cardRun,d=r.d;
+ if(r.i>=r.ids.length){wrap.append(h('div',{class:'card'},h('h3',{},d.name+'：這一輪完成！'),h('p',{},'這次記住 '+r.known+' 張。還不會的卡，明天會再出現。'),h('button',{class:'btn pri',onclick:()=>{cardRun=null;render()}},'回學習卡')));return wrap}
+ const c=d.cards.find(x=>x.id===r.ids[r.i]);
+ const top=h('div',{class:'row',style:'justify-content:space-between'},h('span',{},d.name+'｜第 '+(r.i+1)+' / '+r.ids.length+' 張'),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束這一輪'));
+ const box=h('div',{class:'q'});
+ if(d.type==='listen')box.append(h('p',{class:'qt'},c.f),listenPlayer(c));
+ else box.append(h('p',{style:'font-size:28px;font-weight:900;margin:6px 0'},c.f),...(d.type==='vocab'?[h('button',{class:'btn',onclick:()=>speak(c.say)},'播放發音')]:[]));/* 原生 append 會把 null 印成字，所以用陣列展開 */
+ if(!r.flip)box.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn pri',onclick:()=>{r.flip=true;render()}},'翻面看答案')));
+ else{
+  if(d.type==='listen')box.append(h('div',{class:'fb'},h('p',{},h('b',{},'答案：'),c.b),...c.lines.map(l=>h('p',{class:'small'},l.who+'：'+l.en,h('br'),h('span',{class:'mute'},l.zh)))));
+  else box.append(h('div',{class:'fb'},h('p',{style:'font-size:18px'},c.b),
+   c.ex?h('p',{},h('b',{},d.type==='formula'?'例題：':'例句：'),c.ex,d.type==='vocab'?h('button',{class:'btn',style:'margin-left:8px',onclick:()=>speak(c.ex)},'播放例句'):null):null,
+   c.exzh?h('p',{class:'small mute'},c.exzh):null,
+   c.exa?h('p',{},h('b',{},'答案：'),c.exa):null,
+   c.note?h('p',{class:'small'},h('b',{},'提醒：'),c.note):null));
+  /* 同一輪第二次出現的卡只是再練一次，不改複習日期（「還不會」的卡明天一定會再出現） */
+  const mark=knew=>{if(!r.rated[c.id]){r.rated[c.id]=1;st.cards[c.id]=CardCore.rate(st.cards[c.id],knew,today());if(!knew)r.ids.push(c.id)}
+   if(knew)r.known++;save();r.i++;r.flip=false;render()};
+  box.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn pri',onclick:()=>mark(true)},'會了'),h('button',{class:'btn',onclick:()=>mark(false)},'還不會')));
+ }
+ wrap.append(top,box);return wrap}
+VIEWS.cards=()=>{
+ const wrap=h('div',{});wrap.append(h('h2',{},'學習卡'));
+ if(!window.CardCore||CARDS===false){wrap.append(h('p',{class:'card'},'學習卡目前讀不到，請重新整理頁面再試一次。'));return wrap}
+ if(!CARDS){wrap.append(h('p',{class:'mute'},'載入中…'));return wrap}
+ if(cardRun)return cardSession(wrap);
+ wrap.append(h('p',{class:'mute'},'先看正面自己想答案，再翻面對答案。「會了」的卡隔 3 天、7 天再出現，連續 3 次就算熟練；「還不會」明天再來。每一輪最多 '+NEW_PER_SESSION+' 張新卡。'));
+ const t=today();
+ wrap.append(h('div',{class:'grid'},CARDS.decks.map(d=>{const p=CardCore.deckProgress(d,st.cards,t),ids=CardCore.pickSession(d,st.cards,t,NEW_PER_SESSION);
+  return h('div',{class:'card'},h('h3',{},d.name),h('p',{class:'small mute'},d.desc),
+   h('div',{class:'bar'},h('i',{style:'width:'+Math.round(p.mastered/p.total*100)+'%'})),
+   h('p',{class:'small'},'熟練 '+p.mastered+'｜學習中 '+p.learning+'｜還沒看 '+p.unseen+'（共 '+p.total+' 張）'),
+   p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
+   h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun={d,ids,i:0,flip:false,known:0,rated:{}};render()}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
+ return wrap};
+loadCards();
+
+/* ===== 每日目標與成就徽章 ===== */
+function checkBadges(){if(!window.BadgeCore)return;
+ const nb=BadgeCore.newBadges(BadgeCore.collectStats(st,st.dailyGoal,SUBJ.every(x=>estLevel(x)!=null)),st.badges||{});if(!nb.length)return;
+ st.badges=st.badges||{};const t=today();nb.forEach(id=>{st.badges[id]=t});save();
+ toast('獲得徽章：'+nb.map(id=>BadgeCore.BADGES.find(b=>b.id===id).name).join('、')+'！')}/* 一次拿到好幾個時合成一則提示 */
+function goalCard(){if(!window.BadgeCore)return null;const g=BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal);
+ const sel=h('select',{'aria-label':'每日目標題數',onchange:e=>{st.dailyGoal=+e.target.value;save();render()}},[5,10,20,30].map(v=>h('option',{value:v,selected:v===g.goal},'每天 '+v+' 題')));
+ return h('div',{class:'card',style:'margin-bottom:18px'},h('h3',{},g.reached?'今天的目標達成了！':'今天的目標'),
+  h('div',{class:'lvl'},h('b',{},g.done+' / '+g.goal),h('span',{class:'mute'},'題'),sel),
+  h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'})),
+  h('p',{class:'small mute'},g.reached?'做得很好！想多練也可以繼續。':'還差 '+(g.goal-g.done)+' 題。做題、複習錯題、模擬考、作文批改都算。'))}
+function badgeCard(){if(!window.BadgeCore)return null;const e=st.badges||{},n=BadgeCore.BADGES.filter(b=>e[b.id]).length;
+ return h('details',{class:'card',style:'margin-top:18px'},h('summary',{style:'cursor:pointer'},h('b',{},'我的徽章'),' ',h('span',{class:'small mute'},'已拿到 '+n+' / '+BadgeCore.BADGES.length+' 個')),
+  h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px'},BadgeCore.BADGES.map(b=>h('div',{class:'tag',style:'padding:8px 12px;'+(e[b.id]?'background:var(--y);color:#141414;font-weight:700':'opacity:.6')},
+   (e[b.id]?'★ ':'☆ ')+b.name,h('br'),h('span',{style:'font-size:12px;font-weight:400'},e[b.id]?e[b.id]+' 拿到':b.how)))))}
+
+render();
+
+/* ===== 能力：AI、語音、雲端存檔 ===== */
+const enableAI=()=>document.querySelectorAll('[data-ai]').forEach(b=>{if(b.textContent!=='思考中…')b.disabled=false});
+if(window.claude&&claude.use){
+ claude.use('sample').then(async s=>{if(!s)return;sample=s;try{const l=await s.limits();aiImages=!!(l&&l.images)}catch(e){}
+  const r=(location.hash||'#home').slice(1);if(r==='tutor')render();else enableAI()}).catch(()=>{});
+ claude.use('tts').then(t=>{tts=t||null}).catch(()=>{});
+ claude.use('assets').then(a=>{assetsNs=a||null;if((location.hash||'').slice(1)==='bank')render()}).catch(()=>{});
+ Promise.all([claude.use('db'),claude.use('user')]).then(async([db,u])=>{if(db){dbRoot=db;loadBank();loadExtra();loadExpl()}else{bankState='err'}if(!db||!u)return;const id=await u.id();if(!id)return;
+  dbDoc=db.doc('data/users/'+id+'/state');const snap=await dbDoc.get();
+  if(snap.exists){try{const r=JSON.parse(snap.data().json);if(r&&(r.savedAt||0)>(st.savedAt||0)){st=Object.assign(def(),r);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}}catch(e){}}
+  else if(st.savedAt)dbDoc.set({json:JSON.stringify(st)}).catch(()=>{})}).catch(()=>{});
+}else{bankState='err';initAI();render()}
+}
+</script>
+</body>
+</html>
