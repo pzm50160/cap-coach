@@ -343,7 +343,7 @@ const SKELETON=[
 
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,savedAt:0});
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],savedAt:0});
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(def(),s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -361,7 +361,7 @@ function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){con
 
 function activity(){const t=today();if(st.last!==t){st.streak=st.last===addDays(t,-1)?st.streak+1:1;st.last=t}st.done[t]=(st.done[t]||0)+1}
 function record(sid,cid,q,ok){const m=st.mastery[cid]||(st.mastery[cid]={r:0,w:0});ok?m.r++:m.w++;
- if(!ok&&!st.wrong.some(w=>w.q.q===q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid,cid,q,box:0,due:addDays(today(),1)});
+ if(!ok&&!st.wrong.some(w=>w.q.q===q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid,cid,q,box:0,due:addDays(today(),1),d:today()});
  activity();save();header()}
 function cScore(cid){const m=st.mastery[cid];if(!m||m.r+m.w===0)return null;return(m.r+1)/(m.r+m.w+2)}
 function estLevel(s){const sc=s.c.map(c=>cScore(c.id));if(sc.every(x=>x==null))return null;const tried=sc.filter(x=>x!=null),v=tried.reduce((a,x)=>a+x,0)/tried.length;return v<.4?0:v<.55?1:v<.65?2:v<.75?3:v<.85?4:v<.92?5:6}
@@ -694,7 +694,7 @@ VIEWS.mock=()=>{
 function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(mockTimer);run.done=true;
  let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
   const m=st.mastery[it.cid]||(st.mastery[it.cid]={r:0,w:0});ok?m.r++:m.w++;
-  if(!ok&&!st.wrong.some(w=>w.q.q===it.q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid:run.sid,cid:it.cid,q:it.q,box:0,due:addDays(today(),1)})}
+  if(!ok&&!st.wrong.some(w=>w.q.q===it.q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid:run.sid,cid:it.cid,q:it.q,box:0,due:addDays(today(),1),d:today()})}
  run.r=r;run.lv=pctLevel(r/run.items.length);
  st.mocks.unshift({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv});st.mocks=st.mocks.slice(0,30);
  activity();save();render()}
@@ -732,23 +732,44 @@ VIEWS.report=()=>{
   h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'可以傳給家長的文字'),h('div',{class:'ai'},lines.join('\n')),
    h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));copyMsg.textContent='已複製'}catch(e){copyMsg.textContent='無法自動複製，請直接選取上面的文字'}}},'複製文字'),copyMsg)))};
 /* 錯題本 */
+/* 錯題列表：可以回頭看題目、正確答案、解析。今天要複習的先不給看答案。 */
+const WRONG_DONE_MAX=200;/* 已畢業的錯題最多留幾題，避免瀏覽器儲存空間爆掉 */
+function wrongDetail(w){const q=w.q,b=h('div',{style:'margin-top:8px'});
+ if(q.p)b.append(h('div',{class:'passage'},q.p));
+ if(q.say)b.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'small mute'},'原文：'+q.say)));
+ if(q.img)b.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
+ b.append(h('p',{class:'qt'},q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 正確答案':'')))));
+ if(q.e)b.append(h('p',{},h('b',{},'解析：'),q.e));
+ if(w.explain){const x=h('div',{});showExplain(x,w.explain);b.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'之前的白話講解：'),x)}
+ return b}
+function wrongItem(w,t,done){const f=findC(w.cid),locked=!done&&w.due<=t;
+ const meta=done?'已畢業（'+w.doneDate+'）':locked?'今天要複習，做完才看得到答案':'下次複習 '+w.due+'｜已連續答對 '+w.box+' 次';
+ const d=h('details',{class:'card',style:'margin-top:8px'},h('summary',{style:'cursor:pointer'},h('b',{},(f?f.s.name+'・'+f.c.t:'')+'｜'),String(w.q.q).slice(0,30)+(String(w.q.q).length>30?'…':''),h('br'),h('span',{class:'small mute'},(w.d?w.d+' 答錯｜':'')+meta)));
+ if(!locked)d.addEventListener('toggle',()=>{if(d.open&&d.children.length<2)d.append(wrongDetail(w))});/* 打開才產生內容，題目多也不會卡 */
+ return d}
+function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrongDone||[];
+ const cur=st.wrong.slice().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);
+ box.append(h('h3',{},'所有錯題（'+cur.length+' 題）'),h('p',{class:'small mute'},'點一題就能看題目、正確答案和解析。'),
+  ...(cur.length?cur.map(w=>wrongItem(w,t,false)):[h('p',{class:'small mute'},'目前沒有錯題。')]));
+ if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),...done.map(w=>wrongItem(w,t,true))));
+ return box}
 VIEWS.review=()=>{
  const t=today(),due=st.wrong.filter(w=>w.due<=t),wrap=h('div',{});
  wrap.append(h('h2',{},'錯題本'),h('p',{class:'mute'},'錯的題目會在隔 1 天、3 天、7 天後再出現。連續答對 3 次，就算真的會了，會自動移出。'),
   h('div',{class:'grid'},h('div',{class:'card'},h('div',{class:'big'},String(due.length)),h('p',{},'今天要複習')),h('div',{class:'card'},h('div',{class:'big'},String(st.wrong.length)),h('p',{},'錯題本裡全部'))));
  const area=h('div',{});wrap.append(area);
  if(!due.length){area.append(h('p',{style:'margin-top:16px'},st.wrong.length?'今天的複習做完了，明天再來！':'目前沒有錯題。去做診斷或微課程吧。'));
-  if(st.wrong.length)area.append(h('h3',{style:'margin-top:18px'},'接下來的複習'),...st.wrong.slice().sort((a,b)=>a.due<b.due?-1:1).slice(0,12).map(w=>{const f=findC(w.cid);return h('p',{class:'small'},w.due+'｜'+(f?f.s.name+'・'+f.c.t:'')+'｜已連續答對 '+w.box+' 次')}));
+  wrap.append(wrongList(t));
   return wrap}
  let i=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('p',{style:'margin-top:16px;font-weight:700'},'今天的錯題複習完成！'),h('button',{class:'btn pri',onclick:()=>go('home')},'回總覽'));return}
   const w=due[i],f=findC(w.cid);
   const hint=w.explain?h('details',{class:'card',style:'margin-top:10px'},h('summary',{},'先看提示：上次的講解'),(()=>{const b=h('div',{});showExplain(b,w.explain);return b})()):null;
   area.replaceChildren(h('p',{class:'mute',style:'margin-top:16px'},(i+1)+' / '+due.length+'｜'+(f?f.s.name+'・'+f.c.t:'')),hint||'',quiz(Object.assign(w.q,{cid:w.q.cid||w.cid}),ok=>{
    const m=st.mastery[w.cid]||(st.mastery[w.cid]={r:0,w:0});ok?m.r++:m.w++;
-   if(ok){w.box++;if(w.box>=3){st.wrong=st.wrong.filter(x=>x!==w);st.graduated=(st.graduated||0)+1}else w.due=addDays(t,[1,3,7][w.box])}else{w.box=0;w.due=addDays(t,1)}
+   if(ok){w.box++;if(w.box>=3){st.wrong=st.wrong.filter(x=>x!==w);st.graduated=(st.graduated||0)+1;st.wrongDone=[Object.assign({},w,{doneDate:t}),...(st.wrongDone||[])].slice(0,WRONG_DONE_MAX)}else w.due=addDays(t,[1,3,7][w.box])}else{w.box=0;w.due=addDays(t,1)}
    activity();save();header();
    area.append(h('p',{class:'small'},ok?(w.box>=3?'連續答對 3 次，這題畢業了！':'下次複習：'+w.due):'沒關係，明天再試一次。'),h('button',{class:'btn pri',onclick:()=>{i++;step()}},'下一題'))}))};
- step();return wrap};
+ step();wrap.append(wrongList(t));return wrap};
 /* AI 家教 */
 const chats={};
 VIEWS.tutor=()=>{
