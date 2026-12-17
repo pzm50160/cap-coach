@@ -27,7 +27,20 @@
     };
   }
 
-  const ElimCore = { elimNotes, normW, NO_NOTE };
+  // 答錯時的逐項教學：自己選的為什麼錯、正確答案為什麼對、其他選項錯在哪。
+  // cut 是學生刪掉的選項，用來標註。答對或沒有逐項說明時回傳 null。
+  function answerNotes(q, pick, cut) {
+    if (pick === q.a) return null;
+    const w = normW(q.w, q.o.length);
+    if (!w) return null;
+    const cs = new Set(cut || []);
+    const one = i => ({ i, text: w[i].replace(/^對：/, ''), cut: cs.has(i) });
+    const mine = pick != null && pick >= 0 && pick < q.o.length ? one(pick) : null;
+    const others = q.o.map((_, i) => i).filter(i => i !== q.a && i !== pick).map(one);
+    return { mine, right: one(q.a), others };
+  }
+
+  const ElimCore = { elimNotes, normW, answerNotes, NO_NOTE };
   if (typeof module !== 'undefined' && module.exports) module.exports = ElimCore;
   else root.ElimCore = ElimCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -107,9 +107,10 @@ textarea{width:100%;line-height:1.8}
 <script src="ai.js?v=73316686"></script>
 <script src="cards.js?v=0ab40046"></script>
 <script src="badges.js?v=d67358e1"></script>
-<script src="elim.js?v=53aa350c"></script>
+<script src="elim.js?v=e6c401b0"></script>
 <script src="levels.js?v=90faff7a"></script>
 <script src="diag.js?v=42dfc6b5"></script>
+<script src="trend.js?v=7bc79c61"></script>
 <script src="past.js?v=727b5aac"></script>
 <script>
 {
@@ -402,6 +403,7 @@ function errMsg(e){
 const AICOST=[
  {k:'simple',m:'再講簡單一點',n:'微課程：再講簡單一點',lo:800,hi:1200},
  {k:'gen',m:'AI 再出一題',n:'AI 出新題（含驗算，沒過會重出）',lo:1500,hi:6000},
+ {k:'gen',m:'AI 依趨勢出一題',lo:1500,hi:6000},
  {k:'explain',m:'教我',n:'答錯時的白話講解（含確認小題）',lo:1500,hi:3000},
  {k:'explain',m:'換一種講法',n:'',lo:1500,hi:3000},
  {k:'tutor',m:'送出',n:'AI 家教：每送出一則訊息（對話越長越多，附照片另加）',lo:500,hi:2500},
@@ -435,7 +437,7 @@ function quiz(q,onDone){
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
   fb.append(h('b',{},ok?'答對了！':'這題錯了，已放進錯題本。'),' ',q.e||'');
-  if(!ok)fb.append(elimBox(q,order.filter(i=>cut.has(i)),oi)||'',explainBox(q,oi));
+  if(!ok){const cs=order.filter(i=>cut.has(i));fb.append((ElimCore.answerNotes(q,oi,cs)?null:elimBox(q,cs,oi))||'',explainBox(q,oi,cs))}
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;onDone&&onDone(ok)}},'('+'ABCD'[k]+') '+q.o[oi]);
   const x=h('button',{class:'cutb','aria-label':'刪去選項 '+'ABCD'[k],onclick:()=>{if(done)return;const on=!cut.has(oi);on?cut.add(oi):cut.delete(oi);b.classList.toggle('cut',on);b.disabled=on;x.textContent=on?'復原':'刪去'}},'刪去');
@@ -467,9 +469,17 @@ async function makeExplain(q,pick,prev){
   (prev?'上次已經這樣講過，學生還是不懂，這次請換一個完全不同的角度或生活例子：\n'+JSON.stringify(prev)+'\n':'')+
   '回傳 JSON：{"why":"猜學生為什麼會選這個錯的答案，一兩句","steps":["正確想法，一步一句，2 到 4 步"],"tip":"一句好記的口訣或生活比喻","check":{"q":"一題和原題很像、但數字或情境不同的小題","o":['+(q.o.length===3?'"選項","選項","選項"':'"選項","選項","選項","選項"')+'],"a":正確選項索引數字,"e":"一句解析"}}',{modelTier:'default'});
  return{why:String(r.why||''),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).slice(0,5),tip:String(r.tip||''),check:r.check}}
-function explainBox(q,pick){
+/* 答錯時逐項教學（自己選的、正確答案、其他選項）；有刪去的選項會標出來 */
+function answerList(q,pick,cut){const r=ElimCore.answerNotes(q,pick,cut);if(!r)return null;
+ const nm=i=>PastCore.optName(q,i),tag=x=>x.cut?(x.i===q.a?'（你把它刪掉了！）':'（你刪掉了，刪得對）'):'';
+ return h('div',{class:'elim'},
+  r.mine?h('p',{style:'margin:0 0 6px'},h('b',{},'✕ 你選的「'+nm(r.mine.i)+'」為什麼錯：'),r.mine.text):null,
+  h('p',{style:'margin:0 0 6px'},h('b',{},'✓ 正確答案「'+nm(r.right.i)+'」為什麼對：'),r.right.text,r.right.cut?h('b',{style:'color:var(--red)'},tag(r.right)):''),
+  r.others.length?h('p',{style:'margin:8px 0 4px'},h('b',{},'其他選項錯在哪：')):null,
+  ...r.others.map(x=>h('p',{style:'margin:4px 0'},'✕「'+nm(x.i)+'」：'+x.text+tag(x))))}
+function explainBox(q,pick,cut){
  const wrap=h('div',{style:'margin-top:12px;border-top:2px dashed var(--line);padding-top:12px'}),body=h('div',{}),chk=h('div',{});
- wrap.append(h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':PastCore.optName(q,pick))+'」，正確答案是「'+PastCore.optName(q,q.a)+'」。'));
+ wrap.append(h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':PastCore.optName(q,pick))+'」，正確答案是「'+PastCore.optName(q,q.a)+'」。'),ElimCore.answerNotes(q,pick,cut)?answerList(q,pick,cut):'');
  const f=q.cid?findC(q.cid):null;
  if(f)wrap.append(h('details',{},h('summary',{},'回顧這個觀念：'+f.c.t),h('div',{class:'lesson',style:'margin-top:8px;font-size:16px'},f.c.l)));
  const w=findWrong(q),pre=q.id&&EXPL[q.id];let saved=w&&w.explain;
@@ -692,6 +702,15 @@ function mathOpen(){
 /* 模擬考（縮小版） */
 const MOCK={chi:[20,35],eng:[20,30],lis:[10,12],math:[12,40],soc:[20,35],sci:[20,35]};
 let mockRun=null,mockTimer=0;
+/* 猜題卷（需求 38）：Claude 先出好的 data/guess.json，依 111～115 年各單元的出題比例配題 */
+let GUESS=null;
+function loadGuess(){if(GUESS!==null)return;GUESS='loading';fetch('data/guess.json?v=6e9072b5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GUESS=d}).catch(()=>{GUESS=false}).then(()=>{if((location.hash||'').slice(1)==='mock'&&!mockRun)render()})}
+function pastStats(sid){const mine=past.filter(b=>b.sid===sid&&b.u);if(!mine.length)return null;return TrendCore.unitStats(past,sid,[...new Set(mine.map(b=>b.u))])}
+function guessSets(sid){return GUESS&&GUESS!=='loading'?[...new Set(GUESS.items.filter(x=>x.sid===sid).map(x=>x.set))].sort((a,b)=>a-b):[]}
+function guessPaper(sid,set){const stats=pastStats(sid);
+ return TrendCore.paper(GUESS.items,sid,set).map(x=>{const q={id:x.id,p:x.p,say:x.say||'',q:x.q,o:x.o,a:x.a,e:x.e,w:x.w,d:x.d,u:x.u,
+  src:'猜題卷 '+set+'｜'+(stats?'依據：'+TrendCore.basisText(stats,x.u):'依趨勢推測，不保證會考')};
+  return{q,cid:x.c||('past-'+sid),order:PastCore.optionOrder(q,shuffle),pick:null}})}
 function pickMock(s){const n=MOCK[s.id][0],all=[];
  for(const c of s.c)for(const q of c.q)all.push({q,cid:c.id});
  all.push(...pastPool(s.id));
@@ -702,12 +721,16 @@ function pickMock(s){const n=MOCK[s.id][0],all=[];
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
  wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考：題數比較少、時間按比例縮短，基礎、進階、挑戰大約 4：4：2。寫完才對答案，最像真的考試。'));
+ loadGuess();
  if(!mockRun){
   wrap.append(h('div',{class:'grid'},SUBJ.map(s=>{const last=st.mocks.find(m=>m.sid===s.id);
    return h('div',{class:'card'},h('h3',{},s.name),h('p',{class:'small mute'},MOCK[s.id][0]+' 題｜'+MOCK[s.id][1]+' 分鐘'),
     last?h('p',{class:'small'},'上次：'+last.d+'，答對 '+last.r+'/'+last.n+'，粗估 '+LV[last.lv]):h('p',{class:'small mute'},'還沒考過'),
-    h('button',{class:'btn pri',onclick:()=>{mockRun={sid:s.id,items:pickMock(s),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false};render()}},'開始'))})),
-   st.mocks.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的模擬考'),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:4px 0'},m.d+'｜'+subj(m.sid).name+'｜'+m.r+'/'+m.n+'｜粗估 '+LV[m.lv]))):null);
+    h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>{mockRun={sid:s.id,items:pickMock(s),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false};render()}},'開始'),
+     ...guessSets(s.id).map(k=>h('button',{class:'btn',onclick:()=>{mockRun={sid:s.id,items:guessPaper(s.id,k),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false,g:k};render()}},'猜題卷 '+k))),
+    trendAI(s))})),
+   h('p',{class:'small mute',style:'margin-top:10px'},'猜題卷：依 111～115 年會考各單元的出題比例配題、全部原創，依趨勢推測，不保證會考。'),
+   st.mocks.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的模擬考'),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:4px 0'},m.d+'｜'+subj(m.sid).name+(m.g?' 猜題卷 '+m.g:'')+'｜'+m.r+'/'+m.n+'｜粗估 '+LV[m.lv]))):null);
   return wrap}
  const run=mockRun,s=subj(run.sid);
  if(run.done)return mockResult(wrap,run,s);
@@ -730,17 +753,24 @@ VIEWS.mock=()=>{
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},'還有 '+left+' 題沒作答，確定要交卷嗎？'),h('button',{class:'btn pri',onclick:finishMock},'確定交卷'));
  wrap.append(confirmBox);
  return wrap};
+/* 兩種一起用：學生有 AI 時，依趨勢抽一個單元再出一題 */
+function trendAI(s){const holder=h('div',{});
+ return h('div',{style:'margin-top:8px'},aiBtn('AI 依趨勢出一題',async()=>{const stats=pastStats(s.id),u=stats&&TrendCore.pickUnit(stats);
+  if(!u){holder.replaceChildren(h('p',{class:'mute'},'歷屆題還在載入，請稍後再試。'));return}
+  curLabel=s.name+'・猜題：'+u;const cid='past-'+s.id;
+  try{const q=await genQ(s,{id:cid,t:u},2);q.src='AI 依趨勢出題｜依據：'+TrendCore.basisText(stats,u);holder.replaceChildren(quiz(q,ok=>record(s.id,cid,q,ok)))}
+  catch(e){holder.replaceChildren(h('p',{class:'mute'},errMsg(e)))}}),holder)}
 function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(mockTimer);run.done=true;
  let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
   const m=st.mastery[it.cid]||(st.mastery[it.cid]={r:0,w:0});ok?m.r++:m.w++;
   if(!ok&&!st.wrong.some(w=>w.q.q===it.q.q))st.wrong.push({id:Date.now()+''+Math.random(),sid:run.sid,cid:it.cid,q:it.q,box:0,due:addDays(today(),1),d:today()})}
  run.r=r;run.lv=LevelCore.capLevel(run.sid,r/run.items.length);
- st.mocks.unshift({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv});st.mocks=st.mocks.slice(0,30);
+ st.mocks.unshift(Object.assign({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv},run.g?{g:run.g}:{}));st.mocks=st.mocks.slice(0,30);
  activity();save();render()}
 function mockResult(wrap,run,s){
- const wrongBy={};for(const it of run.items)if(it.pick!==it.q.a){const f=findC(it.cid);const k=f?f.c.t:'歷屆試題';wrongBy[k]=(wrongBy[k]||0)+1}
+ const wrongBy={};for(const it of run.items)if(it.pick!==it.q.a){const f=findC(it.cid);const k=f?f.c.t:(it.q.u||'歷屆試題');wrongBy[k]=(wrongBy[k]||0)+1}
  const weak=Object.entries(wrongBy).sort((a,b)=>b[1]-a[1]).slice(0,4);
- wrap.append(h('div',{class:'card'},h('h3',{},s.name+' 模擬考結果'),
+ wrap.append(h('div',{class:'card'},h('h3',{},s.name+(run.g?' 猜題卷 '+run.g:'')+' 模擬考結果'),
   h('div',{class:'lvl'},h('b',{},run.r+' / '+run.items.length),h('span',{},'粗估等級'),h('b',{},LV[run.lv]),h('span',{class:'mute'},'目標 '+LV[target(s)])),
   h('p',{class:'small mute'},'依 '+LevelCore.LEVEL_YEAR+' 年會考的官方級距換算：把答對比例放大到正式考卷的題數再查表。正式會考每年門檻會依試題難度微調。'),
   h('p',{class:'small mute'},'等級是依答對比例粗估的，會考正式的等級要看全國考生的表現，這裡只供參考。錯的題目已放進錯題本。'),
