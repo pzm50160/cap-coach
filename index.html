@@ -863,7 +863,7 @@ VIEWS.tutor=()=>{
  wrap.append(list,ta,h('div',{class:'row',style:'margin-top:8px'},send,aiImages?h('button',{class:'btn',onclick:()=>file.click()},'附上題目照片'):null,file,imgLabel,h('button',{class:'btn',onclick:()=>{log.length=0;draw()}},'清除對話')));
  return wrap};
 /* 作文 */
-const ETABS=[['goal','目標與架構'],['guess','會考猜題'],['mat','我的素材庫'],['topic','題目拆解'],['write','寫作與批改'],['sent','句子升級']];
+const ETABS=[['goal','目標與架構'],['guess','會考猜題'],['sample','級分樣卷'],['mat','我的素材庫'],['topic','題目拆解'],['write','寫作與批改'],['sent','句子升級']];
 VIEWS.essay=()=>{
  const wrap=h('div',{});
  wrap.append(h('h2',{},'作文：選你想拿的級分'),h('p',{class:'mute'},'寫作測驗分 1～6 級分（4 級分是一般水準），看四個面向：立意取材、結構組織、遣詞造句、錯別字與標點。先求穩，再求好。'),
@@ -872,7 +872,7 @@ VIEWS.essay=()=>{
 const ESSAY={};
 /* 作文猜題（需求 39）：歷屆題目＋原創猜題與寫法教學，存在 data/essay.json */
 let ESSAYG=null;
-function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=7a78df89').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()))render()})}
+function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=bdf8ffe7').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()))render()})}
 const essayGuesses=()=>ESSAYG&&Array.isArray(ESSAYG.guesses)?ESSAYG.guesses:[];
 ESSAY.guess=()=>{loadEssay();
  if(!ESSAYG||ESSAYG==='loading')return h('p',{class:'mute'},ESSAYG===false?'猜題資料載入失敗，請檢查網路後重新整理。':'載入中……');
@@ -894,6 +894,28 @@ ESSAY.guess=()=>{loadEssay();
      h('h4',{},'小心這些地雷'),...L(t.trap).map(x=>h('p',{style:'margin:4px 0'},'．'+x))),
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{cur.essayGuess=g.id;cur.etab='write';render()}},'用這題寫作')))}),
   h('p',{class:'small mute',style:'margin-top:12px'},ESSAYG.說明))};
+/* 級分樣卷：心測中心公布的考生作文＋官方樣卷說明（data/essay.json 的 samples，tools/import_samples.py 產生） */
+ESSAY.sample=()=>{loadEssay();
+ if(!ESSAYG||ESSAYG==='loading')return h('p',{class:'mute'},ESSAYG===false?'樣卷資料載入失敗，請檢查網路後重新整理。':'載入中……');
+ const all=Array.isArray(ESSAYG.samples)?ESSAYG.samples:[];
+ if(!all.length)return h('p',{class:'mute'},'目前沒有樣卷資料。');
+ const years=[...new Set(all.map(x=>x.year))].sort((a,b)=>b-a);
+ if(!years.includes(cur.sYear))cur.sYear=years[0];
+ const of=lv=>all.find(x=>x.year===cur.sYear&&x.level===lv);
+ if(!of(cur.sLv))cur.sLv=of(st.essayTarget)?st.essayTarget:6;
+ const x=of(cur.sLv),topic=(ESSAYG.past||[]).find(p=>p.year===cur.sYear),up=of(cur.sLv+1);
+ const notes=n=>(n||[]).map(t=>h('p',{style:'margin:4px 0'},t));
+ return h('div',{},
+  h('p',{class:'mute'},'同一年的題目，看真實考生寫到幾級分長什麼樣子，再看心測中心的評語說它好在哪、差在哪。先看你的目標級分，再看高一級的，比一比差在哪。'),
+  h('div',{class:'tabs'},years.map(y=>h('button',{'aria-pressed':String(y===cur.sYear),onclick:()=>{cur.sYear=y;render()}},y+' 年'))),
+  topic?h('p',{},h('b',{},cur.sYear+' 年題目：'),topic.title+'（'+topic.material+'）'):null,
+  h('div',{class:'tabs'},[6,5,4,3,2,1].filter(of).map(lv=>h('button',{'aria-pressed':String(lv===cur.sLv),onclick:()=>{cur.sLv=lv;render()}},lv+' 級分'+(lv===st.essayTarget?'（你的目標）':'')))),
+  h('div',{class:'card',style:'margin-top:12px'},
+   h('h3',{},cur.sLv+' 級分的官方評語'+(cur.sLv===st.essayTarget?'（你的目標）':'')),...notes(x.note),
+   up?h('details',{style:'margin-top:8px'},h('summary',{},'看 '+up.level+' 級分的評語，比一比差在哪'),...notes(up.note)):null),
+  h('div',{class:'card',style:'margin-top:12px'},h('h3',{},'考生原稿'),h('p',{class:'small mute'},'稿紙是直書：從右邊第一行往左讀。點圖片可以放大。'),
+   ...x.img.map((src,i)=>h('a',{href:src,target:'_blank',rel:'noopener'},h('img',{src,alt:cur.sYear+' 年 '+cur.sLv+' 級分樣卷'+(i?'反面':'正面'),loading:'lazy',style:'width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px'})))),
+  h('p',{class:'small mute',style:'margin-top:12px'},'出處：'+x.src+'。僅供練習參考。'))};
 ESSAY.goal=()=>{const g=st.essayTarget;
  const all=[];for(let k=3;k<=g;k++)all.push(...ESSAY_GOAL[k].d.map(d=>({k,d})));
  return h('div',{},
