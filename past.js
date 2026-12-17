@@ -27,6 +27,9 @@
     q.goal = b.goal ? String(b.goal) : '';
     const okArr = v => Array.isArray(v) && v.length === n && v.every(x => typeof x === 'number' && isFinite(x));
     if (b.stat && okArr(b.stat.all) && okArr(b.stat.low)) q.stat = { all: b.stat.all.slice(), low: b.stat.low.slice() };
+    // 心測中心各題鑑別度；拉分題＝同一科鑑別度前四分之一（tools/apply_tags.py 算好），沒有鑑別度就不算
+    if (typeof b.disc === 'number' && isFinite(b.disc)) q.disc = b.disc;
+    q.pull = q.disc !== undefined && b.pull === true;
     return q;
   }
 
@@ -38,6 +41,37 @@
     let trap = null;
     s.low.forEach((v, i) => { if (i !== q.a && (!trap || v > trap.low)) trap = { i, low: v }; });
     return { rate: s.all[q.a], trap, mine: !!trap && pick !== q.a && pick === trap.i };
+  }
+
+  // 隨機練一題：先挑難度和學生程度相近的題目（有同難度就只取同難度，沒有就差一級，再沒有就全部），
+  // 再讓拉分題被抽到的機會是其他題的 PULL_WEIGHT 倍。items 每個要有 q.d、q.pull；rnd 是 0～1 的亂數函式。
+  const PULL_WEIGHT = 3;
+  function pickPractice(items, want, rnd) {
+    const same = items.some(y => y.q.d === want);
+    const near = items.filter(x => Math.abs(x.q.d - want) <= (same ? 0 : 1));
+    const pool = near.length ? near : items;
+    const w = pool.map(x => (x.q.pull ? PULL_WEIGHT : 1));
+    let r = rnd() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+
+  // 錯題本今天要複習的題目：拉分題排前面，其他照原本順序
+  function pullFirst(list, isPull) {
+    return [...list.filter(x => isPull(x)), ...list.filter(x => !isPull(x))];
+  }
+
+  // 微課程「馬上練習」的題池：內建題＋標了這個觀念（c）的歷屆原題
+  function conceptPool(builtin, pastRaw, cid) {
+    return [...builtin, ...pastRaw.filter(b => b.c === cid).map(fromPast)];
+  }
+
+  // 下一題：挑和目標難度最接近的（沒標難度當基礎題），一樣接近的隨機挑一題；沒有題目回傳 null
+  function conceptNext(left, want, rnd) {
+    if (!left.length) return null;
+    const gap = q => Math.abs((q.d || 1) - want), best = Math.min(...left.map(gap));
+    const cand = left.filter(q => gap(q) === best);
+    return cand[Math.min(cand.length - 1, Math.floor(rnd() * cand.length))];
   }
 
   // 作答結果要記到哪個觀念：有標觀念的記到該觀念的熟練度；沒標的歸到該科的「歷屆試題」
@@ -63,7 +97,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, statNote, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, statNote, pickPractice, pullFirst, conceptPool, conceptNext, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
