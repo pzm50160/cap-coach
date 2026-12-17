@@ -109,6 +109,7 @@ textarea{width:100%;line-height:1.8}
 <script src="badges.js?v=d67358e1"></script>
 <script src="elim.js?v=53aa350c"></script>
 <script src="levels.js?v=90faff7a"></script>
+<script src="past.js?v=17ff3eb5"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -424,11 +425,12 @@ function fallbackSpeak(text){try{const u=new SpeechSynthesisUtterance(text);u.la
 /* ===== 題目元件 ===== */
 function quiz(q,onDone){
  const box=h('div',{class:'q'});
- if(q.p)box.append(h('div',{class:'passage'},q.p));
+ if(q.p&&!(q.pimg||[]).length)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'mute small'},'可以重複播放')));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,q.q));
- const order=shuffle(q.o.map((_,i)=>i)),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set();let done=false;
+ box.append(...pastMedia(q));
+ box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,(q.pics||[]).length?null:q.q));
+ const order=PastCore.optionOrder(q,shuffle),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set();let done=false;
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
   fb.append(h('b',{},ok?'答對了！':'這題錯了，已放進錯題本。'),' ',q.e||'');
@@ -439,11 +441,17 @@ function quiz(q,onDone){
   btns.push(b);cuts.push(x);list.append(h('div',{class:'orow'},b,x))});
  box.append(list,fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));return box}
 const DN={1:'基礎',2:'進階',3:'挑戰'};
+/* 歷屆試題：題組文章原卷圖、官方聽力音檔、題目原卷圖（轉換規則在 past.js） */
+function pastMedia(q){const css='max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0',out=[];
+ for(const f of q.pimg||[])out.push(h('img',{src:f,alt:'題組文章（會考原卷）',loading:'lazy',style:css}));
+ if(q.audio)out.push(h('audio',{controls:true,preload:'none',src:q.audio,style:'width:100%;margin:8px 0'}));
+ for(const f of q.pics||[])out.push(h('img',{src:f,alt:'題目（會考原卷）',loading:'lazy',style:css}));
+ return out}
 /* 刪去法：答錯時說明刪掉的選項（規則在 elim.js） */
 function elimBox(q,cut,pick){const r=ElimCore.elimNotes(q,cut,pick);if(!r)return null;
- const box=h('div',{class:'elim'});
- if(r.right)box.append(h('p',{style:'margin:0 0 6px;color:var(--red)'},h('b',{},'注意：你把正確答案「'+r.right.o+'」刪掉了！')),h('p',{style:'margin:0 0 6px'},'它其實是對的：'+r.right.text.replace(/^對：/,'')));
- if(r.wrong.length)box.append(h('p',{style:'margin:0 0 4px'},h('b',{},r.right?'你刪掉的其他選項，錯在這裡：':'你刪掉的選項刪得對，它們錯在這裡：')),...r.wrong.map(x=>h('p',{style:'margin:4px 0'},'✕「'+x.o+'」：'+x.text)));
+ const box=h('div',{class:'elim'}),nt=t=>t===ElimCore.NO_NOTE&&!q.e?'這題沒有逐項說明，可以按下面的「用最簡單的方法教我」請 AI 講解。':t;
+ if(r.right)box.append(h('p',{style:'margin:0 0 6px;color:var(--red)'},h('b',{},'注意：你把正確答案「'+PastCore.optName(q,r.right.i)+'」刪掉了！')),h('p',{style:'margin:0 0 6px'},'它其實是對的：'+nt(r.right.text).replace(/^對：/,'')));
+ if(r.wrong.length)box.append(h('p',{style:'margin:0 0 4px'},h('b',{},r.right?'你刪掉的其他選項，錯在這裡：':'你刪掉的選項刪得對，它們錯在這裡：')),...r.wrong.map(x=>h('p',{style:'margin:4px 0'},'✕「'+PastCore.optName(q,x.i)+'」：'+nt(x.text))));
  return box}
 /* 答錯時的白話講解 */
 function findWrong(q){return st.wrong.find(w=>w.q.q===q.q)}
@@ -460,7 +468,7 @@ async function makeExplain(q,pick,prev){
  return{why:String(r.why||''),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).slice(0,5),tip:String(r.tip||''),check:r.check}}
 function explainBox(q,pick){
  const wrap=h('div',{style:'margin-top:12px;border-top:2px dashed var(--line);padding-top:12px'}),body=h('div',{}),chk=h('div',{});
- wrap.append(h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':q.o[pick])+'」，正確答案是「'+q.o[q.a]+'」。'));
+ wrap.append(h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':PastCore.optName(q,pick))+'」，正確答案是「'+PastCore.optName(q,q.a)+'」。'));
  const f=q.cid?findC(q.cid):null;
  if(f)wrap.append(h('details',{},h('summary',{},'回顧這個觀念：'+f.c.t),h('div',{class:'lesson',style:'margin-top:8px;font-size:16px'},f.c.l)));
  const w=findWrong(q),pre=q.id&&EXPL[q.id];let saved=w&&w.explain;
@@ -616,12 +624,16 @@ async function loadBank(){if(!dbRoot)return;try{const snap=await dbRoot.collecti
  const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='bank')render()}
 const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'+(subj(b.sid)||{name:''}).name+'科 第 '+b.no+' 題';
 function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
+/* 歷屆試題來源：網站內建的會考原題（data/past.json）＋ 題庫管理頁自己放的（雲端 bank） */
+let past=[],pastState='loading';
+function loadPast(){fetch('data/past.json?v=6451b5ef').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:'past-'+sid})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
- const items=bank.filter(b=>b.sid===s.id),area=h('div',{});
+ const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
  const box=h('div',{class:'card',style:'margin-top:22px'},h('h3',{},'歷屆試題'),
-  h('p',{class:'mute small'},bankState==='loading'?'載入中…':bankState==='err'||!dbRoot?'目前無法讀取歷屆試題（可能需要登入 Claude）。':items.length?'目前有 '+items.length+' 題。做真的考古題，最能知道會考怎麼考。':'這一科還沒有放入歷屆試題。'));
- if(items.length)box.append(h('button',{class:'btn pri',onclick:()=>{const lv=estLevel(s),want=lv==null?(target(s)>=3?2:1):lv<=1?1:lv<=3?2:3,near=items.filter(x=>Math.abs((+x.d||2)-want)<=(items.some(y=>(+y.d||2)===want)?0:1)),pool=near.length?near:items,b=pool[Math.floor(Math.random()*pool.length)],q=toQ(b);
-  area.replaceChildren(quiz(q,ok=>record(s.id,b.cid||('past-'+s.id),q,ok)))}},'隨機練一題'),area);
+  h('p',{class:'mute small'},items.length?'目前有 '+items.length+' 題'+(yrs.length?'（含 '+yrs[0]+'～'+yrs[yrs.length-1]+' 年會考原題）':'')+'。做真的考古題，最能知道會考怎麼考。':pastState==='loading'?'載入中…':pastState==='err'?'目前無法讀取歷屆試題，請檢查網路後重新整理。':'這一科還沒有放入歷屆試題。'));
+ if(items.length)box.append(h('button',{class:'btn pri',onclick:()=>{const lv=estLevel(s),want=lv==null?(target(s)>=3?2:1):lv<=1?1:lv<=3?2:3,near=items.filter(x=>Math.abs(x.q.d-want)<=(items.some(y=>y.q.d===want)?0:1)),pool=near.length?near:items,it=pool[Math.floor(Math.random()*pool.length)];
+  area.replaceChildren(quiz(it.q,ok=>record(s.id,it.cid,it.q,ok)))}},'隨機練一題'),area);
  return box}
 VIEWS.bank=()=>{
  const wrap=h('div',{});
@@ -679,11 +691,11 @@ const MOCK={chi:[20,35],eng:[20,30],lis:[10,12],math:[12,40],soc:[20,35],sci:[20
 let mockRun=null,mockTimer=0;
 function pickMock(s){const n=MOCK[s.id][0],all=[];
  for(const c of s.c)for(const q of c.q)all.push({q,cid:c.id});
- for(const b of bank.filter(b=>b.sid===s.id)){const q=toQ(b);all.push({q,cid:b.cid||('past-'+s.id)})}
+ all.push(...pastPool(s.id));
  const by=d=>shuffle(all.filter(x=>(x.q.d||1)===d)),want={1:Math.round(n*.4),2:Math.round(n*.4)};want[3]=n-want[1]-want[2];
  let out=[];for(const d of [1,2,3])out.push(...by(d).slice(0,want[d]));
  if(out.length<n)out.push(...shuffle(all.filter(x=>!out.includes(x))).slice(0,n-out.length));
- return shuffle(out).map(x=>Object.assign({},x,{order:shuffle(x.q.o.map((_,i)=>i)),pick:null}))}
+ return shuffle(out).map(x=>Object.assign({},x,{order:PastCore.optionOrder(x.q,shuffle),pick:null}))}
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
  wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考：題數比較少、時間按比例縮短，基礎、進階、挑戰大約 4：4：2。寫完才對答案，最像真的考試。'));
@@ -700,10 +712,12 @@ VIEWS.mock=()=>{
  const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(mockTimer);finishMock()}};tick();mockTimer=setInterval(tick,1000);
  const it=run.items[run.i],q=it.q;
  const box=h('div',{class:'q'});
- if(q.p)box.append(h('div',{class:'passage'},q.p));
+ if(q.p&&!(q.pimg||[]).length)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- box.append(h('p',{class:'qt'},q.q),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+q.o[oi]))));
+ box.append(...pastMedia(q));
+ box.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+q.o[oi]))));
+ if(q.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},q.src));
  const left=run.items.filter(x=>x.pick==null).length;
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(run.i+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
   h('div',{class:'row'},h('button',{class:'btn',disabled:run.i===0,onclick:()=>{run.i--;render()}},'上一題'),
@@ -730,8 +744,8 @@ function mockResult(wrap,run,s){
   weak.length?h('div',{},h('h3',{style:'margin-top:12px'},'最該先補的觀念'),...weak.map(([t,n])=>h('p',{style:'margin:4px 0'},'．'+t+'（錯 '+n+' 題）'))):h('p',{},'全對！可以把目標往上調。'),
   h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{mockRun=null;render()}},'回模擬考列表'),h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
  wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),...run.items.map((it,i)=>{const q=it.q,ok=it.pick===q.a;
-  return h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?'答對　':'答錯　')+q.q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
-   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':q.o[it.pick])+'｜正確答案：'+q.o[q.a]),h('p',{class:'small mute'},q.e||''),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
+  return h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
+   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':PastCore.optName(q,it.pick))+'｜正確答案：'+PastCore.optName(q,q.a)),h('p',{class:'small mute'},q.e||''),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
  return wrap}
 /* 學習報告 */
 VIEWS.report=()=>{
@@ -758,16 +772,17 @@ VIEWS.report=()=>{
 /* 錯題列表：可以回頭看題目、正確答案、解析。今天要複習的先不給看答案。 */
 const WRONG_DONE_MAX=200;/* 已畢業的錯題最多留幾題，避免瀏覽器儲存空間爆掉 */
 function wrongDetail(w){const q=w.q,b=h('div',{style:'margin-top:8px'});
- if(q.p)b.append(h('div',{class:'passage'},q.p));
+ if(q.p&&!(q.pimg||[]).length)b.append(h('div',{class:'passage'},q.p));
  if(q.say)b.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'small mute'},'原文：'+q.say)));
  if(q.img)b.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- b.append(h('p',{class:'qt'},q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 正確答案':'')))));
+ b.append(...pastMedia(q));
+ b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 正確答案':'')))));
  if(q.e)b.append(h('p',{},h('b',{},'解析：'),q.e));
  if(w.explain){const x=h('div',{});showExplain(x,w.explain);b.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'之前的白話講解：'),x)}
  return b}
 function wrongItem(w,t,done){const f=findC(w.cid),locked=!done&&w.due<=t;
  const meta=done?'已畢業（'+w.doneDate+'）':locked?'今天要複習，做完才看得到答案':'下次複習 '+w.due+'｜已連續答對 '+w.box+' 次';
- const d=h('details',{class:'card',style:'margin-top:8px'},h('summary',{style:'cursor:pointer'},h('b',{},(f?f.s.name+'・'+f.c.t:'')+'｜'),String(w.q.q).slice(0,30)+(String(w.q.q).length>30?'…':''),h('br'),h('span',{class:'small mute'},(w.d?w.d+' 答錯｜':'')+meta)));
+ const d=h('details',{class:'card',style:'margin-top:8px'},h('summary',{style:'cursor:pointer'},h('b',{},(f?f.s.name+'・'+f.c.t:'')+'｜'),PastCore.listTitle(w.q).slice(0,30)+(PastCore.listTitle(w.q).length>30?'…':''),h('br'),h('span',{class:'small mute'},(w.d?w.d+' 答錯｜':'')+meta)));
  if(!locked)d.addEventListener('toggle',()=>{if(d.open&&d.children.length<2)d.append(wrongDetail(w))});/* 打開才產生內容，題目多也不會卡 */
  return d}
 function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrongDone||[];
@@ -1047,7 +1062,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun={d,ids,i:0,flip:false,known:0,rated:{}};render()}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadCards();
+loadCards();loadPast();
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
