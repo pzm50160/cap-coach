@@ -74,6 +74,17 @@
     return cand[Math.min(cand.length - 1, Math.floor(rnd() * cand.length))];
   }
 
+  // 逐題檢查頁的順序：掃描判定嚴重的 → 可能有問題的 → 其他；同一群裡新年份、正式會考、科目（opt.subjects 的順序）、題號
+  // opt.sid：只看這一科；opt.todo：只看 marks 裡還沒有紀錄的。回傳題號（id）清單
+  function reviewOrder(raw, scan, marks, opt) {
+    const subjects = opt.subjects || [];
+    const level = id => { const rs = scan[id] || []; return rs.some(r => r.lv === 'high') ? 0 : rs.length ? 1 : 2; };
+    const key = b => [level(b.id), -b.year, b.ref ? 1 : 0, subjects.indexOf(b.sid), b.no];
+    const cmp = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+    return raw.filter(b => (!opt.sid || b.sid === opt.sid) && (!opt.todo || !marks[b.id]))
+      .map(b => ({ id: b.id, k: key(b) })).sort((x, y) => cmp(x.k, y.k)).map(x => x.id);
+  }
+
   // 作答結果要記到哪個觀念：有標觀念的記到該觀念的熟練度；沒標的歸到該科的「歷屆試題」
   function cidOf(b) {
     return b.c ? String(b.c) : 'past-' + b.sid;
@@ -97,7 +108,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, statNote, pickPractice, pullFirst, conceptPool, conceptNext, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
