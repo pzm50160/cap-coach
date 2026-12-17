@@ -6,12 +6,12 @@
 
   function fromPast(b) {
     const n = Array.isArray(b.o) ? b.o.length : 0;
-    return {
+    const q = {
       p: String(b.p || ''),                 // 題組文章文字：給 AI 講解用，畫面上顯示 pimg
       q: String(b.q || ''),
       o: Array.from({ length: n }, (_, i) => b.oText === false ? NO_TEXT : String(b.o[i] || NO_TEXT)),
       a: +b.a,
-      e: '',
+      e: String(b.e || ''),                 // 一句話解析（data/past_expl.json，沒寫的題目是空白）
       d: [1, 2, 3].includes(+b.d) ? +b.d : 2,
       src: '出處：' + String(b.src || ''),
       id: 'past-' + b.id,
@@ -21,6 +21,9 @@
       audio: b.audio ? String(b.audio) : '',
       fixed: true,
     };
+    // 逐項說明：句數要和選項數相同才帶出，答錯時才能一個一個選項講
+    if (Array.isArray(b.w) && b.w.length === n) q.w = b.w.map(String);
+    return q;
   }
 
   // 作答結果要記到哪個觀念：有標觀念的記到該觀念的熟練度；沒標的歸到該科的「歷屆試題」

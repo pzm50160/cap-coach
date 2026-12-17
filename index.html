@@ -111,7 +111,7 @@ textarea{width:100%;line-height:1.8}
 <script src="levels.js?v=90faff7a"></script>
 <script src="diag.js?v=42dfc6b5"></script>
 <script src="trend.js?v=7bc79c61"></script>
-<script src="past.js?v=727b5aac"></script>
+<script src="past.js?v=a9e816a1"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -639,7 +639,7 @@ const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'
 function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
 /* 歷屆試題來源：網站內建的會考原題（data/past.json）＋ 題庫管理頁自己放的（雲端 bank） */
 let past=[],pastState='loading';
-function loadPast(){fetch('data/past.json?v=0613202f').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPast(){fetch('data/past.json?v=1e2e8fd0').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
