@@ -109,6 +109,7 @@ textarea{width:100%;line-height:1.8}
 <script src="badges.js?v=d67358e1"></script>
 <script src="elim.js?v=53aa350c"></script>
 <script src="levels.js?v=90faff7a"></script>
+<script src="diag.js?v=42dfc6b5"></script>
 <script src="past.js?v=727b5aac"></script>
 <script>
 {
@@ -556,7 +557,9 @@ VIEWS.diag=()=>{
  const wrap=h('div',{});const s=subj(cur.diag||'chi');
  wrap.append(h('h2',{},'程度診斷'),h('p',{class:'mute'},'每科 8 題，每題代表一個重要觀念。不會就猜，這不是考試，是幫你找出要先補哪裡。'),
   h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.diag=x.id;render()}},x.name))));
- const qs=s.c.map(c=>({c,q:c.q[0]}));/* 每個觀念一題 */let i=0;const res=[];const area=h('div',{});wrap.append(area);
+ /* 每個觀念隨機一題，避開上次診斷出過的（需求 40） */
+ const pq=past.filter(b=>b.sid===s.id&&b.c).map(PastCore.fromPast);st.diagLast=st.diagLast||{};
+ const qs=s.c.map(c=>({c,q:DiagCore.pick(DiagCore.pool(c.q,pq,c.id),st.diagLast[c.id])})).filter(x=>x.q);qs.forEach(x=>{st.diagLast[x.c.id]=x.q.id});save();let i=0;const res=[];const area=h('div',{});wrap.append(area);
  const step=()=>{if(i>=qs.length){
    const e=estLevel(s);
    area.replaceChildren(h('div',{class:'card'},h('h3',{},'診斷結果'),h('div',{class:'lvl'},h('span',{},'粗估等級'),h('b',{},e==null?'？':LV[e])),
@@ -626,7 +629,7 @@ const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'
 function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
 /* 歷屆試題來源：網站內建的會考原題（data/past.json）＋ 題庫管理頁自己放的（雲端 bank） */
 let past=[],pastState='loading';
-function loadPast(){fetch('data/past.json?v=135c7dc6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPast(){fetch('data/past.json?v=0613202f').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -830,13 +833,37 @@ VIEWS.tutor=()=>{
  wrap.append(list,ta,h('div',{class:'row',style:'margin-top:8px'},send,aiImages?h('button',{class:'btn',onclick:()=>file.click()},'附上題目照片'):null,file,imgLabel,h('button',{class:'btn',onclick:()=>{log.length=0;draw()}},'清除對話')));
  return wrap};
 /* 作文 */
-const ETABS=[['goal','目標與架構'],['mat','我的素材庫'],['topic','題目拆解'],['write','寫作與批改'],['sent','句子升級']];
+const ETABS=[['goal','目標與架構'],['guess','會考猜題'],['mat','我的素材庫'],['topic','題目拆解'],['write','寫作與批改'],['sent','句子升級']];
 VIEWS.essay=()=>{
  const wrap=h('div',{});
  wrap.append(h('h2',{},'作文：選你想拿的級分'),h('p',{class:'mute'},'寫作測驗分 1～6 級分（4 級分是一般水準），看四個面向：立意取材、結構組織、遣詞造句、錯別字與標點。先求穩，再求好。'),
   h('div',{class:'tabs'},ETABS.map(([k,n])=>h('button',{'aria-pressed':String(cur.etab===k),onclick:()=>{cur.etab=k;render()}},n))));
- wrap.append(ESSAY[cur.etab]());return wrap};
+ loadEssay();wrap.append(ESSAY[cur.etab]());return wrap};
 const ESSAY={};
+/* 作文猜題（需求 39）：歷屆題目＋原創猜題與寫法教學，存在 data/essay.json */
+let ESSAYG=null;
+function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=7a78df89').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()))render()})}
+const essayGuesses=()=>ESSAYG&&Array.isArray(ESSAYG.guesses)?ESSAYG.guesses:[];
+ESSAY.guess=()=>{loadEssay();
+ if(!ESSAYG||ESSAYG==='loading')return h('p',{class:'mute'},ESSAYG===false?'猜題資料載入失敗，請檢查網路後重新整理。':'載入中……');
+ const L=a=>Array.isArray(a)?a:[];
+ return h('div',{},
+  h('div',{class:'card'},h('h3',{},'近年會考怎麼考？'),...L(ESSAYG.trend).map(t=>h('p',{style:'margin:6px 0'},'．'+t)),
+   h('details',{style:'margin-top:8px'},h('summary',{},'看 103～115 年的題目'),
+    ...L(ESSAYG.past).slice().reverse().map(x=>h('p',{class:'small',style:'margin:4px 0'},x.year+' 年｜'+x.title+'｜',h('span',{class:'tag'},x.form),' '+x.material)))),
+  ...essayGuesses().map((g,i)=>{const t=g.teach||{};
+   return h('div',{class:'card',style:'margin-top:14px'},
+    h('h3',{},'猜題 '+(i+1)+'：'+g.title),h('p',{class:'small mute'},'為什麼猜這題：'+g.why),
+    h('div',{class:'ai'},g.info),h('p',{},h('b',{},'題目要求：'),g.ask),
+    h('details',{},h('summary',{},'教你怎麼寫'),
+     h('h4',{},'審題重點'),...L(t.key).map(x=>h('p',{style:'margin:4px 0'},'．'+x)),
+     h('h4',{},'可以這樣立意'),...L(t.angle).map(x=>h('p',{style:'margin:4px 0'},'．'+x)),
+     h('h4',{},'四段架構'),h('div',{class:'steps'},L(t.plan).map(p=>h('div',{},h('div',{},h('b',{},p.t),h('p',{style:'margin:2px 0'},p.d))))),
+     h('h4',{},'可以用的素材'),...L(t.mats).map(x=>h('p',{style:'margin:4px 0'},'．'+x)),
+     h('h4',{},'開頭示範'),h('div',{class:'ai'},t.open),
+     h('h4',{},'小心這些地雷'),...L(t.trap).map(x=>h('p',{style:'margin:4px 0'},'．'+x))),
+    h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{cur.essayGuess=g.id;cur.etab='write';render()}},'用這題寫作')))}),
+  h('p',{class:'small mute',style:'margin-top:12px'},ESSAYG.說明))};
 ESSAY.goal=()=>{const g=st.essayTarget;
  const all=[];for(let k=3;k<=g;k++)all.push(...ESSAY_GOAL[k].d.map(d=>({k,d})));
  return h('div',{},
@@ -867,18 +894,23 @@ ESSAY.topic=()=>{
     out.replaceChildren(h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'「'+topic+'」'),h('p',{},h('b',{},'關鍵字：'),String(r.key||'')),h('p',{},h('b',{},'小心離題：'),String(r.trap||'')),
      h('div',{class:'steps'},(Array.isArray(r.plan)?r.plan:[]).map(p=>h('div',{},h('p',{style:'margin:8px 0'},String(p))))),h('p',{},h('b',{},'可以用的素材：'),String(r.use||''))))}
    catch(e){out.replaceChildren(h('p',{class:'mute'},errMsg(e)))}})),out)};
-ESSAY.write=()=>{
- const sel=h('select',{},TOPICS.map(t=>h('option',{},t))),ta=h('textarea',{rows:14,placeholder:'照著四段架構寫。只想練開頭也可以，寫一段就送出。'}),cnt=h('span',{class:'small mute'},'0 字'),out=h('div',{}),tm=h('b',{},'50:00');
+ESSAY.write=()=>{loadEssay();
+ const gs=essayGuesses(),gOf=v=>gs.find(g=>'g:'+g.id===v);
+ const sel=h('select',{},...gs.map(g=>h('option',{value:'g:'+g.id},'猜題：'+g.title)),...TOPICS.map(t=>h('option',{},t))),gbox=h('div',{});
+ const showG=()=>{const g=gOf(sel.value);gbox.replaceChildren(...(g?[h('div',{class:'ai',style:'margin-top:10px'},g.info),h('p',{},h('b',{},'題目要求：'),g.ask)]:[]))};
+ if(cur.essayGuess&&gOf('g:'+cur.essayGuess))sel.value='g:'+cur.essayGuess;else if(gs.length)sel.value=TOPICS[0];sel.addEventListener('change',()=>{const g=gOf(sel.value);cur.essayGuess=g?g.id:null;showG()});showG();
+ const label=()=>{const g=gOf(sel.value);return g?'猜題：'+g.title:sel.value},topicText=()=>{const g=gOf(sel.value);return g?g.title+'（不必訂題）\n題目資料：\n'+g.info+'\n寫作要求：'+g.ask:sel.value};
+ const ta=h('textarea',{rows:14,placeholder:'照著四段架構寫。只想練開頭也可以，寫一段就送出。'}),cnt=h('span',{class:'small mute'},'0 字'),out=h('div',{}),tm=h('b',{},'50:00');
  let timer=0,left=3000;
  ta.addEventListener('input',()=>{cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'});
  const tbtn=h('button',{class:'btn',onclick:()=>{if(timer){clearInterval(timer);timer=0;tbtn.textContent='繼續計時';return}
   timer=setInterval(()=>{left--;tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(timer);timer=0;tm.textContent='時間到'}},1000);tbtn.textContent='暫停'}},'開始 50 分鐘計時');
  const hist=st.essays.slice(0,6);
- return h('div',{},h('div',{class:'row'},sel,tbtn,tm),h('div',{style:'margin-top:10px'},ta),h('div',{class:'row',style:'margin-top:8px'},cnt,
-  aiBtn('請 AI 依我的目標批改',async()=>{curLabel='作文批改：'+sel.value;const text=ta.value.trim();if(text.length<20){out.replaceChildren(h('p',{class:'mute'},'至少寫一段（20 字以上）再送出。'));return}
+ return h('div',{},h('div',{class:'row'},sel,tbtn,tm),gbox,h('div',{style:'margin-top:10px'},ta),h('div',{class:'row',style:'margin-top:8px'},cnt,
+  aiBtn('請 AI 依我的目標批改',async()=>{curLabel='作文批改：'+label();const text=ta.value.trim();if(text.length<20){out.replaceChildren(h('p',{class:'mute'},'至少寫一段（20 字以上）再送出。'));return}
    const g=st.essayTarget;
-   try{const r=await askJSON('你是台灣國中教育會考寫作測驗的閱卷老師。評分 1～6 級分，看四個面向：立意取材、結構組織、遣詞造句、錯別字格式標點。如果學生只寫了一段，請依那一段的表現給「這段的水準」並說明是片段。\n學生的目標是 '+g+' 級分。批改原則：先具體稱讚；只給「達到目標最需要改的 1～2 件事」，不要一次挑很多毛病；建議要具體可以馬上做。若已達目標，就給往上一級的建議。\n題目：「'+sel.value+'」\n作文：\n'+text+'\n\n用繁體中文回傳 JSON：{"level":級分數字,"why":"一句話說明為什麼是這個級分","good":["做得好的地方，最多 2 點"],"fix":["最需要改的地方，最多 2 點"],"typo":["發現的錯別字，例如 在→再，沒有就空陣列"],"example":"挑文中一句，示範改寫：原句 → 改寫"}',{modelTier:'complex'});
-    const lv=+r.level||0;st.essays.unshift({d:today(),topic:sel.value,level:lv,len:text.length});st.essays=st.essays.slice(0,20);activity();save();header();
+   try{const r=await askJSON('你是台灣國中教育會考寫作測驗的閱卷老師。評分 1～6 級分，看四個面向：立意取材、結構組織、遣詞造句、錯別字格式標點。如果學生只寫了一段，請依那一段的表現給「這段的水準」並說明是片段。\n學生的目標是 '+g+' 級分。批改原則：先具體稱讚；只給「達到目標最需要改的 1～2 件事」，不要一次挑很多毛病；建議要具體可以馬上做。若已達目標，就給往上一級的建議。\n題目：「'+topicText()+'」\n作文：\n'+text+'\n\n用繁體中文回傳 JSON：{"level":級分數字,"why":"一句話說明為什麼是這個級分","good":["做得好的地方，最多 2 點"],"fix":["最需要改的地方，最多 2 點"],"typo":["發現的錯別字，例如 在→再，沒有就空陣列"],"example":"挑文中一句，示範改寫：原句 → 改寫"}',{modelTier:'complex'});
+    const lv=+r.level||0;st.essays.unshift({d:today(),topic:label(),level:lv,len:text.length});st.essays=st.essays.slice(0,20);activity();save();header();
     const L=a=>Array.isArray(a)?a.map(String):[];
     out.replaceChildren(h('div',{class:'card',style:'margin-top:14px'},
      h('div',{class:'lvl'},h('span',{},'這篇約'),h('b',{},lv+' 級分'),h('span',{class:'mute'},'目標 '+g+' 級分｜'+(lv>=g?'達標了！':'還差 '+(g-lv)+' 級'))),
