@@ -15,12 +15,17 @@
       d: [1, 2, 3].includes(+b.d) ? +b.d : 2,
       src: '出處：' + String(b.src || ''),
       id: 'past-' + b.id,
-      cid: '',
+      cid: b.c ? String(b.c) : '',          // 對應的微課程觀念（沒有對應就空白）
       pics: Array.isArray(b.img) ? b.img.map(String) : [],
       pimg: Array.isArray(b.pimg) ? b.pimg.map(String) : [],
       audio: b.audio ? String(b.audio) : '',
       fixed: true,
     };
+  }
+
+  // 作答結果要記到哪個觀念：有標觀念的記到該觀念的熟練度；沒標的歸到該科的「歷屆試題」
+  function cidOf(b) {
+    return b.c ? String(b.c) : 'past-' + b.sid;
   }
 
   // 選項的出現順序：有原卷圖的題目照 (A)(B)(C)(D)；其他題目用傳進來的打亂函式
@@ -41,7 +46,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, optionOrder, optName, listTitle, NO_TEXT };
+  const api = { fromPast, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
