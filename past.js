@@ -23,7 +23,21 @@
     };
     // 逐項說明：句數要和選項數相同才帶出，答錯時才能一個一個選項講
     if (Array.isArray(b.w) && b.w.length === n) q.w = b.w.map(String);
+    // 心測中心試題分析：評量目標、全體與待加強組考生選各選項的百分比（數量和選項數對得上才帶出）
+    q.goal = b.goal ? String(b.goal) : '';
+    const okArr = v => Array.isArray(v) && v.length === n && v.every(x => typeof x === 'number' && isFinite(x));
+    if (b.stat && okArr(b.stat.all) && okArr(b.stat.low)) q.stat = { all: b.stat.all.slice(), low: b.stat.low.slice() };
     return q;
+  }
+
+  // 作答後的試題分析：全國答對率、待加強組最常誤選的選項（陷阱），以及學生是不是剛好選了它。
+  // pick 是學生選的選項索引。沒有選項分析就回傳 null。
+  function statNote(q, pick) {
+    const s = q && q.stat;
+    if (!s || !Array.isArray(s.all) || !Array.isArray(s.low) || !Array.isArray(q.o)) return null;
+    let trap = null;
+    s.low.forEach((v, i) => { if (i !== q.a && (!trap || v > trap.low)) trap = { i, low: v }; });
+    return { rate: s.all[q.a], trap, mine: !!trap && pick !== q.a && pick === trap.i };
   }
 
   // 作答結果要記到哪個觀念：有標觀念的記到該觀念的熟練度；沒標的歸到該科的「歷屆試題」
@@ -49,7 +63,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, statNote, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
