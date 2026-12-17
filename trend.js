@@ -2,9 +2,9 @@
 // 再依比例決定猜題卷每個單元出幾題。純計算，不用 AI。
 (function () {
   // items：歷屆題（要有 year、sid、u）；units：該科單元清單（data/past_tags.json 的 units[sid]）
-  // 參考試題本（ref）不是某一年真的考卷，不算進趨勢
+  // 參考試題本（ref）不是某一年真的考卷，不算進趨勢；九年一貫課綱的舊題（old）考法不同，也不算
   function unitStats(items, sid, units) {
-    const mine = items.filter(q => q.sid === sid && q.u && !q.ref);
+    const mine = items.filter(q => q.sid === sid && q.u && !q.ref && !q.old);
     const years = [...new Set(mine.map(q => +q.year))].sort((a, b) => a - b);
     const list = units.map((u, order) => {
       const perYear = Object.fromEntries(years.map(y => [y, 0]));
