@@ -4,6 +4,11 @@
 (function () {
   const NO_TEXT = '（見上圖）';
 
+  // 題組代號：同一份考卷（年份＋是否參考題本＋科目，取自 id）的同一組題號範圍；不是題組回傳空字串
+  function groupKey(b) {
+    return b && b.grp ? String(b.id).replace(/-\d+$/, '') + '|' + b.grp : '';
+  }
+
   function fromPast(b) {
     const n = Array.isArray(b.o) ? b.o.length : 0;
     const q = {
@@ -20,6 +25,8 @@
       pimg: Array.isArray(b.pimg) ? b.pimg.map(String) : [],
       audio: b.audio ? String(b.audio) : '',
       fixed: true,
+      grp: groupKey(b),                     // 題組代號（同一份考卷同一組相同）；不是題組是空字串
+      no: +b.no || 0,
     };
     // 逐項說明：句數要和選項數相同才帶出，答錯時才能一個一個選項講
     if (Array.isArray(b.w) && b.w.length === n) q.w = b.w.map(String);
@@ -31,6 +38,54 @@
     if (typeof b.disc === 'number' && isFinite(b.disc)) q.disc = b.disc;
     q.pull = q.disc !== undefined && b.pull === true;
     return q;
+  }
+
+  // 題組整組一起練：回傳同組全部小題（照題號）；不是題組就只有它自己
+  function groupOf(pastRaw, q) {
+    if (!q.grp) return [q];
+    const m = pastRaw.filter(b => groupKey(b) === q.grp).sort((x, y) => x.no - y.no).map(fromPast);
+    return m.length ? m : [q];
+  }
+
+  // 模擬考一頁放一整組：第 i 題所在的題組範圍 [起, 迄]（items 每個有 q；連在一起的同組題）
+  function groupSpan(items, i) {
+    const g = items[i].q.grp;
+    let s = i, e = i;
+    if (!g) return [i, i];
+    while (s > 0 && items[s - 1].q.grp === g) s--;
+    while (e < items.length - 1 && items[e + 1].q.grp === g) e++;
+    return [s, e];
+  }
+
+  // 模擬考抽題：基礎、進階各約 4 成，其餘挑戰；不夠的從剩下的補。題組整組算一個單位（難度看第一小題），
+  // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）
+  function mockPick(all, n, shuffle) {
+    const units = [], byG = {};
+    for (const x of all) {
+      const g = x.q.grp;
+      if (!g) { units.push([x]); continue; }
+      if (!byG[g]) units.push(byG[g] = []);
+      byG[g].push(x);
+    }
+    units.forEach(u => u.sort((a, b) => (a.q.no || 0) - (b.q.no || 0)));
+    const want = { 1: Math.round(n * 0.4), 2: Math.round(n * 0.4) };
+    want[3] = n - want[1] - want[2];
+    const out = [];
+    let total = 0;
+    const take = (pool, cap) => {
+      let c = 0;
+      for (const u of pool) {
+        if (!out.includes(u) && c + u.length <= cap && total + u.length <= n) { out.push(u); c += u.length; total += u.length; }
+      }
+    };
+    for (const d of [1, 2, 3]) take(shuffle(units.filter(u => (u[0].q.d || 1) === d)), want[d]);
+    take(shuffle(units.filter(u => !out.includes(u))), n - total);
+    return shuffle(out).flat();
+  }
+
+  // 程度診斷用的歷屆題：一個觀念一題，所以只收有標觀念、不是題組的題目
+  function diagSource(pastRaw, sid) {
+    return pastRaw.filter(b => b.sid === sid && b.c && !b.grp).map(fromPast);
   }
 
   // 作答後的試題分析：全國答對率、待加強組最常誤選的選項（陷阱），以及學生是不是剛好選了它。
@@ -108,7 +163,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, groupOf, groupSpan, mockPick, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();

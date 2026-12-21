@@ -114,7 +114,7 @@ textarea{width:100%;line-height:1.8}
 <script src="levels.js?v=90faff7a"></script>
 <script src="diag.js?v=42dfc6b5"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="past.js?v=08823713"></script>
+<script src="past.js?v=857fa9ff"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -431,7 +431,7 @@ function fallbackSpeak(text){try{const u=new SpeechSynthesisUtterance(text);u.la
 /* ===== 題目元件 ===== */
 function quiz(q,onDone){
  const box=h('div',{class:'q'});
- if(q.p&&!(q.pimg||[]).length)box.append(h('div',{class:'passage'},q.p));
+ if(q.p&&!(q.pimg||[]).length&&!q.hideP)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'mute small'},'可以重複播放')));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  box.append(...pastMedia(q));
@@ -447,6 +447,15 @@ function quiz(q,onDone){
   const x=h('button',{class:'cutb','aria-label':'刪去選項 '+'ABCD'[k],onclick:()=>{if(done)return;const on=!cut.has(oi);on?cut.add(oi):cut.delete(oi);b.classList.toggle('cut',on);b.disabled=on;x.textContent=on?'復原':'刪去'}},'刪去');
   btns.push(b);cuts.push(x);list.append(h('div',{class:'orow'},b,x))});
  box.append(list,scratchPad(),fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));return box}
+/* 題組（閱讀測驗等）：文章只出現一次，下面依序作答同組每一小題（答完一題才出下一題），最後說這組答對幾題。
+   onEach(原本的題目,ok) 每答一題呼叫（記錄用原本的題目，錯題本才看得到文章）；onEnd 整組做完呼叫 */
+function groupQuiz(qs,onEach,onEnd){const box=h('div',{}),first=qs[0];let k=0,right=0;
+ box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，'+qs.length+' 題都要作答。'));
+ if(first.p&&!(first.pimg||[]).length)box.append(h('div',{class:'passage'},first.p));
+ box.append(...pastMedia({pimg:first.pimg}));
+ const step=()=>{const q=qs[k];box.append(quiz(Object.assign({},q,{hideP:true}),ok=>{if(ok)right++;onEach(q,ok);k++;
+  if(k<qs.length)step();else{box.append(h('p',{class:'fb'},h('b',{},'這組 '+qs.length+' 題答對 '+right+' 題。')));onEnd&&onEnd()}}))};
+ step();return box}
 /* 手寫計算紙：每題一張，手指、觸控筆、滑鼠都能寫；換題就是新的一張 */
 function scratchPad(){const wrap=h('div',{style:'margin-top:10px'}),cv=h('canvas',{class:'pad','aria-label':'計算紙，可以用手指或筆在上面寫'}),ctx=cv.getContext('2d');let erase=false,last=null,ready=false;
  const fit=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1,old=ready?cv.toDataURL():null;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);ctx.setTransform(k,0,0,k,0,0);ready=true;
@@ -464,8 +473,8 @@ function scratchPad(){const wrap=h('div',{style:'margin-top:10px'}),cv=h('canvas
  wrap.append(open,tools,cv);return wrap}
 const DN={1:'基礎',2:'進階',3:'挑戰'};
 /* 歷屆試題：題組文章原卷圖、官方聽力音檔、題目原卷圖（轉換規則在 past.js） */
-function pastMedia(q){const css='max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0',out=[];
- for(const f of q.pimg||[])out.push(h('img',{src:f,alt:'題組文章（會考原卷）',loading:'lazy',style:css}));
+function pastMedia(q){/* q.hideP：題組的文章已經在上面出現過，這一小題不再放 */const css='max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0',out=[];
+ for(const f of q.hideP?[]:q.pimg||[])out.push(h('img',{src:f,alt:'題組文章（會考原卷）',loading:'lazy',style:css}));
  if(q.audio)out.push(h('audio',{controls:true,preload:'none',src:q.audio,style:'width:100%;margin:8px 0'}));
  for(const f of q.pics||[])out.push(h('img',{src:f,alt:'題目（會考原卷）',loading:'lazy',style:css}));
  return out}
@@ -597,7 +606,7 @@ VIEWS.diag=()=>{
  wrap.append(h('h2',{},'程度診斷'),h('p',{class:'mute'},'每科 8 題，每題代表一個重要觀念。不會就猜，這不是考試，是幫你找出要先補哪裡。'),
   h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.diag=x.id;render()}},x.name))));
  /* 每個觀念隨機一題，避開上次診斷出過的（需求 40） */
- const pq=past.filter(b=>b.sid===s.id&&b.c).map(PastCore.fromPast);st.diagLast=st.diagLast||{};
+ const pq=PastCore.diagSource(past,s.id);/* 一個觀念一題，不出題組題 */st.diagLast=st.diagLast||{};
  const qs=s.c.map(c=>({c,q:DiagCore.pick(DiagCore.pool(c.q,pq,c.id),st.diagLast[c.id])})).filter(x=>x.q);qs.forEach(x=>{st.diagLast[x.c.id]=x.q.id});save();let i=0;const res=[];const area=h('div',{});wrap.append(area);
  const step=()=>{if(i>=qs.length){
    const e=estLevel(s);
@@ -631,8 +640,10 @@ VIEWS.learn=()=>{
  const sc=cScore(c.id);let want=sc==null?(target(s)>=3?2:1):sc<.5?1:sc<.8?2:3;const used=new Set(),qs=PastCore.conceptPool(c.q,past,c.id);/* 內建題＋這個觀念的歷屆原題 */
  area.append(h('p',{class:'small mute'},'題目會依你的表現調整：答對就往上一級，答錯就回到簡單一點的。'));
  const next=()=>{const q=PastCore.conceptNext(qs.filter(x=>!used.has(x.id)),want,Math.random);if(!q)return more();used.add(q.id);/* 難度最接近的題目裡隨機挑 */
-  area.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)));
-   area.append(h('button',{class:'btn pri',onclick:e=>{e.target.remove();next()}},qs.some(x=>!used.has(x.id))?'下一題':'繼續'))}))};
+  const nextBtn=()=>area.append(h('button',{class:'btn pri',onclick:e=>{e.target.remove();next()}},qs.some(x=>!used.has(x.id))?'下一題':'繼續'));
+  if(q.grp){const g=PastCore.groupOf(past,q);g.forEach(x=>used.add(x.id));/* 題組整組一起練；同組其他小題記到它們自己的觀念 */
+   area.append(groupQuiz(g,(x,ok)=>{const mine=x.id===q.id;record(s.id,mine?c.id:(x.cid||('past-'+s.id)),x,ok);if(mine)want=Math.max(1,Math.min(3,want+(ok?1:-1)))},nextBtn));return}
+  area.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)));nextBtn()}))};
  const more=()=>{const holder=h('div',{});
   area.append(h('div',{class:'card',style:'margin-top:14px'},h('p',{},'內建題目做完了！要再多練，可以讓 AI 依照你的目標出新題目。'),aiBtn('AI 再出一題',async()=>{curLabel=s.name+'・'+c.t;
    try{const q=await genQ(s,c,want);holder.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)))}))}catch(e){holder.append(h('p',{class:'mute'},errMsg(e)))}}),holder))};
@@ -667,19 +678,19 @@ const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'
 function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
 /* 歷屆試題來源：網站內建的會考原題（data/past.json）＋ 題庫管理頁自己放的（雲端 bank） */
 let past=[],pastState='loading';
-function loadPast(){fetch('data/past.json?v=0ee03746').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check')render()})}
+function loadPast(){fetch('data/past.json?v=e95cabd6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check')render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
  const box=h('div',{class:'card',style:'margin-top:22px'},h('h3',{},'歷屆試題'),
   h('p',{class:'mute small'},items.length?'目前有 '+items.length+' 題'+(yrs.length?'（含 '+yrs[0]+'～'+yrs[yrs.length-1]+' 年會考原題）':'')+'。做真的考古題，最能知道會考怎麼考。':pastState==='loading'?'載入中…':pastState==='err'?'目前無法讀取歷屆試題，請檢查網路後重新整理。':'這一科還沒有放入歷屆試題。'));
  if(items.length)box.append(h('button',{class:'btn pri',onclick:()=>{const lv=estLevel(s),want=lv==null?(target(s)>=3?2:1):lv<=1?1:lv<=3?2:3,it=PastCore.pickPractice(items,want,Math.random);/* 難度相近的題目裡，拉分題比較常抽到 */
-  area.replaceChildren(quiz(it.q,ok=>record(s.id,it.cid,it.q,ok)))}},'隨機練一題'),area);
+  area.replaceChildren(it.q.grp?groupQuiz(PastCore.groupOf(past,it.q),(q,ok)=>record(s.id,q.cid||('past-'+s.id),q,ok)):quiz(it.q,ok=>record(s.id,it.cid,it.q,ok)))}},'隨機練一題'),area);
  return box}
 /* 逐題檢查（擁有者用）：一題一題看原卷圖、按鈕上的選項、答案，標「沒問題／有問題」。
    程式掃描（tools/scan_past.py → data/past_scan.json）抓到的可疑題目排前面；紀錄存在 st.check，可下載給開發者修 */
 let SCAN=null;
-function loadScan(){if(SCAN!==null)return;SCAN='loading';fetch('data/past_scan.json?v=506f5d91').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SCAN=d&&d.items||{}}).catch(()=>{SCAN={}}).then(()=>{if((location.hash||'').slice(1)==='check')render()})}
+function loadScan(){if(SCAN!==null)return;SCAN='loading';fetch('data/past_scan.json?v=76c61617').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SCAN=d&&d.items||{}}).catch(()=>{SCAN={}}).then(()=>{if((location.hash||'').slice(1)==='check')render()})}
 function checkExport(){const m=st.check||{},byId=Object.fromEntries(past.map(b=>[b.id,b]));
  const out={說明:'逐題檢查結果（會考搶分教練 #check 頁下載）',下載日期:today(),題庫題數:past.length,已檢查:Object.keys(m).length,
   有問題:Object.entries(m).filter(([,v])=>!v.ok).map(([id,v])=>({題號:id,出處:(byId[id]||{}).src||'',原因:v.note||'',日期:v.t})),
@@ -789,10 +800,7 @@ function guessPaper(sid,set){const stats=pastStats(sid);
 function pickMock(s){const n=MOCK[s.id][0],all=[];
  for(const c of s.c)for(const q of c.q)all.push({q,cid:c.id});
  all.push(...pastPool(s.id));
- const by=d=>shuffle(all.filter(x=>(x.q.d||1)===d)),want={1:Math.round(n*.4),2:Math.round(n*.4)};want[3]=n-want[1]-want[2];
- let out=[];for(const d of [1,2,3])out.push(...by(d).slice(0,want[d]));
- if(out.length<n)out.push(...shuffle(all.filter(x=>!out.includes(x))).slice(0,n-out.length));
- return shuffle(out).map(x=>Object.assign({},x,{order:PastCore.optionOrder(x.q,shuffle),pick:null}))}
+ return PastCore.mockPick(all,n,shuffle).map(x=>Object.assign({},x,{order:PastCore.optionOrder(x.q,shuffle),pick:null}))}
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
  wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考：題數比較少、時間按比例縮短，基礎、進階、挑戰大約 4：4：2。寫完才對答案，最像真的考試。'));
@@ -811,18 +819,20 @@ VIEWS.mock=()=>{
  if(run.done)return mockResult(wrap,run,s);
  const tm=h('b',{}),bar=h('div',{class:'bar'},h('i',{style:'width:'+Math.round(run.i/run.items.length*100)+'%'}));
  const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(mockTimer);finishMock()}};tick();mockTimer=setInterval(tick,1000);
- const it=run.items[run.i],q=it.q;
+ const [ga,gb]=PastCore.groupSpan(run.items,run.i),grp=gb>ga,q=run.items[ga].q;/* 題組一頁放整組：文章只出現一次，下面依序是各小題 */
  const box=h('div',{class:'q'});
  if(q.p&&!(q.pimg||[]).length)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- box.append(...pastMedia(q));
- box.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+q.o[oi]))));
- if(q.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},q.src));
+ if(grp)box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，第 '+(ga+1)+'～'+(gb+1)+' 題都要作答。'),...pastMedia({pimg:q.pimg}));
+ for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;
+  box.append(...pastMedia(grp?Object.assign({},x,{hideP:true}):x));
+  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:x.q),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+x.o[oi]))));
+  if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
  const left=run.items.filter(x=>x.pick==null).length;
- wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(run.i+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
-  h('div',{class:'row'},h('button',{class:'btn',disabled:run.i===0,onclick:()=>{run.i--;render()}},'上一題'),
-   run.i<run.items.length-1?h('button',{class:'btn pri',onclick:()=>{run.i++;render()}},'下一題'):null,
+ wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
+  h('div',{class:'row'},h('button',{class:'btn',disabled:ga===0,onclick:()=>{run.i=ga-1;render()}},'上一題'),
+   gb<run.items.length-1?h('button',{class:'btn pri',onclick:()=>{run.i=gb+1;render()}},'下一題'):null,
    h('button',{class:'btn',onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;return}finishMock()}},'交卷'),
    h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);mockRun=null;render()}},'放棄')));
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},'還有 '+left+' 題沒作答，確定要交卷嗎？'),h('button',{class:'btn pri',onclick:finishMock},'確定交卷'));
@@ -851,8 +861,8 @@ function mockResult(wrap,run,s){
   h('p',{class:'small mute'},'等級是依答對比例粗估的，會考正式的等級要看全國考生的表現，這裡只供參考。錯的題目已放進錯題本。'),
   weak.length?h('div',{},h('h3',{style:'margin-top:12px'},'最該先補的觀念'),...weak.map(([t,n])=>h('p',{style:'margin:4px 0'},'．'+t+'（錯 '+n+' 題）'))):h('p',{},'全對！可以把目標往上調。'),
   h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{mockRun=null;render()}},'回模擬考列表'),h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
- wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),...run.items.map((it,i)=>{const q=it.q,ok=it.pick===q.a;
-  return h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
+ wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),...run.items.map((it,i)=>{const q=it.q,ok=it.pick===q.a,same=i>0&&q.grp&&run.items[i-1].q.grp===q.grp;/* 題組的文章只在第一小題放 */
+  return h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(same?Object.assign({},q,{hideP:true}):q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
    h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':PastCore.optName(q,it.pick))+'｜正確答案：'+PastCore.optName(q,q.a)),h('p',{class:'small mute'},q.e||''),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
  return wrap}
 /* 學習報告 */
