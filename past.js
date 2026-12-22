@@ -67,6 +67,27 @@
     return list.filter(x => n(x) === min);
   }
 
+  // 是不是同一題：有代號就比代號。題目文字不能當依據，每年聽力都有「第1 題」；舊紀錄沒有代號才比文字
+  const sameQ = (a, b) => (a.id && b.id ? a.id === b.id : a.q === b.q);
+
+  // 作答後更新錯題本 list（不管在哪裡作答都用同一套規則）：
+  // 答錯：放進去，或把進度歸零，明天複習。到期答對：3 天、7 天後再出現，連續第三次答對就移出並回傳那一筆（畢業）。
+  // 還沒到期就答對：不算進度，要隔一段時間還會才算真的會。
+  const WRONG_GAPS = [1, 3, 7];
+  function settleWrong(list, { sid, cid, q }, ok, today, addDays) {
+    const i = list.findIndex(w => sameQ(w.q, q)), w = list[i];
+    if (!w) {
+      if (!ok) list.push({ id: Date.now() + '' + Math.random(), sid, cid, q, box: 0, due: addDays(today, WRONG_GAPS[0]), d: today });
+      return null;
+    }
+    if (!ok) { w.box = 0; w.due = addDays(today, WRONG_GAPS[0]); return null; }
+    if (w.due > today) return null;
+    w.box++;
+    if (w.box >= WRONG_GAPS.length) { list.splice(i, 1); return w; }
+    w.due = addDays(today, WRONG_GAPS[w.box]);
+    return null;
+  }
+
   // 把題目分成一份一份：單題自己一份，題組整組一份（不能拆開）
   function toUnits(all) {
     const units = [], byG = {};
@@ -99,26 +120,35 @@
 
   // 模擬考抽題：基礎、進階各約 4 成，其餘挑戰；不夠的從剩下的補。題組整組算一個單位（難度看第一小題），
   // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）。沒看過的先出（題組看最常看到的那一小題）
+  // opts.again：錯題本今天該複習的題目代號，固定留 AGAIN_SHARE 的題數重考（至少 1 題），其他一律先出沒看過的。
   // opts.diff：''／'easy'／'hard'；opts.len：''／'short'／'long'。
-  // 不夠時放寬的順序：先放寬長短，再用最接近的難度補，最後一定盡量出滿題數。
+  // 不夠時放寬的順序：沒看過的先放寬長短、再換成差一級的難度；都沒有了才出看過最少次的；差兩級的難度最後才用。
+  const AGAIN_SHARE = 0.2;
   function mockPick(all, n, shuffle, seen, opts = {}) {
     const units = toUnits(all), mix = MIX[opts.diff] || MIX[''], ok = lengthOk(units, opts.len);
     const dOf = u => u[0].q.d || 1;
     const want = { 1: Math.round(n * mix[0]), 2: Math.round(n * mix[1]) };
     want[3] = n - want[1] - want[2];
     const used = u => Math.max(...u.map(x => timesSeen(seen, x.q)));
-    const order = us => shuffle(us).sort((a, b) => used(a) - used(b));
+    const far = u => Math.min(...[1, 2, 3].filter(d => mix[d - 1] > 0).map(d => Math.abs(d - dOf(u))));
     const out = [];
     let total = 0;
     const take = (pool, cap) => {
       let c = 0;
-      for (const u of pool) {
+      for (const u of shuffle(pool)) {
         if (!out.includes(u) && c + u.length <= cap && total + u.length <= n) { out.push(u); c += u.length; total += u.length; }
       }
     };
-    for (const d of [1, 2, 3]) take(order(units.filter(u => ok(u) && dOf(u) === d)), want[d]);
-    const far = u => Math.min(...[1, 2, 3].filter(d => mix[d - 1] > 0).map(d => Math.abs(d - dOf(u))));
-    for (const k of [0, 1, 2]) for (const inLen of [true, false]) take(order(units.filter(u => !out.includes(u) && far(u) === k && ok(u) === inLen)), n - total);
+    const again = new Set(opts.again || []);
+    if (again.size) take(units.filter(u => far(u) < 2 && u.some(x => again.has(x.q.id))), Math.max(1, Math.round(n * AGAIN_SHARE)));
+    const have = d => out.filter(u => dOf(u) === d).reduce((a, u) => a + u.length, 0);
+    for (const lv of [...new Set(units.map(used))].sort((a, b) => a - b)) {
+      if (total >= n) break;
+      const us = units.filter(u => used(u) === lv);
+      for (const d of [1, 2, 3]) take(us.filter(u => ok(u) && dOf(u) === d), want[d] - have(d));
+      for (const k of [0, 1]) for (const inLen of [true, false]) take(us.filter(u => far(u) === k && ok(u) === inLen), n - total);
+    }
+    take(units, n - total);
     return shuffle(out).flat();
   }
 
@@ -149,13 +179,15 @@
     return { rate: s.all[q.a], trap, mine: !!trap && pick !== q.a && pick === trap.i };
   }
 
-  // 隨機練一題：先挑難度和學生程度相近的題目（有同難度就只取同難度，沒有就差一級，再沒有就全部），從裡面看過次數最少的挑，
+  // 隨機練一題：先挑難度和學生程度相近的題目（最多差一級），看過的寧可換成差一級的新題，
+  // again 是錯題本今天該複習的題目代號，約五分之一的機會從裡面挑。
   // 再讓拉分題被抽到的機會是其他題的 PULL_WEIGHT 倍。items 每個要有 q.d、q.pull；rnd 是 0～1 的亂數函式。
   const PULL_WEIGHT = 3;
-  function pickPractice(items, want, rnd, seen) {
-    const same = items.some(y => y.q.d === want);
-    const near = items.filter(x => Math.abs(x.q.d - want) <= (same ? 0 : 1));
-    const pool = freshest(near.length ? near : items, seen, x => x.q);
+  function pickPractice(items, want, rnd, seen, again = []) {
+    const back = items.filter(x => again.includes(x.q.id));
+    if (back.length && rnd() < AGAIN_SHARE) return back[Math.floor(rnd() * back.length)];
+    const gap = x => Math.abs(x.q.d - want) + SEEN_GAP * timesSeen(seen, x.q), near = items.filter(x => Math.abs(x.q.d - want) <= 1);
+    const cand = near.length ? near : items, best = Math.min(...cand.map(gap)), pool = cand.filter(x => gap(x) === best); // 最多差一級，不會跳到挑戰題
     const w = pool.map(x => (x.q.pull ? PULL_WEIGHT : 1));
     let r = rnd() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
@@ -216,7 +248,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
