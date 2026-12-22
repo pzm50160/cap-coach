@@ -21,7 +21,8 @@
     return { box, due: addDays(today, INTERVALS[box]) };
   }
 
-  function pickSession(deck, state, today, newLimit) {
+  // shuffle（可不給）：打散新卡的順序，沒看過的卡才不會每次都是同樣那幾張；到期的複習卡照到期日排最前面
+  function pickSession(deck, state, today, newLimit, shuffle) {
     const due = [], fresh = [];
     for (const c of deck.cards) {
       const s = state[c.id];
@@ -29,7 +30,7 @@
       else if (!s.done && s.due <= today) due.push(c.id);
     }
     due.sort((a, b) => (state[a].due < state[b].due ? -1 : state[a].due > state[b].due ? 1 : 0));
-    return due.concat(fresh.slice(0, Math.max(0, newLimit)));
+    return due.concat((shuffle ? shuffle(fresh) : fresh).slice(0, Math.max(0, newLimit)));
   }
 
   function deckProgress(deck, state, today) {

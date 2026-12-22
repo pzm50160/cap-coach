@@ -109,7 +109,7 @@ textarea{width:100%;line-height:1.8}
 <main><div class="wrap" id="view"></div></main>
 <footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a></footer>
 <script src="ai.js?v=c88da884"></script>
-<script src="cards.js?v=0ab40046"></script>
+<script src="cards.js?v=14bca40d"></script>
 <script src="badges.js?v=dbf578f4"></script>
 <script src="backup.js?v=8a897dd8"></script>
 <script src="elim.js?v=e6c401b0"></script>
@@ -1306,7 +1306,7 @@ VIEWS.usage=()=>{
 /* ===== 學習卡（成語、易錯字、英文單字、數學公式、英聽對話） ===== */
 const NEW_PER_SESSION=10;/* 每一輪最多幾張新卡，避免一次塞太多 */
 let CARDS=null,cardRun=null,listenRate=0.85;
-function loadCards(){fetch('data/cards.json?v=dfbad759').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if((location.hash||'').slice(1)==='cards')render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
+function loadCards(){fetch('data/cards.json?v=66ed0333').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if((location.hash||'').slice(1)==='cards')render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
 function listenPlayer(c){
  const note=h('span',{class:'small mute'});
  const play=()=>{try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
@@ -1343,7 +1343,7 @@ VIEWS.cards=()=>{
  if(cardRun)return cardSession(wrap);
  wrap.append(h('p',{class:'mute'},'先看正面自己想答案，再翻面對答案。「會了」的卡隔 3 天、7 天再出現，連續 3 次就算熟練；「還不會」明天再來。每一輪最多 '+NEW_PER_SESSION+' 張新卡。'));
  const t=today();
- wrap.append(h('div',{class:'grid'},CARDS.decks.map(d=>{const p=CardCore.deckProgress(d,st.cards,t),ids=CardCore.pickSession(d,st.cards,t,NEW_PER_SESSION);
+ wrap.append(h('div',{class:'grid'},CARDS.decks.map(d=>{const p=CardCore.deckProgress(d,st.cards,t),ids=CardCore.pickSession(d,st.cards,t,NEW_PER_SESSION,shuffle);
   return h('div',{class:'card'},h('h3',{},d.name),h('p',{class:'small mute'},d.desc),
    h('div',{class:'bar'},h('i',{style:'width:'+Math.round(p.mastered/p.total*100)+'%'})),
    h('p',{class:'small'},'熟練 '+p.mastered+'｜學習中 '+p.learning+'｜還沒看 '+p.unseen+'（共 '+p.total+' 張）'),
