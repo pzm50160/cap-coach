@@ -88,6 +88,15 @@
     return null;
   }
 
+  // 「我是猜的」：剛剛答對但其實是猜的，當成答錯處理。如果剛剛因此畢業，先取消畢業。
+  // done 是已畢業清單（有 doneDate）。回傳是不是取消了畢業
+  function guessWrong(list, done, item, today, addDays) {
+    const g = done.findIndex(w => w.doneDate === today && sameQ(w.q, item.q));
+    if (g >= 0) done.splice(g, 1);
+    settleWrong(list, item, false, today, addDays);
+    return g >= 0;
+  }
+
   // 把題目分成一份一份：單題自己一份，題組整組一份（不能拆開）
   function toUnits(all) {
     const units = [], byG = {};
@@ -248,7 +257,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, guessWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
