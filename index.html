@@ -719,6 +719,8 @@ const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'
 function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
 /* 歷屆試題來源：網站內建的會考原題（data/past.json）＋ 題庫管理頁自己放的（雲端 bank） */
 let past=[],pastState='loading';
+/* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
+function loadPractice(){fetch('data/practice.json?v=379fa4a5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
 function loadPast(){fetch('data/past.json?v=47bee1bb').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check')render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
@@ -846,8 +848,8 @@ const mockLen=sid=>sid==='lis'?'':st.mockOpt.len;/* 聽力是用聽的，不分�
 const NO_PENALTY=['chi','eng','soc','sci'];/* 113～115 年原卷封面寫明「答錯不倒扣」的科目；數學、聽力沒寫，不替官方下結論 */
 const LV_MIN_N=10;/* 少於 10 題、或指定了難度，答對率不能代表會考程度，不換算等級 */
 const lvText=lv=>lv==null?'':'｜粗估 '+LV[lv];
-/* 題池：內建題＋歷屆題＋錯題本到期但不在題庫裡的題目（例如猜題卷、AI 出的題） */
-function mockPool(s){const all=[...s.c.flatMap(c=>c.q.map(q=>({q,cid:c.id}))),...pastPool(s.id)],ids=new Set(all.map(x=>x.q.id));
+/* 題池：內建題＋歷屆題（extra：弱點衝刺也用微課程補充題）＋錯題本到期但不在題庫裡的題目（例如猜題卷、AI 出的題） */
+function mockPool(s,extra){const all=[...s.c.flatMap(c=>c.q.filter(q=>extra||!q.extra).map(q=>({q,cid:c.id}))),...pastPool(s.id)],ids=new Set(all.map(x=>x.q.id));
  return[...all,...dueWrong(s.id).filter(w=>!ids.has(w.q.id)).map(w=>({q:w.q,cid:w.cid}))]}
 const mockItems=(got,sid)=>{const due=new Set(dueIds(sid));saw(got.map(x=>x.q));return got.map(x=>Object.assign({},x,{order:PastCore.optionOrder(x.q,shuffle),pick:null,again:due.has(x.q.id)}))};
 function startMock(s){const o={diff:st.mockOpt.diff,len:mockLen(s.id),again:dueIds(s.id)},items=mockItems(PastCore.mockPick(mockPool(s),mockN(s.id),shuffle,st.seen,o),s.id);
@@ -857,7 +859,7 @@ function startMock(s){const o={diff:st.mockOpt.diff,len:mockLen(s.id),again:dueI
 const WEAK_N=5,WEAK_C=3;
 const hasWeak=s=>[...s.c.map(c=>c.id),...triedUnits(s.id)].some(k=>{const m=st.mastery[k];return m&&m.w>0&&cScore(k)<.8});
 /* only：只練指定的那一個（學習報告點進來時） */
-function startWeak(s,only){const pool=PastCore.weakPool(mockPool(s).filter(x=>only?weakKey(s.id,x.cid,x.q)===only:findC(x.cid)||x.q.u),st.mastery,WEAK_C,x=>weakKey(s.id,x.cid,x.q)),items=mockItems(PastCore.mockPick(pool,WEAK_N,shuffle,st.seen,{diff:'easy',again:dueIds(s.id)}),s.id);
+function startWeak(s,only){const pool=PastCore.weakPool(mockPool(s,true).filter(x=>only?weakKey(s.id,x.cid,x.q)===only:findC(x.cid)||x.q.u),st.mastery,WEAK_C,x=>weakKey(s.id,x.cid,x.q)),items=mockItems(PastCore.mockPick(pool,WEAK_N,shuffle,st.seen,{diff:'easy',again:dueIds(s.id)}),s.id);
  mockRun={sid:s.id,items,i:0,end:Date.now()+mockMin(s.id,items.length)*60000,done:false,weak:true}}
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
@@ -1348,7 +1350,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun={d,ids,i:0,flip:false,known:0,rated:{}};render()}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadCards();loadPast();
+loadCards();loadPractice();loadPast();
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
