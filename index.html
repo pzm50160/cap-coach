@@ -736,7 +736,7 @@ function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)
 let past=[],pastState='loading';
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){fetch('data/practice.json?v=379fa4a5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){fetch('data/past.json?v=47bee1bb').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check')render()})}
+function loadPast(){fetch('data/past.json?v=1078a91d').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check')render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1013,12 +1013,12 @@ VIEWS.report=()=>{
 /* 錯題本 */
 /* 錯題列表：可以回頭看題目、正確答案、解析。今天要複習的先不給看答案。 */
 const WRONG_DONE_MAX=200;/* 已畢業的錯題最多留幾題，避免瀏覽器儲存空間爆掉 */
-function wrongDetail(w){const q=w.q,b=h('div',{style:'margin-top:8px'});
+function wrongDetail(w){const q=anaOf(w.q),b=/* 用題庫裡最新的解析，不是答錯當時存的 */h('div',{style:'margin-top:8px'});
  if(q.p&&!(q.pimg||[]).length)b.append(h('div',{class:'passage'},q.p));
  if(q.say)b.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'small mute'},'原文：'+q.say)));
  if(q.img)b.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  b.append(...pastMedia(q));
- b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 正確答案':'')))));
+ b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 正確答案':''),(q.w||[])[i]?h('div',{class:'small',style:'margin-top:4px;font-weight:400'},String(q.w[i]).replace(/^對：/,'對，')):null))));
  if(q.e)b.append(h('p',{},h('b',{},'解析：'),q.e));
  b.append(anaBox(q,null)||'');
  if(w.explain){const x=h('div',{});showExplain(x,w.explain);b.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'之前的白話講解：'),x)}
@@ -1047,7 +1047,7 @@ VIEWS.review=()=>{
  let i=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('p',{style:'margin-top:16px;font-weight:700'},'今天的錯題複習完成！'),h('button',{class:'btn pri',onclick:()=>go('home')},'回總覽'));return}
   const w=due[i];
   const hint=w.explain?h('details',{class:'card',style:'margin-top:10px'},h('summary',{},'先看提示：上次的講解'),(()=>{const b=h('div',{});showExplain(b,w.explain);return b})()):null;
-  area.replaceChildren(h('p',{class:'mute',style:'margin-top:16px'},(i+1)+' / '+due.length+'｜'+wrongName(w)),hint||'',quiz(Object.assign(w.q,{cid:w.q.cid||w.cid}),ok=>{
+  area.replaceChildren(h('p',{class:'mute',style:'margin-top:16px'},(i+1)+' / '+due.length+'｜'+wrongName(w)),hint||'',quiz(Object.assign({},anaOf(w.q),{cid:w.q.cid||w.cid}),ok=>{
    const one=addMastery(w.sid,w.cid,w.q,ok);
    settleW(w.sid,w.cid,w.q,ok);lastRec.one=one;
    activity();save();header();
