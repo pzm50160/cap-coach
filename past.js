@@ -257,7 +257,16 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, guessWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  // 歷屆整份考卷：key 是年度，參考試題本另外算一份（'111ref'）。papers 列出這一科有哪些、各幾題，新的在前面
+  const paperKey = b => b.year + (b.ref ? 'ref' : '');
+  function papers(past, sid) {
+    const by = {};
+    for (const b of past) if (b.sid === sid) (by[paperKey(b)] = by[paperKey(b)] || { key: paperKey(b), year: b.year, ref: !!b.ref, n: 0 }).n++;
+    return Object.values(by).sort((a, b) => b.year - a.year || a.ref - b.ref);
+  }
+  const paperOf = (past, sid, key) => past.filter(b => b.sid === sid && paperKey(b) === key).sort((a, b) => a.no - b.no);
+
+  const api = { papers, paperOf, fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, guessWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();

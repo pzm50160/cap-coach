@@ -1,0 +1,74 @@
+/* 會考搶分教練：讀書計畫、考前階段、錯題原因、限時闖關、歷屆整份考卷的規則（畫面在 index.html）
+ * 網頁用全域 PlanCore；測試用 require('../plan.js')。 */
+(function (root) {
+  /* 考前階段：left 是距離會考幾天。先補觀念，再練整份的時間分配，最後只顧錯題 */
+  const PHASES = [
+    { id: 'wrong', max: 30, name: '最後衝刺：只顧錯題', tip: '不要再開新的難題。每天清完錯題本和學習卡，每科最多再寫一份整份考卷，保持手感、早點睡。', go: 'review', btn: '去錯題本' },
+    { id: 'paper', max: 90, name: '第二階段：練整份考卷', tip: '每週挑 1～2 科，用正式時間寫一份歷屆考卷，練時間分配；寫完一定要看錯的題目。', go: 'mock', btn: '寫整份考卷' },
+    { id: 'fill', max: Infinity, name: '第一階段：先補洞', tip: '現在最划算的是把不會的觀念補起來。每天一個微課程，加上清錯題，先不用急著寫整份考卷。', go: 'learn', btn: '去微課程' },
+  ];
+  const phase = left => (left < 0 ? null : PHASES.find(p => left <= p.max));
+
+  /* 讀書計畫：每一格 { id, w 星期幾（0 是星期日）, t 'HH:MM', m 分鐘, k 要做什麼 } */
+  const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const dayPlan = (plan, w) => plan.filter(x => x.w === w).sort((a, b) => mins(a.t) - mins(b.t));
+  const clash = (plan, n) => plan.find(x => x.w === n.w && mins(x.t) < mins(n.t) + n.m && mins(n.t) < mins(x.t) + x.m) || null;
+
+  /* 自動排一週：星期一到六每科排一次（離目標最遠的先排），星期日休息 */
+  const DAYS = [1, 2, 3, 4, 5, 6];
+  function autoWeek(subjects, t, m) {
+    const by = subjects.slice().sort((a, b) => b.gap - a.gap);
+    const slots = [];
+    const add = (w, k) => { const same = slots.filter(x => x.w === w).length; slots.push({ id: 'auto' + w + '-' + same, w, t: addMin(t, same * m), m, k }); };
+    by.forEach((s, i) => add(DAYS[i % DAYS.length], s.id));
+    // 最弱的兩科各多練一次，和第一次隔開幾天，隔幾天再碰一次比較記得住
+    if (by.length > 1) { add(DAYS[4], by[0].id); if (by[1].gap > 0) add(DAYS[5], by[1].id); }
+    return slots;
+  }
+  const addMin = (t, n) => { const x = (mins(t) + n) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+
+  /* 今天做完的勾；換一天就重新開始 */
+  const isDone = (d, today, id) => !!d && d.d === today && d.ids.includes(id);
+  function toggleDone(d, today, id) {
+    const ids = d && d.d === today ? d.ids : [];
+    return { d: today, ids: ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id] };
+  }
+
+  /* 錯題原因 */
+  const WHYS = [
+    { id: 'idea', name: '觀念不會', tip: '先回微課程把那個觀念看懂，再做題。一直刷題不會變會。' },
+    { id: 'slip', name: '算錯或漏寫', tip: '你其實會！做題時把每一步寫在計算紙上，寫完用答案代回去檢查一次。' },
+    { id: 'read', name: '看錯題目', tip: '圈出題目問什麼，特別是「不」「最」「何者正確」，選答案前再看一次題目。' },
+  ];
+  const whyStats = list => WHYS.map(y => Object.assign({ n: list.filter(w => w.why === y.id).length }, y)).filter(x => x.n).sort((a, b) => b.n - a.n);
+
+  /* 限時闖關：只出不用看圖、不用聽、不用讀長文的短題 */
+  const SPRINT_SEC = 180, SPRINT_LEN = 110;
+  const sprintPool = items => items.filter(({ q }) => !(q.pics || []).length && !(q.pimg || []).length && !q.p && !q.grp && !q.say && !q.img && (q.d || 1) < 3 && (q.q + q.o.join('')).length <= SPRINT_LEN);
+  /* 英文單字卡變成四選一：錯的選項優先用同詞性的字，不能一看詞性就猜到 */
+  function vocabQs(cards, shuffle) {
+    const pos = c => c.b.split('：')[0], mean = c => c.b.slice(c.b.indexOf('：') + 1);
+    return cards.map(c => {
+      const others = shuffle(cards.filter(x => x !== c && mean(x) !== mean(c)));
+      const wrong = [...others.filter(x => pos(x) === pos(c)), ...others.filter(x => pos(x) !== pos(c))].slice(0, 3);
+      return { id: 'vocab-' + c.id, d: 1, q: '「' + c.f + '」是什麼意思？', o: [mean(c), ...wrong.map(mean)], a: 0, e: c.f + '（' + pos(c) + '）：' + mean(c) + '。例句：' + c.ex + '（' + c.exzh + '）' + (c.note || ''), p: '', say: '', src: '英文單字卡' };
+    });
+  }
+  const isBest = (old, now) => now.r > 0 && (!old || now.r > old.r || (now.r === old.r && now.w < old.w));
+
+  /* 會考各科正式考試時間（分鐘），依 115 年考程 */
+  const PAPER_MIN = { chi: 70, eng: 60, lis: 25, math: 80, soc: 70, sci: 70 };
+
+  /* 沒寫完的整份考卷：只存題號、選項順序和作答，題目內容回題庫拿 */
+  const packRun = r => ({ sid: r.sid, key: r.key, i: r.i, left: r.left, items: r.items.map(x => ({ id: x.q.id, order: x.order, pick: x.pick, guess: !!x.guess })) });
+  function unpackRun(s, find) {
+    if (!s || !Array.isArray(s.items) || !s.items.length) return null;
+    const items = [];
+    for (const x of s.items) { const f = find(x.id); if (!f) return null; items.push(Object.assign({}, f, { order: x.order, pick: x.pick, guess: x.guess })); }
+    return { sid: s.sid, key: s.key, i: s.i, left: s.left, items };
+  }
+
+  const PlanCore = { phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, packRun, unpackRun };
+  if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
+  else root.PlanCore = PlanCore;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
