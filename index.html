@@ -113,7 +113,7 @@ textarea{width:100%;line-height:1.8}
 <script src="badges.js?v=dbf578f4"></script>
 <script src="backup.js?v=8a897dd8"></script>
 <script src="elim.js?v=e6c401b0"></script>
-<script src="levels.js?v=90faff7a"></script>
+<script src="levels.js?v=3fb60dba"></script>
 <script src="diag.js?v=42dfc6b5"></script>
 <script src="trend.js?v=b45c130d"></script>
 <script src="past.js?v=cdf6076a"></script>
@@ -365,7 +365,7 @@ const SKELETON=[
 
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},aiUse:{},diagLast:{},check:{},backupAt:'',savedAt:0});
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',savedAt:0});
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(def(),s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -386,12 +386,14 @@ function activity(){const t=today();if(st.last!==t){st.streak=st.last===addDays(
 /* 熟練度記在觀念上；歷屆題沒標觀念的，另外記在單元上（'u:科目:單元'），才知道是哪個單元弱 */
 const unitKey=(sid,u)=>'u:'+sid+':'+u;
 const weakKey=(sid,cid,q)=>findC(cid)?cid:q.u?unitKey(sid,q.u):cid;
-function addMastery(sid,cid,q,ok,skipped,guess){if(!skipped&&window.BadgeCore)BadgeCore.logDay(st.days,today(),sid,ok);/* 模擬考沒作答的不算做過 */
- for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k]||(st.mastery[k]={r:0,w:0});ok&&!guess?m.r++:m.w++}}
+function addMastery(sid,cid,q,ok,skipped,guess){if(!skipped&&window.BadgeCore)BadgeCore.logDay(st.days,today(),sid,ok);
+ if(skipped)return null;/* 模擬考沒作答的不算做過，也不算不會（題目仍會進錯題本） */
+ for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k]||(st.mastery[k]={r:0,w:0});ok&&!guess?m.r++:m.w++}
+ return LevelCore.addRecent(st.recent,sid,q.d,ok&&!guess)}
 /* 這一科做過的歷屆單元 */
 const triedUnits=sid=>Object.keys(st.mastery).filter(k=>k.startsWith(unitKey(sid,'')));
 /* 按了「我是猜的」：熟練度改算不會，題目放進錯題本。當天的答對題數不改，因為真的有答對 */
-function markGuess({sid,cid,q}){for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k];if(m&&m.r>0){m.r--;m.w++}}
+function markGuess({sid,cid,q,one}){if(one)one[1]=0;for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k];if(m&&m.r>0){m.r--;m.w++}}
  st.wrongDone=st.wrongDone||[];if(PastCore.guessWrong(st.wrong,st.wrongDone,{sid,cid,q},today(),addDays))st.graduated=Math.max(0,(st.graduated||0)-1);
  save();header()}
 /* 更新錯題本；連續答對 3 次就畢業。lastRec：剛記錄的那一題，給「我是猜的」按鈕用 */
@@ -403,11 +405,14 @@ const dueWrong=sid=>st.wrong.filter(w=>w.sid===sid&&w.due<=today()&&w.q.id);
 const dueIds=sid=>dueWrong(sid).map(w=>w.q.id);
 /* 微課程用：到期的錯題當成沒看過，才會再出來 */
 const seenDue=sid=>{const m=Object.assign({},st.seen);for(const id of dueIds(sid))delete m[id];return m};
-function record(sid,cid,q,ok){addMastery(sid,cid,q,ok);
- settleW(sid,cid,q,ok);
+function record(sid,cid,q,ok){const one=addMastery(sid,cid,q,ok);
+ settleW(sid,cid,q,ok);lastRec.one=one;
  activity();save();header()}
 function cScore(cid){const m=st.mastery[cid];if(!m||m.r+m.w===0)return null;return(m.r+1)/(m.r+m.w+2)}
-function estLevel(s){const sc=s.c.map(c=>cScore(c.id));if(sc.every(x=>x==null))return null;const tried=sc.filter(x=>x!=null),v=tried.reduce((a,x)=>a+x,0)/tried.length;return LevelCore.capLevel(s.id,v)}/* 換算規則在 levels.js（依會考官方級距） */
+/* 粗估等級：每一題都算（含沒標觀念的歷屆題），看最近的作答。規則在 levels.js */
+function estInfo(s){const t={r:0,w:0};for(const k of [...s.c.map(c=>c.id),'past-'+s.id]){const m=st.mastery[k];if(m){t.r+=m.r;t.w+=m.w}}return LevelCore.estimate(s.id,st.recent[s.id],t)}
+const estLevel=s=>estInfo(s).lv;
+const estNote=s=>{const e=estInfo(s);return e.lv!=null?'依最近 '+e.n+' 題估算':e.n?'做了 '+e.n+' 題，滿 '+LevelCore.MIN_N+' 題才會估':'還沒做題'};
 const target=s=>st.targets[s.id]??1;
 const saw=qs=>{PastCore.markSeen(st.seen,qs);save()};/* 記下出過的題目，下次先出沒看過的 */
 
@@ -610,6 +615,16 @@ function render(){const r=(location.hash||'#home').slice(1),R=ROUTES.some(x=>x[0
  document.getElementById('nav').replaceChildren(...ROUTES.filter(x=>!x[2]).map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===R?'page':null},n)));
  const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());header()}
 window.addEventListener('hashchange',render);
+/* 同時開兩個分頁（或從背景切回來）：先換成最新的紀錄，才不會用舊紀錄蓋掉另一頁剛做的題。
+   只有總覽和學習報告會重畫；正在作答的頁面不動，免得題目跑掉 */
+let shownDay=today();
+function syncState(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ const newer=!!s&&(s.savedAt||0)>(st.savedAt||0),newDay=shownDay!==today();if(!newer&&!newDay)return;
+ if(newer)st=Object.assign(def(),s);shownDay=today();
+ if(['home','report'].includes((location.hash||'#home').slice(1)))render();else header()}
+window.addEventListener('storage',e=>{if(e.key===KEY)syncState()});
+window.addEventListener('pageshow',syncState);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncState()});
 
 const VIEWS={};
 /* 總覽 */
@@ -626,7 +641,7 @@ VIEWS.home=()=>{
    return h('div',{class:'card'},h('h3',{},s.name),
     h('div',{class:'lvl'},h('span',{class:'mute'},'目前粗估'),h('b',{},e==null?'？':LV[e]),h('span',{class:'mute'},'→'),sel),
     h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.round((e+1)/(t+1)*100>100?100:(e+1)/(t+1)*100))+'%'})),
-    h('p',{class:'small mute'},e==null?'還沒診斷':e>=t?'已達目標，可以把目標往上調':'還差 '+(t-e)+' 個等級'),
+    h('p',{class:'small mute'},(e==null?'':e>=t?'已達目標，可以把目標往上調。':'還差 '+(t-e)+' 個等級。')+estNote(s)),
     h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{cur.diag=s.id;go('diag')}},'診斷'),h('button',{class:'btn',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'去學')))})),
   h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'作文目標'),h('p',{},'目前目標：'+ESSAY_GOAL[st.essayTarget].name),h('button',{class:'btn',onclick:()=>{cur.etab='goal';go('essay')}},'調整作文目標')),
   badgeCard(),
@@ -917,7 +932,7 @@ function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(m
   settleW(run.sid,it.cid,it.q,ok&&!it.guess)}/* 猜對的分數照算，但要放進錯題本再練 */
  run.r=r;run.lv=run.diff||run.items.length<LV_MIN_N?null:LevelCore.capLevel(run.sid,r/run.items.length);
  if(!run.weak)st.mocks.unshift(Object.assign({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv},run.g?{g:run.g}:{},run.k?{k:run.k}:{}));st.mocks=st.mocks.slice(0,30);
- for(let i=0;i<Math.max(1,run.items.filter(x=>x.pick!=null).length);i++)activity();/* 作答幾題就算今天做了幾題 */
+ for(let i=0;i<run.items.filter(x=>x.pick!=null).length;i++)activity();/* 作答幾題就算今天做了幾題 */
  save();render()}
 function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=run.items.filter(x=>x.again),lucky=run.items.filter(x=>x.guess&&x.pick===x.q.a);
  const wrongBy={};for(const it of run.items)if(it.pick!==it.q.a){const f=findC(it.cid);const k=f?f.c.t:(it.q.u||'歷屆試題');wrongBy[k]=(wrongBy[k]||0)+1}
@@ -973,13 +988,13 @@ function dayLogCard(){if(!window.BadgeCore)return null;
   h('div',{class:'row'},from,'到',to,range(7),range(30),range(0)),box)}
 VIEWS.report=()=>{
  const t=today(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),cnt=days.map(d=>st.done[d]||0),max=Math.max(1,...cnt);
- const weak=[];for(const s of SUBJ)for(const c of s.c){const m=st.mastery[c.id];if(m&&m.r+m.w>=2)weak.push({s,c,sc:cScore(c.id)})}
- for(const s of SUBJ)for(const k of triedUnits(s.id)){const m=st.mastery[k];if(m.r+m.w>=2)weak.push({s,c:{t:k.slice(unitKey(s.id,'').length)},sc:cScore(k),unit:k})}
+ const weak=[];for(const s of SUBJ)for(const c of s.c){if(LevelCore.isWeak(st.mastery[c.id]))weak.push({s,c,sc:cScore(c.id)})}
+ for(const s of SUBJ)for(const k of triedUnits(s.id)){if(LevelCore.isWeak(st.mastery[k]))weak.push({s,c:{t:k.slice(unitKey(s.id,'').length)},sc:cScore(k),unit:k})}
  weak.sort((a,b)=>a.sc-b.sc);
  const wk7=(window.BadgeCore?BadgeCore.dayRows(st.days,st.done,days[0],t):[]).reduce((a,x)=>({n:a.n+x.n,r:a.r+(x.r||0)}),{n:0,r:0});
  const lines=['【會考搶分教練 學習報告】'+t,'距離會考 '+Math.max(0,dayDiff(t,st.examDate))+' 天，連續學習 '+(st.last===t||st.last===addDays(t,-1)?st.streak:0)+' 天',
   '近 7 天做題：'+cnt.reduce((a,b)=>a+b,0)+' 題'+(wk7.n?'，有記對錯的 '+wk7.n+' 題中答對 '+wk7.r+' 題'+pctText(wk7.r,wk7.n):''),
-  ...SUBJ.map(s=>{const e=estLevel(s);return s.name+'：目前粗估 '+(e==null?'未診斷':LV[e])+'，目標 '+LV[target(s)]}),
+  ...SUBJ.map(s=>{const e=estLevel(s);return s.name+'：目前粗估 '+(e==null?'還不能估':LV[e])+'（'+estNote(s)+'），目標 '+LV[target(s)]}),
   weak.length?'最需要加強：'+weak.slice(0,3).map(w=>w.s.name+'「'+w.c.t+'」').join('、'):'',
   st.essays.length?'最近作文：'+st.essays.slice(0,3).map(e=>e.level+' 級分').join('、')+'（目標 '+st.essayTarget+' 級分）':'',
   '錯題本待複習：'+st.wrong.filter(w=>w.due<=t).length+' 題'].filter(Boolean);
@@ -988,8 +1003,8 @@ VIEWS.report=()=>{
   h('div',{class:'grid'},
    h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
     days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
-   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})))})),
-   h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'每個觀念至少做 2 題後，這裡會列出來。')),
+   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))})),
+   h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'目前沒有要特別加強的。同一個觀念做過 2 題以上而且答錯過，才會列在這裡。')),
    h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.length?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
   dayLogCard(),
   backupCard(),
@@ -1033,8 +1048,8 @@ VIEWS.review=()=>{
   const w=due[i];
   const hint=w.explain?h('details',{class:'card',style:'margin-top:10px'},h('summary',{},'先看提示：上次的講解'),(()=>{const b=h('div',{});showExplain(b,w.explain);return b})()):null;
   area.replaceChildren(h('p',{class:'mute',style:'margin-top:16px'},(i+1)+' / '+due.length+'｜'+wrongName(w)),hint||'',quiz(Object.assign(w.q,{cid:w.q.cid||w.cid}),ok=>{
-   addMastery(w.sid,w.cid,w.q,ok);
-   settleW(w.sid,w.cid,w.q,ok);
+   const one=addMastery(w.sid,w.cid,w.q,ok);
+   settleW(w.sid,w.cid,w.q,ok);lastRec.one=one;
    activity();save();header();
    area.append(h('p',{class:'small'},ok?(w.box>=3?'連續答對 3 次，這題畢業了！':'下次複習：'+w.due):'沒關係，明天再試一次。'),h('button',{class:'btn pri',onclick:()=>{i++;step()}},'下一題'))}))};
  step();wrap.append(wrongList(t));return wrap};

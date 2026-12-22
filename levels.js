@@ -35,7 +35,56 @@
     return lv;
   }
 
-  const LevelCore = { capLevel, LEVEL_YEAR, TABLE };
+  /* ---- 從平常做題估程度（學習報告、總覽用） ----
+   * 不能直接拿答對率查表：微課程和診斷常出基礎題，基礎題全對不等於會考 A++。
+   * 做法：和全國考生比。先看每題難度的全國平均答對率，推出「比全國平均好多少或差多少」，
+   * 再換算成「如果寫一份正式考卷，大約會對幾成」，最後用上面的官方級距查等級。
+   */
+  // 歷屆題各難度（1 基礎、2 進階、3 挑戰）的全國平均答對率，由 data/past.json 算出，tests/report.test.js 會核對
+  const NATION = { 1: 0.787, 2: 0.578, 3: 0.378 };
+  // 113～115 年正式考卷裡，三種難度各占多少（同樣由 data/past.json 算出）
+  const PAPER_MIX = { 1: 0.4, 2: 0.5, 3: 0.1 };
+  const MIN_N = 8;      // 至少做幾題才估（剛好是一次程度診斷的題數）
+  const RECENT_N = 40;  // 只看最近幾題，才跟得上現在的程度
+  const SPREAD = 2.2;   // 學生程度的分散程度；題數少時，讓估計保守一點、靠近全國平均
+
+  const logit = p => Math.log(p / (1 - p));
+  const chance = (x, d) => 1 / (1 + Math.exp(-(x + logit(NATION[d] || NATION[1]))));
+
+  // list：[[難度, 1 或 0], …]。回傳寫一份正式考卷的預估答對比例 0～1
+  function paperRate(list) {
+    let lo = -8, hi = 8;
+    for (let i = 0; i < 50; i++) { // 二分法找出最符合作答結果的程度
+      const x = (lo + hi) / 2;
+      const g = list.reduce((a, [d, ok]) => a + (ok ? 1 : 0) - chance(x, d), 0) - x / SPREAD;
+      if (g > 0) lo = x; else hi = x;
+    }
+    return [1, 2, 3].reduce((a, d) => a + PAPER_MIX[d] * chance(lo, d), 0);
+  }
+
+  // 記下一題的結果，每科只留最近 RECENT_N 題。回傳這一筆，之後按「我是猜的」要改它
+  function addRecent(recent, sid, d, ok) {
+    const list = recent[sid] || (recent[sid] = []), one = [NATION[d] ? d : 1, ok ? 1 : 0];
+    list.push(one);
+    if (list.length > RECENT_N) list.splice(0, list.length - RECENT_N);
+    return one;
+  }
+
+  // recent：這一科最近的作答；total：累計對錯 {r,w}（這個功能上線前做的題，沒有記難度，只能用答對率粗估）
+  function estimate(sid, recent, total) {
+    const list = recent || [], n = list.length, r = list.reduce((a, x) => a + x[1], 0);
+    if (n >= MIN_N) return { lv: capLevel(sid, paperRate(list)), n, r };
+    const all = total ? total.r + total.w : 0;
+    if (all >= MIN_N) return { lv: capLevel(sid, (total.r + 1) / (all + 2)), n: all, r: total.r, old: true };
+    return { lv: null, n: Math.max(n, all), r: all > n ? total.r : r };
+  }
+
+  // 要不要列進「最需要加強」：做過 2 題以上、真的答錯過、而且還不穩
+  function isWeak(m) {
+    return !!m && m.r + m.w >= 2 && m.w > 0 && (m.r + 1) / (m.r + m.w + 2) < 0.8;
+  }
+
+  const LevelCore = { capLevel, LEVEL_YEAR, TABLE, NATION, PAPER_MIX, MIN_N, RECENT_N, paperRate, addRecent, estimate, isWeak };
   if (typeof module !== 'undefined' && module.exports) module.exports = LevelCore;
   else root.LevelCore = LevelCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
