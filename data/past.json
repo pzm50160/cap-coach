@@ -74687,6 +74687,13 @@
 "src": "103 年國中教育會考 國文 第 1 題（心測中心）",
 "old": true,
 "disc": 0.33,
+"e": "牠一直吃好吃的，吃得很飽、很開心。",
+"w": [
+"牠沒有遇到不懂的事。",
+"牠沒有在追別的動物。",
+"對：吃飽了，滿足地摸肚子。",
+"牠很放鬆，沒有在害怕。"
+],
 "u": "白話閱讀"
 },
 {
@@ -74711,6 +74718,13 @@
 "src": "103 年國中教育會考 國文 第 2 題（心測中心）",
 "old": true,
 "disc": 0.45,
+"e": "是生日卡片，不能用人過世時才用的詞。",
+"w": [
+"古稀是 70 歲，正確。",
+"對：「福壽全歸」是人過世時用的。",
+"祝人像松柏一樣健康，正確。",
+"祝人長壽，正確。"
+],
 "u": "應用文與國學常識"
 },
 {
@@ -74735,6 +74749,13 @@
 "src": "103 年國中教育會考 國文 第 3 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "看每個詞真正的意思。",
+"w": [
+"對：事情過了才說的話，叫馬後砲。",
+"炒魷魚是被老闆開除。",
+"踢皮球是把責任推給別人。",
+"甕中鱉是跑不掉的人或東西。"
+],
 "u": "字詞與成語"
 },
 {
@@ -74759,6 +74780,13 @@
 "src": "103 年國中教育會考 國文 第 4 題（心測中心）",
 "old": true,
 "disc": 0.36,
+"e": "「事半功倍」是好的，要接正確的方法；「事倍功半」是不好的。",
+"w": [
+"甲有「但是」，不能放第一個。",
+"丙要接乙，不是丁。",
+"甲有「但是」，不能放第一個。",
+"對：正確方法 → 事半功倍；但是不正確 → 事倍功半。"
+],
 "u": "修辭、句法與標點"
 },
 {
@@ -74783,6 +74811,13 @@
 "src": "103 年國中教育會考 國文 第 5 題（心測中心）",
 "old": true,
 "disc": 0.45,
+"e": "看每個字有沒有寫錯。",
+"w": [
+"對：千載難逢，都對。",
+"應該是日「積」月累。",
+"應該是時過境「遷」。",
+"應該是光陰似「箭」。"
+],
 "u": "字音字形",
 "c": "chi5"
 },
@@ -74808,6 +74843,13 @@
 "src": "103 年國中教育會考 國文 第 6 題（心測中心）",
 "old": true,
 "disc": 0.39,
+"e": "樹木是真的東西（品格），樹影只是影子（名聲）。",
+"w": [
+"沒有說名譽比生命重要。",
+"對：品格才是根本，名聲只是別人看到的。",
+"名譽不能拿來量品格，它只是影子。",
+"沒有說名譽會讓品格變好。"
+],
 "u": "白話閱讀",
 "c": "chi1"
 },
@@ -74834,6 +74876,13 @@
 "old": true,
 "disc": 0.54,
 "pull": true,
+"e": "看有沒有兩個詞說一樣的事。",
+"w": [
+"對：每個詞都有用，沒有多餘。",
+"「總」和「經常」意思一樣，留一個。",
+"「變化」和「多樣化」重複了。",
+"「搭配」和「適合」重複了。"
+],
 "u": "修辭、句法與標點",
 "c": "chi6"
 },
@@ -74859,6 +74908,13 @@
 "src": "103 年國中教育會考 國文 第 8 題（心測中心）",
 "old": true,
 "disc": 0.5,
+"e": "作者說：不敢反對壞人沒關係，但不能幫壞人說好話。",
+"w": [
+"作者說這個還可以接受。",
+"對：「化妝師」就是幫壞事說好話。",
+"作者說這個還可以接受。",
+"敢說出來，作者會很贊成。"
+],
 "u": "白話閱讀"
 },
 {
@@ -74883,6 +74939,13 @@
 "src": "103 年國中教育會考 國文 第 9 題（心測中心）",
 "old": true,
 "disc": 0.47,
+"e": "無形的傘，是躲開困難。躲開困難，就看不到雨後的好天氣。",
+"w": [
+"對：敢面對困難，才知道快樂多可貴。",
+"沒有說困難時也會開心。",
+"沒有說要當別人的傘。",
+"沒有說要和別人不一樣。"
+],
 "u": "白話閱讀",
 "c": "chi1"
 },
@@ -74908,6 +74971,13 @@
 "src": "103 年國中教育會考 國文 第 10 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "新燃料能不能「贏過」60 美元一桶的石油？在說價錢。",
+"w": [
+"「正在努力」，表示還沒有成功。",
+"沒有說大家喜不喜歡。",
+"對：要比石油便宜，大家才會用。",
+"是懷疑新燃料，不是懷疑石油。"
+],
 "u": "白話閱讀"
 },
 {
@@ -74932,6 +75002,13 @@
 "src": "103 年國中教育會考 國文 第 11 題（心測中心）",
 "old": true,
 "disc": 0.43,
+"e": "把每個字的音唸出來。",
+"w": [
+"揣唸ㄔㄨㄞˇ，湍唸ㄊㄨㄢ。",
+"券唸ㄑㄩㄢˋ，卷唸ㄐㄩㄢˋ。",
+"撇唸ㄆㄧㄝ，彆唸ㄅㄧㄝˋ。",
+"對：詰和訐都唸ㄐㄧㄝˊ。"
+],
 "u": "字音字形"
 },
 {
@@ -74956,6 +75033,13 @@
 "src": "103 年國中教育會考 國文 第 12 題（心測中心）",
 "old": true,
 "disc": 0.49,
+"e": "詩說：地球是星星的一種，西瓜是地球長出來的。",
+"w": [
+"詩沒有說星星裡有生命。",
+"對：地球是星星，西瓜長在地球上，所以有星星的血統。",
+"詩沒有說西瓜排得像星星。",
+"詩說沒有人會把西瓜當成隕石。"
+],
 "u": "詩詞曲"
 },
 {
@@ -74980,6 +75064,13 @@
 "src": "103 年國中教育會考 國文 第 13 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "沒有知識的人，就算善良，也會不小心幫了壞事。",
+"w": [
+"沒有說把複雜的事變簡單。",
+"沒有說從公共事務學經驗。",
+"對：有知識才能分清對錯，不做壞事。",
+"沒有說要當領袖。"
+],
 "u": "白話閱讀",
 "c": "chi1"
 },
@@ -75005,6 +75096,13 @@
 "src": "103 年國中教育會考 國文 第 14 題（心測中心）",
 "old": true,
 "disc": 0.29,
+"e": "明信片沒有信封，不能用「緘」（封口）。寫給郵差看的，要用一般的稱呼。",
+"w": [
+"明信片不能用「緘」和「啟」。",
+"對：寄的人用「寄」，收的人用「小姐 收」。",
+"明信片不能用「緘」和「啟」。",
+"「吾姊」是自己叫的，也不能用「敬收」。"
+],
 "u": "應用文與國學常識"
 },
 {
@@ -75029,6 +75127,13 @@
 "src": "103 年國中教育會考 國文 第 15 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "看每個字有沒有寫錯。",
+"w": [
+"應該是「蛛」網，蜘蛛的蛛。",
+"應該是「和」緩。",
+"應該是即「興」。",
+"對：每個字都對。"
+],
 "u": "字音字形",
 "c": "chi5"
 },
@@ -75054,6 +75159,13 @@
 "src": "103 年國中教育會考 國文 第 16 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "看兩個字的意思一不一樣。",
+"w": [
+"前面是叫聲一直變，後面是山路一直彎。",
+"前面是和他作對，後面是不知道怎麼辦。",
+"前面是樣子，後面是道士的房子。",
+"對：兩個「爾」都是「你」。"
+],
 "u": "字詞與成語",
 "c": "chi4"
 },
@@ -75079,6 +75191,13 @@
 "src": "103 年國中教育會考 國文 第 17 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "宰相的孫子和尚書的孫子，現在都很窮，連米都背不動。",
+"w": [
+"沒有說要注意小事。",
+"沒有說自己家害自己。",
+"對：祖先再厲害也靠不住，要靠自己。",
+"沒有說要做好事留給子孫。"
+],
 "u": "文言閱讀",
 "c": "chi1"
 },
@@ -75104,6 +75223,13 @@
 "src": "103 年國中教育會考 國文 第 18 題（心測中心）",
 "old": true,
 "disc": 0.38,
+"e": "詩說：美就是美存在的理由，不用問為什麼。",
+"w": [
+"沒有說環境越壞越要努力。",
+"對：沒有人看，花還是一樣美。",
+"沒有說大自然的軌跡。",
+"沒有說找答案。"
+],
 "u": "詩詞曲"
 },
 {
@@ -75129,6 +75255,13 @@
 "old": true,
 "disc": 0.6,
 "pull": true,
+"e": "打仗時，會打仗的人有用；太平時，會讀書的人有用。",
+"w": [
+"對：看是什麼時代，就會出現什麼人才。",
+"沒有說看出人才。",
+"沒有說成功失敗。",
+"沒有說家世。"
+],
 "u": "文言閱讀",
 "c": "chi1"
 },
@@ -75155,6 +75288,13 @@
 "old": true,
 "disc": 0.58,
 "pull": true,
+"e": "小小的錯沒有出事，就一直做，最後會出大事。",
+"w": [
+"沒有說不說別人壞話。",
+"沒有說改過或掩飾。",
+"沒有說犯小錯就後悔。",
+"對：以為小壞事沒關係，最後就來不及了。"
+],
 "u": "文言閱讀",
 "c": "chi1"
 },
@@ -75180,6 +75320,13 @@
 "src": "103 年國中教育會考 國文 第 21 題（心測中心）",
 "old": true,
 "disc": 0.41,
+"e": "看成語用得對不對。",
+"w": [
+"淋漓盡致是表達得很完整，不是流汗。",
+"不識之無是不認識字。",
+"倚老賣老是罵人仗著年紀大。",
+"對：苦心孤詣是非常用心地做。"
+],
 "u": "字詞與成語",
 "c": "chi2"
 },
@@ -75205,6 +75352,13 @@
 "src": "103 年國中教育會考 國文 第 22 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "看成語用得對不對。",
+"w": [
+"對：每句話都想寫得很特別，用得對。",
+"心有靈犀是兩個人心意相通。",
+"九牛一毛是很少，和「花很多力氣」相反。",
+"金科玉律是不能改的規則，和意思相反。"
+],
 "u": "字詞與成語",
 "c": "chi2"
 },
@@ -75230,6 +75384,13 @@
 "src": "103 年國中教育會考 國文 第 23 題（心測中心）",
 "old": true,
 "disc": 0.52,
+"e": "魚要在江裡才能活，把牠養在小盆子裡，就死了。",
+"w": [
+"不是抓太多的問題。",
+"不是搶來的問題。",
+"沒有說玩到忘記做事。",
+"對：照牠本來的樣子活，不要亂改變。"
+],
 "u": "文言閱讀",
 "c": "chi1"
 },
@@ -75255,6 +75416,13 @@
 "src": "103 年國中教育會考 國文 第 24 題（心測中心）",
 "old": true,
 "disc": 0.24,
+"e": "造字：形聲是一半意思、一半聲音；會意是把意思合起來；象形是畫出來的。",
+"w": [
+"江是形聲，泉是象形。",
+"對：呵、喝都是口字旁加聲音，都是形聲。",
+"枯是形聲，森是會意。",
+"昭是形聲，晶不是形聲。"
+],
 "u": "文字與書法"
 },
 {
@@ -75279,6 +75447,13 @@
 "src": "103 年國中教育會考 國文 第 25 題（心測中心）",
 "old": true,
 "disc": 0.52,
+"e": "森林晚上才熱鬧，可是人類卻去睡覺了。",
+"w": [
+"「霧」是鼯鼠的叫聲，不是起霧。",
+"對：人類睡著了，沒看到森林最熱鬧的時候。",
+"鳥和蝴蝶是白天活動。",
+"晚上的森林比較熱鬧。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75303,6 +75478,13 @@
 "src": "103 年國中教育會考 國文 第 26 題（心測中心）",
 "old": true,
 "disc": 0.34,
+"e": "容積是裝多少（斗、斛、鍾）；重量是多重。",
+"w": [
+"斗是裝米的，是容積。",
+"斛是裝酒或米的，是容積。",
+"對：鈞是重量，一鈞是三十斤。",
+"鍾是裝米的，是容積。"
+],
 "u": "應用文與國學常識"
 },
 {
@@ -75327,6 +75509,13 @@
 "src": "103 年國中教育會考 國文 第 27 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "錢（礦產）就在腳下，可是我們卻很窮，拿不到。",
+"w": [
+"不是在保護寶藏。",
+"不是在說想看外面。",
+"蜜蜂採得到蜜，我們拿不到。",
+"對：看得到糖，卻吃不到。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75351,6 +75540,13 @@
 "src": "103 年國中教育會考 國文 第 28 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "作者說遇見一首好詩，像星光、浪花、禮物，很幸福。",
+"w": [
+"對：好詩讓人感受到美。",
+"是詩帶來美，不是美帶來詩。",
+"不是在說大自然。",
+"順序反了，是詩像美，不是美像詩。"
+],
 "u": "白話閱讀",
 "c": "chi1"
 },
@@ -75376,6 +75572,13 @@
 "src": "103 年國中教育會考 國文 第 29 題（心測中心）",
 "old": true,
 "disc": 0.41,
+"e": "人民有三個痛苦：沒飯吃、沒衣服穿、不能休息。",
+"w": [
+"「患」是痛苦，不是疾病。",
+"沒有說不要追求東西。",
+"對：這些都是人民的生活問題，國君要注意。",
+"沒有說人民會作亂。"
+],
 "u": "文言閱讀",
 "c": "chi1"
 },
@@ -75401,6 +75604,13 @@
 "src": "103 年國中教育會考 國文 第 30 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "白居易 18 歲就說自己多病，結果活到 75 歲。",
+"w": [
+"沒有說勞動可以長壽。",
+"沒有說是為了躲開壞事。",
+"沒有說身體不好是因為寫詩。",
+"對：大家以為說不好的話會成真，其實不一定。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75425,6 +75635,13 @@
 "src": "103 年國中教育會考 國文 第 31 題（心測中心）",
 "old": true,
 "disc": 0.45,
+"e": "年輕人過節玩得很瘋，結束後很難過；老人不會放在心上。",
+"w": [
+"不是說不要把喜歡、討厭說出來。",
+"沒有說兩種都要體會。",
+"不是真的在說過節要簡單。",
+"對：看到熱鬧和名利，心裡要平靜。"
+],
 "u": "文言閱讀",
 "c": "chi1"
 },
@@ -75450,6 +75667,13 @@
 "src": "103 年國中教育會考 國文 第 32 題（心測中心）",
 "old": true,
 "disc": 0.39,
+"e": "好人讀壞書還是好人，壞人讀好書還是壞人。",
+"w": [
+"這是「有人說」的想法，作者不同意。",
+"對：書不太會改變一個人的好壞。",
+"沒有說讀書的方法。",
+"沒有說不要相信書。"
+],
 "u": "白話閱讀",
 "c": "chi1"
 },
@@ -75475,6 +75699,13 @@
 "src": "103 年國中教育會考 國文 第 33 題（心測中心）",
 "old": true,
 "disc": 0.5,
+"e": "他常被喝醉的人推、罵，卻很高興，因為沒有人認得他。",
+"w": [
+"罵他是因為不認識他，不是因為有罪。",
+"對：沒有名聲的負擔，心裡很輕鬆。",
+"他坐船到處玩，沒有躲在家裡。",
+"沒有說要一輩子當隱士。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75499,6 +75730,13 @@
 "src": "103 年國中教育會考 國文 第 34 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "送禮的人看到宰相夫人坐簡單的轎子，丫鬟穿破衣服，就回去了。",
+"w": [
+"對：宰相家這麼節儉，不會收禮。",
+"沒有見到宰相本人。",
+"夫人沒有拒絕他。",
+"不是因為家裡只有女生。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75524,6 +75762,13 @@
 "old": true,
 "disc": 0.57,
 "pull": true,
+"e": "他把畫蘭竹的方法用在寫字上，所以字很特別。",
+"w": [
+"對：他的字有畫的樣子，寫得比畫好。",
+"作者說他的畫沒有特別。",
+"加入篆、隸、行的是字，不是畫。",
+"順序反了，是字用了畫的方法。"
+],
 "u": "文字與書法"
 },
 {
@@ -75553,6 +75798,13 @@
 "p": "請閱讀以下短文，並回答36～37題：\n□□，我也渴望自廚房出走。那時下班衝回家總是心急，在廚房裡更是\n分秒必爭，每個動作都要快快快，洗菜像要溺死毒素菜蟲般凶狠，切菜如斬亂\n草，然後唰一聲下鍋，鐵鏟鏘鏘鏘與鐵鍋短兵相接，聲如馬蹄狂奔，抽油煙機\n轟轟然戰車般輾過粗礫的心情，快火熱炒三兩回合便熄火起鍋。□□我厭倦了\n把廚房當沙場的日子，放慢腳步之後才開始喜歡廚房，喜歡自己的切菜聲，左\n手指頭也不再帶刀傷。菜刀俐落滑過蔬菜瓜果總帶著痛快又涼快的感覺，鐵鍋\n油滋滋歡炒著，電鍋啵啵送出陣陣米飯香。與小女低低切切的私語，就像蔥頭\n蒜苗，隱身在一道道菜餚裡。□□，我在這一方天地裡是純粹而平靜的。\n――鄭麗卿〈廚房的聲音〉",
 "grp": "36～37",
 "disc": 0.4,
+"e": "先說以前，再說改變，最後說現在。",
+"w": [
+"「此外」是另外，這裡是時間改變。",
+"「即使」是就算，意思不通。",
+"對：曾經（以前）→ 直到（改變）→ 此時（現在）。",
+"「即使」是就算，意思不通。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75582,6 +75834,13 @@
 "p": "請閱讀以下短文，並回答36～37題：\n□□，我也渴望自廚房出走。那時下班衝回家總是心急，在廚房裡更是\n分秒必爭，每個動作都要快快快，洗菜像要溺死毒素菜蟲般凶狠，切菜如斬亂\n草，然後唰一聲下鍋，鐵鏟鏘鏘鏘與鐵鍋短兵相接，聲如馬蹄狂奔，抽油煙機\n轟轟然戰車般輾過粗礫的心情，快火熱炒三兩回合便熄火起鍋。□□我厭倦了\n把廚房當沙場的日子，放慢腳步之後才開始喜歡廚房，喜歡自己的切菜聲，左\n手指頭也不再帶刀傷。菜刀俐落滑過蔬菜瓜果總帶著痛快又涼快的感覺，鐵鍋\n油滋滋歡炒著，電鍋啵啵送出陣陣米飯香。與小女低低切切的私語，就像蔥頭\n蒜苗，隱身在一道道菜餚裡。□□，我在這一方天地裡是純粹而平靜的。\n――鄭麗卿〈廚房的聲音〉",
 "grp": "36～37",
 "disc": 0.48,
+"e": "看文章用什麼寫法。",
+"w": [
+"沒有說和孩子吵架。",
+"對：說煮菜像打仗，很匆忙。",
+"聲音是寫心情，不是寫刀工。",
+"不是在說廚藝變好。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75611,6 +75870,13 @@
 "p": "請閱讀以下短文，並回答38～39題：\n由於女人比男人長命，臺灣尚無任何一縣市步入男人高齡縣，但已有\n嘉義、雲林、澎湖、南投、苗栗、臺東六縣成為女人高齡縣。\n根據衛生署調查，100 年 5 月時，全臺65歲以上老年人口約10.75％，6年\n後老年人口比率將達 14％，進入「高齡社會」，8年後則是「超高齡社會」，\n每 5 人就有 1 人是老人。國民健康局表示，法國歷經 115 年，老年人口才由 7％\n上升至 14％，瑞典花了 85 年，美國預估 73 年，臺灣大約只花 24 年。\n嘉義、雲林、澎湖三縣 65 歲以上老人比率已超過 14％，即聯合國定義的\n「高齡社會」。高齡縣或超高齡區幾乎都是鄉村地區，年輕人多外移到工作機\n會多、學校多的都市地區。\n至於臺灣最年輕縣市，依序為桃園縣、新北市、臺中市、新竹市及連江縣，\n老人比率都低於 10％。值得一提的是，新北市雖在年輕縣市之列，卻有平溪、\n雙溪及坪林三個超高齡區。\n很明顯地，前四縣市皆為都會區或工業區，年輕人在此「立業」，也在此\n「成家」。至於連江縣也名列年輕縣市，經分析，恐怕是因人口少，只有一萬\n人左右，多一位年輕人就可能影響統計數據，國健局調查也發現，當地因觀光\n發展，似有年輕人回流歸鄉的趨勢。\n――改寫自《聯合報》100.07.12〈老化海嘯襲臺〉",
 "grp": "38～39",
 "disc": 0.5,
+"e": "超高齡社會：每 5 個人就有 1 個老人，就是 20％。",
+"w": [
+"7％ 是開始變老的社會。",
+"10.75％ 是那時全臺灣的比率。",
+"14％ 是高齡社會。",
+"對：100 萬 × 20％ ＝ 20 萬。"
+],
 "u": "白話閱讀",
 "c": "chi7"
 },
@@ -75642,6 +75908,13 @@
 "grp": "38～39",
 "disc": 0.56,
 "pull": true,
+"e": "年輕人去有工作的地方，家鄉就剩老人。",
+"w": [
+"臺灣老得很快，只要 24 年。",
+"嘉義、雲林都不在北部。",
+"對：家鄉有工作，年輕人就會回來。",
+"100 年只有 10.75％，還沒到 14％。"
+],
 "u": "白話閱讀",
 "c": "chi7"
 },
@@ -75672,6 +75945,13 @@
 "p": "請閱讀以下文章，並回答40～42題：\n把一桶桶的醃魚打翻了胡鬧，\n又在男人的禮帽做巢。\n甚至連女人七嘴八舌的說笑，\n也不得不為牠們時高時低的尖聲怪叫，\n勢減聲銷。\n――布朗寧（英國詩人）\n為何我要把動物不太光采的一面先搬出來說呢？因為一個人如果對牠們討\n厭的地方都能忍受，那他對牠們的喜愛也就不容置疑了。\n我不知該怎樣感謝我的家人，特別是我的太太。你想誰會讓家鼠滿屋子亂\n跑，把床單一點一點地咬下來做窩？我們晾在院子裡的衣服常常會被鸚鵡啄掉\n扣子――像這樣的事，誰的太太受得了？還有，我們養的鳥每次吃飽了漿果，\n就會把所有的家具窗簾都染上小小的藍點子，怎樣也洗不掉。碰到這種事，一\n般人的太太會怎樣說？\n也許有人會懷疑我對動物太縱容了，認為這些麻煩事並非不可避免，那就\n錯了。雖然你可以把動物關入籠子裡，放在客廳當擺設，但若想真正了解智力\n高、精力足的生物，唯一的方法就是讓牠自由活動。那些終日關在籠子裡的猴\n子和鸚鵡，是多麼的悲哀和遲鈍；可是同樣的動物，在完全自由的環境裡，卻\n是難以置信的機警和生動。\n把高等動物養在不受拘束的自由環境裡是我的專長，我之所以這麼做，其\n實也是基於科學方法的理由，我大部分的研究工作就是針對自由自在、不關在\n籠子裡的家養動物。\n不幸的是，我太太在管教雁鵝上所花的心血，大半都被我的父親毀掉。這\n位老先生特別喜歡雁鵝，每天都要請牠們到書房邊的走廊上吃茶，無論怎麼勸\n說都沒用，一定要等腳上踩滿了鵝糞，才會悟到牠們做的好事。\n一天傍晚，我忽然發現花園裡的雁鵝都失蹤了。我立刻趕到父親的書房，\n在那塊漂亮的地氈上站著的，可不就是那些雁鵝？牠們緊緊地圍著父親，而\n他一邊喝茶，一邊拿麵包餵鵝！這種雁鵝在陌生的環境裡都會緊張，只要一緊\n張，消化作用就不正常。從那天下午的茶會至今已過了十一年，那張地氈上的\n斑斑點點也從暗綠色漸漸變為淡黃色。\n所以，我們養的動物不但享有完全的自由，同時對我們的屋子也相當\n熟悉。牠們看見我從來不逃開，反而會向我走近。別的人家你也許會聽到：\n「快！鳥從籠子裡逃出來了，快把窗子關上！」我們家裡叫的卻是：「快！快\n關窗子，那隻鸚鵡（烏鴉、猴子……等等）要進來了！」\n最荒唐的是，我太太在孩子還小的時候發明了一種「顛倒用籠法」。那時\n我們養了好些大而危險的動物：渡鴉、孟高芝狐猴，還有戴帽猿。如果讓孩子\n單獨和牠們在一起太不安全了，所以我太太在花園裡做了個大籠子，然後――\n把我們的孩子關了進去！\n――改寫自勞倫茲〈動物的麻煩〉",
 "grp": "40～42",
 "disc": 0.31,
+"e": "題目問「最不可能」。詩說的是動物很吵、很會搗蛋。",
+"w": [
+"和文章說的麻煩一樣。",
+"詩放在最前面，引出後面。",
+"詩很好笑，讓文章更有趣。",
+"對：詩沒有說為什麼要讓動物自由。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75702,6 +75982,13 @@
 "grp": "40～42",
 "disc": 0.58,
 "pull": true,
+"e": "題目問「不是」原因的。",
+"w": [
+"他說很喜歡動物。",
+"他說關在籠子裡的動物很可憐。",
+"他說研究要用自由的動物。",
+"對：沒有說要讓快絕種的動物變多。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75731,6 +76018,13 @@
 "p": "請閱讀以下文章，並回答40～42題：\n把一桶桶的醃魚打翻了胡鬧，\n又在男人的禮帽做巢。\n甚至連女人七嘴八舌的說笑，\n也不得不為牠們時高時低的尖聲怪叫，\n勢減聲銷。\n――布朗寧（英國詩人）\n為何我要把動物不太光采的一面先搬出來說呢？因為一個人如果對牠們討\n厭的地方都能忍受，那他對牠們的喜愛也就不容置疑了。\n我不知該怎樣感謝我的家人，特別是我的太太。你想誰會讓家鼠滿屋子亂\n跑，把床單一點一點地咬下來做窩？我們晾在院子裡的衣服常常會被鸚鵡啄掉\n扣子――像這樣的事，誰的太太受得了？還有，我們養的鳥每次吃飽了漿果，\n就會把所有的家具窗簾都染上小小的藍點子，怎樣也洗不掉。碰到這種事，一\n般人的太太會怎樣說？\n也許有人會懷疑我對動物太縱容了，認為這些麻煩事並非不可避免，那就\n錯了。雖然你可以把動物關入籠子裡，放在客廳當擺設，但若想真正了解智力\n高、精力足的生物，唯一的方法就是讓牠自由活動。那些終日關在籠子裡的猴\n子和鸚鵡，是多麼的悲哀和遲鈍；可是同樣的動物，在完全自由的環境裡，卻\n是難以置信的機警和生動。\n把高等動物養在不受拘束的自由環境裡是我的專長，我之所以這麼做，其\n實也是基於科學方法的理由，我大部分的研究工作就是針對自由自在、不關在\n籠子裡的家養動物。\n不幸的是，我太太在管教雁鵝上所花的心血，大半都被我的父親毀掉。這\n位老先生特別喜歡雁鵝，每天都要請牠們到書房邊的走廊上吃茶，無論怎麼勸\n說都沒用，一定要等腳上踩滿了鵝糞，才會悟到牠們做的好事。\n一天傍晚，我忽然發現花園裡的雁鵝都失蹤了。我立刻趕到父親的書房，\n在那塊漂亮的地氈上站著的，可不就是那些雁鵝？牠們緊緊地圍著父親，而\n他一邊喝茶，一邊拿麵包餵鵝！這種雁鵝在陌生的環境裡都會緊張，只要一緊\n張，消化作用就不正常。從那天下午的茶會至今已過了十一年，那張地氈上的\n斑斑點點也從暗綠色漸漸變為淡黃色。\n所以，我們養的動物不但享有完全的自由，同時對我們的屋子也相當\n熟悉。牠們看見我從來不逃開，反而會向我走近。別的人家你也許會聽到：\n「快！鳥從籠子裡逃出來了，快把窗子關上！」我們家裡叫的卻是：「快！快\n關窗子，那隻鸚鵡（烏鴉、猴子……等等）要進來了！」\n最荒唐的是，我太太在孩子還小的時候發明了一種「顛倒用籠法」。那時\n我們養了好些大而危險的動物：渡鴉、孟高芝狐猴，還有戴帽猿。如果讓孩子\n單獨和牠們在一起太不安全了，所以我太太在花園裡做了個大籠子，然後――\n把我們的孩子關了進去！\n――改寫自勞倫茲〈動物的麻煩〉",
 "grp": "40～42",
 "disc": 0.45,
+"e": "太太做了大籠子，把孩子關進去，動物在外面。",
+"w": [
+"爸爸和太太的想法不同。",
+"對：這叫「顛倒用籠法」，保護孩子。",
+"給自由反而更麻煩。",
+"他是在說自己多愛動物。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75760,6 +76054,13 @@
 "p": "請閱讀以下短文，並回答43～44題：\n小小的客家山村，我們走過紫蘇茂生的小徑，站在高大的桐樹下。山路\n上落滿白花，每一塊石頭都因花罩而極其溫柔。而陽光那麼好，人走到林子深\n處，不免嘆息氣短，對著這驚心動魄的手筆感到無能為力，強大的美有時令人\n虛脫。\n忽然有個農婦行來，問道：「你們來找人？」\n「我們――來看花。」\n使我們為之絕倒發癡的花，婦人竟可以擔水夷然1走過，說：\n「花，哪裡有花？」\n但風過處花落如雨，似乎也並不反對她的說法。忽然，我懂了，這是她的家，\n這前山後山的桐樹是他們的農作物、是大型的莊稼。而農人對他們作物的花，\n一向是視而不見的。\n不為花而目醉神迷、驚愕嘆息的，才是花的主人吧？對那大聲地問我\n「花，哪裡有花？」的山村歸人而言，花是樹的一部分，樹是山林地的一部\n分，山林地是生活的一部分，而生活是渾然大化2的一部分。她與花可以像山與\n雲，相親相融而不相知。\n年年桐花開的時候，我總想起那婦人，步過花潮花汐而不知有花的婦人，\n並且暗暗嫉妒。\n――改寫自張曉風〈花朝手記〉",
 "grp": "43～44",
 "disc": 0.52,
+"e": "婦人每天和花生活在一起，花就是她的生活。",
+"w": [
+"不是說人和花誰是主人。",
+"不是說花開花落。",
+"不是說寫文章。",
+"對：太自然了，所以不會特別去看。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75790,6 +76091,13 @@
 "grp": "43～44",
 "disc": 0.58,
 "pull": true,
+"e": "作者是客人，看到花很驚訝；婦人住在這裡，覺得很平常。",
+"w": [
+"沒有照時間寫花開花落。",
+"沒有寫農家工作的快樂。",
+"對：一個在外面看，一個就活在裡面。",
+"沒有寫婦人長得美。"
+],
 "u": "白話閱讀"
 },
 {
@@ -75819,6 +76127,13 @@
 "p": "請閱讀以下短文，並回答45～46題：\n貞觀初，太宗謂蕭瑀曰：「朕少好弓矢，自謂能盡其妙。近得良弓十數，\n以示弓工，乃曰：『皆非良材也。』朕問其故，工曰：『木心不正，則脈理皆\n邪；弓雖剛勁，而遣箭不直，非良弓也。』朕始悟焉。朕以弧矢定四方，用弓\n多矣，而猶不得其理。況朕有天下之日淺，得為理之意1固未及於弓，弓猶失\n之，而況於天下乎？」\n自是詔京官五品以上，更宿內省2。每召見，皆賜坐與語，詢訪外事，務知\n百姓利害、政教得失焉。\n――改寫自吳兢《貞觀政要》",
 "grp": "45～46",
 "disc": 0.38,
+"e": "太宗拿自己覺得很好的弓，給做弓的人看，他說都不好。",
+"w": [
+"他是聽了才懂，年輕時不懂。",
+"他用弓打天下時，還不懂道理。",
+"對：弓工說「皆非良材也」。",
+"他說自己治國的時間更短，更不懂。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75848,6 +76163,13 @@
 "p": "請閱讀以下短文，並回答45～46題：\n貞觀初，太宗謂蕭瑀曰：「朕少好弓矢，自謂能盡其妙。近得良弓十數，\n以示弓工，乃曰：『皆非良材也。』朕問其故，工曰：『木心不正，則脈理皆\n邪；弓雖剛勁，而遣箭不直，非良弓也。』朕始悟焉。朕以弧矢定四方，用弓\n多矣，而猶不得其理。況朕有天下之日淺，得為理之意1固未及於弓，弓猶失\n之，而況於天下乎？」\n自是詔京官五品以上，更宿內省2。每召見，皆賜坐與語，詢訪外事，務知\n百姓利害、政教得失焉。\n――改寫自吳兢《貞觀政要》",
 "grp": "45～46",
 "disc": 0.39,
+"e": "他叫官員來，請他們坐下，問外面的事。",
+"w": [
+"對：很謙虛地問別人的意見。",
+"沒有說賞和罰。",
+"是叫官員來問，不是自己去民間。",
+"沒有說教人民做好事。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75877,6 +76199,13 @@
 "p": "請閱讀以下短文，並回答47～48題：\n虎丘去城可六七里，其山無高岩深壑，獨以近城，故簫鼓樓船，無日無之。\n凡月之夜，花之晨，雪之夕，遊人往來，紛錯如織，而中秋為尤勝。每至是日，\n傾城闔戶，連臂而至。衣冠仕女，下至蔀屋1，莫不靚妝麗服，重茵累席，置酒\n交衢間。從千人石上至山門，櫛比如鱗，檀板2丘積，樽罍3雲瀉。遠而望之，如\n雁落平沙，霞鋪江上，無得而狀。\n――改寫自袁宏道〈虎丘記〉",
 "grp": "47～48",
 "disc": 0.4,
+"e": "「櫛比如鱗」是人和東西排得很密。",
+"w": [
+"文章說虎丘沒有高山，是因為離城很近。",
+"文章說每天都有人，不只晚上。",
+"對：從千人石到山門，人最多。",
+"雁和霞是形容人很多，不是風景。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75906,6 +76235,13 @@
 "p": "請閱讀以下短文，並回答47～48題：\n虎丘去城可六七里，其山無高岩深壑，獨以近城，故簫鼓樓船，無日無之。\n凡月之夜，花之晨，雪之夕，遊人往來，紛錯如織，而中秋為尤勝。每至是日，\n傾城闔戶，連臂而至。衣冠仕女，下至蔀屋1，莫不靚妝麗服，重茵累席，置酒\n交衢間。從千人石上至山門，櫛比如鱗，檀板2丘積，樽罍3雲瀉。遠而望之，如\n雁落平沙，霞鋪江上，無得而狀。\n――改寫自袁宏道〈虎丘記〉",
 "grp": "47～48",
 "disc": 0.32,
+"e": "題目問「錯誤」的。文章寫的是人，不是風景。",
+"w": [
+"有：用雁、霞來比喻人很多。",
+"對：沒有寫虎丘的自然美景。",
+"有：平常 → 好日子 → 中秋。",
+"有：「無日無之」就是每天都有。"
+],
 "u": "文言閱讀"
 },
 {
@@ -75931,6 +76267,13 @@
 "old": true,
 "disc": 0.71,
 "pull": true,
+"e": "我現在一定要趕上公車，「不然」會錯過弟弟的生日派對。",
+"w": [
+"and 是「而且」，意思不通。",
+"because 是「因為」，意思不通。",
+"對：or 在這裡是「不然、否則」。",
+"until 是「直到」，意思不通。"
+],
 "u": "文法",
 "c": "eng3"
 },
@@ -75956,6 +76299,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 22 題（心測中心）",
 "old": true,
 "disc": 0.6,
+"e": "他看到最喜歡的樂團，一直大聲說「我愛你們」。",
+"w": [
+"wait 是等待。",
+"對：shout with joy 是開心地大叫。",
+"listen 是聽。",
+"agree 是同意。"
+],
 "u": "字彙"
 },
 {
@@ -75981,6 +76331,13 @@
 "old": true,
 "disc": 0.67,
 "pull": true,
+"e": "她把我上星期忘在桌上的錢包還給我，她很「誠實」。",
+"w": [
+"famous 是有名的。",
+"對：honest 是誠實的。",
+"important 是重要的。",
+"smart 是聰明的。"
+],
 "u": "字彙"
 },
 {
@@ -76005,6 +76362,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 24 題（心測中心）",
 "old": true,
 "disc": 0.64,
+"e": "有地圖還是找不到路，表示她「不會」看地圖。",
+"w": [
+"是「小心」，意思不對。",
+"是「很會」，剛好相反。",
+"是「玩得開心」，意思不對。",
+"對：have trouble + Ving 是「做某事有困難」。"
+],
 "u": "字彙"
 },
 {
@@ -76029,6 +76393,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 25 題（心測中心）",
 "old": true,
 "disc": 0.54,
+"e": "很多牛生病，農場要關門了，問題很「嚴重」。",
+"w": [
+"heavy 是重的（重量）。",
+"popular 是受歡迎的。",
+"對：serious 是嚴重的。",
+"strong 是強壯的。"
+],
 "u": "字彙"
 },
 {
@@ -76053,6 +76424,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 26 題（心測中心）",
 "old": true,
 "disc": 0.52,
+"e": "好歌過了很多年還是有人記得，經得起「時間」的考驗。",
+"w": [
+"knowledge 是知識。",
+"sound 是聲音。",
+"對：the test of time 是「時間的考驗」。",
+"weather 是天氣。"
+],
 "u": "字彙"
 },
 {
@@ -76077,6 +76455,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 27 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "後面說「如果他來，我會告訴他」，表示還沒來，要用未來式。",
+"w": [
+"對：這裡的 if 是「是否」，未來的事用 will。",
+"未來的事，這裡不用現在式。",
+"has come 是已經來了。",
+"came 是過去式，已經來了。"
+],
 "u": "文法",
 "c": "eng1"
 },
@@ -76102,6 +76487,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 28 題（心測中心）",
 "old": true,
 "disc": 0.28,
+"e": "路到這裡就沒有了，不能再往前「更遠」。",
+"w": [
+"closer 是更近。",
+"對：farther 是更遠。",
+"faster 是更快。",
+"longer 是更長（時間或長度）。"
+],
 "u": "文法",
 "c": "eng4"
 },
@@ -76127,6 +76519,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 29 題（心測中心）",
 "old": true,
 "disc": 0.41,
+"e": "慢跑是「唯一」喜歡的運動，所以「其他全部」都無聊。",
+"w": [
+"對：all 是全部。",
+"few 是很少，意思相反。",
+"many 是很多，還有一些不無聊，不對。",
+"some 是一些，不對。"
+],
 "u": "文法"
 },
 {
@@ -76151,6 +76550,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 30 題（心測中心）",
 "old": true,
 "disc": 0.41,
+"e": "主詞是 Smart Head（一個節目），中間那段只是補充說明，這句還缺動詞。",
+"w": [
+"主詞是單數，不能用 have。",
+"對：節目名是單數，現在式加 s。",
+"giving 不能當動詞。",
+"to give 不能當動詞。"
+],
 "u": "文法"
 },
 {
@@ -76175,6 +76581,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 31 題（心測中心）",
 "old": true,
 "disc": 0.64,
+"e": "電視開著，不能讀書，後面說「就不會聽到它」。",
+"w": [
+"對：noise 是吵鬧的聲音。",
+"heat 是熱，不能用聽的。",
+"power 是電力，不能用聽的。",
+"light 是光，不能用聽的。"
+],
 "u": "字彙"
 },
 {
@@ -76199,6 +76612,13 @@
 "src": "103 年國中教育會考 英語閱讀 第 32 題（心測中心）",
 "old": true,
 "disc": 0.64,
+"e": "Phoebe 回答「我們要去野餐」，是在說原因。",
+"w": [
+"What 是問什麼。",
+"When 是問什麼時候。",
+"Where 是問哪裡。",
+"對：Why 是問為什麼。"
+],
 "u": "文法"
 },
 {
@@ -76229,6 +76649,13 @@
 "grp": "33～35",
 "oText": false,
 "disc": 0.38,
+"e": "肉從 6400 萬噸變成 2 億 6800 萬噸，需要的肉越來越多。",
+"w": [
+"falling 是下降，相反了。",
+"special 是特別的。",
+"對：growing 是越來越多的。",
+"common 是常見的。"
+],
 "u": "克漏字"
 },
 {
@@ -76259,6 +76686,13 @@
 "grp": "33～35",
 "oText": false,
 "disc": 0.39,
+"e": "後面說：以前牛肉最多，後來變成豬肉，雞肉也變多。",
+"w": [
+"沒有說煮肉的方法。",
+"豬肉、雞肉不是新的肉。",
+"對：大家最喜歡吃的肉改變了。",
+"沒有說醫生擔心。"
+],
 "u": "克漏字"
 },
 {
@@ -76289,6 +76723,13 @@
 "grp": "33～35",
 "oText": false,
 "disc": 0.63,
+"e": "答案是盧森堡，後面說「每個人吃了 137 公斤」。",
+"w": [
+"沒有說哪裡的肉最好。",
+"沒有說哪一國做最多肉。",
+"沒有說哪裡的肉最好吃。",
+"對：問的是「每個人吃最多肉的國家」。"
+],
 "u": "克漏字"
 },
 {
@@ -76318,6 +76759,13 @@
 "p": "(36-37)\nMy dear friends,\nMy family and I moved into our country house one month ago.\nThe kids are planning to give a party at our new house.  I hope all\nof you can come.  The party will begin at 11:00 a.m. on Saturday.\nThere will be lots of food and drinks.\nTogether with this letter is a map to our house.  After you\nget off the train, take the road in front of the station.  Follow it\nand you’ll see a chicken farm.  Don’t make any turns.  Keep going\nand you’ll see a bridge.  Cross the bridge and there will be a big\ntree on your left.  Walk past the tree, take the first right turn,\nand then walk for five more minutes.  You’ll see several houses.\nMy house is at the end of the road, next to the river.\nAngelica\nstation",
 "grp": "36～37",
 "disc": 0.55,
+"e": "信上說：我們搬到新家，孩子要在新家開派對。",
+"w": [
+"對：請朋友來看新家。",
+"養雞場只是路上會看到的。",
+"坐火車只是來的方法。",
+"是派對，不是野餐。"
+],
 "u": "閱讀（圖表、告示）"
 },
 {
@@ -76348,6 +76796,13 @@
 "grp": "36～37",
 "oText": false,
 "disc": 0.61,
+"e": "走法：車站 → 養雞場直走 → 過橋 → 大樹在左邊 → 第一條右轉 → 最底、河邊。",
+"w": [
+"A 是在養雞場就轉彎了。",
+"B 沒有在第一條路右轉。",
+"C 沒有在第一條路右轉。",
+"對：過橋後第一條右轉，走到底就是 D。"
+],
 "u": "閱讀（圖表、告示）"
 },
 {
@@ -76378,6 +76833,13 @@
 "grp": "38～39",
 "disc": 0.67,
 "pull": true,
+"e": "題目問「沒有」說到的。一個一個找。",
+"w": [
+"對：沒有說這是真實的故事。",
+"有：450 元變 199 元。",
+"有：Vivian 說文字簡單清楚。",
+"有：Rod 說第二部分很無聊。"
+],
 "u": "閱讀（圖表、告示）",
 "c": "eng8"
 },
@@ -76408,6 +76870,13 @@
 "p": "(38-39)\nThe Way Out\nby Ming-da Wang\n$450\n$199  Buy it now!\nhttp://www.mingdawangbooks.net/thewayout/\nWords from readers\nI couldn’t put the book down after I read some pages at my friend’s home.  I\nborrowed it and read it over that night.  I think it can help someone who is\nafraid to face family problems. — Sam Lee\nThe book saved my life.  It opened a door that led me into a world of true\nlove.  I was able to look at the world around me with fresh new eyes. —\nCandy Vigor\nThe first part of the book really touched my heart and made me want to read\non.  However, I was getting bored when I came to the second part.  In fact, I\ndidn’t finish the book. — Rod Green\nThe book helped me forget about my worries.  I laughed and cried with those\npeople in the book.  With its simple and clear language, people of all ages\ncan enjoy it. — Vivian Lu",
 "grp": "38～39",
 "disc": 0.6,
+"e": "Candy 說：看完後，能用全新的眼睛看世界。",
+"w": [
+"對：學到看世界的新方法。",
+"沒有說教人畫漫畫。",
+"說的是家庭問題，不是工作問題。",
+"沒有說教人上網買書。"
+],
 "u": "閱讀（圖表、告示）",
 "c": "eng8"
 },
@@ -76438,6 +76907,13 @@
 "p": "(40-41)\nRead the homepage of Cheetah Car Racing 2014.\nStill can’t forget those exciting moments of Cheetah Car Racing last year in Finn\nCity?  Now it’s time to get ready for this year’s Cheetah Car Racing in Lynden\nCity.  Check it out now!\nAbout Cheetah Car Racing\nThe History\n2014 Game Programs\n2014 Race Teams\nAbout Lynden City\nThe History　　　　　　　  City Planning for Cheetah Car Racing 2014\nWhere to Watch the Races\nFind Nice Hotels\nEat in the City\nShop in the City\nMore\nWatch the News\nListen to the News\nJoin Our Work Team\nBuy Tickets Now\nEmail Us",
 "grp": "40～41",
 "disc": 0.42,
+"e": "今年比賽在 Lynden City，去年才是在 Finn City。",
+"w": [
+"有「買票」可以看價錢。",
+"對：她要逛 Finn City，網頁介紹的是 Lynden City。",
+"有「寄信給我們」可以說想法。",
+"有「賽車隊」和「新聞」可以看。"
+],
 "u": "閱讀（圖表、告示）",
 "c": "eng8"
 },
@@ -76469,6 +76945,13 @@
 "grp": "40～41",
 "disc": 0.67,
 "pull": true,
+"e": "頁面上寫：請你來打掃、照顧選手、當導遊、當記者。這是在找人幫忙。",
+"w": [
+"這是比賽的節目表。",
+"這是城市的規畫。",
+"這是買東西的地方。",
+"對：Join Our Work Team 是「加入工作團隊」。"
+],
 "u": "閱讀（圖表、告示）",
 "c": "eng8"
 },
@@ -76499,6 +76982,13 @@
 "p": "(42-44)\nCecilia: Eddie’s having a tasting party this Saturday.\nGloria: No!\nCecilia: And we’re both invited.\nGloria: No!  I told you I’d never go to any of his tasting parties again!\nCecilia: He said he wanted to share his newest cakes with his dearest friends.\nGloria: If he sees us as his dearest friends, he should stop having tasting parties!\nCecilia: Well, looks like baking really brings joy to his life.\nGloria: But it takes joy away from mine!  Last time I was in bed for three days after\nhis party.\nCecilia: If you hate it so much, you can just tell him.\nGloria: Why do I always have to be the bad person?  Remember when I woke him\nup from his dream of making clothes?  There was a lot of crying, and he\nwouldn’t talk to me for a month.  You do it this time.\nCecilia: I can’t.  How am I going to face him in our dancing classes if I tell him?\nGloria: So we still have to lie at his party again?\nCecilia: I’m afraid so.",
 "grp": "42～44",
 "disc": 0.47,
+"e": "Gloria 說：她以前叫醒他做衣服的夢，他哭了很久。",
+"w": [
+"沒有說他跳舞很厲害。",
+"他和 Cecilia 一起上的是跳舞課。",
+"對：朋友告訴他衣服做得不好。",
+"是朋友不敢跟他說實話，不是他。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76528,6 +77018,13 @@
 "p": "(42-44)\nCecilia: Eddie’s having a tasting party this Saturday.\nGloria: No!\nCecilia: And we’re both invited.\nGloria: No!  I told you I’d never go to any of his tasting parties again!\nCecilia: He said he wanted to share his newest cakes with his dearest friends.\nGloria: If he sees us as his dearest friends, he should stop having tasting parties!\nCecilia: Well, looks like baking really brings joy to his life.\nGloria: But it takes joy away from mine!  Last time I was in bed for three days after\nhis party.\nCecilia: If you hate it so much, you can just tell him.\nGloria: Why do I always have to be the bad person?  Remember when I woke him\nup from his dream of making clothes?  There was a lot of crying, and he\nwouldn’t talk to me for a month.  You do it this time.\nCecilia: I can’t.  How am I going to face him in our dancing classes if I tell him?\nGloria: So we still have to lie at his party again?\nCecilia: I’m afraid so.",
 "grp": "42～44",
 "disc": 0.63,
+"e": "Gloria 一直說 No，還說再也不要去了。",
+"w": [
+"是以前他有一個月不跟 Gloria 說話。",
+"沒有說 Cecilia 玩得開心。",
+"Gloria 吃了以後躺了三天，沒有分給別人。",
+"對：她很不想去試吃派對。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76557,6 +77054,13 @@
 "p": "(42-44)\nCecilia: Eddie’s having a tasting party this Saturday.\nGloria: No!\nCecilia: And we’re both invited.\nGloria: No!  I told you I’d never go to any of his tasting parties again!\nCecilia: He said he wanted to share his newest cakes with his dearest friends.\nGloria: If he sees us as his dearest friends, he should stop having tasting parties!\nCecilia: Well, looks like baking really brings joy to his life.\nGloria: But it takes joy away from mine!  Last time I was in bed for three days after\nhis party.\nCecilia: If you hate it so much, you can just tell him.\nGloria: Why do I always have to be the bad person?  Remember when I woke him\nup from his dream of making clothes?  There was a lot of crying, and he\nwouldn’t talk to me for a month.  You do it this time.\nCecilia: I can’t.  How am I going to face him in our dancing classes if I tell him?\nGloria: So we still have to lie at his party again?\nCecilia: I’m afraid so.",
 "grp": "42～44",
 "disc": 0.62,
+"e": "「這次換你做 it」，前面說的是「直接告訴他」蛋糕不好吃。",
+"w": [
+"對：告訴 Eddie 他烤的東西不好吃。",
+"說謊的是她們，不是 Eddie。",
+"他已經很喜歡烤蛋糕了。",
+"哭是以前做衣服那次。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76586,6 +77090,13 @@
 "p": "(45-47)\nBelow is what Josie wrote in her notebook.\nDec. 15\nA very sad day.  A school bus was hit by a truck.  Many kids were badly hurt.\nA little boy lost his life.  His mom was the kids’ teacher.  We couldn’t bring her\nback, either.\nDec. 22\nLonnie said she’ll wear all white to the Christmas party.  I said she’s lost her\nmind.  We wear white all the time.  Who would still want to wear white on\nChristmas Eve?\nDec. 25\nPeople kept coming in and asked for our help because they got hurt.  Why do\npeople always do stupid things on holidays?\nDec. 31\nThe police brought in a young man who broke his leg when he was trying\nto enter a house.  When taking care of his leg, I asked him why he wanted\nto enter another person’s house, and he said he just wanted to borrow a\npot.  But Officer Clarke said he’s been borrowing many pots from strangers'\nhouses.\nJan. 3\nI knew my lunchtime was over when Howell came to my table.  He’s a nice\nguy.  But how many heads he’s cut open is the last thing I'd want to know\nwhen I’m eating beef sandwiches.",
 "grp": "45～47",
 "disc": 0.62,
+"e": "每天穿白色、受傷的人一直來、幫人治療腿。",
+"w": [
+"學校不會有這麼多受傷的人。",
+"對：她在醫院工作。",
+"餐廳不會治療腿。",
+"警察把人帶來，表示不是在警察局。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76615,6 +77126,13 @@
 "p": "(45-47)\nBelow is what Josie wrote in her notebook.\nDec. 15\nA very sad day.  A school bus was hit by a truck.  Many kids were badly hurt.\nA little boy lost his life.  His mom was the kids’ teacher.  We couldn’t bring her\nback, either.\nDec. 22\nLonnie said she’ll wear all white to the Christmas party.  I said she’s lost her\nmind.  We wear white all the time.  Who would still want to wear white on\nChristmas Eve?\nDec. 25\nPeople kept coming in and asked for our help because they got hurt.  Why do\npeople always do stupid things on holidays?\nDec. 31\nThe police brought in a young man who broke his leg when he was trying\nto enter a house.  When taking care of his leg, I asked him why he wanted\nto enter another person’s house, and he said he just wanted to borrow a\npot.  But Officer Clarke said he’s been borrowing many pots from strangers'\nhouses.\nJan. 3\nI knew my lunchtime was over when Howell came to my table.  He’s a nice\nguy.  But how many heads he’s cut open is the last thing I'd want to know\nwhen I’m eating beef sandwiches.",
 "grp": "45～47",
 "disc": 0.62,
+"e": "Howell 吃飯時一直說他切開幾個頭，她不想聽。",
+"w": [
+"受傷的是別人，她那天有上班。",
+"對：the last thing I'd want 是「最不想要的」。",
+"失去孩子的不是她。",
+"她說 Lonnie 瘋了，表示不喜歡。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76645,6 +77163,13 @@
 "grp": "45～47",
 "disc": 0.66,
 "pull": true,
+"e": "年輕人說「只是借鍋子」，警察說「他從很多陌生人家『借』過」。",
+"w": [
+"沒有說司機死了。",
+"吃牛肉三明治的是 Josie。",
+"Lonnie 要去派對，還想好要穿什麼。",
+"對：警察覺得他是小偷，在說謊。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76674,6 +77199,13 @@
 "p": "(48-50)\nForever Takes a Bow\nActor Nathan Lang, 78 years old, died in his sleep last night in his\nhouse.  Nathan Lang started his acting life in the 1970s.  He was most\nknown for playing Justin Maud in Young Hours.  The movie made the\nworld swoon over him.  Women wanted a husband like him; men wanted\na brother like him.  Forever Justin, his fans called him.  After Young Hours,\nNathan Lang was seen in several big movies: Fallen, After Tonight, and\nKilling Jules.  The last one won him a best actor award.  In the 1980s, Nathan\nLang lost his shine on the big screen.  During this time, his movies never\nentered the top 20 list.  Nathan Lang’s last movie was Dreams.  Though the\nmovie won him two best actor awards, it did not bring his fans back to the\ntheater.\nThis Saturday morning, 10 o’clock at St. Peter’s Church, there will be\na “movie party,” as Lang wished.  Friends and family will get together and\nenjoy once again the good times he brought to the world.\n award   獎項",
 "grp": "48～50",
 "disc": 0.54,
+"e": "先說他很紅，再說他不紅了。",
+"w": [
+"沒有說他愛或恨家人。",
+"不是在說電影好不好。",
+"對：說他在演藝圈從紅到不紅。",
+"沒有說他當演員以前的生活。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76703,6 +77235,13 @@
 "p": "(48-50)\nForever Takes a Bow\nActor Nathan Lang, 78 years old, died in his sleep last night in his\nhouse.  Nathan Lang started his acting life in the 1970s.  He was most\nknown for playing Justin Maud in Young Hours.  The movie made the\nworld swoon over him.  Women wanted a husband like him; men wanted\na brother like him.  Forever Justin, his fans called him.  After Young Hours,\nNathan Lang was seen in several big movies: Fallen, After Tonight, and\nKilling Jules.  The last one won him a best actor award.  In the 1980s, Nathan\nLang lost his shine on the big screen.  During this time, his movies never\nentered the top 20 list.  Nathan Lang’s last movie was Dreams.  Though the\nmovie won him two best actor awards, it did not bring his fans back to the\ntheater.\nThis Saturday morning, 10 o’clock at St. Peter’s Church, there will be\na “movie party,” as Lang wished.  Friends and family will get together and\nenjoy once again the good times he brought to the world.\n award   獎項",
 "grp": "48～50",
 "disc": 0.61,
+"e": "後面說：女生想要這樣的先生，男生想要這樣的兄弟。大家都很愛他。",
+"w": [
+"是「關上門」，意思不對。",
+"對：go crazy about 是「為他瘋狂」。",
+"是「分享快樂」，意思不對。",
+"是「努力處理」，意思不對。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76733,6 +77272,13 @@
 "grp": "48～50",
 "oText": false,
 "disc": 0.38,
+"e": "Dreams：演得很好（得兩個獎），但是沒有人去看。",
+"w": [
+"說他演得不好，不會得獎。",
+"說賣得很好，不對。",
+"對：演得很好，但票賣得不好。",
+"說賣得最好、演得不好，都不對。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76762,6 +77308,13 @@
 "p": "(51-53)\nHere is this year’s report on the Top Ten Cities of Animal Island by Best Living.Com.\nGoosetown:\nClimbing up from last year’s second place, Goosetown comes in first\nfor its lovely parks, cultural centers, and comfortable living space.\nTigerville:\nLosing its top place to Goosetown, Tigerville is still a beautiful city,\nand as green as ever.\nDuckland:\nThe only city staying in our top three for five years, Duckland is now\ncleaning itself up for next year’s Football World Cup.\nOxtown:\nNot just a famous business city, Oxtown has turned itself  into a\ngarden city.\nLionville:\nFamous for its culture and beautiful gardens, Lionville is the first city\nin the north to enter our top five.\nSharkville:\nWith winter sports as good as Oxtown’s, this exciting city is our\nsecond best pick in the east.\nFoxland:\nThis city with white beaches could rise higher in the rankings if there\nwere fewer traffic problems.\nGoatville:\nDropping two places, Goatville should now think more about parks\nthan shopping centers.\nTurtleland:\nNew in our top ten, this old fishing town is full of surprises.\nCowtown:\nDropping from number seven, Cowtown must clean up the air.\n culture(-al) 文化(的)    ranking 排名",
 "grp": "51～53",
 "disc": 0.5,
+"e": "題目問「不對」的。Duckland「五年」都在前三名。",
+"w": [
+"有說每個城市有名的地方。",
+"有說交通、空氣等問題。",
+"有說公園、花園很多次。",
+"對：已經做了至少五年，不是第二年。"
+],
 "u": "閱讀（圖表、告示）"
 },
 {
@@ -76791,6 +77344,13 @@
 "p": "(51-53)\nHere is this year’s report on the Top Ten Cities of Animal Island by Best Living.Com.\nGoosetown:\nClimbing up from last year’s second place, Goosetown comes in first\nfor its lovely parks, cultural centers, and comfortable living space.\nTigerville:\nLosing its top place to Goosetown, Tigerville is still a beautiful city,\nand as green as ever.\nDuckland:\nThe only city staying in our top three for five years, Duckland is now\ncleaning itself up for next year’s Football World Cup.\nOxtown:\nNot just a famous business city, Oxtown has turned itself  into a\ngarden city.\nLionville:\nFamous for its culture and beautiful gardens, Lionville is the first city\nin the north to enter our top five.\nSharkville:\nWith winter sports as good as Oxtown’s, this exciting city is our\nsecond best pick in the east.\nFoxland:\nThis city with white beaches could rise higher in the rankings if there\nwere fewer traffic problems.\nGoatville:\nDropping two places, Goatville should now think more about parks\nthan shopping centers.\nTurtleland:\nNew in our top ten, this old fishing town is full of surprises.\nCowtown:\nDropping from number seven, Cowtown must clean up the air.\n culture(-al) 文化(的)    ranking 排名",
 "grp": "51～53",
 "disc": 0.23,
+"e": "Sharkville 第 6 名，是東邊「第二好」的城市。",
+"w": [
+"對：東邊第一好的一定在前五名裡。",
+"Oxtown 是有名的商業城市。",
+"Lionville 在北邊，第 5 名。",
+"第一名是最適合住，不是第二大。"
+],
 "u": "閱讀（圖表、告示）"
 },
 {
@@ -76821,6 +77381,13 @@
 "grp": "51～53",
 "oText": false,
 "disc": 0.54,
+"e": "去年：Goosetown 第 2、Goatville 第 6（8 － 2）、Cowtown 第 7、沒有 Turtleland。",
+"w": [
+"Cowtown 應該是第 7，也不該有 Turtleland。",
+"Lionville 以前沒進過前五名。",
+"去年第一名是 Tigerville。",
+"對：每一個都符合。"
+],
 "u": "閱讀（圖表、告示）"
 },
 {
@@ -76850,6 +77417,13 @@
 "p": "(54-56)\nSix people are being interviewed about the garden on the roof of their building.\nJasmine: I loved the idea when Wilber first told me about it.  We had lots of meetings\nwith our neighbors, trying to make them understand why it’s good to build a\ngarden on the roof.  Now people love coming here, and it’s helped many of us\nbecome friends!\nWilber: The whole thing wasn’t easy at first.  But Jasmine helped a lot.  And she\nwas really good at making people happy to give money for the roof garden.\nDavid: My kids love going up there.  They sit there watching butterflies and birds.\nThe roof garden brings them closer to nature.\nSamuel: You want something green?  Visit the park!  It’s only one block away!  After\nthe roof garden was built, bugs started flying into my apartment!  And the kids\nleave mud on the stairs when they come down from the roof!\nRosie: Our building is now cooler in the summer.  My baby sleeps well even on hot\nsummer days!\nFlora:  Guess where these tomatoes are from!  Not from the supermarket.  They’re\nfrom our roof!  Isn’t that wonderful?\n roof   屋頂",
 "grp": "54～56",
 "disc": 0.26,
+"e": "Jasmine 和 Wilber 一起開會、找人出錢，做出屋頂花園。",
+"w": [
+"Samuel 說有蟲、有泥巴，不喜歡。",
+"沒有說有人拿到錢。",
+"不是每個人都有說以前的事。",
+"對：有幾個人一起計畫蓋花園。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76879,6 +77453,13 @@
 "p": "(54-56)\nSix people are being interviewed about the garden on the roof of their building.\nJasmine: I loved the idea when Wilber first told me about it.  We had lots of meetings\nwith our neighbors, trying to make them understand why it’s good to build a\ngarden on the roof.  Now people love coming here, and it’s helped many of us\nbecome friends!\nWilber: The whole thing wasn’t easy at first.  But Jasmine helped a lot.  And she\nwas really good at making people happy to give money for the roof garden.\nDavid: My kids love going up there.  They sit there watching butterflies and birds.\nThe roof garden brings them closer to nature.\nSamuel: You want something green?  Visit the park!  It’s only one block away!  After\nthe roof garden was built, bugs started flying into my apartment!  And the kids\nleave mud on the stairs when they come down from the roof!\nRosie: Our building is now cooler in the summer.  My baby sleeps well even on hot\nsummer days!\nFlora:  Guess where these tomatoes are from!  Not from the supermarket.  They’re\nfrom our roof!  Isn’t that wonderful?\n roof   屋頂",
 "grp": "54～56",
 "disc": 0.58,
+"e": "題目問「沒有」說到的好處。",
+"w": [
+"有：大家變成朋友。",
+"對：沒有人說到用雨水。",
+"有：Rosie 說夏天比較涼。",
+"有：Flora 說番茄是屋頂種的。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76908,6 +77489,13 @@
 "p": "(54-56)\nSix people are being interviewed about the garden on the roof of their building.\nJasmine: I loved the idea when Wilber first told me about it.  We had lots of meetings\nwith our neighbors, trying to make them understand why it’s good to build a\ngarden on the roof.  Now people love coming here, and it’s helped many of us\nbecome friends!\nWilber: The whole thing wasn’t easy at first.  But Jasmine helped a lot.  And she\nwas really good at making people happy to give money for the roof garden.\nDavid: My kids love going up there.  They sit there watching butterflies and birds.\nThe roof garden brings them closer to nature.\nSamuel: You want something green?  Visit the park!  It’s only one block away!  After\nthe roof garden was built, bugs started flying into my apartment!  And the kids\nleave mud on the stairs when they come down from the roof!\nRosie: Our building is now cooler in the summer.  My baby sleeps well even on hot\nsummer days!\nFlora:  Guess where these tomatoes are from!  Not from the supermarket.  They’re\nfrom our roof!  Isn’t that wonderful?\n roof   屋頂",
 "grp": "54～56",
 "disc": 0.48,
+"e": "Jasmine 說：開了很多會，要讓鄰居知道為什麼好。一開始很不容易。",
+"w": [
+"難的不是在哪裡開會。",
+"不是每天照顧花園。",
+"對：要讓大家「同意」蓋花園，很不容易。",
+"那時還沒有花園。"
+],
 "u": "閱讀（文章）"
 },
 {
@@ -76938,6 +77526,13 @@
 "grp": "57～60",
 "oText": false,
 "disc": 0.39,
+"e": "最後說「現在很喜歡坐公車」，所以討厭是以前的事。",
+"w": [
+"hate 是現在還討厭，不對。",
+"have hated 是到現在都討厭，不對。",
+"對：used to hate 是「以前討厭」。",
+"would hate 是「會討厭」，不對。"
+],
 "u": "克漏字",
 "c": "eng1"
 },
@@ -76969,6 +77564,13 @@
 "grp": "57～60",
 "oText": false,
 "disc": 0.48,
+"e": "他「正要去」見 Neal，可是 Neal 說不能來。",
+"w": [
+"used to 是以前常常。",
+"對：was going to 是「那時正要」。",
+"have met 是已經見過，不對。",
+"had met 是已經見到，不對。"
+],
 "u": "克漏字",
 "c": "eng1"
 },
@@ -77000,6 +77602,13 @@
 "grp": "57～60",
 "oText": false,
 "disc": 0.43,
+"e": "那一天「以前」，已經好幾年沒見到她。",
+"w": [
+"won't 是未來。",
+"wouldn't 是「不會」。",
+"haven't seen 是說到現在，這裡說的是以前。",
+"對：過去的更早以前，用 had + p.p.。"
+],
 "u": "克漏字",
 "c": "eng1"
 },
@@ -77031,6 +77640,13 @@
 "grp": "57～60",
 "oText": false,
 "disc": 0.5,
+"e": "最後一段用現在式：公車還是很擠，但我每天都喜歡。",
+"w": [
+"對：has become 是「已經變成，現在也是」。",
+"had become 是更早的過去。",
+"will become 是未來才會。",
+"would become 是「將會」，不對。"
+],
 "u": "克漏字",
 "c": "eng1"
 },
@@ -77550,6 +78166,13 @@
 "oText": false,
 "disc": 0.67,
 "pull": true,
+"e": "先算 √10 × √15 ＝ √150。再把 √3 乘進去：√18 ＋ √450 ＝ 3√2 ＋ 15√2。",
+"w": [
+"√ 不能直接相加，要先化簡。",
+"只能加一樣的 √，這裡都是 √2。",
+"√ 裡面的數不能直接相加。",
+"對：3√2 ＋ 15√2 ＝ 18√2。"
+],
 "u": "數與運算"
 },
 {
@@ -77575,6 +78198,13 @@
 "old": true,
 "oText": false,
 "disc": 0.55,
+"e": "因數：每一個質數的次方，都不能比 A 的大。",
+"w": [
+"A 裡面沒有 5。",
+"7 的 7 次方，比 6 次方大。",
+"對：4 ≤ 5、4 ≤ 6、4 ≤ 4，都可以。",
+"2 的 6 次方，比 5 次方大。"
+],
 "u": "數與運算"
 },
 {
@@ -77601,6 +78231,13 @@
 "oText": false,
 "disc": 0.58,
 "pull": true,
+"e": "用畢氏定理兩次。AE 垂直 BC，也垂直 AD。",
+"w": [
+"8 是 BE 的長，不是 AD。",
+"9 × 9 ＋ 6 × 6 ＝ 117，不是 108。",
+"對：AE ＝ 6，AD ＝ √（108 － 36）＝ √72 ＝ 6√2。",
+"6√3 是斜邊 DE，AD 要比它短。"
+],
 "u": "平面與立體幾何",
 "c": "m4"
 },
@@ -77627,6 +78264,13 @@
 "old": true,
 "oText": false,
 "disc": 0.52,
+"e": "可以組成 45、46、54、56、64、65，共 6 種。",
+"w": [
+"對：只有 54 是 6 的倍數，所以是 1/6。",
+"分母要是 6 種，不是 4 種。",
+"1/3 是有 2 種，但只有 54 一種。",
+"1/2 是有 3 種，但只有 54 一種。"
+],
 "u": "統計與機率",
 "c": "m7"
 },
@@ -77652,6 +78296,13 @@
 "src": "103 年國中教育會考 數學 第 5 題（心測中心）",
 "old": true,
 "disc": 0.49,
+"e": "把 743 寫成 741 ＋ 2，370 寫成 369 ＋ 1。",
+"w": [
+"對：2 × 369 － 741 ＝ 738 － 741 ＝ －3。",
+"738 － 741 是 －3，不是 －2。",
+"後面比較大，答案是負的。",
+"後面比較大，答案是負的。"
+],
 "u": "數與運算"
 },
 {
@@ -77678,6 +78329,13 @@
 "oText": false,
 "disc": 0.65,
 "pull": true,
+"e": "把 y ＝ x/5 放進第一個式子：5x － x/5 ＝ 5，24x/5 ＝ 5。",
+"w": [
+"對：x ＝ 25/24，y ＝ 5/24，加起來 30/24 ＝ 5/4。",
+"代回去算，不會成立。",
+"代回去算，不會成立。",
+"代回去算，不會成立。"
+],
 "u": "式與方程式",
 "c": "m5"
 },
@@ -77703,6 +78361,13 @@
 "src": "103 年國中教育會考 數學 第 7 題（心測中心）",
 "old": true,
 "disc": 0.54,
+"e": "0.5 公斤 10 元，1 公斤就是 20 元。",
+"w": [
+"番茄是 12.5 公斤，15 － 12.5 不是 1.5。",
+"番茄是 12.5 公斤，15 － 12.5 不是 2。",
+"對：250 ÷ 20 ＝ 12.5 公斤，15 － 12.5 ＝ 2.5。",
+"番茄是 12.5 公斤，15 － 12.5 不是 3。"
+],
 "u": "坐標與函數",
 "c": "m8"
 },
@@ -77730,6 +78395,13 @@
 "oText": false,
 "disc": 0.59,
 "pull": true,
+"e": "看圖：缺右上角。沿左上到右下的斜線對摺，黑色要疊在一起。",
+"w": [
+"對：左下是白圓，右上也要白圓；凸出的地方要黑色。",
+"左下是白圓，右上不能是黑圓。",
+"凸出的地方要是黑色，才會對稱。",
+"左下是白圓，右上不能是黑圓。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -77754,6 +78426,13 @@
 "src": "103 年國中教育會考 數學 第 9 題（心測中心）",
 "old": true,
 "disc": 0.54,
+"e": "F 到 y 軸的距離，就是 C 到 AB 的高。兩邊都是 5，兩條高一樣長。",
+"w": [
+"高是 1 －（－3）＝ 4，不是 2。",
+"3 是 A 到 y 軸的距離，不是要找的。",
+"對：A 到 BC 的高 ＝ 1 －（－3）＝ 4，所以也是 4。",
+"5 是邊長，不是高。"
+],
 "u": "坐標與函數"
 },
 {
@@ -77778,6 +78457,13 @@
 "src": "103 年國中教育會考 數學 第 10 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "弧的度數是圓周角的 2 倍。D 在弧 BAC 的正中間。",
+"w": [
+"23 是用 46 除以 2，不對。",
+"對：弧 BD ＝ 120°，弧 AB ＝ 92°，120 － 92 ＝ 28。",
+"弧 AB 是 92°，不是 90°。",
+"37 是用 74 除以 2，不對。"
+],
 "u": "圓"
 },
 {
@@ -77802,6 +78488,13 @@
 "src": "103 年國中教育會考 數學 第 11 題（心測中心）",
 "old": true,
 "disc": 0.55,
+"e": "2√39 ＝ √156，在 12 和 13 中間，約 12.5。",
+"w": [
+"A 約 －2.5，要 2√39 是 13.5 才對。",
+"對：11 － 12.5 ＝ －1.5，就是 B。",
+"C 約 －0.5，要 2√39 是 11.5 才對。",
+"D 是正的，但答案是負的。"
+],
 "u": "數與運算"
 },
 {
@@ -77826,6 +78519,13 @@
 "src": "103 年國中教育會考 數學 第 12 題（心測中心）",
 "old": true,
 "disc": 0.41,
+"e": "△ADC ＝ △AGC － △AGD。底都是 AG ＝ 8。",
+"w": [
+"算出來是 24，不是 16。",
+"對：8 × 15 ÷ 2 － 8 × 9 ÷ 2 ＝ 60 － 36 ＝ 24。",
+"36 是 △AGD 的面積，還要用 60 去減。",
+"算出來是 24，不是 54。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -77851,6 +78551,13 @@
 "old": true,
 "disc": 0.57,
 "pull": true,
+"e": "小杰家：北 400、東 300。郵局：東 400、南 300。",
+"w": [
+"對：往北 300 ＋ 400 ＝ 700，往西 400 － 300 ＝ 100。",
+"小杰家在郵局的西北邊，不是東北邊。",
+"往北要走 700，不是 300。",
+"往北要走 700，而且要往西。"
+],
 "u": "坐標與函數"
 },
 {
@@ -77875,6 +78582,13 @@
 "src": "103 年國中教育會考 數學 第 14 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "0.3％ ＝ 0.003 ＝ 3 × 10 的 －3 次方。",
+"w": [
+"次方要減 3，不是減 4。",
+"對：1.36 × 3 ＝ 4.08，18 － 3 ＝ 15。",
+"次方要減 3，不是減 2。",
+"次方要減 3，不是減 1。"
+],
 "u": "數與運算"
 },
 {
@@ -77900,6 +78614,13 @@
 "old": true,
 "oText": false,
 "disc": 0.5,
+"e": "60° 的弧長 ＝ 半徑 × π/3。兩個半徑加起來是多少？",
+"w": [
+"半徑加起來是 4，不是 3。",
+"對：OC ＋ OE ＝ OA ＋ OG ＝ 3 ＋ 1 ＝ 4，所以是 4π/3。",
+"4 × π/3 不是 3π/2。",
+"4 × π/3 不是 8π/5。"
+],
 "u": "圓"
 },
 {
@@ -77924,6 +78645,13 @@
 "src": "103 年國中教育會考 數學 第 18 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "P 在中垂線上，所以 PB ＝ PC，∠PBC ＝ ∠PCB。都叫 x。",
+"w": [
+"24 是 ∠ACP，不是 ∠ABP。",
+"代進去：60 ＋ 90 ＋ 24 ＝ 174，不是 180。",
+"對：60 ＋ 3x ＋ 24 ＝ 180，x ＝ 32。",
+"代進去：60 ＋ 108 ＋ 24 ＝ 192，不是 180。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -77948,6 +78676,13 @@
 "src": "103 年國中教育會考 數學 第 19 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "水的總量不變：（60 ＋ 80 ＋ 100）× 10 ＝ 2400。高度設 3r、4r、5r。",
+"w": [
+"r 是 2.4，3 × 2.4 不是 5.4。",
+"r 是 2.4，3 × 2.4 不是 5.7。",
+"對：180r ＋ 320r ＋ 500r ＝ 2400，r ＝ 2.4，3r ＝ 7.2。",
+"7.5 要面積都一樣才對。"
+],
 "u": "數與運算"
 },
 {
@@ -77972,6 +78707,13 @@
 "src": "103 年國中教育會考 數學 第 20 題（心測中心）",
 "old": true,
 "disc": 0.56,
+"e": "BD ＝ AB，CE ＝ AC。∠B 比 ∠C 大，所以 AC 比 AB 長。",
+"w": [
+"兩邊的角度不同，不會一樣長。",
+"算一算，AD 比 AE 長一點點。",
+"AB 和 AC 不一樣長，所以不相等。",
+"對：BE ＝ BC － AC，CD ＝ BC － AB，減掉長的會比較短。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -77996,6 +78738,13 @@
 "src": "103 年國中教育會考 數學 第 21 題（心測中心）",
 "old": true,
 "disc": 0.39,
+"e": "重心到每邊的距離，是那條高的 1/3。高越短，底就越長。",
+"w": [
+"到兩邊的距離一樣，所以 BC ＝ AC。",
+"到兩邊的距離一樣，所以 BC ＝ AC。",
+"AB 離 G 比較近，高比較短，所以 AB 比較長。",
+"對：圓穿過 AB，表示 AB 比較近，高比較短，所以 AB 最長。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -78020,6 +78769,13 @@
 "src": "103 年國中教育會考 數學 第 22 題（心測中心）",
 "old": true,
 "disc": 0.41,
+"e": "設 n 個人，唱 6 小時。包廂：5400 ＋ 99n。人數：（540 ＋ 240）n ＝ 780n。",
+"w": [
+"6 人：包廂 5994，人數 4680，包廂比較貴。",
+"7 人：包廂 6093，人數 5460，包廂比較貴。",
+"對：8 人：包廂 6192，人數 6240，包廂便宜了。",
+"9 人也便宜，但題目問「至少」。"
+],
 "u": "式與方程式"
 },
 {
@@ -78045,6 +78801,13 @@
 "old": true,
 "disc": 0.6,
 "pull": true,
+"e": "等差數列：九項和 ＝ 9 × 第五項；第一、四、七項的和 ＝ 3 × 第四項。",
+"w": [
+"對：第五項 ＝ 6，第四項 ＝ 12，6 － 12 ＝ －6。",
+"第五項 6、第四項 12，差是 －6，不是 －3。",
+"數列是變小的，公差是負的。",
+"順序反了，要用後面減前面。"
+],
 "u": "數列與成長"
 },
 {
@@ -78070,6 +78833,13 @@
 "old": true,
 "oText": false,
 "disc": 0.36,
+"e": "平行四邊形：兩雙對邊平行。看哪個圖一定可以。",
+"w": [
+"可能是等腰梯形，左右一樣長但是不平行。",
+"對：上下平行，左右都是 5，剛好等於高，所以左右也平行。",
+"不知道下面和右邊多長，不一定是。",
+"不知道下面和右邊多長，不一定是。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -78094,6 +78864,13 @@
 "src": "103 年國中教育會考 數學 第 25 題（心測中心）",
 "old": true,
 "disc": 0.39,
+"e": "乙箱 49 顆，中位數是第 25 顆 ＝ 40。所以比 40 小的有 24 顆，大的有 24 顆。",
+"w": [
+"比 40 小的共 39 顆，39 － 24 ＝ 15，不是 16。",
+"24 是在乙箱的，不是甲箱。",
+"24 是在乙箱的，不是甲箱。",
+"對：比 40 大的共 58 顆，58 － 24 ＝ 34。"
+],
 "u": "統計與機率",
 "c": "m6"
 },
@@ -78119,6 +78896,13 @@
 "src": "103 年國中教育會考 數學 第 26 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "a 是負的，開口向下，越靠近 h 越高。8 比 5 高，所以 h 比較靠近 10。",
+"w": [
+"1 比較靠近 0，不對。",
+"3 比較靠近 0，不對。",
+"5 在正中間，兩點會一樣高，不對。",
+"對：7 比較靠近 10。"
+],
 "u": "坐標與函數"
 },
 {
@@ -78143,6 +78927,13 @@
 "src": "103 年國中教育會考 數學 第 27 題（心測中心）",
 "old": true,
 "disc": 0.3,
+"e": "三角形要和矩形一樣大，P 離 AD 的高度要剛好等於 AB。設 AB ＝ 1、AD ＝ 3。",
+"w": [
+"甲的高度約 0.83，不是 1。",
+"對：甲約 0.83；乙的 AP ＝ 1 是斜的，高度比 1 小。",
+"甲的高度約 0.83，不對。",
+"乙的 AP 是斜的，高度不到 1。"
+],
 "u": "平面與立體幾何"
 },
 {
@@ -78167,6 +78958,13 @@
 "src": "103 年國中教育會考 自然 第 1 題（心測中心）",
 "old": true,
 "disc": 0.42,
+"e": "降雨機率是「會不會下雨」的可能，不是下多久、下多大。",
+"w": [
+"機率高，不代表下得久。",
+"對：70％ 比 40％ 高，丁比較可能下雨。",
+"機率不能換成幾個小時。",
+"機率高，不代表雨量多。"
+],
 "u": "地球科學"
 },
 {
@@ -78191,6 +78989,13 @@
 "src": "103 年國中教育會考 自然 第 2 題（心測中心）",
 "old": true,
 "disc": 0.42,
+"e": "恐龍在中生代就滅絕了，人類和大象是新生代才有。",
+"w": [
+"恐龍滅絕後，才有大象。",
+"恐龍滅絕時，還沒有人類。",
+"人類沒有見過恐龍。",
+"對：他們是撿到恐龍的化石來做裝飾。"
+],
 "u": "地球科學"
 },
 {
@@ -78215,6 +79020,13 @@
 "src": "103 年國中教育會考 自然 第 3 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "平面鏡：東西離鏡子多遠，像就離鏡子多遠，左右相反。",
+"w": [
+"甲離鏡子 3 格，像不會在 P。",
+"甲在下面那一排，像不會在 Q。",
+"對：甲離 3 格 → S；乙離 1 格 → P。",
+"甲離鏡子 3 格，像不會在 R。"
+],
 "u": "物理（波、光、熱）"
 },
 {
@@ -78239,6 +79051,13 @@
 "src": "103 年國中教育會考 自然 第 4 題（心測中心）",
 "old": true,
 "disc": 0.38,
+"e": "能量金字塔：越下面越多。最下面是矽藻，最上面是大魚。",
+"w": [
+"矽藻在最下面，是丁。",
+"浮游動物是丙。",
+"對：從下往上第三個是小魚。",
+"大魚在最上面，是甲。"
+],
 "u": "生物",
 "c": "n7"
 },
@@ -78264,6 +79083,13 @@
 "src": "103 年國中教育會考 自然 第 5 題（心測中心）",
 "old": true,
 "disc": 0.5,
+"e": "想事情、做決定、有感覺，都是「大腦」。",
+"w": [
+"耳朵只是接收聲音，感覺在大腦。",
+"說什麼話是大腦想的。",
+"這是有想過的動作，由大腦決定。",
+"對：要不要接，是大腦決定。"
+],
 "u": "生物"
 },
 {
@@ -78289,6 +79115,13 @@
 "old": true,
 "oText": false,
 "disc": 0.43,
+"e": "岩層往路的方向斜，就容易滑下來，叫「順向坡」。",
+"w": [
+"對：岩層朝路的方向斜下去，下面沒有擋住。",
+"岩層是彎的，不會整片滑下來。",
+"岩層是平的，不容易滑。",
+"岩層斜向山裡面，比較安全。"
+],
 "u": "地球科學"
 },
 {
@@ -78314,6 +79147,13 @@
 "old": true,
 "oText": false,
 "disc": 0.52,
+"e": "中洋脊會長出新的地殼，離它越近越年輕。",
+"w": [
+"線的兩邊，12 和 3 離線的遠近不對。",
+"對：3、5、6 靠近線，12、13、16 離得遠。",
+"海溝是地殼消失的地方，不會長出新的。",
+"海溝是地殼消失的地方，不會長出新的。"
+],
 "u": "地球科學"
 },
 {
@@ -78339,6 +79179,13 @@
 "old": true,
 "oText": false,
 "disc": 0.49,
+"e": "農曆十五是滿月，二十九快要看不到月亮了。",
+"w": [
+"十五是最亮，不是最暗。",
+"對：從 100％ 慢慢變成 0。",
+"十五是最亮，不是最暗。",
+"二十九不會又變滿月。"
+],
 "u": "地球科學"
 },
 {
@@ -78363,6 +79210,13 @@
 "src": "103 年國中教育會考 自然 第 10 題（心測中心）",
 "old": true,
 "disc": 0.44,
+"e": "器材一是滴管，器材二是量筒。",
+"w": [
+"滴管不能倒過來放，液體會流進橡皮頭。",
+"量筒的說明是對的。",
+"滴管不能倒過來放。",
+"對：量筒只用來量，不能加熱或做反應。"
+],
 "u": "化學"
 },
 {
@@ -78387,6 +79241,13 @@
 "src": "103 年國中教育會考 自然 第 11 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "會變很熱，是放熱。像稀釋硫酸：把藥慢慢加進很多水裡。",
+"w": [
+"水加進藥裡，會一下子變很熱，很危險。",
+"對：很多水可以吸走熱。",
+"會變熱，是放熱，不是吸熱。",
+"會變熱，是放熱，不是吸熱。"
+],
 "u": "化學"
 },
 {
@@ -78412,6 +79273,13 @@
 "old": true,
 "disc": 0.66,
 "pull": true,
+"e": "變成 3＋，是少了 3 個帶負電的電子。",
+"w": [
+"對：失去 3 個電子，就變成帶正電。",
+"質子在原子核裡，不會變。",
+"得到電子會變成負的。",
+"質子在原子核裡，不會變。"
+],
 "u": "化學"
 },
 {
@@ -78436,6 +79304,13 @@
 "src": "103 年國中教育會考 自然 第 13 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "等速度：快慢不變，方向也不變。",
+"w": [
+"甲快慢、方向都變。",
+"乙快慢有變。",
+"丙方向有變，像繞圈圈。",
+"對：快慢和方向都不變。"
+],
 "u": "物理（力、運動、壓力）",
 "c": "n2"
 },
@@ -78462,6 +79337,13 @@
 "old": true,
 "oText": false,
 "disc": 0.54,
+"e": "加速度 ＝ 力 ÷ 質量。要等於 0.5。",
+"w": [
+"1 ÷ 1 ＝ 1。",
+"2 ÷ 1 ＝ 2。",
+"對：1 ÷ 2 ＝ 0.5。",
+"2 ÷ 2 ＝ 1。"
+],
 "u": "物理（力、運動、壓力）"
 },
 {
@@ -78487,6 +79369,13 @@
 "old": true,
 "oText": false,
 "disc": 0.44,
+"e": "功 ＝ 力 × 距離（N·m）。功率 ＝ 功 ÷ 時間。",
+"w": [
+"沒有距離，也不是除。",
+"要除以時間，不是乘。",
+"對：N·m 除以 s。",
+"應該是 m 在上面，s 在下面。"
+],
 "u": "物理（電與能源）"
 },
 {
@@ -78511,6 +79400,13 @@
 "src": "103 年國中教育會考 自然 第 16 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "題目要找「不相符」的。剪掉葉子，是為了少流失水分。",
+"w": [
+"晚上氣孔大多關著，比較不會流失水，正確。",
+"對：剪葉子會減少蒸散，不是幫水往上升。",
+"土留著，根才不會受傷，正確。",
+"肥料太濃，根的水會跑出來，正確。"
+],
 "u": "生物"
 },
 {
@@ -78535,6 +79431,13 @@
 "src": "103 年國中教育會考 自然 第 17 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "肝臟的血要先回心臟，去肺臟拿氧氣，再回心臟，才送到全身。",
+"w": [
+"少了去肺臟。",
+"肝臟的血不會直接到肺臟。",
+"對：肝 → 心 → 肺 → 心 → 手臂。",
+"肝臟的血不會直接到肺臟。"
+],
 "u": "生物"
 },
 {
@@ -78559,6 +79462,13 @@
 "src": "103 年國中教育會考 自然 第 18 題（心測中心）",
 "old": true,
 "disc": 0.53,
+"e": "長大是靠細胞分裂，染色體數目不會變。",
+"w": [
+"對：從受精卵到成蟲都一樣。",
+"變的是樣子，不是染色體。",
+"受精卵的染色體和長大後一樣。",
+"蛹的染色體也一樣。"
+],
 "u": "生物"
 },
 {
@@ -78583,6 +79493,13 @@
 "src": "103 年國中教育會考 自然 第 19 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "沒有食物（有機物），只有二氧化碳和光。誰可以自己做養分？",
+"w": [
+"草履蟲要吃東西。",
+"酵母菌要吃有機物。",
+"對：藍綠菌會行光合作用。",
+"大腸桿菌要吃有機物。"
+],
 "u": "生物"
 },
 {
@@ -78607,6 +79524,13 @@
 "src": "103 年國中教育會考 自然 第 20 題（心測中心）",
 "old": true,
 "disc": 0.44,
+"e": "群集（群落）：一個地方裡「很多種」生物。",
+"w": [
+"8 日只講黑面琵鷺一種。",
+"8 日和 22 日都只講一種生物。",
+"對：無脊椎動物和紅樹林的生物，都有很多種。",
+"22 日只講櫻花鉤吻鮭一種。"
+],
 "u": "生物"
 },
 {
@@ -78632,6 +79556,13 @@
 "old": true,
 "disc": 0.56,
 "pull": true,
+"e": "看圖：冷鋒的三角形朝右下，冷空氣往右下推。",
+"w": [
+"冷鋒往右下移，不是左上。",
+"冷鋒往右下移，不是左上。",
+"冷空氣來了，冷的地方也往右下變大。",
+"對：冷鋒和 16℃ 線都往右下移。"
+],
 "u": "地球科學"
 },
 {
@@ -78656,6 +79587,13 @@
 "src": "103 年國中教育會考 自然 第 22 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "規模和震源深度，同一個地震只有一個數。強度和距離，每個地方不同。",
+"w": [
+"乙不會變，但測站的距離會變。",
+"強度每個地方不同，不能放甲。",
+"對：規模不會變，測站到震央的距離會變。",
+"強度每個地方不同，不能放乙。"
+],
 "u": "地球科學"
 },
 {
@@ -78680,6 +79618,13 @@
 "src": "103 年國中教育會考 自然 第 23 題（心測中心）",
 "old": true,
 "disc": 0.37,
+"e": "下沉氣流是高氣壓，中間最高，越外面越低。",
+"w": [
+"A 在甲的裡面，比較高。",
+"B 更靠近甲的中心，更高。",
+"對：C 在最外面的線上，最低。",
+"D 靠近乙的中心，比較高。"
+],
 "u": "地球科學"
 },
 {
@@ -78705,6 +79650,13 @@
 "old": true,
 "disc": 0.55,
 "pull": true,
+"e": "甲 78％ 是氮氣，乙 21％ 是氧氣，丙 0.9％ 是氬氣，丁是其他。",
+"w": [
+"甲是氮氣，是兩個原子的。",
+"乙是氧氣，會幫助燃燒。",
+"丙是氬氣，不活潑。",
+"對：丁有二氧化碳、氫氣等很多種。"
+],
 "u": "化學"
 },
 {
@@ -78729,6 +79681,13 @@
 "src": "103 年國中教育會考 自然 第 26 題（心測中心）",
 "old": true,
 "disc": 0.48,
+"e": "氯化鈣 ＋ 碳酸鈉 → 碳酸鈣沉澱。碳酸鈣遇到鹽酸會怎樣？",
+"w": [
+"沒有會產生氧氣的東西。",
+"金屬加酸才會產生氫氣。",
+"鹽酸不會變成氯氣。",
+"對：碳酸鈣加鹽酸，會產生二氧化碳。"
+],
 "u": "化學"
 },
 {
@@ -78753,6 +79712,13 @@
 "src": "103 年國中教育會考 自然 第 27 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "看圖：有 1 個 C、4 個 H、1 個 O，是甲醇。",
+"w": [
+"水沒有碳，不是有機物。",
+"甲烷沒有氧。",
+"對：乙醇也是醇類，有 C、H、O。",
+"氫氧化鈉沒有碳，不是有機物。"
+],
 "u": "化學"
 },
 {
@@ -78777,6 +79743,13 @@
 "src": "103 年國中教育會考 自然 第 28 題（心測中心）",
 "old": true,
 "disc": 0.53,
+"e": "第 2 站到第 3 站是 340 公尺，聲音多走這段要多久？",
+"w": [
+"第 3 站比較遠，不會同時聽到。",
+"對：340 ÷ 340 ＝ 1 秒。",
+"1.5 秒是從第 1 站到第 3 站的時間。",
+"兩站只差 340 公尺，不是 680 公尺。"
+],
 "u": "物理（波、光、熱）"
 },
 {
@@ -78801,6 +79774,13 @@
 "src": "103 年國中教育會考 自然 第 29 題（心測中心）",
 "old": true,
 "disc": 0.54,
+"e": "液體壓力 ＝ 深度 × 密度。深度是從「水面」往下量。",
+"w": [
+"和水有多重沒有關係。",
+"和水有多少沒有關係。",
+"對：離水面越深，壓力越大。",
+"要從水面量，不是從杯底量。"
+],
 "u": "物理（力、運動、壓力）"
 },
 {
@@ -78826,6 +79806,13 @@
 "old": true,
 "disc": 0.61,
 "pull": true,
+"e": "力矩 ＝ 力 × 力臂。往左的 4 N 對著支點，力臂是 0。",
+"w": [
+"120 是用 840 ÷ 7，不對。",
+"168 是用 840 ÷ 5，不對。",
+"210 是用 840 ÷ 4，但 4 N 沒有力矩。",
+"對：3 × L ＝ 840，L ＝ 280。"
+],
 "u": "物理（力、運動、壓力）"
 },
 {
@@ -78851,6 +79838,13 @@
 "old": true,
 "disc": 0.58,
 "pull": true,
+"e": "兩個東西互相拉，力一樣大（作用力與反作用力）。",
+"w": [
+"對：F1 ＝ F2。",
+"不管誰比較重，力都一樣大。",
+"不管誰比較重，力都一樣大。",
+"不管誰比較重，力都一樣大。"
+],
 "u": "物理（力、運動、壓力）"
 },
 {
@@ -78876,6 +79870,13 @@
 "old": true,
 "oText": false,
 "disc": 0.49,
+"e": "高空 39 公里在平流層。往下先變冷，到了對流層再變熱。",
+"w": [
+"對：先變冷，到約 11 公里後，越低越熱。",
+"少了平流層「往下變冷」的一段。",
+"高空不會比地面熱。",
+"高空不會比地面熱。"
+],
 "u": "地球科學"
 },
 {
@@ -78900,6 +79901,13 @@
 "src": "103 年國中教育會考 自然 第 33 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "會開花的只有被子植物（61.5％）。",
+"w": [
+"61.5％ 是全部的被子植物，還有單子葉的。",
+"對：26.1 ＋ 10.9 ＋ 1.5 ＝ 38.5％。",
+"沒有維管束的只有蘚苔，26.1％。",
+"有果實的只有被子植物，61.5％。"
+],
 "u": "生物"
 },
 {
@@ -78924,6 +79932,13 @@
 "src": "103 年國中教育會考 自然 第 34 題（心測中心）",
 "old": true,
 "disc": 0.43,
+"e": "分解葡萄糖拿到能量，是呼吸作用。活的細胞都要呼吸。",
+"w": [
+"花和果實也要呼吸。",
+"根、莖、葉也要呼吸。",
+"對：所有活細胞都會。",
+"葉子也會呼吸。"
+],
 "u": "生物"
 },
 {
@@ -78948,6 +79963,13 @@
 "src": "103 年國中教育會考 自然 第 35 題（心測中心）",
 "old": true,
 "disc": 0.53,
+"e": "本氏液遇到葡萄糖、麥芽糖才會變色。唾液可以分解澱粉。",
+"w": [
+"唾液把澱粉變成糖，會變色。",
+"對：胃液不能分解澱粉，沒有糖，不會變色。",
+"本來就有葡萄糖，會變色。",
+"本來就有葡萄糖，會變色。"
+],
 "u": "生物"
 },
 {
@@ -78972,6 +79994,13 @@
 "src": "103 年國中教育會考 自然 第 36 題（心測中心）",
 "old": true,
 "disc": 0.46,
+"e": "鋅會丟出電子，電子從鋅片往上，流到銅片。正離子往銅那邊。",
+"w": [
+"對：甲在銅那杯，正離子往下流進去；電子從鋅往上走。",
+"電子是從鋅片出來，往上走。",
+"負離子要往鋅那邊。",
+"負離子要往鋅那邊。"
+],
 "u": "化學"
 },
 {
@@ -78996,6 +80025,13 @@
 "src": "103 年國中教育會考 自然 第 37 題（心測中心）",
 "old": true,
 "disc": 0.5,
+"e": "二氧化碳溶在水裡會變酸，H＋ 會增加。但海水「還是弱鹼性」。",
+"w": [
+"還是鹼性，所以 H＋ 比 OH－ 少。",
+"變酸，H＋ 應該增加。",
+"對：H＋ 變多，但還是比 OH－ 少。",
+"變酸，H＋ 應該增加。"
+],
 "u": "化學",
 "c": "n3"
 },
@@ -79021,6 +80057,13 @@
 "src": "103 年國中教育會考 自然 第 38 題（心測中心）",
 "old": true,
 "disc": 0.51,
+"e": "硫的質量數 ＝ 16 ＋ 16 ＝ 32。有 3 個硫、2 個砷。",
+"w": [
+"對：（246 － 32 × 3）÷ 2 ＝ 75。",
+"代回去：99 × 2 ＋ 96 ＝ 294，不是 246。",
+"150 是兩個砷，還要除以 2。",
+"代回去：198 × 2 就超過 246 了。"
+],
 "u": "化學"
 },
 {
@@ -79045,6 +80088,13 @@
 "src": "103 年國中教育會考 自然 第 39 題（心測中心）",
 "old": true,
 "disc": 0.5,
+"e": "燈泡不亮，但電流還有。壞掉的只有燈泡那條路。",
+"w": [
+"甲斷了，全部都沒有電。",
+"對：乙斷了，燈泡那條不通，下面丁那條還通。",
+"丙斷了，電還是可以走燈泡，會亮。",
+"丁斷了，燈泡還是會亮。"
+],
 "u": "物理（電與能源）"
 },
 {
@@ -79069,6 +80119,13 @@
 "src": "103 年國中教育會考 自然 第 40 題（心測中心）",
 "old": true,
 "disc": 0.45,
+"e": "兩顆一起停在水中，表示總質量 ÷ 總體積 ＝ 1。甲體積當 1，乙就是 4。",
+"w": [
+"對：3 ＋ 4 × 0.5 ＝ 5，5 ÷ 5 ＝ 1。",
+"3 ＋ 2.4 ＝ 5.4，太重，會沉。",
+"3 ＋ 3.2 ＝ 6.2，太重，會沉。",
+"3 ＋ 4 ＝ 7，太重，會沉。"
+],
 "u": "物理（力、運動、壓力）",
 "c": "n5"
 },
@@ -79094,6 +80151,13 @@
 "src": "103 年國中教育會考 自然 第 41 題（心測中心）",
 "old": true,
 "disc": 0.52,
+"e": "看圖：磁鐵靠近鐵棒的是 N 極。會推開，表示鐵棒右端也是 N 極。",
+"w": [
+"S 極會吸住 N 極，不會掉。",
+"用右手比一比，這個方向右端是 S 極。",
+"S 極會吸住 N 極，不會掉。",
+"對：電流從 Q 到 P，右端是 N 極，互相推開。"
+],
 "u": "物理（電與能源）"
 },
 {
@@ -79118,6 +80182,13 @@
 "src": "103 年國中教育會考 自然 第 42 題（心測中心）",
 "old": true,
 "disc": 0.49,
+"e": "甲的電流 2 A。全部 3 A，所以乙是 1 A。電阻 ＝ 電壓 ÷ 電流。",
+"w": [
+"對：甲 6 ÷ 2 ＝ 3，乙 6 ÷ 1 ＝ 6，是 1：2。",
+"順序反了，電流大的電阻小。",
+"3 A 是全部的電流，不是乙的。",
+"3 A 是全部的電流，不是乙的。"
+],
 "u": "物理（電與能源）",
 "c": "n6"
 },
@@ -79143,6 +80214,13 @@
 "src": "103 年國中教育會考 自然 第 43 題（心測中心）",
 "old": true,
 "disc": 0.4,
+"e": "太陽一年會直射北緯 16 度兩次。兩次的間隔加起來是 12 個月。",
+"w": [
+"對：上次到現在 9 個月，12 － 9 ＝ 3 個月。",
+"9 ＋ 6 不是 12。",
+"兩個間隔不一樣長。",
+"一年有兩次，不用等 12 個月。"
+],
 "u": "地球科學",
 "c": "n8"
 },
@@ -79169,6 +80247,13 @@
 "old": true,
 "disc": 0.57,
 "pull": true,
+"e": "爸爸的 X 染色體會給女兒，Y 染色體給兒子。",
+"w": [
+"兒子拿到的是 Y，沒有這個 X。",
+"卵細胞只有一半的染色體，不一定有。",
+"兒子拿到的是 Y，沒有這個 X。",
+"對：女兒的體細胞都有爸爸給的 X。"
+],
 "u": "生物"
 },
 {
@@ -79200,6 +80285,13 @@
 "oText": false,
 "disc": 0.55,
 "pull": true,
+"e": "看表格，和注射前的數字比。",
+"w": [
+"X 的鈣從 2.4 變 3.1，是變多。",
+"Y 的葡萄糖從 5.5 變 3.8，是變少。",
+"Z 的鈣沒有變。",
+"對：Z 的葡萄糖從 5.5 變 6.7，變多了。"
+],
 "u": "生物"
 },
 {
@@ -79229,6 +80321,13 @@
 "p": "請閱讀下列敘述後，回答 47～48 題\n科學家要研究激素對血液中物質濃度的影響，在大白鼠身上分次靜脈注射\n激素 X、Y 及 Z，並記錄注射前後血液中鈣及葡萄糖的濃度變化。已知每次注射\n都有足夠的時間間隔，使激素不會彼此干擾。表(七)為此實驗的平均結果，請根\n據表(七)回答下列問題：\n表(七)\n mmol/L：毫莫耳/公升",
 "grp": "47～48",
 "disc": 0.5,
+"e": "打了 Y，葡萄糖從 5.5 降到 3.8。什麼激素會降血糖？",
+"w": [
+"副甲狀腺素讓鈣變多，像 X。",
+"對：胰島素會降低血糖。",
+"升糖素讓血糖變高，像 Z。",
+"腎上腺素讓血糖變高。"
+],
 "u": "生物"
 },
 {
@@ -79258,6 +80357,13 @@
 "p": "請閱讀下列敘述後，回答 49～50 題\n圖(二十三)為君君購買、食用與保存蛋糕的一段過程：\n這是剛買來的蛋\n但這種蛋糕因澱粉、\n剩下的放進冰箱保\n糕，一定很好吃!\n蔗糖含量高，熱量也\n存！這樣才不容易\n就高，一次不要吃太\n變壞！\n多，切一小塊來吃就\n好！\n圖(二十三)",
 "grp": "49～50",
 "disc": 0.45,
+"e": "蛋糕有很多澱粉和蔗糖。它們是哪一類？",
+"w": [
+"碳氫化合物像汽油、瓦斯。",
+"對：澱粉和糖都是碳水化合物（醣類）。",
+"合成聚合物像塑膠。",
+"澱粉和糖是有機物。"
+],
 "u": "化學"
 },
 {
@@ -79287,6 +80393,13 @@
 "p": "請閱讀下列敘述後，回答 49～50 題\n圖(二十三)為君君購買、食用與保存蛋糕的一段過程：\n這是剛買來的蛋\n但這種蛋糕因澱粉、\n剩下的放進冰箱保\n糕，一定很好吃!\n蔗糖含量高，熱量也\n存！這樣才不容易\n就高，一次不要吃太\n變壞！\n多，切一小塊來吃就\n好！\n圖(二十三)",
 "grp": "49～50",
 "disc": 0.43,
+"e": "放冰箱是把溫度變低，讓反應變慢。找和「溫度」有關的。",
+"w": [
+"對：加熱比較快，也是溫度的影響。",
+"這是東西本身活潑不活潑。",
+"這是催化劑的影響。",
+"這是濃度的影響。"
+],
 "u": "化學"
 },
 {
@@ -79316,6 +80429,13 @@
 "p": "請閱讀下列敘述後，回答 51～52 題\n今取四個不同條件的金屬塊\n表(八)\n甲、乙、丙、丁，四者條件的資訊如\n表(八)所示。四個金屬塊放置在室溫\n20℃ 的環境下一段時間後，四者的溫\n度均降為 20℃。",
 "grp": "51～52",
 "disc": 0.52,
+"e": "熱量 ＝ 質量 × 比熱 × 溫度差。",
+"w": [
+"100 × 0.113 × 60 ＝ 678。",
+"200 × 0.113 × 40 ＝ 904。",
+"100 × 0.217 × 60 ＝ 1302。",
+"對：200 × 0.217 × 40 ＝ 1736，最多。"
+],
 "u": "物理（波、光、熱）"
 },
 {
@@ -79345,6 +80465,13 @@
 "p": "請閱讀下列敘述後，回答 51～52 題\n今取四個不同條件的金屬塊\n表(八)\n甲、乙、丙、丁，四者條件的資訊如\n表(八)所示。四個金屬塊放置在室溫\n20℃ 的環境下一段時間後，四者的溫\n度均降為 20℃。",
 "grp": "51～52",
 "disc": 0.49,
+"e": "一樣的材質、一樣的溫度，越重就越大。",
+"w": [
+"乙比甲重，體積不一樣。",
+"材質不同，不會一樣大。",
+"甲比較輕，所以比較小。",
+"對：乙、丁都是 200 克，比甲、丙大。"
+],
 "u": "物理（波、光、熱）"
 },
 {
@@ -79374,6 +80501,13 @@
 "p": "請閱讀下列敘述後，回答 53～54 題\n圖(二十四)是老師進行教學活動所使用的海報。甲、乙、丙、丁是太陽系\n裡排除地球以外的四個不同行星，海報上記錄四者的相關資料，但部分的內容\n被有顏色的便條紙遮住，其中距離是用 AU 作單位，1 AU＝地球到太陽的平均\n距離，並將地球的體積訂為 1。\n圖(二十四)\n部分活動流程依序如下：\n1. 小茵將乙主要組成物質的便條紙翻開，得知被遮住的內容是「岩石、金屬」。  小茵\n根據此時海報上已揭露的資訊，推得海報中行星分類及其個數的正確結論。\n2. 老師翻開某一行星與太陽的平均距離之便條紙後，阿哲即根據此時海報上提供的\n資訊推測行星名稱，阿哲得出「乙不是水星就是金星」的正確推論。",
 "grp": "53～54",
 "disc": 0.48,
+"e": "類地行星是岩石、金屬；類木行星是氣體、很大。",
+"w": [
+"甲和丙都是類木行星，有 2 顆。",
+"對：乙和丁是岩石、金屬。",
+"只有甲和丙，2 顆。",
+"只有乙和丁，2 顆。"
+],
 "u": "地球科學"
 },
 {
@@ -79403,6 +80537,13 @@
 "p": "請閱讀下列敘述後，回答 53～54 題\n圖(二十四)是老師進行教學活動所使用的海報。甲、乙、丙、丁是太陽系\n裡排除地球以外的四個不同行星，海報上記錄四者的相關資料，但部分的內容\n被有顏色的便條紙遮住，其中距離是用 AU 作單位，1 AU＝地球到太陽的平均\n距離，並將地球的體積訂為 1。\n圖(二十四)\n部分活動流程依序如下：\n1. 小茵將乙主要組成物質的便條紙翻開，得知被遮住的內容是「岩石、金屬」。  小茵\n根據此時海報上已揭露的資訊，推得海報中行星分類及其個數的正確結論。\n2. 老師翻開某一行星與太陽的平均距離之便條紙後，阿哲即根據此時海報上提供的\n資訊推測行星名稱，阿哲得出「乙不是水星就是金星」的正確推論。",
 "grp": "53～54",
 "disc": 0.44,
+"e": "類地行星有水星、金星、地球、火星。只有火星比地球離太陽遠。",
+"w": [
+"甲是類木行星，距離一定大於 1。",
+"乙大於 1 的話，乙就是火星了。",
+"丙是類木行星，距離一定大於 1。",
+"對：丁大於 1，就是火星，所以乙是水星或金星。"
+],
 "u": "地球科學"
 },
 {
