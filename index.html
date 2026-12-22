@@ -690,7 +690,7 @@ function pastSection(s){
 /* 逐題檢查（擁有者用）：一題一題看原卷圖、按鈕上的選項、答案，標「沒問題／有問題」。
    程式掃描（tools/scan_past.py → data/past_scan.json）抓到的可疑題目排前面；紀錄存在 st.check，可下載給開發者修 */
 let SCAN=null;
-function loadScan(){if(SCAN!==null)return;SCAN='loading';fetch('data/past_scan.json?v=76c61617').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SCAN=d&&d.items||{}}).catch(()=>{SCAN={}}).then(()=>{if((location.hash||'').slice(1)==='check')render()})}
+function loadScan(){if(SCAN!==null)return;SCAN='loading';fetch('data/past_scan.json?v=efc81ed8').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SCAN=d&&d.items||{}}).catch(()=>{SCAN={}}).then(()=>{if((location.hash||'').slice(1)==='check')render()})}
 function checkExport(){const m=st.check||{},byId=Object.fromEntries(past.map(b=>[b.id,b]));
  const out={說明:'逐題檢查結果（會考搶分教練 #check 頁下載）',下載日期:today(),題庫題數:past.length,已檢查:Object.keys(m).length,
   有問題:Object.entries(m).filter(([,v])=>!v.ok).map(([id,v])=>({題號:id,出處:(byId[id]||{}).src||'',原因:v.note||'',日期:v.t})),
