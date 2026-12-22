@@ -31,6 +31,22 @@
     return { done: d, goal: g, pct: Math.min(100, Math.round(d / g * 100)), reached: d >= g };
   }
 
+  // 每天的作答紀錄：days[日期][科目] = {n 做幾題, r 對幾題}
+  function logDay(days, date, sid, ok) {
+    const d = days[date] || (days[date] = {}), x = d[sid] || (d[sid] = { n: 0, r: 0 });
+    x.n++; if (ok) x.r++;
+  }
+
+  // 查某段日期（含頭尾），新的在前面。done 是當天總題數；沒有記對錯的部分（作文、這個功能上線前做的）放在 extra，
+  // 整天都沒有對錯紀錄時 r 是 null（不知道），不能當成 0
+  function dayRows(days, done, from, to) {
+    const dates = [...new Set([...Object.keys(days), ...Object.keys(done)])].filter(d => d >= from && d <= to).sort().reverse();
+    return dates.map(date => {
+      const by = days[date] || {}, xs = Object.values(by), n = xs.reduce((a, x) => a + x.n, 0);
+      return { date, n, r: xs.length ? xs.reduce((a, x) => a + x.r, 0) : null, extra: Math.max(0, (done[date] || 0) - n), by };
+    }).filter(x => x.n + x.extra > 0);
+  }
+
   function collectStats(st, goal, diagAll) {
     const g = goal > 0 ? goal : DEFAULT_GOAL, days = Object.values(st.done || {});
     return {
@@ -47,7 +63,7 @@
 
   function newBadges(stats, earned) { return BADGES.filter(b => !(earned && earned[b.id]) && b.test(stats)).map(b => b.id); }
 
-  const BadgeCore = { goalStatus, collectStats, newBadges, BADGES, DEFAULT_GOAL };
+  const BadgeCore = { goalStatus, logDay, dayRows, collectStats, newBadges, BADGES, DEFAULT_GOAL };
   if (typeof module !== 'undefined' && module.exports) module.exports = BadgeCore;
   else root.BadgeCore = BadgeCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

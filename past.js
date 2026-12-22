@@ -27,6 +27,7 @@
       fixed: true,
       grp: groupKey(b),                     // 題組代號（同一份考卷同一組相同）；不是題組是空字串
       no: +b.no || 0,
+      u: b.u ? String(b.u) : '',            // 單元（例如「歷史（臺灣）」）
     };
     // 逐項說明：句數要和選項數相同才帶出，答錯時才能一個一個選項講
     if (Array.isArray(b.w) && b.w.length === n) q.w = b.w.map(String);
@@ -37,6 +38,7 @@
     // 心測中心各題鑑別度；拉分題＝同一科鑑別度前四分之一（tools/apply_tags.py 算好），沒有鑑別度就不算
     if (typeof b.disc === 'number' && isFinite(b.disc)) q.disc = b.disc;
     q.pull = q.disc !== undefined && b.pull === true;
+    if (typeof b.rate === 'number' && isFinite(b.rate)) q.rate = b.rate; // 全國答對率（0～1）
     return q;
   }
 
@@ -65,9 +67,8 @@
     return list.filter(x => n(x) === min);
   }
 
-  // 模擬考抽題：基礎、進階各約 4 成，其餘挑戰；不夠的從剩下的補。題組整組算一個單位（難度看第一小題），
-  // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）。沒看過的先出（題組看最常看到的那一小題）
-  function mockPick(all, n, shuffle, seen) {
+  // 把題目分成一份一份：單題自己一份，題組整組一份（不能拆開）
+  function toUnits(all) {
     const units = [], byG = {};
     for (const x of all) {
       const g = x.q.grp;
@@ -76,7 +77,34 @@
       byG[g].push(x);
     }
     units.forEach(u => u.sort((a, b) => (a.q.no || 0) - (b.q.no || 0)));
-    const want = { 1: Math.round(n * 0.4), 2: Math.round(n * 0.4) };
+    return units;
+  }
+
+  // 要讀多少字：題組的文章只算一次，再加各小題的題目與選項
+  function unitLength(u) {
+    const t = q => String(q.q || '').length + (q.o || []).join('').length;
+    return String(u[0].q.p || '').length + u.reduce((n, x) => n + t(x.q), 0);
+  }
+
+  // 字少（short）＝比較短的那一半，字多（long）＝比較長的那一半；分界用這一科自己的題目算，不寫死字數
+  function lengthOk(units, len) {
+    if (len !== 'short' && len !== 'long') return () => true;
+    const ns = units.map(unitLength).sort((a, b) => a - b);
+    return len === 'short' ? u => unitLength(u) <= ns[Math.floor((ns.length - 1) / 2)] : u => unitLength(u) >= ns[Math.floor(ns.length / 2)];
+  }
+  function byLength(all, len) { const us = toUnits(all); return us.filter(lengthOk(us, len)).flat(); }
+
+  // 難度比例（基礎、進階、挑戰）；沒選就是接近會考的 4：4：2
+  const MIX = { '': [0.4, 0.4, 0.2], easy: [1, 0, 0], hard: [0, 0.5, 0.5] };
+
+  // 模擬考抽題：基礎、進階各約 4 成，其餘挑戰；不夠的從剩下的補。題組整組算一個單位（難度看第一小題），
+  // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）。沒看過的先出（題組看最常看到的那一小題）
+  // opts.diff：''／'easy'／'hard'；opts.len：''／'short'／'long'。
+  // 不夠時放寬的順序：先放寬長短，再用最接近的難度補，最後一定盡量出滿題數。
+  function mockPick(all, n, shuffle, seen, opts = {}) {
+    const units = toUnits(all), mix = MIX[opts.diff] || MIX[''], ok = lengthOk(units, opts.len);
+    const dOf = u => u[0].q.d || 1;
+    const want = { 1: Math.round(n * mix[0]), 2: Math.round(n * mix[1]) };
     want[3] = n - want[1] - want[2];
     const used = u => Math.max(...u.map(x => timesSeen(seen, x.q)));
     const order = us => shuffle(us).sort((a, b) => used(a) - used(b));
@@ -88,9 +116,22 @@
         if (!out.includes(u) && c + u.length <= cap && total + u.length <= n) { out.push(u); c += u.length; total += u.length; }
       }
     };
-    for (const d of [1, 2, 3]) take(order(units.filter(u => (u[0].q.d || 1) === d)), want[d]);
-    take(order(units.filter(u => !out.includes(u))), n - total);
+    for (const d of [1, 2, 3]) take(order(units.filter(u => ok(u) && dOf(u) === d)), want[d]);
+    const far = u => Math.min(...[1, 2, 3].filter(d => mix[d - 1] > 0).map(d => Math.abs(d - dOf(u))));
+    for (const k of [0, 1, 2]) for (const inLen of [true, false]) take(order(units.filter(u => !out.includes(u) && far(u) === k && ok(u) === inLen)), n - total);
     return shuffle(out).flat();
+  }
+
+  // 最划算的題目：這次沒答對，但全國過半數考生都答對的，從最多人會的開始補，最快拿到分數
+  function easyWins(items, max) {
+    return items.filter(x => x.pick !== x.q.a && x.q.rate > 0.5).sort((a, b) => b.q.rate - a.q.rate).slice(0, max);
+  }
+
+  // 弱點衝刺的題目：答錯過、正確率最低的 max 個觀念或單元（keyOf 決定一題算哪一個）。完全沒做過或全對的不算弱點
+  function weakPool(all, mastery, max, keyOf) {
+    const score = c => mastery[c].r / (mastery[c].r + mastery[c].w);
+    const cids = [...new Set(all.map(keyOf))].filter(c => mastery[c] && mastery[c].w > 0).sort((a, b) => score(a) - score(b)).slice(0, max);
+    return all.filter(x => cids.includes(keyOf(x)));
   }
 
   // 程度診斷用的歷屆題：一個觀念一題，所以只收有標觀念、不是題組的題目
@@ -175,7 +216,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();

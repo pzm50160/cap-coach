@@ -71,9 +71,10 @@
   const MAX_TOKENS = 4000;        // 含模型的思考 token；太小會讓 JSON 回答被截斷
   const MAX_WAIT_MS = 20000;      // 每分鐘限制最多等 20 秒，超過就先換下一家
   const MAX_RETRIES = 2;          // 同一家被速率限制擋，最多重送 2 次
+  const LOW_FREE = 10;            // 免費剩餘低於幾次要提醒（AI 設定頁可以改，0 代表不提醒）
   const FOREVER = 8.64e15;        // 「直到學生修改金鑰」（JSON 存不了 Infinity）
   const LOG_MAX = 3000;           // 用量紀錄最多保留筆數，避免瀏覽器儲存空間爆掉
-  const K = { settings: 'cap-ai-settings', state: 'cap-ai-state', log: 'cap-ai-log' };
+  const K = { settings: 'cap-ai-settings', state: 'cap-ai-state', log: 'cap-ai-log', low: 'cap-ai-low' };
 
   /* ===== 錯誤分類（確定性規則，不交給 AI 判斷） =====
    * 回傳 type：
@@ -208,8 +209,8 @@
   };
 
   /* ===== 建立 AI 呼叫器 ===== */
-  function createAI({ store, fetch, now = () => Date.now(), sleep = ms => new Promise(r => setTimeout(r, ms)), onNotice = () => {} }) {
-    const settings = () => Object.assign({ keys: {}, order: [], models: {}, prices: {}, paid: {}, limits: {}, deposits: {}, dailyMaxCalls: null, dailyMaxUSD: null }, store.get(K.settings) || {});
+  function createAI({ store, fetch, now = () => Date.now(), sleep = ms => new Promise(r => setTimeout(r, ms)), onNotice = () => {}, onPaid = null }) {
+    const settings = () => Object.assign({ keys: {}, order: [], models: {}, prices: {}, paid: {}, limits: {}, deposits: {}, dailyMaxCalls: null, dailyMaxUSD: null, lowFree: LOW_FREE, askPaid: true }, store.get(K.settings) || {});
     const state = () => store.get(K.state) || {};
     const log = () => store.get(K.log) || [];
 
@@ -235,7 +236,29 @@
       return { calls, cost, tokens };
     }
 
-    function configured(s) { return (s.order || []).filter(id => PROVIDERS[id] && s.keys[id]); }
+    const isFree = (id, s) => PROVIDERS[id].freePlan && !s.paid[id];
+    // 有金鑰的那幾家：免費的一定排在要付費的前面，同一類照學生排的順序
+    function configured(s) {
+      const ids = (s.order || []).filter(id => PROVIDERS[id] && s.keys[id]);
+      return [...ids.filter(id => isFree(id, s)), ...ids.filter(id => !isFree(id, s))];
+    }
+
+    // 現在按下 AI 按鈕會用到哪一家、要不要付費、免費的大約還剩幾次（目前能用的免費家加總；沒有上限資料就是 null）
+    function next() {
+      const s = settings(), usable = status().usable;
+      if (!usable.length) return null;
+      const id = usable[0], paid = !isFree(id, s), sum = usageSummary(log(), now());
+      const lefts = usable.filter(x => isFree(x, s)).map(x => freeEstimate(sum[x].today, Object.assign({}, FREE_LIMITS[x], s.limits[x])).estimate).filter(x => x != null);
+      return { id, name: PROVIDERS[id].name, paid, left: paid || !lefts.length ? null : lefts.reduce((a, b) => a + b, 0) };
+    }
+
+    // 免費的快用完了：一天提醒一次
+    function warnLow() {
+      const s = settings(), n = next(), d = localDay(now());
+      if (!(s.lowFree > 0) || !n || n.left == null || n.left >= s.lowFree || store.get(K.low) === d) return;
+      store.set(K.low, d);
+      onNotice('提醒：免費 AI 今天大約只剩 ' + n.left + ' 次');
+    }
 
     function status() {
       const s = settings(), st = state(), t = now();
@@ -329,12 +352,14 @@
         if (hasImg && !p.images) continue;
         const b = state()[id];
         if (b && b.until > now()) { reasons.push({ provider: id, name: p.name, reason: b.reason }); continue; }
-        if (lastFail) onNotice(lastFail.name + '：' + lastFail.reason + '，改用 ' + p.name);
         const model = modelFor(id, tier, s);
+        if (!isFree(id, s) && s.askPaid && onPaid && !(await onPaid({ id, name: p.name, price: priceFor(id, model, s), reasons: reasons.slice() }))) throw aiError('paid_declined', '你選擇不使用付費 AI');
+        if (lastFail) onNotice(lastFail.name + '：' + lastFail.reason + '，改用 ' + p.name);
         const r = await tryProvider(id, s.keys[id], model, tier, messages, images);
         if (r.ok) {
           const rec = { t: now(), provider: id, model, feature: opts.feature || '', label: opts.label || '', in: r.in, out: r.out, cost: costOf(priceFor(id, model, s), r.in, r.out) };
           const l = log(); l.push(rec); if (l.length > LOG_MAX) l.splice(0, l.length - LOG_MAX); store.set(K.log, l);
+          warnLow();
           return { text: r.text, provider: id, model, usage: { in: r.in, out: r.out } };
         }
         const reason = REASON[r.type] || '失敗';
@@ -375,7 +400,7 @@
       return parseBalance(id, await res.json());
     }
 
-    return { sample, settings, saveSettings, status, log, today, supportsImages, fetchBalance, testProvider, summary: () => usageSummary(log(), now()) };
+    return { sample, settings, saveSettings, status, next, log, today, supportsImages, fetchBalance, testProvider, summary: () => usageSummary(log(), now()) };
   }
 
   const AICore = { PROVIDERS, PRICES, FREE_LIMITS, classifyError, nextResetTime, costOf, createAI, usageSummary, freeEstimate, depositRemaining, rankings, parseBalance };
