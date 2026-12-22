@@ -57,9 +57,17 @@
     return [s, e];
   }
 
+  // 看過幾次：seen＝{題號: 次數}。出題時先出看過次數最少的，全部看過一輪才會重複
+  const timesSeen = (seen, q) => (seen && seen[q.id]) || 0;
+  function markSeen(seen, qs) { for (const q of qs) seen[q.id] = timesSeen(seen, q) + 1; }
+  function freshest(list, seen, qOf) {
+    const n = x => timesSeen(seen, qOf ? qOf(x) : x), min = Math.min(...list.map(n));
+    return list.filter(x => n(x) === min);
+  }
+
   // 模擬考抽題：基礎、進階各約 4 成，其餘挑戰；不夠的從剩下的補。題組整組算一個單位（難度看第一小題），
-  // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）
-  function mockPick(all, n, shuffle) {
+  // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）。沒看過的先出（題組看最常看到的那一小題）
+  function mockPick(all, n, shuffle, seen) {
     const units = [], byG = {};
     for (const x of all) {
       const g = x.q.grp;
@@ -70,6 +78,8 @@
     units.forEach(u => u.sort((a, b) => (a.q.no || 0) - (b.q.no || 0)));
     const want = { 1: Math.round(n * 0.4), 2: Math.round(n * 0.4) };
     want[3] = n - want[1] - want[2];
+    const used = u => Math.max(...u.map(x => timesSeen(seen, x.q)));
+    const order = us => shuffle(us).sort((a, b) => used(a) - used(b));
     const out = [];
     let total = 0;
     const take = (pool, cap) => {
@@ -78,8 +88,8 @@
         if (!out.includes(u) && c + u.length <= cap && total + u.length <= n) { out.push(u); c += u.length; total += u.length; }
       }
     };
-    for (const d of [1, 2, 3]) take(shuffle(units.filter(u => (u[0].q.d || 1) === d)), want[d]);
-    take(shuffle(units.filter(u => !out.includes(u))), n - total);
+    for (const d of [1, 2, 3]) take(order(units.filter(u => (u[0].q.d || 1) === d)), want[d]);
+    take(order(units.filter(u => !out.includes(u))), n - total);
     return shuffle(out).flat();
   }
 
@@ -98,13 +108,13 @@
     return { rate: s.all[q.a], trap, mine: !!trap && pick !== q.a && pick === trap.i };
   }
 
-  // 隨機練一題：先挑難度和學生程度相近的題目（有同難度就只取同難度，沒有就差一級，再沒有就全部），
+  // 隨機練一題：先挑難度和學生程度相近的題目（有同難度就只取同難度，沒有就差一級，再沒有就全部），從裡面看過次數最少的挑，
   // 再讓拉分題被抽到的機會是其他題的 PULL_WEIGHT 倍。items 每個要有 q.d、q.pull；rnd 是 0～1 的亂數函式。
   const PULL_WEIGHT = 3;
-  function pickPractice(items, want, rnd) {
+  function pickPractice(items, want, rnd, seen) {
     const same = items.some(y => y.q.d === want);
     const near = items.filter(x => Math.abs(x.q.d - want) <= (same ? 0 : 1));
-    const pool = near.length ? near : items;
+    const pool = freshest(near.length ? near : items, seen, x => x.q);
     const w = pool.map(x => (x.q.pull ? PULL_WEIGHT : 1));
     let r = rnd() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
@@ -121,10 +131,12 @@
     return [...builtin, ...pastRaw.filter(b => b.c === cid).map(fromPast)];
   }
 
-  // 下一題：挑和目標難度最接近的（沒標難度當基礎題），一樣接近的隨機挑一題；沒有題目回傳 null
-  function conceptNext(left, want, rnd) {
+  // 下一題：挑和目標難度最接近的（沒標難度當基礎題），一樣接近的隨機挑一題；沒有題目回傳 null。
+  // 每看過一次算「差 1.5 級」：看過的題目寧可換成差一級的新題，但不會一下跳兩級
+  const SEEN_GAP = 1.5;
+  function conceptNext(left, want, rnd, seen) {
     if (!left.length) return null;
-    const gap = q => Math.abs((q.d || 1) - want), best = Math.min(...left.map(gap));
+    const gap = q => Math.abs((q.d || 1) - want) + SEEN_GAP * timesSeen(seen, q), best = Math.min(...left.map(gap));
     const cand = left.filter(q => gap(q) === best);
     return cand[Math.min(cand.length - 1, Math.floor(rnd() * cand.length))];
   }
@@ -163,7 +175,7 @@
     return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
   }
 
-  const api = { fromPast, groupOf, groupSpan, mockPick, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  const api = { fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PastCore = api;
 })();
