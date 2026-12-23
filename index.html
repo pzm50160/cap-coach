@@ -189,7 +189,7 @@ main .gres h2{margin-inline:auto}
 .mtips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:26px}.mtips .card{display:grid;gap:2px;padding:14px 18px;text-align:left;color:inherit;cursor:pointer;border-left:8px solid var(--y)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px}.mt{display:grid;justify-items:center;gap:2px;padding:16px 8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);color:inherit;text-align:center;font-weight:900;font-size:17px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.mt:hover{transform:translateY(-4px)}.mt .gart{width:66px;height:68px}.mt small{font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
 .lt{position:relative;align-content:start}.lt .bar{width:86%;margin:6px 0 2px}.lt.hot{border-color:var(--y);border-width:3px}.lt em{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:var(--y);color:#17161a;font-size:12px;font-style:normal}
-.empty{display:grid;justify-items:center;gap:6px;margin-top:16px;padding:26px 18px;text-align:center}.empty .gart{width:110px;height:112px}.empty p{margin:0 0 10px}
+.lhi{display:flex;align-items:center;gap:12px;margin:14px 0 12px}.lhi .gart{flex:none;width:104px;height:106px}.lhi h2{margin:0 0 6px}.lhi p{margin:0}.lfield{display:block;margin:0 0 14px}.lfield b{display:block;margin-bottom:6px}.lfield input{width:100%;min-height:54px;font-size:19px}.login .cta{margin-top:4px}.empty{display:grid;justify-items:center;gap:6px;margin-top:16px;padding:26px 18px;text-align:center}.empty .gart{width:110px;height:112px}.empty p{margin:0 0 10px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{padding:6px 4px}.seg small{display:block;font-weight:400}
 .self label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.self input{width:22px;height:22px;flex:none;margin:2px 0 0}
 /* 學習卡：像一張真的卡片，點一下翻面 */
@@ -255,7 +255,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=a821978c"></script>
-<script src="qtext.js?v=2b6f6f88"></script>
+<script src="qtext.js?v=0a76fb8b"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
@@ -1003,6 +1003,8 @@ function flowStem(q,v,opts){const src=q.pics[0],out=[];let g=[];
  return out}
 /* 選項按鈕裡放什麼：原卷切下來的分數、根號，沒有就用文字 */
 const optBody=(q,i)=>{const v=(q.pics||[]).length&&flowOf(q);return v&&v.o?h('span',{role:'img','aria-label':String(q.o[i])},flowRows(q.pics[0],v,v.o[i],flowRoom()-140)):q.o[i]};
+/* 用文字提到某個選項：有原卷小塊的只說 (B)，抽出來的文字次方、分數會壞 */
+const optSay=(q,i)=>{const v=(q.pics||[]).length&&flowOf(q);return v&&v.o?'('+'ABCD'[i]+')':PastCore.optName(q,i)};
 function bigStem(q,s){const src=q.pics[0];
  return[...s.t.map((p,i)=>h('p',{class:'qt qbig'},...p.split(/[{}]/).flatMap((t,j)=>j%2?[h('u',{},...notMarks(t))]:i===s.t.length-1?notMarks(t):[t]),i===s.t.length-1&&!s.c?h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(src,'題目（會考原卷）')},'看原卷'):null)),...(s.c||[]).map(c=>cutPic(src,c,s.s))]}
 const marks=p=>p.split(/[{}]/).map((t,i)=>i%2?h('u',{class:/^\s*\d+\s*$/.test(t)?'gap':null},t):t);
@@ -1026,12 +1028,13 @@ function pastMedia(q,btns){/* btns：選項會放在按鈕上，題目裡就不�
 function anaOf(q){if(!String(q.id||'').startsWith('past-'))return q;/* 錯題本存的是當時的題目：到題庫用題號取最新的分析與鑑別度 */
  const b=past.find(x=>'past-'+x.id===q.id);return b?PastCore.fromPast(b):q}
 function anaBox(q,pick){q=anaOf(q);const r=PastCore.statNote(q,pick);if(!q.goal&&!r&&!q.pull)return null;const L=i=>'('+'ABCD'[i]+')';
- return h('div',{class:'elim'},h('p',{style:'margin:0 0 4px'},h('b',{},'會考官方試題分析')),
-  q.goal?h('p',{style:'margin:4px 0'},'這題在考：'+q.goal):null,
-  r?h('p',{style:'margin:4px 0'},'全國考生答對率 '+Math.round(r.rate)+'%'+(r.trap?'；程度「待加強」的考生最常誤選 '+L(r.trap.i)+'，有 '+Math.round(r.trap.low)+'% 選它。':'。')):null,
-  r&&r.mine?h('p',{style:'margin:4px 0;color:var(--red)'},h('b',{},'你也選了 '+L(r.trap.i)+'：這是這題最多人掉的陷阱。看懂它為什麼錯，下次就不會再掉進去。')):null,
-  q.pull?h('p',{style:'margin:4px 0'},h('b',{},'拉分題：'),'會考時高分和低分的考生在這題差最多（鑑別度 '+q.disc.toFixed(2)+'，這一科的前四分之一）。練會它，最能拉開分數。'):null,
-  h('p',{class:'small mute',style:'margin:6px 0 0'},'資料來源：心測中心公布的會考各科試題分析、各題鑑別度'))}
+ return h('div',{class:'elim'},
+  r&&r.mine?h('p',{style:'margin:0 0 6px;color:var(--red)'},h('b',{},'你也選了 '+L(r.trap.i)+'：這是這題最多人掉的陷阱。看懂它為什麼錯，下次就不會再掉進去。')):null,
+  h('details',{},h('summary',{},r?'全國有 '+Math.round(r.rate)+'% 的人答對這題':'這題在考什麼',q.pull?h('b',{},'｜拉分題'):null),
+   q.goal?h('p',{style:'margin:6px 0 4px'},'這題在考：'+q.goal.replace(/^評量學生(是否)?/,'')+'。'):null,
+   r&&r.trap&&!r.mine?h('p',{style:'margin:4px 0'},'最多人誤選 '+L(r.trap.i)+'：程度「待加強」的考生有 '+Math.round(r.trap.low)+'% 選它。'):null,
+   q.pull?h('p',{style:'margin:4px 0'},'拉分題：會考時高分和低分的考生，在這題差最多。練會它，最能拉開分數。'):null,
+   h('p',{class:'small mute',style:'margin:6px 0 0'},'資料來源：心測中心公布的會考各科試題分析、各題鑑別度')))}
 /* 聽力原文（data/past_hear.json）：作答後才給看 */
 const hearOf=q=>{const b=q.audio&&past.find(x=>'past-'+x.id===q.id);return b&&b.hear?b:null};
 function hearBox(q){const b=hearOf(q);if(!b)return null;
@@ -1040,8 +1043,8 @@ function hearBox(q){const b=hearOf(q);if(!b)return null;
 /* 刪去法：答錯時說明刪掉的選項（規則在 elim.js） */
 function elimBox(q,cut,pick){const r=ElimCore.elimNotes(q,cut,pick);if(!r)return null;
  const box=h('div',{class:'elim'}),nt=t=>t===ElimCore.NO_NOTE&&!q.e?'這題沒有逐項說明，可以按下面的「用最簡單的方法教我」請 AI 講解。':t;
- if(r.right)box.append(h('p',{style:'margin:0 0 6px;color:var(--red)'},h('b',{},'注意：你把正確答案「'+PastCore.optName(q,r.right.i)+'」刪掉了！')),h('p',{style:'margin:0 0 6px'},'它其實是對的：'+nt(r.right.text).replace(/^對：/,'')));
- if(r.wrong.length)box.append(h('p',{style:'margin:0 0 4px'},h('b',{},r.right?'你刪掉的其他選項，錯在這裡：':'你刪掉的選項刪得對，它們錯在這裡：')),...r.wrong.map(x=>h('p',{style:'margin:4px 0'},'✕「'+PastCore.optName(q,x.i)+'」：'+nt(x.text))));
+ if(r.right)box.append(h('p',{style:'margin:0 0 6px;color:var(--red)'},h('b',{},'注意：你把正確答案「'+optSay(q,r.right.i)+'」刪掉了！')),h('p',{style:'margin:0 0 6px'},'它其實是對的：'+nt(r.right.text).replace(/^對：/,'')));
+ if(r.wrong.length)box.append(h('p',{style:'margin:0 0 4px'},h('b',{},r.right?'你刪掉的其他選項，錯在這裡：':'你刪掉的選項刪得對，它們錯在這裡：')),...r.wrong.map(x=>h('p',{style:'margin:4px 0'},'✕「'+optSay(q,x.i)+'」：'+nt(x.text))));
  return box}
 /* 答錯時的白話講解 */
 function findWrong(q){return st.wrong.find(w=>PastCore.sameQ(w.q,q))}
@@ -1060,15 +1063,14 @@ async function makeExplain(q,pick,prev){
  return{why:String(r.why||''),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).slice(0,5),tip:String(r.tip||''),check:r.check}}
 /* 答錯時逐項教學（自己選的、正確答案、其他選項）；有刪去的選項會標出來 */
 function answerList(q,pick,cut){const r=ElimCore.answerNotes(q,pick,cut);if(!r)return null;
- const nm=i=>PastCore.optName(q,i),tag=x=>x.cut?(x.i===q.a?'（你把它刪掉了！）':'（你刪掉了，刪得對）'):'';
+ const nm=i=>optSay(q,i),tag=x=>x.cut?(x.i===q.a?'（你把它刪掉了！）':'（你刪掉了，刪得對）'):'';
  return h('div',{class:'elim'},
   r.mine?h('p',{style:'margin:0 0 6px'},h('b',{},'✕ 你選的「'+nm(r.mine.i)+'」為什麼錯：'),r.mine.text):null,
   h('p',{style:'margin:0 0 6px'},h('b',{},'✓ 正確答案「'+nm(r.right.i)+'」為什麼對：'),r.right.text,r.right.cut?h('b',{style:'color:var(--red)'},tag(r.right)):''),
-  r.others.length?h('p',{style:'margin:8px 0 4px'},h('b',{},'其他選項錯在哪：')):null,
-  ...r.others.map(x=>h('p',{style:'margin:4px 0'},'✕「'+nm(x.i)+'」：'+x.text+tag(x))))}
+  r.others.length?h('details',{style:'margin-top:8px'},h('summary',{},'其他選項錯在哪'),...r.others.map(x=>h('p',{style:'margin:6px 0 0'},'✕「'+nm(x.i)+'」：'+x.text+tag(x)))):null)}
 function explainBox(q,pick,cut){
  const wrap=h('div',{style:'margin-top:12px;border-top:2px dashed var(--line);padding-top:12px'}),body=h('div',{}),chk=h('div',{}),notes=answerList(q,pick,cut);
- wrap.append(notes&&pick!=null?'':h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':PastCore.optName(q,pick))+'」，正確答案是「'+PastCore.optName(q,q.a)+'」。'),notes||'');
+ wrap.append(notes&&pick!=null?'':h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':optSay(q,pick))+'」，正確答案是「'+optSay(q,q.a)+'」。'),notes||'');
  const f=lessonOf(q,q.cid);wrap.append(lessonBox(q,q.cid)||'');
  const w=findWrong(q),pre=q.id&&EXPL[q.id];let saved=w&&w.explain;
  if(!saved&&pre&&Array.isArray(pre.steps)&&pre.steps.length){const why=pre.why&&pick!=null?pre.why[String(pick)]:'';saved={why:String(why||''),steps:pre.steps.map(String),tip:String(pre.tip||'')};
@@ -1393,7 +1395,7 @@ let past=[],pastState='loading',practiceOk=false;
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return retry(()=>fetch('data/practice.json?v=643b685c')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){const big=retry(()=>fetch('data/passages.json?v=90ff1920')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=db92f91e')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=905937cf')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=0467f802')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
+function loadPast(){const big=retry(()=>fetch('data/passages.json?v=90ff1920')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=34398750')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=905937cf')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=0467f802')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1655,7 +1657,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
   h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{mockRun=null;render()}},'回模擬考列表'),h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
  wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),...run.items.map((it,i)=>{const q=it.q,ok=it.pick===q.a,same=i>0&&q.grp&&run.items[i-1].q.grp===q.grp;/* 題組的文章只在第一小題放 */
   return h('div',{class:'q',id:'ans'+i},h('p',{class:'qt'},(i+1)+'. '+(ok?it.guess?'猜對　':'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(same?Object.assign({},q,{hideP:true}):q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
-   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':PastCore.optName(q,it.pick))+'｜正確答案：'+PastCore.optName(q,q.a)),h('p',{class:'small mute'},q.e||''),hearBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
+   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':optSay(q,it.pick))+'｜正確答案：'+optSay(q,q.a)),h('p',{class:'small mute'},q.e||''),hearBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
  return wrap}
 /* 學習報告 */
 /* 備份與還原：作文和素材只在這台裝置，存成檔案才不怕換裝置或清除瀏覽資料 */
@@ -1868,19 +1870,20 @@ const LINK_RE=/#class=([\w-]{20,200})/;
 function classLink(){const m=LINK_RE.exec(location.hash);if(!m)return;const c=cls();
  if(c&&c.seat){if(c.id!==m[1])toast('這台裝置已經登入別的班級，請先登出。');history.replaceState(null,'','#coin');return}
  clsSet({id:m[1]});history.replaceState(null,'','#class')}
-VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{},h('h2',{},'登入班級')),teach=h('p',{class:'small',style:'margin-top:18px'},'我是老師，',h('a',{href:'#teacher'},'第一次設定班級'));
- if(!c.id){const link=h('input',{type:'text','aria-label':'班級連結',placeholder:'貼上老師給的班級連結',style:'flex:1;min-width:200px'}),no=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'});
+VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{class:'login'},canUse()?h('h2',{},'登入班級'):h('div',{class:'lhi'},art(GameArt.hero({})),h('div',{},h('h2',{},'一起把分數搶回來'),h('p',{},'每天 20 分鐘，做題、打怪、把錯的題目學會。')))),
+  field=(t,e)=>h('label',{class:'lfield'},h('b',{},t),e),teach=h('p',{class:'small',style:'margin-top:18px'},'我是老師，',h('a',{href:'#teacher'},'第一次設定班級'));
+ if(!c.id){const link=h('input',{type:'text','aria-label':'班級連結',placeholder:'https://…#class=…'}),no=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'});
   const next=()=>{const m=LINK_RE.exec(link.value.trim());if(!m){no.textContent='這不是班級連結。請整段複製老師傳給你的網址，裡面要有 #class=。';return}clsSet({id:m[1]});render()};
-  wrap.append(h('div',{class:'card'},h('p',{},'要先登入班級才能使用。請打開老師給你的班級連結，或把連結貼在這裡。'),h('div',{class:'row'},link,h('button',{class:'btn pri',onclick:next},'下一步')),no),teach);return wrap}
- const seat=h('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'座號',placeholder:'座號',value:c.seat||'',style:'width:110px'}),pw=h('input',{type:'password',autocomplete:'off','aria-label':'密碼',placeholder:'老師給的密碼'}),msg=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'},c.err==='login'?'密碼已經改過，請用新的密碼重新登入。':'');
- const btn=h('button',{class:'btn pri'},'登入');
+  wrap.append(h('div',{class:'card'},h('p',{style:'margin:0 0 12px'},'先打開老師傳給你的班級連結，就會直接到登入畫面。打不開的話，把連結貼在這裡。'),field('班級連結',link),h('button',{class:'cta',onclick:next},'下一步'),no),teach);return wrap}
+ const seat=h('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'座號',placeholder:'例如 7',value:c.seat||''}),pw=h('input',{type:'password',autocomplete:'off','aria-label':'密碼',placeholder:'老師給的密碼'}),msg=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'},c.err==='login'?'密碼已經改過，請用新的密碼重新登入。':'');
+ const btn=h('button',{class:'cta'},'登入');
  const enter=async()=>{const s=seat.value.trim(),p=pw.value.trim();if(!s||!p){msg.textContent='座號和密碼都要填。';return}btn.disabled=true;msg.textContent='正在登入…';
   const n=c.seat===s?Object.assign({},c,{pw:p,err:''}):{id:c.id,seat:s,pw:p,dev:uid(),seq:0,q:[],err:''},r=await classPost(n,Object.assign({ev:[]},SyncCore.canPack()?{sv:syncGet(n).v}:{}));btn.disabled=false;
   if(!r.ok){msg.textContent=CLS_MSG[r.err]||CLS_MSG.net;return}
   try{switchSeat(seatName(n))}catch(e){msg.textContent='這台裝置的空間滿了，沒辦法換人登入。請換一個瀏覽器。';return}
   n.at=Date.now();n.old=r.sv===undefined&&SyncCore.canPack();clsSet(n);classApply(r);syncWait=false;savedT=0;const had=await syncIn(n,r,true);toast(had?'登入成功！已接上你之前的紀錄。':'登入成功！做什麼都會有收穫。');go('home');classLater(0)};
  btn.addEventListener('click',enter);pw.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
- wrap.append(h('div',{class:'card'},canUse()?h('p',{},'現在登入的是座號 '+c.seat+'。'):h('p',{},'要先登入才能使用。用老師給你的座號和密碼登入，同一台裝置登入一次就會記住。'),h('div',{class:'row'},seat,pw,btn),msg,h('p',{class:'small mute',style:'margin:12px 0 0'},'金幣從登入後開始算。做的題目、選的答案、答題時間，還有等級、寵物、錯題本這些學習紀錄，會存到老師的試算表，換裝置登入就能接著用。作文和素材不會傳，只存在這台裝置。')),canUse()?'':teach);return wrap};
+ wrap.append(h('div',{class:'card'},canUse()?h('p',{},'現在登入的是座號 '+c.seat+'。'):'',field('座號',seat),field('密碼',pw),btn,msg,h('p',{class:'small mute',style:'margin:14px 0 0'},'登入一次就會記住。忘記密碼，請問老師。'),h('details',{class:'small',style:'margin-top:8px'},h('summary',{},'老師看得到什麼？'),h('p',{class:'mute',style:'margin:6px 0 0'},'做的題目、選的答案、答題時間，還有等級、寵物、錯題本這些學習紀錄，會存到老師的試算表，換裝置登入就能接著用。作文和素材不會傳，只存在這台裝置。金幣從登入後開始算。'))),canUse()?'':teach);return wrap};
 /* 金幣頁最上面的班級狀態 */
 function classCard(){const c=cls();if(!c||!c.seat)return null;const n=(c.q||[]).length;
  const out=async()=>{for(let i=0;i<3&&(!i||syncDirty()&&!cls().err);i++)await classSync(null,true);/* 別台有新紀錄時要先合併再存一次 */const k=(cls().q||[]).length;if(!confirm(k?'還有 '+k+' 題沒傳給老師，現在登出就不會算金幣。確定要登出嗎？':syncDirty()?'最新的學習紀錄還沒存到老師那裡，換裝置會看不到。確定要登出嗎？':'確定要登出嗎？金幣都在老師那裡，下次登入還在。'))return;

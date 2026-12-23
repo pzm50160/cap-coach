@@ -66,7 +66,15 @@
     const s = p.split(/(?<=[.?!][”"]?) (?=[A-Z“{])/), i = s.findIndex(x => new RegExp('{ *' + no + ' *}').test(x));
     return s.slice(Math.max(0, i - 1), i + 2).join(' ');
   }
-  const QText = { bigText, cleanText, askNot, gapLine };
+  // 自然科的次方、下標：抽文字時會變成一般數字（10¹⁰ 變 1010、CO₂ 變 CO2）。整百的「× 100」是真的 100，不動
+  const UP = '⁰¹²³⁴⁵⁶⁷⁸⁹', LOW = '₀₁₂₃₄₅₆₇₈₉';
+  function sciText(t) {
+    return String(t).replace(/(× ?10)([-−]?)(?!0(?!\d))(\d{1,2})(?![\d.])/g, (_, a, m, n) => a + (m ? '⁻' : '') + n.replace(/\d/g, d => UP[d]))
+      .replace(/([A-Z][a-z]?)(\d)\+/g, (_, a, n) => a + UP[n] + '⁺')
+      .replace(/\b([ckm]?m)([23])(?!\d)/g, (_, a, n) => a + UP[n])
+      .replace(/(?<=[A-Za-z])\d+(?![\d.])/g, n => n.replace(/\d/g, d => LOW[d]));
+  }
+  const QText = { bigText, cleanText, askNot, gapLine, sciText };
   if (typeof module !== 'undefined' && module.exports) module.exports = QText;
   else root.QText = QText;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
