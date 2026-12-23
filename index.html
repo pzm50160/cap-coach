@@ -60,6 +60,8 @@ main{padding-block:18px 60px;min-height:88vh}
 main h2{width:fit-content;background:linear-gradient(transparent 64%,light-dark(#ffd4009e,#e8bf0059) 0 92%,transparent 0)}/* 螢光筆畫線 */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.exnav{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;margin-top:12px;padding:10px 0;background:var(--bg)}.exnav .btn{flex:1;min-height:50px}.exnav .btn.pri{flex:2}
+@media(max-width:760px){.exnav{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .tabs button{min-height:44px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;transition:border-color .15s}
 .tabs button:hover{border-color:var(--ink)}.tabs button[aria-pressed=true]{background:var(--y);color:#141414;border-color:var(--y);box-shadow:0 6px 14px -8px #b88600}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
@@ -1626,10 +1628,10 @@ VIEWS.mock=()=>{
    h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的')));
   if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
  const blank=run.items.map((x,i)=>x.pick==null?i:-1).filter(i=>i>=0),left=blank.length,jump=i=>{turn(i);const e=document.getElementById('eq'+i);if(e)e.scrollIntoView()};const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
+ const last=gb>=run.items.length-1,submit=h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷');
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
-  h('div',{class:'row'},h('button',{class:'btn',disabled:ga===0,onclick:()=>turn(ga-1)},'上一題'),
-   gb<run.items.length-1?h('button',{class:'btn pri',onclick:()=>turn(gb+1)},'下一題'):null,
-   h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷'),
+  h('div',{class:'exnav'},h('button',{class:'btn',disabled:ga===0,onclick:()=>turn(ga-1)},'上一題'),last?submit:h('button',{class:'btn pri',onclick:()=>turn(gb+1)},'下一題')),
+  h('div',{class:'row',style:'margin-top:14px'},last?null:submit,
    h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key)dropExam();mockRun=null;render()}},'放棄'),
    run.key?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},h('b',{},'還有 '+left+' 題沒作答，點題號回去寫：')),examNums(run.items,blank,ga,gb,jump),h('p',{},(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn',onclick:finishMock},'不寫了，確定交卷'));
