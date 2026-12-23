@@ -1,11 +1,12 @@
 /* 會考搶分教練：讀書計畫、考前階段、錯題原因、限時闖關、歷屆整份考卷的規則（畫面在 index.html）
  * 網頁用全域 PlanCore；測試用 require('../plan.js')。 */
 (function (root) {
-  /* 考前階段：left 是距離會考幾天。先補觀念，再練整份的時間分配，最後只顧錯題 */
+  /* 考前階段：left 是距離會考幾天。先補觀念，再練整份的時間分配，最後只顧錯題。
+   * lesson：今日任務要不要排新課；paper：要不要排整份考卷。要和 tip 說的一致 */
   const PHASES = [
-    { id: 'wrong', max: 30, name: '最後衝刺：只顧錯題', tip: '不要再開新的難題。每天清完錯題本和學習卡，每科最多再寫一份整份考卷，保持手感、早點睡。', go: 'review', btn: '去錯題本' },
-    { id: 'paper', max: 90, name: '第二階段：練整份考卷', tip: '每週挑 1～2 科，用正式時間寫一份歷屆考卷，練時間分配；寫完一定要看錯的題目。', go: 'mock', btn: '寫整份考卷' },
-    { id: 'fill', max: Infinity, name: '第一階段：先補洞', tip: '現在最划算的是把不會的觀念補起來。每天一個微課程，加上清錯題，先不用急著寫整份考卷。', go: 'learn', btn: '去微課程' },
+    { id: 'wrong', max: 30, name: '最後衝刺：只顧錯題', tip: '不要再開新的難題。每天清完錯題本和學習卡，每科最多再寫一份整份考卷，保持手感、早點睡。', go: 'review', btn: '去錯題本', paper: true },
+    { id: 'paper', max: 90, name: '第二階段：練整份考卷', tip: '每週挑 1～2 科，用正式時間寫一份歷屆考卷，練時間分配；寫完一定要看錯的題目。', go: 'mock', btn: '寫整份考卷', lesson: true, paper: true },
+    { id: 'fill', max: Infinity, name: '第一階段：先補洞', tip: '現在最划算的是把不會的觀念補起來。每天一個微課程，加上清錯題，先不用急著寫整份考卷。', go: 'learn', btn: '去微課程', lesson: true },
   ];
   const phase = left => (left < 0 ? null : PHASES.find(p => left <= p.max));
 
@@ -59,6 +60,16 @@
   /* 會考各科正式考試時間（分鐘），依 115 年考程 */
   const PAPER_MIN = { chi: 70, eng: 60, lis: 25, math: 80, soc: 70, sci: 70 };
 
+  /* 今天要不要寫一份整份考卷、寫哪一科：PAPER_GAP 天內寫過就不用（回傳 null）。
+   * sids 照重要性排；先挑沒寫過的，再挑最久沒寫的 */
+  const PAPER_GAP = 7;
+  function paperNext(sids, mocks, today, diff) {
+    const ps = mocks.filter(m => String(m.k || '').endsWith('整份'));
+    if (ps.some(m => diff(m.d, today) < PAPER_GAP)) return null;
+    const last = sid => ps.filter(m => m.sid === sid).map(m => m.d).sort().pop() || '';
+    return sids.slice().sort((a, b) => (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0))[0] || null;
+  }
+
   /* 沒寫完的整份考卷：只存題號、選項順序和作答，題目內容回題庫拿 */
   const packRun = r => ({ sid: r.sid, key: r.key, i: r.i, left: r.left, items: r.items.map(x => ({ id: x.q.id, order: x.order, pick: x.pick, guess: !!x.guess })) });
   function unpackRun(s, find) {
@@ -81,7 +92,7 @@
     return cs.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? score(a.id) - score(b.id) : 0) || n(b) - n(a));
   }
 
-  const PlanCore = { RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, packRun, unpackRun };
+  const PlanCore = { RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

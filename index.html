@@ -66,7 +66,7 @@ nav a:not([aria-current]):hover{background:var(--soft)}nav a[aria-current]{backg
    <div class="count"><span>距離會考還有</span><b id="days">—</b><span>天</span></div>
    <span class="streak" id="streak">今天還沒開始</span>
   </div>
-  <div id="plan"><h3>今天的任務（約 20 分鐘）</h3><div id="tasks"></div></div>
+  <div id="plan"><h3>今天的任務<span id="tmin"></span></h3><div id="tasks"></div></div>
  </div>
 </header>
 <nav><div class="wrap" id="nav"></div></nav>
@@ -197,14 +197,14 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="badges.js?v=dbf578f4"></script>
 <script src="backup.js?v=8a897dd8"></script>
 <script src="elim.js?v=e6c401b0"></script>
-<script src="levels.js?v=3fb60dba"></script>
+<script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=62649965"></script>
+<script src="plan.js?v=0f6d4de2"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
-<script src="gameart.js?v=807733ee"></script>
+<script src="gameart.js?v=39e8ad5a"></script>
 <script src="sync.js?v=c16f23a2"></script>
 <script>
 {
@@ -319,7 +319,13 @@ chi:[
   {q:'朋友的診所開幕，送哪一個題辭最適合？',o:['杏林春暖','春風化雨','宜室宜家','音容宛在'],a:0,e:'「杏林」是稱讚醫生的話。',w:['對：「杏林」指醫生。','春風化雨是稱讚老師的。','宜室宜家是祝福結婚的。','音容宛在是喪事用的，不能亂送。']}]},
  {id:'chi11',plus:true,t:'造字方法與字體',l:'．象形：照樣子畫出來的（日、月、山、魚）。\n．指事：用記號指出來（上、下、本、刃）。\n．會意：把兩個意思合起來（休＝人靠著木）。\n．形聲：一邊是意思，一邊是聲音（河、銅）。\n\n字體先後：甲骨文→金文→小篆（線條圓、一樣粗）→隸書（扁扁的）→楷書（方方正正）。',q:[
   {q:'下面哪一個是「形聲字」？',o:['河','月','休','上'],a:0,e:'「河」的水是意思，「可」是聲音。',w:['對：水是意思，可是聲音。','「月」是畫出來的，是象形。','「休」是人靠著木，是會意。','「上」是用記號指出位置，是指事。']},
-  {q:'下面哪一個是「象形字」？',o:['山','休','本','銅'],a:0,e:'「山」是照著山的樣子畫的。',w:['對：畫出山的樣子。','「休」是人靠著木，是會意。','「本」是在木的下面加記號，是指事。','「銅」的金是意思、同是聲音，是形聲。']}]}],
+  {q:'下面哪一個是「象形字」？',o:['山','休','本','銅'],a:0,e:'「山」是照著山的樣子畫的。',w:['對：畫出山的樣子。','「休」是人靠著木，是會意。','「本」是在木的下面加記號，是指事。','「銅」的金是意思、同是聲音，是形聲。']}]},
+ {id:'chi12',plus:true,t:'標點符號',l:'．句號。：一個意思說完了。\n．頓號、：並列的詞語，例如蘋果、香蕉。\n．冒號：後面要說明、列出來，或是別人說的話。\n．分號；：兩個句子長得很像，放在一起比較。\n．破折號——：解釋前面，或意思突然轉變。\n．刪節號……：還有很多沒說完。\n．問號要真的在問。「我不知道他去哪裡」是在敘述，用句號。\n\n選標點時，先看空格「後面」在做什麼。',q:[
+  {q:'「我喜歡吃蘋果（　）香蕉和西瓜。」括號裡要用哪一個標點？',o:['、','；','：','。'],a:0,e:'並列的詞語中間用頓號。',w:['對：蘋果、香蕉是並列的詞語。','分號用在兩個長得很像的句子中間。','冒號後面要說明或列出來。','話還沒說完，不能用句號。']},
+  {q:'「媽媽交代我三件事（　）掃地、洗碗、倒垃圾。」括號裡要用哪一個標點？',o:['：','；','、','？'],a:0,e:'後面在列出「三件事」是什麼，用冒號。',w:['對：後面把三件事列出來。','分號用在兩個長得很像的句子中間。','頓號只放在並列的詞語中間。','這句沒有在問問題。']}]},
+ {id:'chi13',plus:true,t:'作者怎麼寫：對比、順序、象徵',l:'．對比：把相反的放在一起（以前熱鬧、現在冷清），差別更明顯。\n．順序：照時間寫，或由遠到近、由外到內。\n．先稱讚再說缺點，或先說缺點再稱讚，後面才是重點。\n．舉例：用一件事來支持自己的看法。\n．象徵：用看得到的東西，代表看不到的意思（鴿子代表和平）。\n\n題目常問「不恰當」的，每個選項都要回文章找證據。',q:[
+  {q:'「以前這條街擠滿了人，現在只剩風吹落葉的聲音。」作者用了什麼寫法？',o:['今昔對比','由遠到近','一問一答','引用名言'],a:0,e:'把「以前」和「現在」放在一起比較。',w:['對：以前熱鬧，現在冷清。','句子沒有寫遠近。','句子裡沒有問題，也沒有回答。','沒有用到別人說過的話。']},
+  {q:'「遠處是青山，近一點是稻田，腳邊有一條小溪。」作者照什麼順序寫？',o:['由遠到近','由近到遠','由早到晚','由冬到夏'],a:0,e:'遠處 → 近一點 → 腳邊，越來越近。',w:['對：最後寫到腳邊。','先寫的是遠處的山，不是近的。','句子沒有寫到時間。','句子沒有寫到季節。']}]}],
 eng:[
  {id:'eng5',t:'代名詞指誰',l:'看到 it、they、them、she，往前找「最近、而且單複數對得上」的名詞。\n\n．it：一個東西或動物\n．they / them：兩個以上\n．he / she：一個男生或女生',q:[
   {p:'Lisa bought two apples and a cake. She ate the cake after dinner and gave them to her brother.',q:'them 指的是什麼？',o:['兩顆蘋果','蛋糕','她的哥哥','晚餐'],a:0,e:'them 是複數，前面的複數名詞是 two apples。蛋糕已經被她吃掉了。',w:["對：them 是複數，前面的複數名詞是 two apples。", "蛋糕已經被她吃掉了，而且 cake 是單數，要用 it。", "哥哥是「收到」東西的人，不是被送出去的 them。", "after dinner 只是在講時間，晚餐不是被送出的東西。"]},
@@ -341,7 +347,13 @@ eng:[
   {q:'I can\'t buy the bag because I don\'t have enough ___.',o:['money','homework','weather','music'],a:0,e:'because 後面是原因：錢不夠，所以不能買。',w:['對：money 是錢。','homework 是功課，和買東西沒有關係。','weather 是天氣，和買東西沒有關係。','music 是音樂，和買東西沒有關係。']}]},
  {id:'eng11',plus:true,t:'克漏字：看空格的前後句',l:'克漏字考的是「前後接不接得起來」。\n\n1. 先不看選項，把整段讀一次。\n2. 看空格「後面」那句，線索常常在後面。\n3. 放進去，整段讀起來要合理。\n\n．後面在舉例子 → 空格可能是「有很多種」。\n．看到 but、however → 意思要轉反方向。\n．過去的事 → 用過去式。',q:[
   {p:'Amy has three pets. ____ The dog is big, and the two cats are small.',q:'空格要填哪一句？',o:['She has one dog and two cats.','She doesn\'t like animals.','She wants to buy a fish.','Her pets are all birds.'],a:0,e:'後面說到 the dog 和 the two cats，前面要先說有一隻狗、兩隻貓。',w:['對：先說有什麼，後面再說大小。','她有三隻寵物，不會不喜歡動物。','後面沒有說到魚。','後面說的是狗和貓，不是鳥。']},
-  {p:'Leo got up late this morning. ____ So he was late for school.',q:'空格要填哪一句？',o:['He missed the school bus.','He got to school at six.','There was no school today.','He was the first student there.'],a:0,e:'前面晚起床，後面上學遲到，中間是「沒搭上校車」。',w:['對：晚起床，所以沒搭上校車。','六點就到學校，就不會遲到了。','後面說他上學遲到，所以今天要上學。','第一個到學校，就不會遲到了。']}]}],
+  {p:'Leo got up late this morning. ____ So he was late for school.',q:'空格要填哪一句？',o:['He missed the school bus.','He got to school at six.','There was no school today.','He was the first student there.'],a:0,e:'前面晚起床，後面上學遲到，中間是「沒搭上校車」。',w:['對：晚起床，所以沒搭上校車。','六點就到學校，就不會遲到了。','後面說他上學遲到，所以今天要上學。','第一個到學校，就不會遲到了。']}]},
+ {id:'eng12',plus:true,t:'說明是哪一個：who、with、the other',l:'看句子要說明「哪一個」：\n\n．人 ＋ who ＋ 動詞：the girl who is singing\n．東西 ＋ which / that：the book that I bought\n．with ＝ 有：a cat with blue eyes\n．只有兩個：one…, the other…\n．三個以上，剩下的全部：the others\n．mine ＝ my ＋ 東西，yours、hers 也一樣。\n．動詞和介系詞後面，用 him、her、them。',q:[
+  {q:'The boy ___ is wearing a red hat is my brother.',o:['who','which','what','where'],a:0,e:'前面是人（the boy），用 who 說明是哪個男孩。',w:['對：人用 who。','which 用在東西或動物。','what 是「什麼」，不能接在人後面說明。','where 用在地方。']},
+  {q:'I have two dogs. One is white, and ___ is black.',o:['the other','another','other','others'],a:0,e:'總共只有兩隻，「剩下的那一隻」用 the other。',w:['對：兩個裡面的另一個。','another 用在三個以上，再說一個。','other 後面要有名詞，不能自己用。','others 是好幾個，後面不會用 is。']}]},
+ {id:'eng13',plus:true,t:'文章主旨與作者想說什麼',l:'．What is the reading mainly about?＝這篇主要在說什麼。\n．答案要能包住「每一段」，只說到一小段的不選。\n．先看標題、第一段、每段的第一句。\n．for example 後面是例子，不是主旨。\n．however、but 後面，常常才是作者真正想說的。\n．問作者為什麼寫：他是要教你、告訴你一件事，還是要你去買？',q:[
+  {p:'Many people drink coffee in the morning. Some drink it to wake up. Some like its smell. Others just want to talk with friends over a cup of coffee.',q:'What is the reading mainly about?',o:['Why people drink coffee','How to make coffee','Where coffee comes from','When to buy coffee'],a:0,e:'每一句都在說大家「為什麼」喝咖啡。',w:['對：想醒來、喜歡味道、想聊天，都是原因。','沒有說到怎麼煮咖啡。','沒有說到咖啡從哪裡來。','沒有說到什麼時候買。']},
+  {p:'Come to Sunny Gym! This month only, join for NT$500. Free towels for everyone!',q:'Why did the writer write this?',o:['To get people to join the gym','To teach people how to swim','To say sorry to a good friend','To tell people a sad story'],a:0,e:'有價錢、有贈品，叫大家快來，這是廣告。',w:['對：想要大家加入健身房。','gym 是健身房，沒有教游泳。','沒有在道歉。','這不是故事。']}]}],
 lis:[
  {id:'lis5',t:'電話留言',l:'留言題聽三件事：\n\n．誰打來的（This is……）\n．為什麼（because 後面就是原因）\n．接下來要做什麼（Let\'s……、I will……）',q:[
   {say:'Hello, this is Mike. I can\'t go to the movie tonight because I have a fever. Let\'s go next Saturday.',q:'Mike 為什麼今晚不能去看電影？',o:['他發燒了','他要上課','電影票賣完了'],a:0,e:'because I have a fever＝因為他發燒了。',w:["對：because I have a fever＝因為他發燒了。", "留言沒有提到上課。", "留言沒有提到電影票，他是因為生病。"]},
@@ -409,7 +421,16 @@ math:[
   {q:'「分數 x 至少要 60 分」怎麼寫？',o:['x≧60','x≦60','x＞60','x＜60'],a:0,e:'「至少」表示 60 可以，比 60 大也可以。',w:['對：60 分也可以，更高也可以。','這是「最多 60 分」。','這樣剛好 60 分就不行了。','這是「不到 60 分」。']}]},
  {id:'m20',plus:true,t:'看懂統計圖表',l:'1. 先看標題和兩個軸在說什麼。\n2. 看單位：是人、％，還是元？\n3. 再回頭看題目。\n\n．折線圖：看變化，越陡變越快。\n．長條圖、直方圖：看高度。\n．圓形圖：看占全部的多少。\n．百分率＝部分÷全部×100％\n\n小心：百分率高，不代表人數多。',q:[
   {q:'全班 40 人，有 10 人騎腳踏車上學，占全班的百分之幾？',o:['25％','10％','40％','4％'],a:0,e:'10÷40＝0.25＝25％。',w:['對：10÷40＝0.25。','10 是人數，還要除以全班。','40 是全班人數，不是百分率。','4 是 40÷10，除反了。']},
-  {q:'想看「一年 12 個月的氣溫怎麼變化」，用哪一種圖最適合？',o:['折線圖','圓形圖','數線圖','樹狀圖'],a:0,e:'折線圖最容易看出「變高、變低」。',w:['對：折線圖用來看變化。','圓形圖是看每一份占全部的多少。','數線圖是看數的位置。','樹狀圖是用來數有幾種可能。']}]}],
+  {q:'想看「一年 12 個月的氣溫怎麼變化」，用哪一種圖最適合？',o:['折線圖','圓形圖','數線圖','樹狀圖'],a:0,e:'折線圖最容易看出「變高、變低」。',w:['對：折線圖用來看變化。','圓形圖是看每一份占全部的多少。','數線圖是看數的位置。','樹狀圖是用來數有幾種可能。']}]},
+ {id:'m21',plus:true,t:'對稱與立體圖形',l:'．線對稱：沿一條線對摺，兩邊剛好疊在一起。\n．直角柱：上下兩個底面一樣，側面都是長方形。\n．角錐：一個底面，側面是三角形，上面尖尖的。\n．n 角柱：n＋2 個面、3n 條邊、2n 個頂點。\n．n 角錐：n＋1 個面、2n 條邊、n＋1 個頂點。\n．展開圖摺起來時，碰在一起的邊要一樣長。\n．柱體體積＝底面積×高。',q:[
+  {q:'三角柱有幾個面？',o:['5 個','3 個','6 個','4 個'],a:0,e:'3 個側面＋2 個底面＝5。',w:['對：3 個側面加上下兩個底面。','3 只算了側面，還有上下兩個底面。','6 是四角柱的面數。','4 是三角錐的面數。']},
+  {q:'下面哪一個圖形「不一定」是線對稱圖形？',o:['平行四邊形','等腰三角形','正五邊形','長方形'],a:0,e:'一般的平行四邊形怎麼對摺，兩邊都不會疊在一起。',w:['對：斜斜的平行四邊形找不到對稱軸。','從頂角往下對摺，兩邊會疊在一起。','正五邊形有 5 條對稱軸。','長方形從中間對摺，兩邊會疊在一起。']}]},
+ {id:'m22',plus:true,t:'全等、平行四邊形與三心',l:'．全等：形狀和大小都一樣。SSS、SAS、ASA、AAS、RHS 可以判斷，AAA 不行。\n．全等時，對應的邊和角都一樣大。\n．平行四邊形：對邊一樣長、對角一樣大，對角線互相切一半。\n．外心：到三個「頂點」一樣遠。\n．內心：到三個「邊」一樣遠。\n．重心：三條中線的交點，把中線分成 2：1（靠頂點的比較長），也把三角形分成面積相等的三塊。',q:[
+  {q:'平行四邊形 ABCD 中，AB＝5、BC＝8，周長是多少？',o:['26','13','40','21'],a:0,e:'對邊一樣長，（5＋8）×2＝26。',w:['對：（5＋8）×2＝26。','13 只加了兩邊，還有另外兩邊。','40 是 5×8，那不是周長。','21 是 5＋8＋8，少加一條 5。']},
+  {q:'三角形的哪一個「心」，到三個頂點的距離都一樣？',o:['外心','內心','重心','三個都是'],a:0,e:'外心是外接圓的圓心，到三個頂點一樣遠。',w:['對：以外心為圓心，可以畫一個圓通過三個頂點。','內心是到三個「邊」一樣遠。','重心是三條中線的交點。','一般的三角形，只有外心才是。']}]},
+ {id:'m23',plus:true,t:'比與比例',l:'．比的前後同乘或同除一樣的數，比不變：16：9＝32：18。\n．比例式：外面兩個相乘＝裡面兩個相乘。\n　2：3＝x：12，3x＝24，x＝8。\n．比划不划算，先算「每一個多少」。\n．知道全部和比：先算一共幾份，再算一份是多少。\n．正比：一個變 2 倍，另一個也變 2 倍。\n．反比：兩個相乘都一樣，一個變 2 倍，另一個變一半。',q:[
+  {q:'3：5＝x：20，x 是多少？',o:['12','15','18','9'],a:0,e:'5x＝3×20＝60，x＝12。',w:['對：5 變成 20 是 4 倍，3 也要變 4 倍。','15：20＝3：4，不是 3：5。','18 是 3＋15，比不能用加的。','9：15 才是 3：5，但後面是 20。']},
+  {q:'果汁和水用 2：3 混合，一共 500 毫升，果汁有幾毫升？',o:['200','300','250','100'],a:0,e:'一共 5 份，一份是 100，果汁 2 份是 200。',w:['對：500÷5×2＝200。','300 是水的量。','250 是一半，但是比不是 1：1。','100 是一份，果汁有 2 份。']}]}],
 soc:[
  {id:'s5',t:'臺灣的季風與雨季',l:'．冬天吹東北季風：北部、東北部冬天多雨（基隆被叫做雨港）。\n．夏天吹西南季風，加上颱風和午後雷陣雨：南部雨水集中在夏天，冬天比較乾。',q:[
   {q:'臺灣北部和東北部冬天常下雨，主要原因是？',o:['東北季風帶來水氣','西南季風','颱風','地震'],a:0,e:'冬天的東北季風從海上帶來水氣，迎風的北部、東北部就容易下雨。',w:["對：冬天的東北季風從海上帶來水氣，北部、東北部迎風就下雨。", "西南季風是夏天吹的，主要帶雨給南部。", "颱風主要在夏、秋季，不是冬天。", "地震和下雨沒有關係。"]},
@@ -467,7 +488,34 @@ soc:[
   {q:'宜蘭的蘭陽平原，夾在哪兩座山脈之間？',o:['雪山山脈和中央山脈','中央山脈和海岸山脈','玉山山脈和阿里山山脈','海岸山脈和玉山山脈'],a:0,e:'蘭陽平原的西北邊是雪山山脈，南邊是中央山脈。',w:['對：一邊是雪山山脈，一邊是中央山脈。','這兩座山脈的中間是花東縱谷。','這兩座山脈在臺灣中南部。','這兩座山脈沒有相鄰。']}]},
  {id:'s23',plus:true,t:'誘因、競爭與貨幣',l:'．誘因：讓人想做或不想做的原因。獎金是正的，罰錢是負的。同一個誘因，每個人的感受不一樣。\n．競爭：賣的店越多，競爭越激烈。降價叫價格競爭；靠品質、服務、贈品，叫非價格競爭。\n．貨幣可以：買東西、比較哪個貴、存起來以後用。\n．中央銀行：發行貨幣、管理匯率。\n．關稅：進口的東西要繳的稅。關稅越低，買賣越容易。\n．附加價值：靠設計、研發，讓東西更值錢。',q:[
   {q:'手搖飲店推出「自己帶杯子，便宜 5 元」。這是利用什麼讓客人改變行為？',o:['正向誘因','負向誘因','關稅','機會成本'],a:0,e:'便宜 5 元是好處，讓人更想帶杯子，是正的誘因。',w:['對：用好處鼓勵大家去做。','負向誘因是處罰，例如罰錢。','關稅是進口的東西要繳的稅。','機會成本是選了一個，放棄掉的最好選項。']},
-  {q:'兩家早餐店搶客人，下面哪一個是「價格競爭」？',o:['三明治打八折','座位變舒服','服務更親切','餐點更多樣'],a:0,e:'直接降價來吸引客人，就是價格競爭。',w:['對：打折就是用低價搶客人。','座位舒服是非價格競爭。','服務親切是非價格競爭。','餐點多樣是非價格競爭。']}]}],
+  {q:'兩家早餐店搶客人，下面哪一個是「價格競爭」？',o:['三明治打八折','座位變舒服','服務更親切','餐點更多樣'],a:0,e:'直接降價來吸引客人，就是價格競爭。',w:['對：打折就是用低價搶客人。','座位舒服是非價格競爭。','服務親切是非價格競爭。','餐點多樣是非價格競爭。']}]},
+ {id:'s24',plus:true,t:'親屬、國籍與公民',l:'．直系血親：爸媽、祖父母、子女、孫子女。\n．旁系血親：兄弟姊妹、伯叔姑舅姨、堂表兄弟姊妹。\n．姻親：因為結婚才有的親戚，例如嫂嫂、姑丈、岳父母。\n．配偶（先生、太太）不是血親，也不是姻親。\n．收養：辦好手續，法律上就和親生的一樣。\n．我國國籍主要看血統：出生時爸爸或媽媽是我國國民，就有我國國籍。',q:[
+  {q:'舅舅和你是什麼關係？',o:['旁系血親','直系血親','姻親','配偶'],a:0,e:'舅舅是媽媽的兄弟，和你有血緣，但不是上下一直線的關係。',w:['對：有血緣，但不是直系。','直系是爸媽、祖父母、子女這種關係。','姻親是結婚才有的，例如舅媽。','配偶是先生或太太。']},
+  {q:'小傑的爸爸是臺灣人、媽媽是日本人，他在日本出生。他有沒有我國國籍？',o:['有，因為爸爸是我國國民','沒有，因為在日本出生','沒有，因為媽媽是日本人','要滿 18 歲以後才會有'],a:0,e:'我國主要看血統，爸爸或媽媽其中一個是我國國民就可以。',w:['對：爸爸是我國國民就可以了。','看的是爸媽，不是在哪裡出生。','爸媽只要有一個是就可以。','出生時就有了，不用等長大。']}]},
+ {id:'s25',plus:true,t:'選舉：誰能投、投給誰',l:'．選舉投票：滿 20 歲。選地方的人，要在當地住滿 4 個月。\n．公民投票：滿 18 歲就可以。\n．選立法委員有 2 張票：一張選人，一張選政黨。\n．住直轄市（六都）或省轄市（基隆、新竹、嘉義）：選市長、市議員、里長。\n．住縣裡：選縣長、縣議員、鄉鎮市長、鄉鎮市民代表、村里長。\n．總統、縣市長只能連任一次；民意代表沒有限制。',q:[
+  {q:'阿德今年 19 歲，他現在可以做哪一件事？',o:['參加公民投票','投票選總統','投票選立法委員','出來選縣長'],a:0,e:'公民投票滿 18 歲，選舉投票要滿 20 歲。',w:['對：公民投票滿 18 歲就可以。','選總統要滿 20 歲才能投。','選立法委員要滿 20 歲才能投。','要當縣長候選人，年紀要更大。']},
+  {q:'投票選立法委員時，一個人會拿到幾張票？',o:['2 張','1 張','3 張','4 張'],a:0,e:'一張選人，一張選政黨。',w:['對：選人和選政黨各一張。','除了選人，還有一張選政黨。','只有選人和選政黨兩種。','只有選人和選政黨兩種。']}]},
+ {id:'s26',plus:true,t:'保護弱勢：勞工、性別、兒少',l:'．法律會特別保護比較弱勢的人，這樣才公平。\n．勞工：規定最低工資、工作時間、加班費。\n．性別平等：工作、薪水、家事，不能因為性別就不公平。\n．無酬勞動：在家做家事、顧小孩，沒有薪水，但也是工作。\n．兒童是未滿 12 歲，少年是 12 歲到未滿 18 歲。不能抽菸喝酒，也不能進不良場所。\n．看統計圖時，男女差很多，就想想是不是有不公平。',q:[
+  {q:'法律規定店家不能賣酒給 16 歲的人，主要是為了什麼？',o:['保護少年的健康','讓店家多賺一點錢','讓酒的價錢變便宜','讓酒賣得更多'],a:0,e:'少年還在長大，喝酒會傷身體。',w:['對：保護少年的身心健康。','不能賣，店家反而少賺。','和酒的價錢沒有關係。','不能賣給少年，會賣得比較少。']},
+  {q:'下面哪一個是「無酬勞動」？',o:['在家照顧自己的小孩','在餐廳打工端盤子','每天到公司上班','在市場擺攤賣水果'],a:0,e:'無酬勞動是有付出，但是沒有薪水的工作。',w:['對：很辛苦，但是沒有薪水。','打工有薪水。','上班有薪水。','擺攤賣東西有收入。']}]},
+ {id:'s27',plus:true,t:'法律位階與政黨',l:'．大小：憲法＞法律＞命令。小的違反大的，就無效。\n．「法、律、條例、通則」是立法院通過、總統公布的法律。\n．「自治條例」是地方議會通過的。\n．修改憲法：立法院提出→公告半年→公民投票。\n．兩黨制：兩個大黨輪流執政。多黨制：常常沒有一個黨過半。\n．內閣制：國會裡過半的黨組成政府，領導人是首相（總理）。沒有過半，就要找別的黨合作。',q:[
+  {q:'法律的規定和憲法衝突時，怎麼辦？',o:['法律無效，要修改','憲法無效，要修改','兩個都可以照用','由警察決定聽誰的'],a:0,e:'憲法最大，法律不能違反憲法。',w:['對：小的違反大的，就無效。','憲法最大，不會因為法律而無效。','衝突時，一定要聽比較大的。','不是由警察決定的。']},
+  {q:'下面哪一個的位階最高？',o:['憲法','民法','命令','自治條例'],a:0,e:'憲法是國家最大的法。',w:['對：其他的都不能違反憲法。','民法是法律，比憲法小。','命令比法律還要小。','自治條例是地方定的，不能違反法律和憲法。']}]},
+ {id:'s28',plus:true,t:'氣候變遷與能源',l:'．原因：燒煤、石油、天然氣，二氧化碳變多，地球變熱。\n．結果：冰變少、海水上升、低的島國會被淹、珊瑚白化。\n．北極的海冰變少，船可以走北極航線。\n．減碳：少用化石燃料，多用再生能源（太陽能、風力、水力）。\n．碳匯：會「吸收」二氧化碳的地方，例如森林、海洋。\n．國際約定：京都議定書（1997 年）→巴黎協定（2015 年）。',q:[
+  {q:'地球一直變熱，對海拔很低的島國，最大的威脅是什麼？',o:['海水上升，土地被淹','火山噴發，農田被埋','冬天太冷，港口結冰','板塊移動，地震變多'],a:0,e:'冰融化、海水變熱膨脹，海平面會上升。',w:['對：島很低，海水上升就會被淹。','火山噴發和地球變熱沒有直接關係。','地球變熱，不會讓港口更容易結冰。','地震是板塊造成的，和變熱沒有關係。']},
+  {q:'下面哪一個是「碳匯」？',o:['森林','火力發電廠','工廠的煙囪','汽車的引擎'],a:0,e:'碳匯是會吸收、儲存二氧化碳的地方。',w:['對：樹會吸收二氧化碳。','火力發電會排出二氧化碳。','工廠的煙會排出二氧化碳。','汽車燒汽油，會排出二氧化碳。']}]},
+ {id:'s29',plus:true,t:'世界各洲與重要航線',l:'．歐洲：西歐、北歐比較富有；瑞士在阿爾卑斯山，山很多。\n．漠南非洲：人口增加快，醫療比較差，壽命比較短。\n．中南美洲：大多說西班牙語，巴西說葡萄牙語。西邊是安地斯山，有印加古文明。\n．澳洲、紐西蘭：以前是英國殖民地，原住民文化豐富。\n．西亞：石油很多，大多信伊斯蘭教。\n．蘇伊士運河：地中海和紅海中間。\n．巴拿馬運河：太平洋和大西洋中間。\n．麻六甲海峽：印度洋到東亞的路，很多運石油的船經過。',q:[
+  {q:'運石油的船從印度洋到東亞，最常經過哪一個海峽？',o:['麻六甲海峽','直布羅陀海峽','白令海峽','英吉利海峽'],a:0,e:'麻六甲海峽在馬來半島和蘇門答臘中間。',w:['對：新加坡就在它旁邊。','直布羅陀海峽在地中海和大西洋中間。','白令海峽在亞洲和北美洲中間，很北邊。','英吉利海峽在英國和法國中間。']},
+  {q:'南美洲的哪一個國家主要說葡萄牙語？',o:['巴西','阿根廷','智利','祕魯'],a:0,e:'巴西以前是葡萄牙的殖民地。',w:['對：葡萄牙以前統治過巴西。','阿根廷說西班牙語。','智利說西班牙語。','祕魯說西班牙語。']}]},
+ {id:'s30',plus:true,t:'產業與工廠設在哪裡',l:'．第一級：農、林、漁、牧。第二級：工廠製造。第三級：服務業（運送、賣東西、觀光）。\n．原料很重、做完變輕：工廠靠近原料。\n．要很多工人（衣服、鞋子）：去工資便宜的地方。\n．容易壞、要新鮮（麵包、冰塊）：靠近買的人。\n．要技術（晶片）：靠近大學和科學園區。\n．農業轉型：做成加工品、變成觀光農場、用機器和網路管理。',q:[
+  {q:'做鞋子需要很多工人，鞋廠最可能設在哪裡？',o:['工資便宜的地方','工資很貴的地方','沒有人住的沙漠','很高的山上'],a:0,e:'要很多工人，工資是最大的成本。',w:['對：工資便宜，成本就低。','工資貴，成本會變高。','沒有人住，找不到工人。','山上人少，交通也不方便。']},
+  {q:'下面哪一個是第三級產業？',o:['宅配公司','養雞場','種稻的農田','汽車工廠'],a:0,e:'運送東西是服務，屬於第三級產業。',w:['對：宅配是服務業。','養雞是牧業，屬於第一級。','種稻是農業，屬於第一級。','汽車工廠是製造，屬於第二級。']}]},
+ {id:'s31',plus:true,t:'大航海與殖民帝國',l:'．15 世紀末起，歐洲人坐船找新航路，占領很多地方。\n．西班牙：美洲的墨西哥、祕魯，還有菲律賓。\n．葡萄牙：巴西、澳門。\n．荷蘭：印尼（總部在巴達維亞）。\n．英國：北美洲、印度、澳洲、香港。\n．法國：越南。\n．玉米、馬鈴薯、番薯原本長在美洲，後來傳到全世界。\n．美洲原住民因為戰爭和傳染病大量死亡，非洲人被抓去當奴隸。\n．19 世紀的藉口：「優秀的民族應該統治落後的民族」（社會達爾文主義）。',q:[
+  {q:'印尼以前長期是哪一個國家的殖民地？',o:['荷蘭','英國','西班牙','法國'],a:0,e:'荷蘭在印尼的巴達維亞設立總部，賣香料賺錢。',w:['對：總部就在巴達維亞（現在的雅加達）。','英國主要占領印度、澳洲。','西班牙在亞洲占領的是菲律賓。','法國在東南亞占領的是越南。']},
+  {q:'下面哪一種食物原本長在美洲，大航海以後才傳到世界各地？',o:['玉米','稻米','小麥','茶葉'],a:0,e:'玉米、馬鈴薯、番薯都來自美洲。',w:['對：是美洲原住民的主食。','稻米在亞洲很早就有人種。','小麥在西亞、歐洲很早就有人種。','茶葉來自中國。']}]},
+ {id:'s32',plus:true,t:'看地圖和表格找答案',l:'社會科很多題目，答案就在圖上：\n\n1. 先看標題、年代和圖例（每個顏色代表什麼）。\n2. 找方向。沒有特別畫，上面就是北；有畫指北針，就照它的。\n3. 兩張圖比較，先找「哪裡變了」：變多、變少、還是搬走？\n4. 表格先看單位。「每位醫生要照顧的人數」越多，表示醫生越不夠。\n\n．圖上沒有的，不要自己猜。\n．選項每一句都要回圖上檢查。',q:[
+  {q:'甲鎮平均每位醫生要照顧 300 人，乙鎮平均每位醫生要照顧 2000 人。哪一鎮的醫生比較不夠？',o:['乙鎮','甲鎮','兩鎮一樣','沒辦法知道'],a:0,e:'每位醫生要照顧的人越多，表示醫生越不夠。',w:['對：一位醫生要照顧 2000 人，太多了。','甲鎮一位醫生只要照顧 300 人，比較夠。','300 和 2000 差很多。','看每位醫生照顧幾人，就能比較。']},
+  {q:'1950 年的地圖上，海邊是一格一格的魚塭；2020 年的地圖上，同一個地方都是房子和馬路。這表示什麼？',o:['魚塭變成了市區','市區變成了魚塭','海水把房子淹沒了','住在這裡的人變少'],a:0,e:'比較兩張圖：以前是魚塭，現在是房子。',w:['對：土地的用途改變了。','順序反了，魚塭是以前的。','現在的圖上有房子和馬路，沒有被淹。','房子變多，人通常會變多。']}]}],
 sci:[
  {id:'n5',t:'密度與浮沉',l:'密度＝質量 ÷ 體積（單位常用 g/cm³）\n\n．水的密度是 1 g/cm³\n．比 1 小 → 浮在水上（木頭、油）\n．比 1 大 → 沉下去（鐵、石頭）',q:[
   {q:'一塊物體質量 60 g、體積 20 cm³，密度是多少？',o:['3 g/cm³','1200 g/cm³','40 g/cm³','0.33 g/cm³'],a:0,e:'60÷20＝3 g/cm³。',w:["對：密度＝質量÷體積＝60÷20＝3 g/cm³。", "1200 是 60×20，密度要用除的。", "40 是 60−20，質量和體積不能相減。", "0.33 是 20÷60，除反了；要質量除以體積。"]},
@@ -513,7 +561,28 @@ sci:[
   {q:'線圈接上檢流計，怎麼做才會產生感應電流？',o:['把磁鐵插進線圈的那一刻','磁鐵放在線圈裡面不動','磁鐵放在線圈旁邊不動','旁邊沒有磁鐵，只接檢流計'],a:0,e:'線圈裡的磁場有改變，才會有感應電流。',w:['對：磁鐵在動，磁場就在改變。','磁鐵不動，磁場沒有改變。','磁鐵不動，磁場沒有改變。','沒有磁鐵，磁場就不會改變。']}]},
  {id:'n19',plus:true,t:'有機化合物',l:'．有機化合物：含有碳的化合物。但是二氧化碳、一氧化碳、碳酸鈣這類不算。\n．醇：例如酒精（乙醇），溶在水裡是中性。\n．有機酸：例如醋酸，溶在水裡是酸性。\n．酸＋醇 → 酯＋水。酯常有水果的香味。\n．油＋氫氧化鈉 → 肥皂＋甘油，叫做皂化。加濃食鹽水，肥皂會浮上來。',q:[
   {q:'下面哪一個是有機化合物？',o:['酒精','二氧化碳','食鹽','水'],a:0,e:'酒精含有碳，而且不是二氧化碳這類例外。',w:['對：酒精（乙醇）是有機化合物。','二氧化碳雖然有碳，但是例外，不算。','食鹽是氯化鈉，沒有碳。','水只有氫和氧，沒有碳。']},
-  {q:'醋酸和酒精反應，會生成一種有水果香味的東西，它是哪一類？',o:['酯類','肥皂','金屬','鹼類'],a:0,e:'酸＋醇 → 酯＋水，酯常有香味。',w:['對：酸加醇會生成酯。','肥皂是油和氫氧化鈉做的。','醋酸和酒精裡面沒有金屬。','酯不是鹼，酸和醇也不會變成鹼。']}]}]
+  {q:'醋酸和酒精反應，會生成一種有水果香味的東西，它是哪一類？',o:['酯類','肥皂','金屬','鹼類'],a:0,e:'酸＋醇 → 酯＋水，酯常有香味。',w:['對：酸加醇會生成酯。','肥皂是油和氫氧化鈉做的。','醋酸和酒精裡面沒有金屬。','酯不是鹼，酸和醇也不會變成鹼。']}]},
+ {id:'n20',plus:true,t:'實驗設計：一次只改一個',l:'做實驗要公平，才知道是誰造成的。\n\n．操縱變因：故意改變的那一個，一次只能改「一個」。\n．控制變因：其他全部保持一樣。\n．應變變因：最後要看、要量的結果。\n．對照組：沒有做改變的那一組，拿來比較。\n．想推翻「全部都是這樣」，只要找到一個不一樣的例子。',q:[
+  {q:'想知道「陽光會不會影響豆子長高」，兩盆豆子應該哪裡不一樣？',o:['照到的陽光','澆水的量','土的種類','豆子的品種'],a:0,e:'要研究陽光，就只能改變陽光，其他都一樣。',w:['對：想研究什麼，就只改變什麼。','澆水要一樣多，不然不知道是誰造成的。','土要用一樣的，才公平。','要用同一種豆子，才能比較。']},
+  {q:'小安用不同溫度的水泡茶，看茶的顏色多深。「茶的顏色」是什麼變因？',o:['應變變因','操縱變因','控制變因','沒有關係的變因'],a:0,e:'最後要觀察的結果，就是應變變因。',w:['對：它是最後要看的結果。','操縱變因是小安故意改變的水溫。','控制變因是保持一樣的，例如茶葉的量。','這就是實驗要看的結果，很有關係。']}]},
+ {id:'n21',plus:true,t:'看懂科學圖表',l:'先不要急著看選項：\n\n1. 看標題：這張圖在講什麼？\n2. 看兩個軸：橫的是什麼？直的是什麼？單位是什麼？\n3. 看線或長條：變高、變低，還是不變？\n\n．兩張圖放在一起時，先檢查刻度一不一樣。\n．線停在同一個高度，表示沒有改變。\n．圖上沒有寫的事，不能自己猜。',q:[
+  {q:'一張圖的橫軸是時間、直軸是水溫，線一直往右上走。這表示什麼？',o:['時間越久，水溫越高','時間越久，水溫越低','水溫一直沒有改變','水溫越高，時間越短'],a:0,e:'往右是時間變久，往上是溫度變高。',w:['對：往右上走，兩個都在變大。','往上走是變高，不是變低。','沒有改變的話，線會是平的。','線往右走，時間是變久，不是變短。']},
+  {q:'發芽比例＝發芽數÷種子數。甲：50 顆種子，40 顆發芽。乙：20 顆種子，18 顆發芽。哪一個的發芽比例比較高？',o:['乙','甲','兩個一樣','沒辦法算'],a:0,e:'甲 40÷50＝80％，乙 18÷20＝90％。',w:['對：乙 90％，甲 80％。','甲發芽的顆數多，但是比例只有 80％。','80％ 和 90％ 不一樣。','種子數和發芽數都有，可以算。']}]},
+ {id:'n22',plus:true,t:'細胞：分裂、酵素與水分',l:'．細胞分裂：染色體數目不變。長大、傷口好起來都靠它。\n．減數分裂：染色體變一半，用來做精子和卵。人的體細胞 46 條，精子和卵 23 條。\n．有性生殖：精子和卵結合，後代和爸媽不完全一樣。\n．無性生殖（塊根、扦插）：遺傳物質都一樣。\n．酵素讓反應變快，自己不會變少。太熱會壞掉，降溫也救不回來。\n．水會往比較鹹的那一邊跑。',q:[
+  {q:'人的皮膚細胞有 46 條染色體，精子有幾條？',o:['23 條','46 條','92 條','12 條'],a:0,e:'精子是減數分裂做出來的，染色體只有一半。',w:['對：46 的一半是 23。','46 條是一般的體細胞。','減數分裂是變一半，不是變兩倍。','一半是 23，不是 12。']},
+  {q:'把小黃瓜泡在很鹹的鹽水裡，小黃瓜會怎麼樣？',o:['水跑出來，變軟縮小','水跑進去，變得更脆','完全沒有改變','長出新的細胞'],a:0,e:'水會往比較鹹的那一邊跑，所以小黃瓜的水跑到外面。',w:['對：外面比較鹹，水往外跑。','外面比較鹹，水不會往裡面跑。','裡面和外面鹹度不同，水會移動。','泡鹽水不會讓細胞分裂。']}]},
+ {id:'n23',plus:true,t:'濃度與常見的氣體',l:'．重量百分率濃度＝糖的重量÷（糖＋水的重量）。\n．ppm 是百萬分之一。1 公升水裡有 1 毫克，大約是 1 ppm。\n．空氣裡有氮 78％、氧 21％，二氧化碳只有大約 0.04％。\n．氧氣：雙氧水加二氧化錳會產生，能幫助燃燒。\n．二氧化碳：鹽酸加碳酸鈣（貝殼、大理石）會產生，讓澄清石灰水變混濁。\n．氮氣：很不愛反應，可以保護食物。\n．不太溶於水的氣體，用排水集氣法收集。',q:[
+  {q:'20 克的糖加 80 克的水，重量百分率濃度是多少？',o:['20％','25％','80％','40％'],a:0,e:'20÷（20＋80）＝20％。',w:['對：分母是糖加水，一共 100 克。','25％ 是 20÷80，忘了把糖也加進分母。','80％ 是水占的比例。','20÷100 是 20％，不是 40％。']},
+  {q:'把一種氣體通進澄清石灰水，石灰水變混濁。這是什麼氣體？',o:['二氧化碳','氧氣','氮氣','氫氣'],a:0,e:'會讓澄清石灰水變混濁的是二氧化碳。',w:['對：這是檢查二氧化碳的方法。','氧氣會幫助燃燒，不會讓石灰水變混濁。','氮氣很不愛反應，石灰水不會變。','氫氣可以燃燒，不會讓石灰水變混濁。']}]},
+ {id:'n24',plus:true,t:'大氣與太陽系',l:'．對流層（最下面）：越高越冷，天氣變化都在這裡。\n．平流層：有臭氧，越高不會越冷。\n．不管哪一層，越高氣壓越低。\n．溫室氣體（二氧化碳、甲烷、水蒸氣）會把地面的熱留住。\n．恆星自己會發光（太陽）；行星繞恆星轉；衛星繞行星轉。\n．離太陽由近到遠：水星、金星、地球、火星、木星、土星、天王星、海王星。\n．由大到小：宇宙→銀河系→太陽系→地球。',q:[
+  {q:'從平地爬到玉山山頂，氣溫和氣壓會怎麼變？',o:['都變低','都變高','氣溫變低、氣壓變高','氣溫變高、氣壓變低'],a:0,e:'在對流層，越高越冷，空氣也越少。',w:['對：越高越冷，氣壓也越低。','山上比較冷，空氣也比較少。','越高空氣越少，氣壓會變低。','山上比平地冷。']},
+  {q:'下面哪一個是恆星？',o:['太陽','月球','地球','火星'],a:0,e:'自己會發光的才是恆星。',w:['對：太陽自己會發光發熱。','月球是衛星，繞著地球轉。','地球是行星，自己不會發光。','火星是行星，亮是因為反射太陽光。']}]},
+ {id:'n25',plus:true,t:'功與能量',l:'．功＝力×「沿著力的方向」移動的距離，單位是焦耳。\n．推了沒有動，或力和移動的方向垂直，功是 0。\n．功率＝功÷時間，做得快，功率就大。\n．動能：動得越快越大。重力位能：越高越大。\n．沒有摩擦力時，動能加位能不會變。掉下來時，位能變成動能。\n．動滑輪可以省力，但是繩子要拉比較長；定滑輪只改變方向。',q:[
+  {q:'用 10 牛頓的力推箱子，箱子沿著力的方向移動 3 公尺。做了多少功？',o:['30 焦耳','13 焦耳','10 焦耳','0 焦耳'],a:0,e:'功＝力×距離＝10×3＝30。',w:['對：10×3＝30。','13 是 10＋3，功要用乘的。','10 是力的大小，還要乘距離。','箱子有移動，功不會是 0。']},
+  {q:'球從高處掉下來（沒有空氣阻力），能量會怎麼變？',o:['位能變少，動能變多','位能變多，動能變少','位能和動能都變多','位能和動能都變少'],a:0,e:'越來越低，位能變少；越來越快，動能變多。',w:['對：位能變成動能。','越來越低，位能會變少。','兩個加起來不變，不會一起變多。','兩個加起來不變，不會一起變少。']}]},
+ {id:'n26',plus:true,t:'三態變化與反應快慢',l:'．固體→液體叫熔化，液體→氣體叫汽化，氣體→液體叫凝結。\n．冰塊正在熔化時，溫度停在 0℃，熱用在把冰變成水。\n．氣壓越低，水的沸點越低。高山上，水不到 100℃ 就會滾。\n．摸起來冰冰的，是因為它傳熱快，把手的熱帶走。\n．反應變快：溫度高、濃度大、切碎、加催化劑。\n．反應放出熱，叫放熱反應（石灰加水會變燙）。\n．平衡：正、逆反應一樣快，但是兩個都沒有停。',q:[
+  {q:'從冰箱拿出來的飲料，瓶子外面會有小水滴。水滴是從哪裡來的？',o:['空氣裡的水蒸氣遇冷變成水','飲料從瓶子裡面滲出來','瓶子遇到空氣熔化變成水','冰箱裡的冰塊跑到外面'],a:0,e:'水蒸氣碰到冰冷的瓶子，就凝結成小水滴。',w:['對：這叫凝結。','瓶子沒有洞，飲料不會滲出來。','瓶子不會在這種溫度熔化。','水滴是拿出來以後才出現的。']},
+  {q:'下面哪一個做法，會讓反應變「慢」？',o:['把食物放進冰箱','把溫度變高','把固體磨成粉','加入催化劑'],a:0,e:'溫度變低，反應就變慢，所以食物比較不會壞。',w:['對：低溫讓食物壞得比較慢。','溫度變高，反應會變快。','磨成粉，碰到的面積變大，反應會變快。','催化劑會讓反應變快。']}]}]
 };
 for(const s of SUBJ)s.c.push(...(MORE[s.id]||[]));
 /* ===== 第三批：每個觀念一題進階或挑戰題（d：1 基礎、2 進階、3 挑戰） ===== */
@@ -611,7 +680,30 @@ eng9:{d:3,q:'This old house ___ by my grandfather in 1970.',o:['was built','buil
 eng10:{d:2,q:'Tom is usually late, but today he was ___. He got to school at 6:30.',o:['early','angry','hungry','careful'],a:0,e:'but 前後意思相反，late 的相反是 early。',w:['對：early（早）和 late（晚）相反。','angry 是生氣，句子沒有說到心情。','hungry 是餓，句子沒有說到吃。','careful 是小心，和幾點到沒有關係。']},
 eng11:{d:3,p:'Many people think that cooking is hard. ____ You can start with easy food, like eggs and rice. After a few weeks, you will be able to make a good dinner.',q:'空格要填哪一句？',o:['In fact, it is not so difficult.','So you should never try it.','They are right about that.','Cooking takes too much money.'],a:0,e:'後面教你從簡單的開始，幾個星期就會了，表示「其實沒有那麼難」。',w:['對：後面都在說煮飯不難。','後面在鼓勵你試試看，不是叫你不要試。','如果真的很難，後面就不會說幾星期就會。','整段都沒有說到錢。']},
 lis9:{d:3,say:'The girl is taller than the boy, but she is not as tall as her father.',q:'誰最高、誰最矮？',o:['爸爸最高，男孩最矮','女孩最高，男孩最矮','爸爸最高，女孩最矮'],a:0,e:'女孩比男孩高，但是沒有爸爸高：爸爸＞女孩＞男孩。',w:['對：爸爸＞女孩＞男孩。','not as tall as her father＝沒有爸爸高。','taller than the boy＝比男孩高，所以女孩不是最矮。']},
-lis10:{d:3,say:'Girl: Can you help me move this desk? Boy: Sorry, my hands are full right now. Maybe ten minutes later.',q:'男孩是什麼意思？',o:['他現在很忙，等一下再幫','他的手受傷了，不能搬','他覺得桌子太重，不想搬'],a:0,e:'Maybe ten minutes later＝也許十分鐘後，表示現在很忙。',w:['對：my hands are full 是「我正在忙」。','hands 是陷阱，他沒有說受傷。','他沒有說桌子很重，而且等一下會幫。']}
+lis10:{d:3,say:'Girl: Can you help me move this desk? Boy: Sorry, my hands are full right now. Maybe ten minutes later.',q:'男孩是什麼意思？',o:['他現在很忙，等一下再幫','他的手受傷了，不能搬','他覺得桌子太重，不想搬'],a:0,e:'Maybe ten minutes later＝也許十分鐘後，表示現在很忙。',w:['對：my hands are full 是「我正在忙」。','hands 是陷阱，他沒有說受傷。','他沒有說桌子很重，而且等一下會幫。']},
+m21:{d:3,q:'一個直角柱的底面是長 4、寬 3 的長方形，高是 5。它的表面積是多少？',o:['94','60','47','70'],a:0,e:'2×（4×3＋4×5＋3×5）＝2×47＝94。',w:['對：每種面都有兩個，47×2＝94。','60 是體積 4×3×5。','47 只算了三個面，每種面都有兩個。','70 是四個側面的面積，還要加上下兩個底面。']},
+m22:{d:3,q:'G 是三角形 ABC 的重心，AD 是中線。AD＝12，AG 是多少？',o:['8','6','4','9'],a:0,e:'AG：GD＝2：1，AG＝12×2÷3＝8。',w:['對：12 分成 3 份，AG 占 2 份。','6 是 AD 的一半，重心不在正中間。','4 是 GD 的長度。','9 是 12 的四分之三，重心在三分之二的地方。']},
+m23:{d:3,q:'小安走 3 步的距離，小民要走 4 步。小安走 60 步的距離，小民要走幾步？',o:['80','45','61','64'],a:0,e:'60÷3＝20，20×4＝80。',w:['對：60 步是 20 個 3 步，小民要 20 個 4 步。','45 是 60×3÷4，反過來了。','不是多 1 步，要用倍數算。','64 是 60＋4，要用倍數算。']},
+n20:{d:3,q:'小美說：「會飛的動物都是鳥。」要證明這句話不對，找哪一個例子最好？',o:['蝙蝠會飛，但不是鳥','麻雀會飛，而且是鳥','企鵝是鳥，但不會飛','小狗不會飛，也不是鳥'],a:0,e:'要找「會飛，但不是鳥」的例子，一個就夠了。',w:['對：會飛卻不是鳥，剛好推翻這句話。','這個例子和小美說的一樣，不能推翻。','小美說的是「會飛的」，企鵝不會飛，推翻不了。','小狗不會飛，和這句話沒有關係。']},
+n21:{d:3,q:'甲圖的直軸最上面是 100，乙圖的直軸最上面是 10。兩張圖的線看起來一樣高，都碰到最上面。哪一個的數值比較大？',o:['甲圖','乙圖','兩個一樣大','要看線的顏色'],a:0,e:'看起來一樣高，但是代表的數字不一樣：甲是 100，乙是 10。',w:['對：甲的最上面是 100。','乙的最上面只有 10。','刻度不一樣，不能只看高度。','顏色只是用來分辨，和大小沒有關係。']},
+n22:{d:3,q:'某種酵素在 37℃ 作用最快。先加熱到 90℃，再放回 37℃，它會怎麼樣？',o:['不會再作用，因為已經壞掉了','馬上恢復，因為 37℃ 最適合','作用得比原本更快','變成另一種酵素'],a:0,e:'太熱會破壞酵素，降溫也不會恢復。',w:['對：被高溫破壞的酵素救不回來。','溫度對了，但是酵素已經被破壞。','壞掉的酵素不會變快。','只是壞掉，不會變成別種酵素。']},
+n23:{d:3,q:'甲杯：10 克糖加 40 克水。乙杯：15 克糖加 85 克水。哪一杯比較甜？',o:['甲杯','乙杯','一樣甜','要看杯子大小'],a:0,e:'甲 10÷50＝20％，乙 15÷100＝15％。',w:['對：甲 20％，乙 15％。','乙的糖比較多，但是水也多很多，只有 15％。','20％ 和 15％ 不一樣。','甜不甜看濃度，和杯子大小沒有關係。']},
+n24:{d:3,q:'半夜 12 點往天空看，「不可能」看到哪一顆行星？',o:['金星','火星','木星','土星'],a:0,e:'半夜時我們背對太陽，只看得到比地球離太陽更遠的行星。',w:['對：金星比地球靠近太陽，只有傍晚或清晨看得到。','火星比地球離太陽遠，半夜有機會看到。','木星比地球離太陽遠，半夜有機會看到。','土星比地球離太陽遠，半夜有機會看到。']},
+n25:{d:3,q:'用 200 牛頓的力推牆壁 5 分鐘，牆壁沒有動。對牆壁做了多少功？',o:['0 焦耳','1000 焦耳','200 焦耳','40 焦耳'],a:0,e:'牆壁沒有移動，距離是 0，功就是 0。',w:['對：沒有移動，功是 0。','1000 是 200×5，但 5 是時間，不是距離。','200 是力的大小，還要乘上距離。','40 是 200÷5，功不是這樣算。']},
+n26:{d:3,q:'房間裡的鐵椅和木椅放了一整晚。早上摸起來，鐵椅比較冰。為什麼？',o:['鐵傳熱快，把手的熱帶走','鐵椅的溫度比木椅低','木椅自己會產生熱','鐵椅會吸收冷空氣'],a:0,e:'放在同一個房間，兩張椅子的溫度一樣，只是鐵傳熱比較快。',w:['對：手的熱很快被帶走，就覺得冰。','放了一整晚，兩張椅子的溫度一樣。','木頭自己不會產生熱。','冷不是一種東西，是熱被帶走了。']},
+s24:{d:3,q:'小玲的媽媽再婚，繼父沒有辦理收養。繼父和小玲是什麼關係？',o:['姻親','直系血親','旁系血親','沒有親屬關係'],a:0,e:'繼父是媽媽的配偶。血親的配偶就是姻親。',w:['對：因為媽媽結婚才有的關係。','沒有血緣，也沒有收養，不是直系血親。','旁系血親要有血緣，例如阿姨。','血親的配偶是姻親，還是親屬。']},
+s25:{d:3,q:'小華家住在高雄市區，投票選地方的人時，他「不會」選到誰？',o:['鄉長','市長','市議員','里長'],a:0,e:'高雄市是直轄市，下面是「區」，沒有鄉長。',w:['對：只有縣裡面才有鄉。','高雄市民會選市長。','高雄市民會選市議員。','高雄市民會選里長。']},
+s26:{d:3,q:'某公司規定：「女員工結婚以後就要離職。」這個規定最大的問題是什麼？',o:['性別不平等','工作時間太長','薪水低於最低工資','雇用未成年的人'],a:0,e:'只有女生要離職，是因為性別受到不公平的對待。',w:['對：男員工結婚卻不用離職。','規定沒有說到工作時間。','規定沒有說到薪水。','規定沒有說到年紀。']},
+s27:{d:3,q:'某國是內閣制，國會一共 200 席：甲黨 90 席、乙黨 70 席、丙黨 40 席。哪一種情況的席次會過半？',o:['甲黨和丙黨合作','只有甲黨自己','只有乙黨自己','只有丙黨自己'],a:0,e:'一半是 100 席，甲加丙是 130 席。',w:['對：90＋40＝130，超過 100。','90 席，還沒超過 100。','70 席，還沒超過 100。','40 席，還沒超過 100。']},
+s28:{d:3,q:'下面哪一個做法，對減少二氧化碳「沒有」幫助？',o:['砍掉森林，改建停車場','少開車，多搭捷運','在屋頂裝太陽能板','買附近農田種的菜'],a:0,e:'樹會吸收二氧化碳，砍掉就更少地方吸收了。',w:['對：少了樹，二氧化碳會更多。','少燒汽油，可以減少二氧化碳。','太陽能發電，不用燒煤。','運送的路比較短，可以少燒油。']},
+s29:{d:3,q:'如果蘇伊士運河塞住了，從歐洲到印度的船，最可能改走哪裡？',o:['繞過非洲南端','經過巴拿馬運河','經過麻六甲海峽','經過白令海峽'],a:0,e:'蘇伊士運河讓船不用繞過非洲；不能走，就要繞過去。',w:['對：以前沒有運河時，就是這樣走。','巴拿馬運河在美洲，會繞更遠。','麻六甲海峽在印度的東邊，歐洲來的船不用經過。','白令海峽在很北邊，會繞更遠。']},
+s30:{d:3,q:'甘蔗很重，做成糖以後輕很多。糖廠設在哪裡最省運費？',o:['甘蔗田旁邊','大城市的市區','出國的機場旁','海邊的港口旁'],a:0,e:'先在田旁邊做成糖，再運輕的糖就好。',w:['對：不用把很重的甘蔗運很遠。','要把很重的甘蔗運到市區，運費很貴。','要把很重的甘蔗運到機場，運費很貴。','要把很重的甘蔗運到港口，運費很貴。']},
+s31:{d:3,q:'16 世紀，墨西哥的原住民人口突然少了很多。最主要的原因是什麼？',o:['歐洲人帶來戰爭和傳染病','工廠的煙讓空氣變髒','大家搬去歐洲工作','第一次世界大戰爆發'],a:0,e:'原住民沒有碰過歐洲來的疾病，很多人因此死亡。',w:['對：西班牙人來了以後，戰爭和天花讓人口大減。','工業革命是 18 世紀才開始。','當時沒有大量原住民搬去歐洲。','第一次世界大戰是 20 世紀的事。']},
+s32:{d:3,q:'有一張地圖，指北針的箭頭指向圖的「下方」。圖上甲在乙的上方，甲在乙的哪一邊？',o:['南邊','北邊','東邊','西邊'],a:0,e:'箭頭指下面，下面就是北，上面就是南。',w:['對：甲在上方，就是南邊。','平常上面是北，但是這張圖的北在下面。','東邊會在圖的左邊。','西邊會在圖的右邊。']},
+chi12:{d:3,q:'「山，是沉默的老師（　）海，是熱情的朋友。」括號裡要用哪一個標點最好？',o:['；','：','、','？'],a:0,e:'前後兩句長得很像、互相對照，用分號。',w:['對：兩個句子並列對照。','後面不是在說明前面。','頓號放在詞語中間，這裡是句子。','這句沒有在問問題。']},
+chi13:{d:3,q:'「他作業常常沒交，上課也打瞌睡。可是地震那天，他第一個衝回教室，把腳受傷的同學背出來。」作者怎麼寫這個人？',o:['先寫缺點，再寫他的好','先寫優點，再寫他的壞','從頭到尾都在批評他','從頭到尾都在稱讚他'],a:0,e:'「可是」前面是缺點，後面是優點，後面才是重點。',w:['對：先說不好的，再讓你看到他的勇敢。','順序反了，前面寫的是缺點。','後面寫他救同學，是在稱讚。','前面寫他沒交作業、打瞌睡，不是稱讚。']},
+eng12:{d:3,q:'Your phone is new, but ___ is very old.',o:['mine','my','me','I'],a:0,e:'要說「我的手機」，mine ＝ my phone。',w:['對：mine 就是 my phone。','my 後面要有東西，my phone 才對。','me 放在動詞或介系詞後面。','I 是「我」，而且後面不會用 is。']},
+eng13:{d:3,p:'People say video games are bad. However, some games help children learn English and work with others. Of course, playing too long is not good. But with a time limit, games can be good teachers.',q:'What does the writer want to say?',o:['Games can help if we use them well.','Children should never play any games.','Games are always better than school.','Playing all day helps children learn.'],a:0,e:'However 和 But 後面才是重點：好好用，遊戲也能幫助學習。',w:['對：有時間限制，遊戲可以是好老師。','作者說有些遊戲有幫助，不是都不能玩。','作者沒有拿遊戲和學校比。','作者說玩太久不好。']}
 };
 /* 原本題目的難度：預設基礎，少數較難的標進階 */
 const D2=['chi6:0','chi7:0','eng2:1','lis3:0','lis7:1','m5:1','m6:1','s1:0','s8:1','n4:0','n6:1'];
@@ -678,12 +770,13 @@ const unitKey=(sid,u)=>'u:'+sid+':'+u;
 const weakKey=(sid,cid,q)=>findC(cid)?cid:q.u?unitKey(sid,q.u):cid;
 function addMastery(sid,cid,q,ok,skipped,guess){if(!skipped&&window.BadgeCore)BadgeCore.logDay(st.days,today(),sid,ok);
  if(skipped)return null;/* 模擬考沒作答的不算做過，也不算不會（題目仍會進錯題本） */
- for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k]||(st.mastery[k]={r:0,w:0});ok&&!guess?m.r++:m.w++}
- return LevelCore.addRecent(st.recent,sid,q.d,ok&&!guess)}
+ const good=ok&&!guess,ones=[LevelCore.addRecent(st.recent,sid,q.d,good)];
+ for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k]||(st.mastery[k]={r:0,w:0});good?m.r++:m.w++;ones.push(LevelCore.addRecent(st.recent,k,q.d,good,LevelCore.CONCEPT_N))}
+ return ones}
 /* 這一科做過的歷屆單元 */
 const triedUnits=sid=>Object.keys(st.mastery).filter(k=>k.startsWith(unitKey(sid,'')));
 /* 按了「我是猜的」：熟練度改算不會，題目放進錯題本。當天的答對題數不改，因為真的有答對 */
-function markGuess({sid,cid,q,one}){if(one)one[1]=0;for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k];if(m&&m.r>0){m.r--;m.w++}}
+function markGuess({sid,cid,q,one}){for(const x of one||[])x[1]=0;for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k];if(m&&m.r>0){m.r--;m.w++}}
  st.wrongDone=st.wrongDone||[];if(PastCore.guessWrong(st.wrong,st.wrongDone,{sid,cid,q},today(),addDays))st.graduated=Math.max(0,(st.graduated||0)-1);
  save();header()}
 /* 更新錯題本；連續答對 3 次就畢業。lastRec：剛記錄的那一題，給「我是猜的」按鈕用 */
@@ -704,7 +797,10 @@ const seenDue=sid=>{const m=Object.assign({},st.seen);for(const id of dueIds(sid
 function record(sid,cid,q,ok){const one=addMastery(sid,cid,q,ok);
  settleW(sid,cid,q,ok);lastRec.one=one;
  activity();save();header()}
-function cScore(cid){const m=st.mastery[cid];if(!m||m.r+m.w===0)return null;return(m.r+1)/(m.r+m.w+2)}
+/* 觀念現在會不會：看最近 10 題（規則在 levels.js 的 conceptNow）；st.mastery 是從頭到尾的累計 */
+const nowOf=k=>LevelCore.conceptNow(st.recent[k],st.mastery[k]);
+const nowAll=()=>Object.fromEntries(Object.keys(st.mastery).map(k=>[k,nowOf(k)]));
+function cScore(cid){const m=nowOf(cid);if(m.r+m.w===0)return null;return(m.r+1)/(m.r+m.w+2)}
 /* 粗估等級：每一題都算（含沒標觀念的歷屆題），看最近的作答。規則在 levels.js */
 function estInfo(s){const t={r:0,w:0};for(const k of [...s.c.map(c=>c.id),'past-'+s.id]){const m=st.mastery[k];if(m){t.r+=m.r;t.w+=m.w}}return LevelCore.estimate(s.id,st.recent[s.id],t)}
 const estLevel=s=>estInfo(s).lv;
@@ -902,16 +998,21 @@ function reportBtn(q){const wrap=h('span',{});const b=h('button',{class:'btn',st
 
 /* ===== 頁首：倒數與今日任務 ===== */
 const nextLessons=s=>PlanCore.lessonOrder(s.c,cScore,PlanCore.lessonCount(past));
-function planTasks(){const t=today(),out=[];
+/* 今日任務：排什麼要和考前階段的提示一致（規則在 plan.js 的 PHASES）；考完或日期沒填對時，照第一階段排 */
+function planTasks(){const t=today(),out=[],ph=PlanCore.phase(dayDiff(t,st.examDate))||PlanCore.phase(Infinity);
+ const sv=savedExam();if(sv)out.push({long:true,t:'接著寫：'+subj(sv.sid).name+' '+paperName(sv.key),s:'上次還沒寫完，時間也幫你留著',go:()=>go('mock')});
  const due=st.wrong.filter(w=>w.due<=t).length;
  if(due)out.push({t:'複習錯題 '+due+' 題',s:'錯過的題目，再答對才算真的會',go:()=>go('review')});
  const cdue=CARDS&&window.CardCore?CardCore.dueCount(CARDS.decks,st.cards,t):0;
  if(cdue)out.push({t:'學習卡複習 '+cdue+' 張',s:'翻卡複習，忘掉之前再記一次',go:()=>go('cards')});
  const wk=SUBJ.filter(hasWeak).sort((a,b)=>(target(b)-(estLevel(b)??-1))-(target(a)-(estLevel(a)??-1)))[0];
  if(wk)out.push({t:'弱點衝刺：'+wk.name+' '+WEAK_N+' 題',s:'只練你最常錯的觀念，先拿基礎分',go:()=>{startWeak(wk);go('mock')}});
- const gap=s=>target(s)-(estLevel(s)??-1),far=SUBJ.reduce((a,b)=>gap(b)>gap(a)?b:a),next=nextLessons(far)[0];/* 離目標最遠的科目，照建議順序學 */
- out.push({t:far.name+'：'+next.t,s:'3 分鐘看懂，再做幾題',go:()=>goLesson({s:far,c:next})});
- const notDiag=SUBJ.find(s=>estLevel(s)==null);
+ const gap=s=>target(s)-(estLevel(s)??-1),byGap=SUBJ.slice().sort((a,b)=>gap(b)-gap(a));
+ if(ph.lesson){const far=byGap[0],next=nextLessons(far)[0];/* 離目標最遠的科目，照建議順序學 */
+  out.push({t:far.name+'：'+next.t,s:'3 分鐘看懂，再做幾題',go:()=>goLesson({s:far,c:next})})}
+ if(ph.paper){const p=sv?null:PlanCore.paperNext(byGap.map(s=>s.id),st.mocks,t,dayDiff);
+  if(p)out.push({long:true,t:'寫一份整份考卷：'+subj(p).name,s:'用正式考試的時間寫，'+PlanCore.PAPER_MIN[p]+' 分鐘，練時間分配',go:()=>{paperSid=p;go('mock')}})}
+ const notDiag=ph.lesson&&SUBJ.find(s=>estLevel(s)==null);
  if(notDiag)out.push({t:'診斷：'+notDiag.name,s:DiagCore.N+' 題找出卡住的地方',go:()=>{cur.diag=notDiag.id;go('diag')}});
  const lastEssay=st.essays[0];
  if(!lastEssay||dayDiff(lastEssay.d,t)>=2)out.push({t:'作文：練一段開頭',s:'10 分鐘，照著架構寫就好',go:()=>{cur.etab='write';go('essay')}});
@@ -922,7 +1023,9 @@ function header(){
  if(!canUse()){document.getElementById('streak').textContent='請先登入班級';return}
  const n=st.done[today()]||0;
  document.getElementById('streak').textContent=(st.last===today()?'連續 '+st.streak+' 天｜今天做了 '+n+(window.BadgeCore?' / '+BadgeCore.goalStatus(n,st.dailyGoal).goal:'')+' 題':(st.streak&&st.last===addDays(today(),-1)?'已連續 '+st.streak+' 天，今天別斷掉':'今天還沒開始'))+'｜等級 '+gLv()+'｜金幣 '+CoinCore.balance(st.coin);
- const box=document.getElementById('tasks');box.replaceChildren(...planTasks().map(x=>h('button',{class:'task',onclick:x.go},h('span',{class:'bub'}),h('span',{},x.t,h('small',{},x.s)))));
+ const box=document.getElementById('tasks'),ts=planTasks();
+ document.getElementById('tmin').textContent=ts.some(x=>x.long)?'（考卷找有空的那天寫，其他約 20 分鐘）':'（約 20 分鐘）';
+ box.replaceChildren(...ts.map(x=>h('button',{class:'task',onclick:x.go},h('span',{class:'bub'}),h('span',{},x.t,h('small',{},x.s)))));
  checkBadges()}
 
 /* ===== 路由 ===== */
@@ -1045,7 +1148,7 @@ VIEWS.learn=()=>{
  const s=subj(cur.sid),wrap=h('div',{});
  wrap.append(h('h2',{},'微課程'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.sid=x.id;cur.cid=null;render()}},x.name))));
  if(!cur.cid){const n5=PlanCore.lessonCount(past),first=nextLessons(s).slice(0,3);
-  wrap.append(h('p',{class:'mute'},'一次只學一件事。藍色條是你這個觀念的熟練度。標「建議先學」的，是你答錯過或會考常考的。'),
+  wrap.append(h('p',{class:'mute'},'一次只學一件事。藍色條是你這個觀念的熟練度，看最近 '+LevelCore.CONCEPT_N+' 題，練會了就會往上。標「建議先學」的，是你答錯過或會考常考的。'),
    h('div',{class:'grid'},[...first,...s.c.filter(c=>!first.includes(c))].map(c=>{const sc=cScore(c.id);return h('button',{class:'card',style:'text-align:left;border:0;cursor:pointer;color:inherit',onclick:()=>{cur.cid=c.id;render()}},
     first.includes(c)?h('span',{class:'tag'},'建議先學'):null,h('h3',{},c.t),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((sc??0)*100)+'%'})),h('span',{class:'small mute'},(sc==null?'還沒練習':'熟練度 '+Math.round(sc*100)+'%')+'｜'+(c.q.length+past.filter(b=>b.c===c.id).length)+' 題'+(n5[c.id]?'｜近五年考 '+n5[c.id]+' 題':'')+(c.auto?'｜新觀念':'')))})));
   wrap.append(pastSection(s));
@@ -1104,8 +1207,8 @@ let past=[],pastState='loading',practiceOk=false;
 /* 網路不穩時隔 1 秒、3 秒再抓一次 */
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
-function loadPractice(){return retry(()=>fetch('data/practice.json?v=6fe15d50')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){return retry(()=>fetch('data/past.json?v=dc0befea')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
+function loadPractice(){return retry(()=>fetch('data/practice.json?v=86fe9bc8')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPast(){return retry(()=>fetch('data/past.json?v=6d666553')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1241,9 +1344,9 @@ function startMock(s){const o={diff:st.mockOpt.diff,len:mockLen(s.id),again:dueI
  mockRun={sid:s.id,items,i:0,end:Date.now()+mockMin(s.id,items.length)*60000,done:false,k,diff:o.diff}}
 /* 弱點衝刺：從正確率最低的 3 個觀念或單元出 5 題，基礎題優先。時間短、題數少，每天都做得完 */
 const WEAK_N=5,WEAK_C=3;
-const hasWeak=s=>[...s.c.map(c=>c.id),...triedUnits(s.id)].some(k=>{const m=st.mastery[k];return m&&m.w>0&&cScore(k)<.8});
+const hasWeak=s=>[...s.c.map(c=>c.id),...triedUnits(s.id)].some(k=>nowOf(k).w>0&&cScore(k)<.8);
 /* only：只練指定的那一個（學習報告點進來時） */
-function startWeak(s,only){const pool=PastCore.weakPool(mockPool(s,true).filter(x=>only?weakKey(s.id,x.cid,x.q)===only:findC(x.cid)||x.q.u),st.mastery,WEAK_C,x=>weakKey(s.id,x.cid,x.q)),items=mockItems(PastCore.mockPick(pool,WEAK_N,shuffle,st.seen,{diff:'easy',again:dueIds(s.id)}),s.id);
+function startWeak(s,only){const pool=PastCore.weakPool(mockPool(s,true).filter(x=>only?weakKey(s.id,x.cid,x.q)===only:findC(x.cid)||x.q.u),nowAll(),WEAK_C,x=>weakKey(s.id,x.cid,x.q)),items=mockItems(PastCore.mockPick(pool,WEAK_N,shuffle,st.seen,{diff:'easy',again:dueIds(s.id)}),s.id);
  mockRun={sid:s.id,items,i:0,end:Date.now()+mockMin(s.id,items.length)*60000,done:false,weak:true}}
 /* ===== 歷屆整份考卷：用正式考試的時間寫一整份，中途可以存起來，下次接著寫 ===== */
 const EXAM_KEY=KEY+'-exam';
@@ -1401,8 +1504,8 @@ function dayLogCard(){if(!window.BadgeCore)return null;
   h('div',{class:'row'},from,'到',to,range(7),range(30),range(0)),box)}
 VIEWS.report=()=>{
  const t=today(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),cnt=days.map(d=>st.done[d]||0),max=Math.max(1,...cnt);
- const weak=[];for(const s of SUBJ)for(const c of s.c){if(LevelCore.isWeak(st.mastery[c.id]))weak.push({s,c,sc:cScore(c.id)})}
- for(const s of SUBJ)for(const k of triedUnits(s.id)){if(LevelCore.isWeak(st.mastery[k]))weak.push({s,c:{t:k.slice(unitKey(s.id,'').length)},sc:cScore(k),unit:k})}
+ const weak=[];for(const s of SUBJ)for(const c of s.c){if(LevelCore.isWeak(nowOf(c.id)))weak.push({s,c,sc:cScore(c.id)})}
+ for(const s of SUBJ)for(const k of triedUnits(s.id)){if(LevelCore.isWeak(nowOf(k)))weak.push({s,c:{t:k.slice(unitKey(s.id,'').length)},sc:cScore(k),unit:k})}
  weak.sort((a,b)=>a.sc-b.sc);
  const wk7=(window.BadgeCore?BadgeCore.dayRows(st.days,st.done,days[0],t):[]).reduce((a,x)=>({n:a.n+x.n,r:a.r+(x.r||0)}),{n:0,r:0});
  const whys=PlanCore.whyStats([...st.wrong,...(st.wrongDone||[])]),whyMax=whys.length?whys[0].n:1;
@@ -1419,7 +1522,7 @@ VIEWS.report=()=>{
    h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
     days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
    h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))})),
-   h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'目前沒有要特別加強的。同一個觀念做過 2 題以上而且答錯過，才會列在這裡。')),
+   h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'目前沒有要特別加強的。同一個觀念做過 2 題以上而且最近答錯過，才會列在這裡。')),
    h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.length?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
   h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'你最常錯在哪裡'),...(whys.length?[...whys.map(x=>h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},x.name),h('b',{},x.n+' 題')),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(x.n/whyMax*100)+'%'})))),h('p',{},h('b',{},'先改這個：'),whys[0].tip)]:[h('p',{class:'mute'},'答錯時，在解析下面標「觀念不會、算錯或漏寫、看錯題目」，這裡就會統計出來。')])),
   dayLogCard(),

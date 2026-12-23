@@ -46,6 +46,7 @@
   const PAPER_MIX = { 1: 0.4, 2: 0.5, 3: 0.1 };
   const MIN_N = 8;      // 至少做幾題才估（剛好是一次程度診斷的題數）
   const RECENT_N = 40;  // 只看最近幾題，才跟得上現在的程度
+  const CONCEPT_N = 10; // 單一個觀念會不會，看最近幾題
   const SPREAD = 2.2;   // 學生程度的分散程度；題數少時，讓估計保守一點、靠近全國平均
 
   const logit = p => Math.log(p / (1 - p));
@@ -62,12 +63,21 @@
     return [1, 2, 3].reduce((a, d) => a + PAPER_MIX[d] * chance(lo, d), 0);
   }
 
-  // 記下一題的結果，每科只留最近 RECENT_N 題。回傳這一筆，之後按「我是猜的」要改它
-  function addRecent(recent, sid, d, ok) {
-    const list = recent[sid] || (recent[sid] = []), one = [NATION[d] ? d : 1, ok ? 1 : 0];
+  // 記下一題的結果，每科只留最近 RECENT_N 題（觀念留 CONCEPT_N 題）。回傳這一筆，之後按「我是猜的」要改它
+  function addRecent(recent, key, d, ok, max = RECENT_N) {
+    const list = recent[key] || (recent[key] = []), one = [NATION[d] ? d : 1, ok ? 1 : 0];
     list.push(one);
-    if (list.length > RECENT_N) list.splice(0, list.length - RECENT_N);
+    if (list.length > max) list.splice(0, list.length - max);
     return one;
+  }
+
+  // 這個觀念「現在」會不會：看最近 CONCEPT_N 題的對錯 {r,w}。一直累加的話，剛開始錯的題目會永遠拖累，練會了還是被說不會。
+  // total 是累計對錯；逐題紀錄還不滿時（這個功能上線前做的題），用以前的答對率補滿
+  function conceptNow(recent, total) {
+    const list = recent || [], t = total || { r: 0, w: 0 }, n = list.length, r = list.reduce((a, x) => a + x[1], 0);
+    const old = Math.max(0, t.r + t.w - n), use = Math.min(old, Math.max(0, CONCEPT_N - n));
+    const right = use ? use * Math.min(1, Math.max(0, t.r - r) / old) : 0;
+    return { r: r + right, w: n - r + use - right };
   }
 
   // recent：這一科最近的作答；total：累計對錯 {r,w}（這個功能上線前做的題，沒有記難度，只能用答對率粗估）
@@ -84,7 +94,7 @@
     return !!m && m.r + m.w >= 2 && m.w > 0 && (m.r + 1) / (m.r + m.w + 2) < 0.8;
   }
 
-  const LevelCore = { capLevel, LEVEL_YEAR, TABLE, NATION, PAPER_MIX, MIN_N, RECENT_N, paperRate, addRecent, estimate, isWeak };
+  const LevelCore = { capLevel, LEVEL_YEAR, TABLE, NATION, PAPER_MIX, MIN_N, RECENT_N, CONCEPT_N, paperRate, addRecent, conceptNow, estimate, isWeak };
   if (typeof module !== 'undefined' && module.exports) module.exports = LevelCore;
   else root.LevelCore = LevelCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
