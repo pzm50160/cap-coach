@@ -4691,6 +4691,25 @@
 ],
 "hear": "(The school bell rings)\nHey everyone, cleaning time is over. Don't forget to put your cleaning tools back. It's raining now, so Mr. Lee says we'll have PE class in the gym, not on the school playground. Hurry up!\n問題：What is the boy telling his class to do?",
 "hearBy": "官方錄音稿",
+"gist": "打掃時間結束，外面下雨，所以體育課改到體育館上。男生叫大家快一點。",
+"words": [
+[
+"put your cleaning tools back",
+"把掃具放回去"
+],
+[
+"PE class",
+"體育課"
+],
+[
+"gym",
+"體育館"
+],
+[
+"hurry up",
+"快一點"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -4737,6 +4756,25 @@
 ],
 "hear": "女：This is crazy. I don't want to wait in such a long line just to get tickets to a movie.\n男：I didn't expect so many people to be interested in this movie.\n女：Are you sure you want to see it today? Can we come some other time?\n男：Oh, please (begging). I'll be super busy next week and won't have time. And I don't want to wait until it plays on TV. It'll be more exciting to see this movie on the big screen!\n女：All right, all right.\n男：I can wait. Why don't you go look around the area? I'll call you when I get the tickets.\n女：Good idea.\n問題：When do the man and woman decide to see the movie?",
 "hearBy": "官方錄音稿",
+"gist": "買票的隊伍很長，女生想改天再來。男生下週很忙，也不想等電視播，所以還是今天看，他先排隊買票。",
+"words": [
+[
+"wait in such a long line",
+"排這麼長的隊"
+],
+[
+"some other time",
+"改天"
+],
+[
+"the big screen",
+"大銀幕"
+],
+[
+"look around",
+"到處逛逛"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -4783,6 +4821,21 @@
 ],
 "hear": "(jingles)\nBetween your work, your friends and family, life can be very busy. But it is time for you to stop and ask yourself this: When was the last time you had the doctor check your eyes? Millions of people in our country have common eye problems and don't even know it. Remember, your eyes are the windows to your health. Take time for yourself and plan a visit to the hospital. For more information, please visit www.nec.nch.gov.\n問題：What does the woman want people to do?",
 "hearBy": "官方錄音稿",
+"gist": "這是一段廣播。她說很多人眼睛有問題卻不知道，提醒大家找時間去給醫生檢查眼睛。",
+"words": [
+[
+"common",
+"常見的"
+],
+[
+"health",
+"健康"
+],
+[
+"plan a visit",
+"安排去一趟"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -4828,6 +4881,21 @@
 ],
 "hear": "女孩：Did you do well on the test yesterday?\n男孩：(frustrated) I don't want to talk about it. You did well, didn't you?\n女孩：Well, I…\n男孩：Oh, wait, no, don't tell me. I don't want to feel worse about myself.\n女孩：Well, my dad said he would buy me a new cellphone if I got a good grade on the test. Now I can kiss that cellphone goodbye. Maybe I won't even be able to keep my old cellphone when he knows about my grade.\n男孩：Life is hard.\n女孩：Tests are harder.\n問題：How did the boy and the girl do on the test yesterday?",
 "hearBy": "官方錄音稿",
+"gist": "男生考不好，不想談。女生本來考好就能拿到新手機，現在也沒希望了，所以兩個人都考不好。",
+"words": [
+[
+"grade",
+"成績"
+],
+[
+"kiss … goodbye",
+"跟……說再見（沒希望了）"
+],
+[
+"keep",
+"保住"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -4873,6 +4941,21 @@
 ],
 "hear": "女：Hey, I haven't seen you for a while!\n男：Yeah, I moved to Lake City for work. I just came back to see some friends.\n女：Lake City, huh? Life in a big city must be very exciting.\n男：(half-hearted) Yeah, well, I guess you could say that. Most people think so.\n女：But you don't?\n男：Well, Lake City is different.\n女：Different?\n男：Yeah. It's not home.\n女：And you miss home.\n男：Yeah.\n問題：How does the man feel about his life in Lake City?",
 "hearBy": "官方錄音稿",
+"gist": "男生搬到大城市工作。別人覺得很棒，他卻覺得那裡不是家，他很想家。",
+"words": [
+[
+"move",
+"搬家"
+],
+[
+"exciting",
+"令人興奮的"
+],
+[
+"miss home",
+"想家"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -4918,6 +5001,25 @@
 ],
 "hear": "女：Have you tried the new restaurant?\n男：Yeah, it's very popular and I waited over an hour to get in.\n女：How did you like it?\n男：It was for the birds.\n女：Why do you say that?\n男：My French fries were actually swimming in oil so I left most of them. And the restaurant owner didn't do anything after his dog jumped up on my table and had a bite of my bread.\n女：That's the most interesting dining experience I've heard.\n問題：Why does the man say the new restaurant was \"for the birds\"?",
 "hearBy": "官方錄音稿",
+"gist": "男生去了很紅的新餐廳：薯條很油，老闆的狗還跳上桌吃他的麵包。他覺得很糟。",
+"words": [
+[
+"popular",
+"受歡迎的"
+],
+[
+"French fries",
+"薯條"
+],
+[
+"owner",
+"老闆"
+],
+[
+"had a bite of my bread",
+"咬了一口我的麵包"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -4964,6 +5066,25 @@
 ],
 "hear": "男：Rita has written a lot of things about you on the Internet. Did you know that?\n女：Yeah, I've read them and they are not true.\n男：I know. What are you going to do? I'm on your side if you want to start a fight with her.\n女：Why should I? I have better things to do than thinking of ways to deal with her.\n男：Like what?\n女：Like cook a big meal for myself and play with my cat.\n男：Maybe you should at least talk to her and ask her to stop?\n女：Well, words only hurt when they come from someone I care about. Rita is not my friend.\n問題：What is the woman going to do to deal with Rita?",
 "hearBy": "官方錄音稿",
+"gist": "Rita 在網路上亂寫女生的事。男生要她去吵架或去談，她都不要，她說 Rita 又不是朋友，不用理她。",
+"words": [
+[
+"on your side",
+"站在你這邊"
+],
+[
+"start a fight",
+"吵架"
+],
+[
+"deal with",
+"處理"
+],
+[
+"care about",
+"在乎"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -5009,6 +5130,21 @@
 ],
 "hear": "女：Lewis, the trip is tomorrow. Have you packed everything you need?\n男孩：I've got almost everything ready. Maybe one more pair of jeans and some books.\n女：Why are you bringing books with you? We're going abroad on a vacation.\n男孩：I'm thinking of reading on the plane. And when we're back in the hotel, I'll read, too.\n女：You said the same thing last time. But you just watched movies on the plane. And in the hotel, you were too busy with your smartphone. The books you brought sat in your bag the whole time.\n男孩：I'll read this time.\n女：Then bring just one.\n問題：What does the woman think when the boy said he was bringing books on a vacation?",
 "hearBy": "官方錄音稿",
+"gist": "明天要出國玩，男孩想帶很多書。女生說他上次也帶了，結果一本都沒看，所以叫他帶一本就好。",
+"words": [
+[
+"pack",
+"打包"
+],
+[
+"going abroad",
+"出國"
+],
+[
+"the whole time",
+"從頭到尾"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -5054,6 +5190,21 @@
 ],
 "hear": "女孩：Let's go to the new ice cream shop.\n男孩：Yeah! But… it's so hot today. I don't want to walk.\n女孩：I can ride my bike and you can sit on the back.\n男孩：What? But people will see! I'm your big brother!\n女孩：So? Can you ride a bike?\n男孩：No…. But your bike is small and my legs are too long.\n女孩：I'm sure you can keep your feet off the ground.\n男孩：But I'll look stupid….\n女孩：Or you could walk. It's only fifteen minutes away.\n男孩：You know what, I think it isn't so bad to keep my feet off the ground for once.\n問題：How will the boy and the girl go to the ice cream shop?",
 "hearBy": "官方錄音稿",
+"gist": "妹妹要騎腳踏車載哥哥去吃冰。哥哥怕丟臉，可是用走的要 15 分鐘，最後他還是決定給妹妹載。",
+"words": [
+[
+"sit on the back",
+"坐在後座"
+],
+[
+"look stupid",
+"看起來很蠢"
+],
+[
+"off the ground",
+"離開地面"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -5099,6 +5250,25 @@
 ],
 "hear": "(News intro)\n主播：Welcome back. Next on the news: Sunshine City has finally decided to move its trains underground. Let's listen to what people say about the new plan.\n老先生：You know, the trains share the streets with all the cars and buses. The traffic is always terrible. Finally, somebody's doing something about it.\n女：I have waited so long for this change. Every day when I drive to work, I need to stop many times for trains to pass. It takes me so much time to get to work.\n年輕男生：I think everyone will love it. When the trains start running underground, our driving time will be cut in half.\n問題：What do these three people think of Sunshine City's new plan?",
 "hearBy": "官方錄音稿",
+"gist": "城市要把火車改到地下。三個人都說以前塞車、等火車很浪費時間，大家都很開心。",
+"words": [
+[
+"underground",
+"地下"
+],
+[
+"traffic",
+"交通"
+],
+[
+"pass",
+"經過"
+],
+[
+"cut in half",
+"減少一半"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -15887,6 +16057,25 @@
 ],
 "hear": "男：Hey, Lisa. Are you ready for Father's Day?\n女：Well, I'm thinking to make Dad a card. What do you think?\n男：But he already has a lot of cards. We make him cards every year. Any other ideas?\n女：Mmm…why don't we take him to that new restaurant? I heard it's very good.\n男：Yeah, it is. But I'm afraid everyone wants to take their dad there. And Father's Day's tomorrow. It's too late to get a table now.\n女：Hmm…maybe we could cook a nice dinner for him. It's more comfortable at home, isn't it?\n男：Yeah, that's a good idea.\n問題：What are the man and the woman going to do for their father?",
 "hearBy": "官方錄音稿",
+"gist": "兩個人在想父親節做什麼。卡片年年都做，餐廳也訂不到位子了，最後決定在家煮一頓晚餐。",
+"words": [
+[
+"Father's Day",
+"父親節"
+],
+[
+"idea",
+"點子"
+],
+[
+"get a table",
+"訂到位子"
+],
+[
+"comfortable",
+"舒服的"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -15933,6 +16122,21 @@
 ],
 "hear": "(beep)\n男：Hey honey, could you help me do some shopping on your way home? I need cookies, milk and ice cream. Um, maybe no ice cream this time. Oh, I also want some tomatoes. I'm going to make sandwiches. That's all for now. Thanks. See you later.\n問題：What does the man need from the shop?",
 "hearBy": "官方錄音稿",
+"gist": "男生留言請對方幫忙買東西：餅乾、牛奶，還有番茄。冰淇淋他說這次不要了。三明治是他要自己做的。",
+"words": [
+[
+"on your way home",
+"回家路上"
+],
+[
+"maybe no … this time",
+"這次不要……"
+],
+[
+"That's all",
+"就這些"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -15979,6 +16183,21 @@
 ],
 "hear": "男：It's 1,500 dollars.\n女：Here.\n男：Thanks. Remember to wash it in cold water and hang it to dry.\n女：OK, thanks.\n男：Do you need a bag?\n女：Uh, can I have a box for the shirt? It's a gift.\n男：Sorry, I'm afraid we only have paper bags.\n女：That's O.K. Do you know where I can get a box?\n男：There is a gift shop on the second floor, next to a candy shop.\n女：Great. Thank you.\n問題：Where are the man and the woman?",
 "hearBy": "官方錄音稿",
+"gist": "女生買了一件襯衫要送人，店員教她怎麼洗。她想要盒子，店員說二樓的禮品店有。",
+"words": [
+[
+"hang … to dry",
+"掛起來晾乾"
+],
+[
+"shirt",
+"襯衫"
+],
+[
+"gift",
+"禮物"
+]
+],
 "u": "言談理解",
 "c": "lis4"
 },
@@ -16025,6 +16244,25 @@
 ],
 "hear": "男：I had a close call today.\n女：Really? What happened?\n男：(sigh) I was driving around a corner and I didn't notice a man was crossing the street. He just suddenly appeared. Lucky for us, he jumped out of the way at just the right moment, so I missed him.\n女：Phew, be more careful next time.\n男：I know. I was just trying to answer a phone call while I was driving.\n問題：What did the man mean when he said \"I had a close call\"?",
 "hearBy": "官方錄音稿",
+"gist": "男生一邊開車一邊接電話，差一點撞到過馬路的人，還好對方跳開了。",
+"words": [
+[
+"corner",
+"轉角"
+],
+[
+"notice",
+"注意到"
+],
+[
+"suddenly",
+"突然"
+],
+[
+"crossing the street",
+"正在過馬路"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -16070,6 +16308,25 @@
 ],
 "hear": "女：Hey, Scott, is your class ready for tomorrow?\n男：Sure, we've baked some pies and bought some fruit for making juice. How about yours?\n女：We're not selling food. We'll invite people to paint cups and plates.\n男：That sounds interesting. I'll visit your stand if I have time.\n女：Do you know what Lily's class is going to do?\n男：They're preparing some games.\n問題：Whose class is going to sell food?",
 "hearBy": "官方錄音稿",
+"gist": "大家在準備學校活動。男生的班賣派和果汁，女生的班讓人畫杯盤，Lily 的班準備遊戲。",
+"words": [
+[
+"bake",
+"烘烤"
+],
+[
+"paint",
+"畫"
+],
+[
+"stand",
+"攤位"
+],
+[
+"preparing",
+"正在準備"
+]
+],
 "u": "言談理解"
 },
 {
@@ -16114,6 +16371,25 @@
 ],
 "hear": "女：We're all looking for you. What're you doing here in the kitchen?\n男：I'm washing plates. We need more for the cake later.\n女：Now I feel like I'm a bad friend. We're here to celebrate your birthday today, and you're washing plates for us.\n男：No worries. I'll be out in a minute. I've got only a few more to wash.\n女：Let me.\n男：(doubtful) Are you sure?\n女：Hey, I know I'm not as good at housework as you, but I can deal with a few dirty plates, all right?\n男：OK. Don't break them.\n女：I won't! Now go and have fun.\n問題：Why won't the woman let the man wash the plates?",
 "hearBy": "官方錄音稿",
+"gist": "今天是男生的生日，他卻在廚房洗盤子。女生要幫他洗，叫他出去好好玩。",
+"words": [
+[
+"celebrate",
+"慶祝"
+],
+[
+"housework",
+"家事"
+],
+[
+"a few",
+"幾個"
+],
+[
+"have fun",
+"玩得開心"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -16159,6 +16435,25 @@
 ],
 "hear": "女：(sounds worried) Remember the interview I had last week? They just called to tell me I got the job.\n男：I'm so happy for you! But why do you sound worried?\n女：Well, I think they gave me the job because I told them I speak Chinese.\n男：Why did you do that? You can only say xiao lung bao and xie xie.\n女：I know I know. But it is my dream job.\n男：But if they find out, you'll be in trouble!\n女：(Sigh)\n男：I'm sure you'll find a better job if you keep looking.\n女：I'm not sure if I can, but still, I'll call and tell them that I'm not taking the job.\n男：You'll be glad that you did.\n問題：Why has the woman decided not to take the job?",
 "hearBy": "官方錄音稿",
+"gist": "女生得到了夢想的工作，可是她面試時說謊，說自己會說中文。最後她決定打電話說不去了。",
+"words": [
+[
+"interview",
+"面試"
+],
+[
+"find out",
+"發現"
+],
+[
+"in trouble",
+"有麻煩"
+],
+[
+"take the job",
+"接受工作"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -16204,6 +16499,25 @@
 ],
 "hear": "(Taiwanese Garbage Truck Music)\n男：Did you hear the music? Is there a show on the street tonight?\n女：No, that's the garbage truck music in Taiwan. When people hear it, they know the garbage truck is coming; they take out their garbage and throw it into the truck.\n男：That's new to me. In my country, people just leave their garbage in front of their houses, and someone will collect it in the middle of the night.\n女：That sounds much more convenient.\n男：I guess so. (pause) Oh, I actually have some trash in my room. I should take it out now.\n女：Then you should hurry. The garbage truck stops for only 5 minutes.\n問題：What is the woman telling the man?",
 "hearBy": "官方錄音稿",
+"gist": "男生聽到音樂以為有表演。女生告訴他，在臺灣，那是垃圾車來了，大家要自己拿垃圾出去丟。",
+"words": [
+[
+"garbage truck",
+"垃圾車"
+],
+[
+"collect",
+"收集"
+],
+[
+"trash",
+"垃圾"
+],
+[
+"convenient",
+"方便的"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -16249,6 +16563,21 @@
 ],
 "hear": "男：You know what? (excitedly) Alan told me he plans to move to America this Christmas.\n女：And?\n男：This is big news!\n女：To you, yes. You only just met him. I don't know how many times I've heard him say the same thing over the past five years.\n男：But he sounded very serious.\n女：Well, you'll know what I mean next year.\n問題：Why does the woman say \"you'll know what I mean next year?\"",
 "hearBy": "官方錄音稿",
+"gist": "男生說 Alan 聖誕節要搬去美國，他很興奮。女生說這句話她已經聽 Alan 說五年了，她不相信。",
+"words": [
+[
+"plans to",
+"打算"
+],
+[
+"serious",
+"認真的"
+],
+[
+"over the past five years",
+"過去五年來"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -16294,6 +16623,25 @@
 ],
 "hear": "(Take Me out to the Ball Game song)\n男：Good afternoon, ladies and gentlemen. We hope you are enjoying today's baseball game. Because of the rain, we will now take a long break. The rain is expected to get heavier the next 20 minutes, but it should stop in an hour. During this time, all snacks at our food stands come with a free drink. Go get yourself a basket of fries and a drink. We'll let you know when the game will begin again. Thank you for understanding.\n問題：What is the man trying to say?",
 "hearBy": "官方錄音稿",
+"gist": "棒球比賽因為下雨先暫停，大約一小時後雨才會停。廣播請大家先去買點心，買點心送飲料。",
+"words": [
+[
+"break",
+"休息"
+],
+[
+"heavier",
+"更大的"
+],
+[
+"is expected to",
+"預計會"
+],
+[
+"let you know",
+"通知你"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -27064,6 +27412,21 @@
 ],
 "hear": "男：Why isn't the coffee machine working?\n女：It's not? It was OK when I used it yesterday.\n男：I pushed the button several times, but it just doesn't give me any coffee.\n女：Did you check to see if there's still water inside?\n男：Yes.\n女：Did you put coffee beans in?\n男：I did.\n女：Let me see. (pause) (ahem) Well, next time, before you ask for help, make sure you've already turned the machine on.\n問題：Why is the coffee machine not working?",
 "hearBy": "官方錄音稿",
+"gist": "男生說咖啡機壞了。水有了、豆子也放了，女生一看，原來是他沒有開電源。",
+"words": [
+[
+"machine",
+"機器"
+],
+[
+"pushed the button",
+"按了按鈕"
+],
+[
+"turned the machine on",
+"打開機器的電源"
+]
+],
 "u": "言談理解"
 },
 {
@@ -27108,6 +27471,21 @@
 ],
 "hear": "(Phone ringing)\n女：Hello?\n男：Hey, Grace. I'm now at Long-pu Train Station. How do I get to Rainbow Art Park?\n女：Mmm, you can take Bus 703 to Long-pu Elementary School. It takes about 15 minutes. Then you walk for about ten minutes to the park.\n男：What!? A ten-minute walk in this hot weather will kill me!\n女：OK, OK. Take Bus 941 then. It stops right in front of the park, but it takes about 40 minutes. If you think that will take too long, just get a taxi.\n男：Well, 40 minutes sounds fine to me. Thanks.\n問題：How will the man get to Rainbow Art Park?",
 "hearBy": "官方錄音稿",
+"gist": "男生問怎麼去公園。703 公車比較快，但要走 10 分鐘，他怕熱。941 公車要 40 分鐘，但直接到門口，他說可以。",
+"words": [
+[
+"get to",
+"到達"
+],
+[
+"right in front of",
+"就在……前面"
+],
+[
+"sounds fine to me",
+"我覺得可以"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -27153,6 +27531,21 @@
 ],
 "hear": "(on the phone)\n女：Perry, where are you? I just arrived.\n男：I'm here already.\n女：But I don't see you. Aren't we meeting in front of Galaxy Theater?\n男：Yes, on West Street, right?\n女：Don't tell me you are on West Street. The theater is not there.\n男：What? Then what is this place? It looks like a theater…and there's a sign that says \"New opening, Galaxy Theater.\"\n女：It's not. They've been putting signs up everywhere to tell people about the opening. It's on South Street, next to the big pet shop.\n男：Oh, no. Is it far? How do I get there?\n女：It's O.K. Just stay there. I'll come get you!\n問題：Where is the man?",
 "hearBy": "官方錄音稿",
+"gist": "兩個人約在戲院前面，男生卻跑到西街。那裡只有廣告看板，真正的戲院在南街。女生要去接他。",
+"words": [
+[
+"arrive",
+"到達"
+],
+[
+"theater",
+"戲院"
+],
+[
+"putting signs up",
+"到處掛看板"
+]
+],
 "u": "言談理解",
 "c": "lis4"
 },
@@ -27199,6 +27592,25 @@
 ],
 "hear": "女：Look at all these pencils! How many are there?!\n男：Two hundred, I guess?\n女：Wow, you could open a store! I didn't know you collect pencils.\n男：Well, I didn't used to. But my sister used to like pencils with pretty pictures on them. So when I was abroad, I'd visit shops and see if there were any special pencils I could get for her. Then I started to like them too. Now I just collect them for myself.\n女：Well, now I know what I can get you next time I'm abroad.\n問題：What are the man and the woman talking about?",
 "hearBy": "官方錄音稿",
+"gist": "男生有兩百枝鉛筆。一開始是買給家裡的姊妹，後來自己也喜歡上了，現在是為自己收集。",
+"words": [
+[
+"collect",
+"收集"
+],
+[
+"used to",
+"以前會"
+],
+[
+"special",
+"特別的"
+],
+[
+"abroad",
+"在國外"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -27245,6 +27657,25 @@
 ],
 "hear": "(noises at a restaurant)\n男：How much did you pay for our dinner? Was it expensive?\n女：No worries. I didn't pay a cent.\n男：You must be joking. Why?\n女：I just met my elementary school classmate Tina. She is the owner of this restaurant. She said our meal was on the house.\n男：That's so nice. And the food was really good. We must come again.\n女：For sure.\n問題：What did the woman mean when she said the meal was \"on the house\"?",
 "hearBy": "官方錄音稿",
+"gist": "女生吃飯沒有付錢，因為餐廳老闆是她的小學同學，說這頓請客。",
+"words": [
+[
+"pay",
+"付錢"
+],
+[
+"a cent",
+"一分錢"
+],
+[
+"owner",
+"老闆"
+],
+[
+"meal",
+"一餐"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -27290,6 +27721,25 @@
 ],
 "hear": "女：Early this year Ping-ping invited me to a Chinese New Year's dinner with her family. They had so many dishes: fish, chicken, pork, hot pot, and rice cakes. While we were enjoying the big meal, I got red envelopes and cooking tips! We also played cards. It was so much fun. Maybe I should invite Ping-ping and her family to come over next month for Christmas!\n問題：What is the woman mainly talking about?",
 "hearBy": "官方錄音稿",
+"gist": "女生說今年去平平家吃年夜飯的事：菜很多、拿到紅包、還玩牌，她覺得很好玩。",
+"words": [
+[
+"invite",
+"邀請"
+],
+[
+"dish",
+"菜"
+],
+[
+"red envelope",
+"紅包"
+],
+[
+"played cards",
+"玩牌"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -27336,6 +27786,25 @@
 ],
 "hear": "(voice message)\nHey, this is Charles from YY Dancing. I like what you did on the T-shirt for my dance club. It's nice that you put \"I Love YY\" on the shirt. I'm also happy that you used a heart shape for the word \"love\" and didn't spell it out. But there's one thing I would like to change. Just putting YY is a little boring. I'm thinking of changing the Y's to two people dancing. Both of them are putting their hands on the ground and their legs are up in the air. So each person looks like a Y. Please call me back if you have any questions. Thank you.\n問題：What does the man want the T-shirt to look like?",
 "hearBy": "官方錄音稿",
+"gist": "男生打電話談 T 恤的圖。文字留著，愛心也留著，但是 YY 要改成兩個倒立、腳張開的人。",
+"words": [
+[
+"heart shape",
+"愛心形狀"
+],
+[
+"spell it out",
+"把字拼出來"
+],
+[
+"changing the Y's to",
+"把 Y 改成"
+],
+[
+"up in the air",
+"在空中"
+]
+],
 "u": "言談理解"
 },
 {
@@ -27380,6 +27849,25 @@
 ],
 "hear": "Good evening. Thank you for riding with City Metro. The train is full now. Please don't hold the doors open or the train cannot leave the station. There is another train in two minutes; please stand back and wait behind the yellow line. Thank you for your understanding.\n問題：What is the woman telling people?",
 "hearBy": "官方錄音稿",
+"gist": "這是捷運廣播。車已經滿了，請大家不要擋車門，不然車開不走。兩分鐘後還有下一班。",
+"words": [
+[
+"full",
+"滿的"
+],
+[
+"hold the doors open",
+"擋住車門"
+],
+[
+"stand back",
+"往後站"
+],
+[
+"behind the yellow line",
+"在黃線後面"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -27425,6 +27913,21 @@
 ],
 "hear": "女：So how was Sarah's party? John said she baked a lot of cakes and pies and cookies.\n男：(small sigh) She did. Umm… did John tell you what he thought about them?\n女：Well, he said he had never eaten anything like that before. Were they really that good?\n男：Well, I… umm… there's really no word for Sarah's food.\n女：Really? Wow, now I feel sorry that I didn't go to the party.\n男：(another sigh) I'm sorry that I did.\n問題：What did the man think about the food at the party?",
 "hearBy": "官方錄音稿",
+"gist": "女生以為 Sarah 做的點心很好吃。男生一直嘆氣，最後說他「後悔去了」，意思是很難吃。",
+"words": [
+[
+"bake",
+"烘烤"
+],
+[
+"never … before",
+"以前從來沒有"
+],
+[
+"no word for",
+"沒有話可以形容"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -27470,6 +27973,21 @@
 ],
 "hear": "男：(talking to himself) Why haven't they called? Why haven't they called?\n女：Who hasn't called?\n男：A&C Foods! I had a job interview there last week. And they said they'd call this week!\n女：It's only Tuesday. Maybe they'll call tomorrow.\n男：(anxious) Tomorrow? Why? Why?\n女：I… don't know. Maybe they interviewed many people and they need time to decide.\n男：(hysterical) Need time to decide? Am I not good enough? I did very well at the interview, and they liked me and everyone was happy and smiling!\n女：OK, maybe I should stop talking.\n問題：What is the man worried about?",
 "hearBy": "官方錄音稿",
+"gist": "男生上週去面試，公司說這週會打電話，還沒打來，他很緊張。女生勸他再等等。",
+"words": [
+[
+"interview",
+"面試"
+],
+[
+"decide",
+"決定"
+],
+[
+"good enough",
+"夠好"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38213,6 +38731,21 @@
 ],
 "hear": "女孩：Hey, Ted. What did the teacher just say?\n男孩：Lesson one and four will be on the test tomorrow.\n女孩：Oh, no. Can I go to your house and study?\n男孩：Um…, why?\n女孩：My neighbor is going to have a party tonight. I can't study with all that noise.\n男孩：Oh, OK. But I need to ask my mom and dad first.\n女孩：Thanks.\n問題：Who is the boy?",
 "hearBy": "官方錄音稿",
+"gist": "明天要考試，女孩家隔壁要開派對很吵，她想去男孩家讀書。兩個人是同班同學。",
+"words": [
+[
+"lesson",
+"課"
+],
+[
+"noise",
+"噪音"
+],
+[
+"neighbor",
+"鄰居"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38258,6 +38791,21 @@
 ],
 "hear": "男：Hey, Arianna. Let's play basketball together.\n女：Well, I would like to, but I can't.\n男：Why not? Do you need to study?\n女：No, I don't have the right shoes today. Maybe next time.\n男：OK.\n問題：Why doesn't the woman play basketball with the man?",
 "hearBy": "官方錄音稿",
+"gist": "男生約女生打籃球。她想打，可是今天沒有穿適合的鞋子，說下次再打。",
+"words": [
+[
+"would like to",
+"想要"
+],
+[
+"right shoes",
+"適合的鞋子"
+],
+[
+"next time",
+"下次"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38304,6 +38852,25 @@
 ],
 "hear": "Attention, please! Attention, please! There's an earthquake happening right now. Everyone hide under your desk. Stay on your knees and hold on to your head with your arms and hands. Be careful! Things may drop from above. Keep quiet and do not come out until your teachers tell you to.\n問題：What does the man tell the students to do?",
 "hearBy": "官方錄音稿",
+"gist": "正在地震。廣播叫大家躲到桌子下，跪著，用手護住頭，老師說可以才出來。",
+"words": [
+[
+"earthquake",
+"地震"
+],
+[
+"hide",
+"躲"
+],
+[
+"hold on to",
+"抓住"
+],
+[
+"drop",
+"掉下來"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38349,6 +38916,25 @@
 ],
 "hear": "男：I heard you had a theater show last night?\n女：Yeah, my first one.\n男：So tell me about it! Did a lot of people come?\n女：Oh, it was a very small show in a very small theater with just a few seats. But I think they both liked it.\n男：Both? There were only two people there?\n女：By the end, yeah.\n男：(sympathetic) Oh, sorry.\n問題：Why did the man say he was sorry to the woman?",
 "hearBy": "官方錄音稿",
+"gist": "女生第一次演戲，她說「他們兩個」都喜歡。原來最後只剩兩個觀眾，所以男生說很遺憾。",
+"words": [
+[
+"theater show",
+"戲劇表演"
+],
+[
+"seat",
+"座位"
+],
+[
+"both",
+"兩個都"
+],
+[
+"by the end",
+"到最後"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38394,6 +38980,21 @@
 ],
 "hear": "女：What's wrong, Jason? You look worried.\n男：Yeah, I'm going to Mr. Anderson's class later. I feel like I'm dying.\n女：I know, I've been there.\n男：Oh, you were in his class too?\n女：Yeah. He always asked difficult questions that I couldn't answer.\n男：Yes! I spend a lot of time studying but sometimes I can't even understand his questions.\n女：Well, I started a study group for this class and it helped a lot.\n男：That's a great idea. I'll try it.\n問題：What does the woman mean when she says \"I've been there\"?",
 "hearBy": "官方錄音稿",
+"gist": "男生怕上 Anderson 老師的課，因為問題很難。女生以前也上過，她說組讀書會很有幫助。",
+"words": [
+[
+"worried",
+"擔心的"
+],
+[
+"I've been there",
+"我也經歷過"
+],
+[
+"study group",
+"讀書會"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38440,6 +39041,25 @@
 ],
 "hear": "男：So, for Thanksgiving dinner, I'll still make a pumpkin pie, like last year?\n女：Uh, let's just buy one from the bakery. We wouldn't want you to be tired every year.\n男：It's no problem. (proud) Besides, everyone liked it.\n女：(hesitating) Well…\n男：What? Everyone said they'd never had such a great pie.\n女：Everyone said they'd never had such a pie.\n男：They finished it all, real quick!\n女：Um, did you actually see them eat it?\n男：Well, John said they wanted to enjoy it on the balcony! And Karen and Rose wanted to have it by the pond in the front yard while watching the ducks!\n女：I can only tell you that our neighbor's dogs and the birds all enjoyed your pie.\n問題：Why does the woman want to buy a pie for Thanksgiving this year?",
 "hearBy": "官方錄音稿",
+"gist": "男生想再做南瓜派。女生一直暗示：去年大家沒吃，都拿去餵狗、餵鳥了。因為真的不好吃。",
+"words": [
+[
+"pumpkin pie",
+"南瓜派"
+],
+[
+"bakery",
+"麵包店"
+],
+[
+"such a pie",
+"這種派"
+],
+[
+"balcony",
+"陽臺"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38486,6 +39106,25 @@
 ],
 "hear": "Please come in. Let me show you the apartment. This is the living room. The kitchen and dining room are on your left, the bedroom and bathroom on the other side. The bathroom is by the front door, and you can get to it from both the bedroom and the living room. This way, visitors can use the bathroom without walking through your bedroom. Right across from the bathroom is the dining room, and you can see in here the only door to the kitchen. This way, any smoke in the kitchen won't get into the living room. How do you like the apartment?\n問題：Which picture shows the apartment the man is talking about?",
 "hearBy": "官方錄音稿",
+"gist": "房仲在介紹房子。浴室在大門旁邊，從臥室和客廳都能進去；餐廳在浴室對面，廚房只能從餐廳進去。",
+"words": [
+[
+"living room",
+"客廳"
+],
+[
+"bathroom",
+"浴室"
+],
+[
+"right across from",
+"正對面"
+],
+[
+"the only door",
+"唯一的門"
+]
+],
 "u": "言談理解"
 },
 {
@@ -38530,6 +39169,21 @@
 ],
 "hear": "女：Oh, no, we've got the middle seats.\n男：Isn't that good? Everyone wants middle seats.\n女：It usually is, but it'll be a lot of trouble when you need to go to the restroom. You know I just had a large cup of coke at the restaurant. Oh, I really hate to keep saying excuse me, excuse me, excuse me to people.\n男：Then go to the restroom now! There are still ten minutes before the movie starts.\n女：Oh, stupid me!\n男：Well, go now before there are a lot of people waiting!\n問題：Where are the man and the woman?",
 "hearBy": "官方錄音稿",
+"gist": "兩個人坐在電影院中間的位子。女生剛喝了一大杯可樂，怕等一下要上廁所，男生叫她現在快去。",
+"words": [
+[
+"middle seat",
+"中間的座位"
+],
+[
+"restroom",
+"洗手間"
+],
+[
+"before the movie starts",
+"電影開始前"
+]
+],
 "u": "言談理解",
 "c": "lis4"
 },
@@ -38575,6 +39229,25 @@
 ],
 "hear": "As an art lover, I visit museums a lot. Most of the time, I see people stand in front of a painting, take a picture of it and then go on to the next painting. They spend less than 10 seconds at each painting. They don't know what they're missing. You need to look at a painting and study it from different angles. What colors or shapes are used in the painting? How do they make you feel? If you don't feel a thing, that's OK. Go and find out stories behind the artwork online. It helps you have a better idea of how the painting was created.\n問題：What is the woman talking about?",
 "hearBy": "官方錄音稿",
+"gist": "她說很多人看畫只拍照就走。她建議慢慢看：看顏色、形狀、自己的感覺，再上網查畫的故事。",
+"words": [
+[
+"museum",
+"博物館"
+],
+[
+"painting",
+"畫"
+],
+[
+"angle",
+"角度"
+],
+[
+"artwork",
+"藝術品"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -38620,6 +39293,25 @@
 ],
 "hear": "女：Do you hear that? The Browns are making so much noise again!\n男：Oh, no!\n女：It's two o'clock in the morning. I have to get up early for a meeting, and now I can't sleep at all!\n男：OK, OK. Don't worry. I'll go tell them to stop.\n女：But last time you knocked on their door, they didn't even answer it.\n男：Yeah, you're right. We should think of some other way to deal with them.\n問題：How are the man and the woman going to deal with the Browns?",
 "hearBy": "官方錄音稿",
+"gist": "半夜兩點，鄰居很吵。男生說要去敲門，可是上次敲門他們不理，所以現在還沒想到辦法。",
+"words": [
+[
+"making so much noise",
+"發出很大的噪音"
+],
+[
+"knocked on their door",
+"敲他們的門"
+],
+[
+"some other way",
+"別的方法"
+],
+[
+"deal with",
+"處理"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -49365,6 +50057,25 @@
 ],
 "hear": "Good afternoon, ladies and gentlemen. Welcome to Star Department Store. We are now having a special sale on shoes on the second floor. Men's and women's shoes are all half price. Children's shoes are five hundred dollars a pair. The sale will end at five o'clock. Don't miss this chance!\n問題：What is the woman telling people?",
 "hearBy": "官方錄音稿",
+"gist": "這是百貨公司廣播：二樓的鞋子正在特價，大人的半價，童鞋一雙 500 元，五點結束。",
+"words": [
+[
+"department store",
+"百貨公司"
+],
+[
+"special sale",
+"特價"
+],
+[
+"half price",
+"半價"
+],
+[
+"pair",
+"一雙"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49411,6 +50122,21 @@
 ],
 "hear": "男：Hello?\n女：Hey! Where are you? I'm already in the restaurant.\n男：Sorry. I'm still waiting for the bus.\n女：How long will you need to get here? I'm so hungry.\n男：Well, the bus should be coming soon. So maybe another 10 to 15 minutes.\n問題：Where is the man?",
 "hearBy": "官方錄音稿",
+"gist": "女生已經在餐廳等。男生還在等公車，大概還要 10 到 15 分鐘。",
+"words": [
+[
+"already",
+"已經"
+],
+[
+"still",
+"還在"
+],
+[
+"waiting for",
+"正在等"
+]
+],
 "u": "言談理解",
 "c": "lis4"
 },
@@ -49457,6 +50183,25 @@
 ],
 "hear": "男：Morning. What can I get you today? Oh, no, you're Amy Bradshaw!\n女：Yes, I am, and good morning to you.\n男：Oh, I'm a big fan! I love all your books!\n女：Thanks. Can I have a cup of….\n男：Black tea, one milk, no sugar, right? I learned that from your TV interview.\n女：Yes.\n男：So…, I don't think you could tell me what you're writing for your next book, right?\n女：No, sorry.\n男：Nah, I understand. But…I just have a copy of your book here. Could you sign for me?\n女：Sure, I can do that.\n問題：What is the woman?",
 "hearBy": "官方錄音稿",
+"gist": "店員認出客人是他喜歡的作家，問她下一本書寫什麼，還請她在書上簽名。",
+"words": [
+[
+"fan",
+"粉絲"
+],
+[
+"interview",
+"訪問"
+],
+[
+"copy",
+"一本"
+],
+[
+"sign",
+"簽名"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49502,6 +50247,25 @@
 ],
 "hear": "男孩：Your lunch looks so pretty and yummy! Pumpkin, green vegetables, fried eggs and fruit.\n女孩：Umm, yeah. But if you eat it every day, you won't feel that excited.\n男孩：(Sigh) I know. Look at mine. It's always chicken sandwich, chocolate cookies and a juice.\n女孩：I love that. How about I eat yours, and you eat mine?\n男孩：Sounds great.\n問題：Do the boy and the girl like their own lunches?",
 "hearBy": "官方錄音稿",
+"gist": "男孩和女孩都覺得自己的午餐每天都一樣，吃膩了，所以決定交換吃。",
+"words": [
+[
+"yummy",
+"好吃的"
+],
+[
+"every day",
+"每天"
+],
+[
+"excited",
+"興奮的"
+],
+[
+"how about",
+"……怎麼樣"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49548,6 +50312,25 @@
 ],
 "hear": "男：Good morning–oh, hi, Mrs. Anderson.\n女：Hi, Dan. How's business today?\n男：Well, you're the first person I've seen this morning, so…\n女：But it's almost noon.\n男：I know. It's been a quiet morning.\n女：Where are all the people?\n男：In the new shopping center, I guess.\n女：People like to go there these days, don't they? But I like your store better. Near, friendly, and has everything I need.\n男：I wish there were more people like you, Mrs. Anderson.\n問題：How is business at the man's shop?",
 "hearBy": "官方錄音稿",
+"gist": "快中午了，男生的店才來第一個客人。大家都跑去新的購物中心，生意很差。",
+"words": [
+[
+"business",
+"生意"
+],
+[
+"almost noon",
+"快中午"
+],
+[
+"quiet",
+"安靜（沒人）"
+],
+[
+"shopping center",
+"購物中心"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49593,6 +50376,25 @@
 ],
 "hear": "We'll now have the lunch break from 11:30 am to 12:30 pm. Box lunches are ready in the large meeting room 503. We invite you to pick up a box lunch and take a seat there. The first talk in the afternoon will start at 12:40 pm in Room 401 on the fourth floor. Please be there on time for the talk. If you have any questions, feel free to go to anyone in a red T-shirt. They'll be happy to help you. Thank you.\n問題：What is the man telling people to do now?",
 "hearBy": "官方錄音稿",
+"gist": "現在是午餐時間，便當在 503 會議室，請大家去那裡吃。下午的演講 12:40 才在 401 開始。",
+"words": [
+[
+"lunch break",
+"午休"
+],
+[
+"box lunch",
+"便當"
+],
+[
+"talk",
+"演講"
+],
+[
+"on time",
+"準時"
+]
+],
 "u": "言談理解"
 },
 {
@@ -49637,6 +50439,25 @@
 ],
 "hear": "This is Nathan Myers from the Blue Lake City Fire Department. I'm here to share with you a few ideas for a safe Christmas tree. First, buy a tree that is freshly cut. Check all the lights before you put them on the tree. Never put candles near the Christmas tree. When the tree begins to look yellow and dry, it's time to get it out of the house. The Blue Lake City Fire Department wishes you a very happy and safe Christmas.\n問題：What is the man talking about?",
 "hearBy": "官方錄音稿",
+"gist": "消防局的人教大家讓聖誕樹安全的方法：買新鮮的樹、檢查燈、不要放蠟燭在旁邊、樹乾了就丟掉。",
+"words": [
+[
+"fire department",
+"消防局"
+],
+[
+"safe",
+"安全的"
+],
+[
+"check",
+"檢查"
+],
+[
+"candle",
+"蠟燭"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49683,6 +50504,25 @@
 ],
 "hear": "女：Awww, my back. Oh, it hurts so much.\n男：Aaaah, my legs too. It killed me to ride so far and for so long.\n女：(Sigh) Time has left its mark on us.\n男：Now I understand why people our age don't travel by scooter. It really is a kid's thing.\n女：Yeah! I mean, an hour and a half on a scooter! I haven't done that for…wow, more than ten years.\n男：And I don't think I'll ever do it again.\n問題：When the woman says, \"Time has left its mark on us,\" what does she mean?",
 "hearBy": "官方錄音稿",
+"gist": "兩個人騎了一個半小時的機車，背痛、腳痛。他們說這是年輕人做的事，自己已經老了。",
+"words": [
+[
+"hurt",
+"痛"
+],
+[
+"scooter",
+"機車"
+],
+[
+"our age",
+"我們這個年紀"
+],
+[
+"left its mark on us",
+"在我們身上留下痕跡"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49728,6 +50568,25 @@
 ],
 "hear": "女：You know what? I think Jason Smith is one of the best actors in the world!\n男：I know. He's my favorite star too. So have you seen his movie, Sing with Me?\n女：No, I haven't, but he was so good in Dark Mountain.\n男：What?! That's Hank Biden.\n女：But isn't Biden the actor who died young?\n男：They both did. But they were two different people! I'll show you their pictures. Let me get my phone...Look!\n女：Oh, OK. But don't you think they look like each other?\n男：No, not at all!\n問題：Why does the woman talk about the movie Dark Mountain?",
 "hearBy": "官方錄音稿",
+"gist": "女生說 Jason Smith 在電影《Dark Mountain》演得很好。男生說那是另一個演員，她認錯人了。",
+"words": [
+[
+"actor",
+"演員"
+],
+[
+"died young",
+"很年輕就過世"
+],
+[
+"two different people",
+"兩個不同的人"
+],
+[
+"look like",
+"看起來像"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -49773,6 +50632,25 @@
 ],
 "hear": "男：Bad news. The seats for the five o'clock are all sold out.\n女：What? And the six thirty?\n男：Are you OK with seats in the second row?\n女：Nah…, I don't want to sit too close to the screen.\n男：Then no. We can only watch the seven thirty.\n女：But that's almost three hours away! What are we going to do before the movie?\n男：Well, we could have an early dinner. Then maybe we could go check out that new bookstore?\n女：(sigh) Yeah…, OK, I guess. Oh, should we buy the tickets first?\n男：Already did.\n問題：What are the man and the woman going to do first?",
 "hearBy": "官方錄音稿",
+"gist": "五點的票賣完了，六點半的太前面，只能看七點半的。他們先去吃晚餐，再去書店。票已經買好了。",
+"words": [
+[
+"sold out",
+"賣完了"
+],
+[
+"row",
+"排"
+],
+[
+"screen",
+"銀幕"
+],
+[
+"Already did.",
+"已經做了"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -79953,6 +80831,21 @@
 ],
 "hear": "甲：Could you buy me some milk and bread?\n乙：Right away.\n問題：Where's the man going?",
 "hearBy": "語音辨識後人工核對",
+"gist": "女生請男生去買牛奶和麵包，他馬上去。",
+"words": [
+[
+"milk",
+"牛奶"
+],
+[
+"bread",
+"麵包"
+],
+[
+"right away",
+"馬上"
+]
+],
 "u": "言談理解",
 "c": "lis4"
 },
@@ -79987,6 +80880,21 @@
 ],
 "hear": "甲：I'm hungry. Can we have dinner now?\n乙：Sure. What would you like to have?\n甲：They say the seafood at that restaurant is pretty good. What do you say?\n乙：Good idea. Let's go!\n問題：What are they going to do?",
 "hearBy": "語音辨識後人工核對",
+"gist": "兩個人肚子餓了，聽說那家餐廳的海鮮不錯，決定去吃晚餐。",
+"words": [
+[
+"hungry",
+"餓的"
+],
+[
+"seafood",
+"海鮮"
+],
+[
+"pretty good",
+"很不錯"
+]
+],
 "u": "言談理解",
 "c": "lis3"
 },
@@ -80020,6 +80928,21 @@
 ],
 "hear": "甲：Excuse me, is this bus for the train station?\n乙：No, the bus to the train station is number 543.\n甲：Number?\n乙：543, number 543.\n問題：Which bus goes to the train station?",
 "hearBy": "語音辨識後人工核對",
+"gist": "他問這班公車有沒有到火車站。對方說沒有，要坐 543 號。",
+"words": [
+[
+"bus",
+"公車"
+],
+[
+"train station",
+"火車站"
+],
+[
+"number",
+"號碼"
+]
+],
 "u": "言談理解",
 "c": "lis1"
 },
@@ -80053,6 +80976,21 @@
 ],
 "hear": "甲：Have you ever heard about King of the Fighter?\n乙：A soccer player or something?\n甲：No, it's a great book. I like it very much. I'm sure you'll like it, too.\n問題：What's King of the Fighter?",
 "hearBy": "語音辨識後人工核對",
+"gist": "對方以為 King of the Fighter 是足球員，其實是一本很好看的書。",
+"words": [
+[
+"heard about",
+"聽說過"
+],
+[
+"soccer player",
+"足球員"
+],
+[
+"something",
+"某樣東西"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -80086,6 +81024,21 @@
 ],
 "hear": "甲：It's almost six o'clock. How about having dinner together?\n乙：Thanks, but I'm not hungry yet. I'd like to study a little longer.\n問題：Where could they be?",
 "hearBy": "語音辨識後人工核對",
+"gist": "快六點了，一個人約吃晚餐。另一個人還不餓，想再多讀一下書，所以他們可能在圖書館。",
+"words": [
+[
+"almost",
+"快要"
+],
+[
+"not … yet",
+"還沒"
+],
+[
+"a little longer",
+"再久一點"
+]
+],
 "u": "言談理解",
 "c": "lis4"
 },
@@ -80119,6 +81072,25 @@
 ],
 "hear": "女：I want to try roller skating.\n男：You shouldn't do that. Many people get hurt when they roller skate.\n女：Then what do you think I should do?\n男：Well, maybe jogging is safer.\n問題：What does the man think about roller skating?",
 "hearBy": "語音辨識後人工核對",
+"gist": "女生想學溜冰。男生說很多人會受傷，叫她改成慢跑，比較安全。",
+"words": [
+[
+"roller skating",
+"溜冰"
+],
+[
+"get hurt",
+"受傷"
+],
+[
+"jogging",
+"慢跑"
+],
+[
+"safer",
+"比較安全"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -80152,6 +81124,21 @@
 ],
 "hear": "男：Could I have a ticket to I-lan?\n女：I'm sorry. There's no train.\n男：What do you mean by no train?\n女：There are no more trains to I-lan today. You just missed it.\n問題：What does the woman mean?",
 "hearBy": "語音辨識後人工核對",
+"gist": "男生要買去宜蘭的票。女生說今天沒有車了，最後一班剛剛開走。",
+"words": [
+[
+"ticket",
+"車票"
+],
+[
+"no more",
+"沒有更多了"
+],
+[
+"just missed",
+"剛好錯過"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -80185,6 +81172,21 @@
 ],
 "hear": "女：I can't go to see the movie with you tonight.\n男：Why not? It's a great movie.\n女：I have an important test tomorrow.\n問題：What will the woman do tonight?",
 "hearBy": "語音辨識後人工核對",
+"gist": "女生今晚不能去看電影，因為明天有重要的考試，她要讀書。",
+"words": [
+[
+"tonight",
+"今天晚上"
+],
+[
+"important",
+"重要的"
+],
+[
+"test",
+"考試"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
@@ -80218,6 +81220,25 @@
 ],
 "hear": "女：Hi, Peter. I haven't seen you for a long time. How are you doing?\n男：I'm fine, thank you. How are your family these days?\n女：They're fine, and they miss you, too. Please come see us again when you are free.\n男：I will. Bye-bye.\n問題：Who might the woman be?",
 "hearBy": "語音辨識後人工核對",
+"gist": "女生很久沒看到 Peter 了，兩個人互相問候家人，她請他有空再來玩。",
+"words": [
+[
+"for a long time",
+"很久"
+],
+[
+"these days",
+"最近"
+],
+[
+"miss",
+"想念"
+],
+[
+"free",
+"有空的"
+]
+],
 "u": "言談理解"
 },
 {
@@ -80250,6 +81271,21 @@
 ],
 "hear": "甲：Will you go to the game with me tomorrow?\n乙：You mean the Gorillas and the Bears?\n甲：Yes. I'm a big Bears fan, you know. They're great.\n乙：But I think the Gorillas are better.\n問題：What are the Gorillas and the Bears?",
 "hearBy": "語音辨識後人工核對",
+"gist": "兩個人在聊明天的比賽：一個人喜歡 Bears，另一個人覺得 Gorillas 比較強。這是兩支球隊。",
+"words": [
+[
+"game",
+"比賽"
+],
+[
+"big Bears fan",
+"Bears 的大粉絲"
+],
+[
+"better",
+"比較好"
+]
+],
 "u": "言談理解",
 "c": "lis10"
 },
