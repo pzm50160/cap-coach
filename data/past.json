@@ -3947,12 +3947,12 @@
 "sid": "eng",
 "year": 115,
 "no": 40,
-"q": "40. (A) give you a piece of good land (B) choose a person to be the next king (C) put the beautiful ones in my castle (D) decide who will work in my garden",
+"q": "文章裡的第 40 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"give you a piece of good land",
+"choose a person to be the next king",
+"put the beautiful ones in my castle",
+"decide who will work in my garden"
 ],
 "a": 1,
 "img": [
@@ -3967,7 +3967,6 @@
 ],
 "p": "(40-43)\nA long time ago, there was an old king who had no child of his own.\nThe king was worried that his land would fall into the wrong hands\nafter his death, so he decided to pick a child in his land to take the\nhigh seat.  One day, he called all the children to his castle and gave\neach of them a seed.  “Come back on New Year’s Day and show me\nwhat you have grown,” he said to them, “and I will 　40　 .”\nEvery child brought their seeds home carefully.  One of the children,\nWong, planted his seed in a pot.  He gave it water every day and made\nsure there was sun to help it grow.   　41　 .\nThen, Sung, the child of the richest family in the land, told people that\na small plant was growing from his seed.  He was 　42　 .  Everyone\nexcitedly said that he would be king.  Soon, one after another, more\nand more children were also saying that they had something in their\npots.  But Wong still didn’t find anything in his.\nOn the big day, when Wong brought his pot to the castle, he saw all\nthe other children carrying interesting plants.  Some had flowers\nin the shape of a bird, and some had grasses of different colors.\nEveryone proudly showed their plants to the king, but the king\nlooked unhappy until he saw Wong’s pot.  “I boiled the seeds before\nI gave them out, so no plants could grow from them.”  The king\nlooked seriously at the children.  “There is only one child who is\n43　 enough to be king.”\nTen years later, the king died.  On his deathbed, he was not worried\nbecause he knew Wong would",
 "grp": "40～43",
-"oText": false,
 "disc": 0.66,
 "pull": true,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
@@ -4000,12 +3999,12 @@
 "sid": "eng",
 "year": 115,
 "no": 41,
-"q": "41. (A) But he lost his pot a few weeks later (B) Months passed but nothing grew from it (C) But soon the plant that grew from it died (D) The seed grew into a big tree in a short time",
+"q": "文章裡的第 41 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"But he lost his pot a few weeks later",
+"Months passed but nothing grew from it",
+"But soon the plant that grew from it died",
+"The seed grew into a big tree in a short time"
 ],
 "a": 1,
 "img": [
@@ -4020,7 +4019,6 @@
 ],
 "p": "(40-43)\nA long time ago, there was an old king who had no child of his own.\nThe king was worried that his land would fall into the wrong hands\nafter his death, so he decided to pick a child in his land to take the\nhigh seat.  One day, he called all the children to his castle and gave\neach of them a seed.  “Come back on New Year’s Day and show me\nwhat you have grown,” he said to them, “and I will 　40　 .”\nEvery child brought their seeds home carefully.  One of the children,\nWong, planted his seed in a pot.  He gave it water every day and made\nsure there was sun to help it grow.   　41　 .\nThen, Sung, the child of the richest family in the land, told people that\na small plant was growing from his seed.  He was 　42　 .  Everyone\nexcitedly said that he would be king.  Soon, one after another, more\nand more children were also saying that they had something in their\npots.  But Wong still didn’t find anything in his.\nOn the big day, when Wong brought his pot to the castle, he saw all\nthe other children carrying interesting plants.  Some had flowers\nin the shape of a bird, and some had grasses of different colors.\nEveryone proudly showed their plants to the king, but the king\nlooked unhappy until he saw Wong’s pot.  “I boiled the seeds before\nI gave them out, so no plants could grow from them.”  The king\nlooked seriously at the children.  “There is only one child who is\n43　 enough to be king.”\nTen years later, the king died.  On his deathbed, he was not worried\nbecause he knew Wong would",
 "grp": "40～43",
-"oText": false,
 "disc": 0.65,
 "pull": true,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
@@ -4053,12 +4051,12 @@
 "sid": "eng",
 "year": 115,
 "no": 42,
-"q": "42. (A) the last one to give up (B) the first one to share good news (C) the first one to bring his pot to the king (D) the only one to take good care of his plant",
+"q": "文章裡的第 42 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"the last one to give up",
+"the first one to share good news",
+"the first one to bring his pot to the king",
+"the only one to take good care of his plant"
 ],
 "a": 1,
 "img": [
@@ -4073,7 +4071,6 @@
 ],
 "p": "(40-43)\nA long time ago, there was an old king who had no child of his own.\nThe king was worried that his land would fall into the wrong hands\nafter his death, so he decided to pick a child in his land to take the\nhigh seat.  One day, he called all the children to his castle and gave\neach of them a seed.  “Come back on New Year’s Day and show me\nwhat you have grown,” he said to them, “and I will 　40　 .”\nEvery child brought their seeds home carefully.  One of the children,\nWong, planted his seed in a pot.  He gave it water every day and made\nsure there was sun to help it grow.   　41　 .\nThen, Sung, the child of the richest family in the land, told people that\na small plant was growing from his seed.  He was 　42　 .  Everyone\nexcitedly said that he would be king.  Soon, one after another, more\nand more children were also saying that they had something in their\npots.  But Wong still didn’t find anything in his.\nOn the big day, when Wong brought his pot to the castle, he saw all\nthe other children carrying interesting plants.  Some had flowers\nin the shape of a bird, and some had grasses of different colors.\nEveryone proudly showed their plants to the king, but the king\nlooked unhappy until he saw Wong’s pot.  “I boiled the seeds before\nI gave them out, so no plants could grow from them.”  The king\nlooked seriously at the children.  “There is only one child who is\n43　 enough to be king.”\nTen years later, the king died.  On his deathbed, he was not worried\nbecause he knew Wong would",
 "grp": "40～43",
-"oText": false,
 "disc": 0.54,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -4105,12 +4102,12 @@
 "sid": "eng",
 "year": 115,
 "no": 43,
-"q": "43. (A) wise (B) strong (C) honest (D) popular",
+"q": "文章裡的第 43 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"wise",
+"strong",
+"honest",
+"popular"
 ],
 "a": 2,
 "img": [
@@ -4125,7 +4122,6 @@
 ],
 "p": "(40-43)\nA long time ago, there was an old king who had no child of his own.\nThe king was worried that his land would fall into the wrong hands\nafter his death, so he decided to pick a child in his land to take the\nhigh seat.  One day, he called all the children to his castle and gave\neach of them a seed.  “Come back on New Year’s Day and show me\nwhat you have grown,” he said to them, “and I will 　40　 .”\nEvery child brought their seeds home carefully.  One of the children,\nWong, planted his seed in a pot.  He gave it water every day and made\nsure there was sun to help it grow.   　41　 .\nThen, Sung, the child of the richest family in the land, told people that\na small plant was growing from his seed.  He was 　42　 .  Everyone\nexcitedly said that he would be king.  Soon, one after another, more\nand more children were also saying that they had something in their\npots.  But Wong still didn’t find anything in his.\nOn the big day, when Wong brought his pot to the castle, he saw all\nthe other children carrying interesting plants.  Some had flowers\nin the shape of a bird, and some had grasses of different colors.\nEveryone proudly showed their plants to the king, but the king\nlooked unhappy until he saw Wong’s pot.  “I boiled the seeds before\nI gave them out, so no plants could grow from them.”  The king\nlooked seriously at the children.  “There is only one child who is\n43　 enough to be king.”\nTen years later, the king died.  On his deathbed, he was not worried\nbecause he knew Wong would",
 "grp": "40～43",
-"oText": false,
 "disc": 0.66,
 "pull": true,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
@@ -15049,12 +15045,12 @@
 "sid": "eng",
 "year": 114,
 "no": 38,
-"q": "38. (A) starts (B) started (C) has started (D) will start",
+"q": "文章裡的第 38 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"starts",
+"started",
+"has started",
+"will start"
 ],
 "a": 1,
 "img": [
@@ -15069,7 +15065,6 @@
 ],
 "p": "(38-43)\nMost kids want gifts from their parents on their birthdays, but Cameron doesn’t.  On his\nbirthday, he gives his mom a gift.  He 　38　 doing this in his first year of junior high\nschool.  That year, during one class, he watched a video about how a baby is pushed from its\nmother’s body.  After class, 　39　 .  How brave a woman is to have a baby!  Thank God I’ll\nnever have to do that!\nWhen Cameron came home that day, he held his mom in his arms for a long time.  He\ndecided that his birthday 　40　 .  During those nine months inside his mom, he just ate and\nslept while his mom was doing all the hard work.  So why should he get a birthday gift for\ndoing nothing?  If anyone should get a gift on his birthday, it should be his mom.\nThe 　41　 “birthday gift” Cameron prepared was a bag of cookies he baked.  The cookies\ntasted so bad, but his mom said they were the best thing she ever got.  Hearing that 　42　 .\nIt was so much better than getting a gift.  Now, on his birthday every year, Cameron makes\na gift for his mother to thank her for giving him life.\nThis year, Cameron 　43　 his mom a nice dress.  A few months ago, he learned to make\ndresses at school and decided to make one for his mom.  Now the dress is finished and\nhanging behind Cameron’s bedroom door.  He believes the gift will tell his mother how\nmuch he loves her.",
 "grp": "38～43",
-"oText": false,
 "disc": 0.42,
 "goal": "根據文意使用正確的動詞時態（克漏字）",
 "stat": {
@@ -15101,12 +15096,12 @@
 "sid": "eng",
 "year": 114,
 "no": 39,
-"q": "39. (A) he got quite scared of two things (B) he still couldn’t understand two things (C) he couldn’t stop thinking about two things (D) he did two things that would change his life",
+"q": "文章裡的第 39 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"he got quite scared of two things",
+"he still couldn’t understand two things",
+"he couldn’t stop thinking about two things",
+"he did two things that would change his life"
 ],
 "a": 2,
 "img": [
@@ -15121,7 +15116,6 @@
 ],
 "p": "(38-43)\nMost kids want gifts from their parents on their birthdays, but Cameron doesn’t.  On his\nbirthday, he gives his mom a gift.  He 　38　 doing this in his first year of junior high\nschool.  That year, during one class, he watched a video about how a baby is pushed from its\nmother’s body.  After class, 　39　 .  How brave a woman is to have a baby!  Thank God I’ll\nnever have to do that!\nWhen Cameron came home that day, he held his mom in his arms for a long time.  He\ndecided that his birthday 　40　 .  During those nine months inside his mom, he just ate and\nslept while his mom was doing all the hard work.  So why should he get a birthday gift for\ndoing nothing?  If anyone should get a gift on his birthday, it should be his mom.\nThe 　41　 “birthday gift” Cameron prepared was a bag of cookies he baked.  The cookies\ntasted so bad, but his mom said they were the best thing she ever got.  Hearing that 　42　 .\nIt was so much better than getting a gift.  Now, on his birthday every year, Cameron makes\na gift for his mother to thank her for giving him life.\nThis year, Cameron 　43　 his mom a nice dress.  A few months ago, he learned to make\ndresses at school and decided to make one for his mom.  Now the dress is finished and\nhanging behind Cameron’s bedroom door.  He believes the gift will tell his mother how\nmuch he loves her.",
 "grp": "38～43",
-"oText": false,
 "disc": 0.61,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -15153,12 +15147,12 @@
 "sid": "eng",
 "year": 114,
 "no": 40,
-"q": "40. (A) should be spent helping his mom (B) should be a time of welcoming a new start (C) should not be about him, but about his mom (D) should not be celebrated for just one day, but for nine months",
+"q": "文章裡的第 40 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"should be spent helping his mom",
+"should be a time of welcoming a new start",
+"should not be about him, but about his mom",
+"should not be celebrated for just one day, but for nine months"
 ],
 "a": 2,
 "img": [
@@ -15173,7 +15167,6 @@
 ],
 "p": "(38-43)\nMost kids want gifts from their parents on their birthdays, but Cameron doesn’t.  On his\nbirthday, he gives his mom a gift.  He 　38　 doing this in his first year of junior high\nschool.  That year, during one class, he watched a video about how a baby is pushed from its\nmother’s body.  After class, 　39　 .  How brave a woman is to have a baby!  Thank God I’ll\nnever have to do that!\nWhen Cameron came home that day, he held his mom in his arms for a long time.  He\ndecided that his birthday 　40　 .  During those nine months inside his mom, he just ate and\nslept while his mom was doing all the hard work.  So why should he get a birthday gift for\ndoing nothing?  If anyone should get a gift on his birthday, it should be his mom.\nThe 　41　 “birthday gift” Cameron prepared was a bag of cookies he baked.  The cookies\ntasted so bad, but his mom said they were the best thing she ever got.  Hearing that 　42　 .\nIt was so much better than getting a gift.  Now, on his birthday every year, Cameron makes\na gift for his mother to thank her for giving him life.\nThis year, Cameron 　43　 his mom a nice dress.  A few months ago, he learned to make\ndresses at school and decided to make one for his mom.  Now the dress is finished and\nhanging behind Cameron’s bedroom door.  He believes the gift will tell his mother how\nmuch he loves her.",
 "grp": "38～43",
-"oText": false,
 "disc": 0.61,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -15205,12 +15198,12 @@
 "sid": "eng",
 "year": 114,
 "no": 41,
-"q": "41. (A) first (B) last (C) only (D) other",
+"q": "文章裡的第 41 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"first",
+"last",
+"only",
+"other"
 ],
 "a": 0,
 "img": [
@@ -15225,7 +15218,6 @@
 ],
 "p": "(38-43)\nMost kids want gifts from their parents on their birthdays, but Cameron doesn’t.  On his\nbirthday, he gives his mom a gift.  He 　38　 doing this in his first year of junior high\nschool.  That year, during one class, he watched a video about how a baby is pushed from its\nmother’s body.  After class, 　39　 .  How brave a woman is to have a baby!  Thank God I’ll\nnever have to do that!\nWhen Cameron came home that day, he held his mom in his arms for a long time.  He\ndecided that his birthday 　40　 .  During those nine months inside his mom, he just ate and\nslept while his mom was doing all the hard work.  So why should he get a birthday gift for\ndoing nothing?  If anyone should get a gift on his birthday, it should be his mom.\nThe 　41　 “birthday gift” Cameron prepared was a bag of cookies he baked.  The cookies\ntasted so bad, but his mom said they were the best thing she ever got.  Hearing that 　42　 .\nIt was so much better than getting a gift.  Now, on his birthday every year, Cameron makes\na gift for his mother to thank her for giving him life.\nThis year, Cameron 　43　 his mom a nice dress.  A few months ago, he learned to make\ndresses at school and decided to make one for his mom.  Now the dress is finished and\nhanging behind Cameron’s bedroom door.  He believes the gift will tell his mother how\nmuch he loves her.",
 "grp": "38～43",
-"oText": false,
 "disc": 0.64,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -15257,12 +15249,12 @@
 "sid": "eng",
 "year": 114,
 "no": 42,
-"q": "42. (A) made his head hurt (B) made his heart sing (C) made him change his mind (D) made him give up baking",
+"q": "文章裡的第 42 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"made his head hurt",
+"made his heart sing",
+"made him change his mind",
+"made him give up baking"
 ],
 "a": 1,
 "img": [
@@ -15277,7 +15269,6 @@
 ],
 "p": "(38-43)\nMost kids want gifts from their parents on their birthdays, but Cameron doesn’t.  On his\nbirthday, he gives his mom a gift.  He 　38　 doing this in his first year of junior high\nschool.  That year, during one class, he watched a video about how a baby is pushed from its\nmother’s body.  After class, 　39　 .  How brave a woman is to have a baby!  Thank God I’ll\nnever have to do that!\nWhen Cameron came home that day, he held his mom in his arms for a long time.  He\ndecided that his birthday 　40　 .  During those nine months inside his mom, he just ate and\nslept while his mom was doing all the hard work.  So why should he get a birthday gift for\ndoing nothing?  If anyone should get a gift on his birthday, it should be his mom.\nThe 　41　 “birthday gift” Cameron prepared was a bag of cookies he baked.  The cookies\ntasted so bad, but his mom said they were the best thing she ever got.  Hearing that 　42　 .\nIt was so much better than getting a gift.  Now, on his birthday every year, Cameron makes\na gift for his mother to thank her for giving him life.\nThis year, Cameron 　43　 his mom a nice dress.  A few months ago, he learned to make\ndresses at school and decided to make one for his mom.  Now the dress is finished and\nhanging behind Cameron’s bedroom door.  He believes the gift will tell his mother how\nmuch he loves her.",
 "grp": "38～43",
-"oText": false,
 "disc": 0.51,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -15309,12 +15300,12 @@
 "sid": "eng",
 "year": 114,
 "no": 43,
-"q": "43. (A) is going to give (B) gives (C) has given (D) gave",
+"q": "文章裡的第 43 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"is going to give",
+"gives",
+"has given",
+"gave"
 ],
 "a": 0,
 "img": [
@@ -15329,7 +15320,6 @@
 ],
 "p": "(38-43)\nMost kids want gifts from their parents on their birthdays, but Cameron doesn’t.  On his\nbirthday, he gives his mom a gift.  He 　38　 doing this in his first year of junior high\nschool.  That year, during one class, he watched a video about how a baby is pushed from its\nmother’s body.  After class, 　39　 .  How brave a woman is to have a baby!  Thank God I’ll\nnever have to do that!\nWhen Cameron came home that day, he held his mom in his arms for a long time.  He\ndecided that his birthday 　40　 .  During those nine months inside his mom, he just ate and\nslept while his mom was doing all the hard work.  So why should he get a birthday gift for\ndoing nothing?  If anyone should get a gift on his birthday, it should be his mom.\nThe 　41　 “birthday gift” Cameron prepared was a bag of cookies he baked.  The cookies\ntasted so bad, but his mom said they were the best thing she ever got.  Hearing that 　42　 .\nIt was so much better than getting a gift.  Now, on his birthday every year, Cameron makes\na gift for his mother to thank her for giving him life.\nThis year, Cameron 　43　 his mom a nice dress.  A few months ago, he learned to make\ndresses at school and decided to make one for his mom.  Now the dress is finished and\nhanging behind Cameron’s bedroom door.  He believes the gift will tell his mother how\nmuch he loves her.",
 "grp": "38～43",
-"oText": false,
 "disc": 0.6,
 "goal": "根據文意使用正確的動詞時態（克漏字）",
 "stat": {
@@ -26332,12 +26322,12 @@
 "sid": "eng",
 "year": 113,
 "no": 40,
-"q": "40. (A) is not a new idea (B) has not been very useful (C) may bring some problems (D) is not welcomed by everyone",
+"q": "文章裡的第 40 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"is not a new idea",
+"has not been very useful",
+"may bring some problems",
+"is not welcomed by everyone"
 ],
 "a": 0,
 "img": [
@@ -26352,7 +26342,6 @@
 ],
 "p": "(40-43)\nA HISTORY LESSON ON THE PANDEMIC\n2020.10.29\nSince the Covid-19 pandemic started, people have begun “social distancing”—\nkeeping a safe space between you and anyone you don’t live with.  Though it\nhas been a very popular topic this year, social distancing     40     .  In fact, it was\nwidely used in the U.S. in the flu pandemic in 1918.  But how well did it work?  The\nAmericans’ experience can tell us whether it really saved lives.\nFrom the picture, we can see that    41    started social distancing earlier than\nthe other three cities.  This helped the city keep the number of deaths down.  Besides\ntaking early action, keeping the action long enough was also important in fighting\nthe pandemic.  The picture shows that Portland and Denver did well in the first few\nweeks.  However, both cities    42    , and the numbers of deaths climbed again.\nBut there was one thing Portland did right.  The city used several ways of social\ndistancing at the same time to deal with the pandemic.     43    , sick people were kept\naway from healthy ones; schools were closed; public activities were not allowed.  All\nthese were useful in keeping people safe.\nThe lessons of the 1918 pandemic bring us hope.  While we are still learning to\nfight Covid-19, social distancing may be the best way to get us through the dark days,\nat least for now.\n＊  pandemic （疾病的）大流行　per 每(一)",
 "grp": "40～43",
-"oText": false,
 "disc": 0.58,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -26384,12 +26373,12 @@
 "sid": "eng",
 "year": 113,
 "no": 41,
-"q": "41. (A) Portland (B) New York (C) Denver (D) Pittsburgh",
+"q": "文章裡的第 41 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"Portland",
+"New York",
+"Denver",
+"Pittsburgh"
 ],
 "a": 1,
 "img": [
@@ -26404,7 +26393,6 @@
 ],
 "p": "(40-43)\nA HISTORY LESSON ON THE PANDEMIC\n2020.10.29\nSince the Covid-19 pandemic started, people have begun “social distancing”—\nkeeping a safe space between you and anyone you don’t live with.  Though it\nhas been a very popular topic this year, social distancing     40     .  In fact, it was\nwidely used in the U.S. in the flu pandemic in 1918.  But how well did it work?  The\nAmericans’ experience can tell us whether it really saved lives.\nFrom the picture, we can see that    41    started social distancing earlier than\nthe other three cities.  This helped the city keep the number of deaths down.  Besides\ntaking early action, keeping the action long enough was also important in fighting\nthe pandemic.  The picture shows that Portland and Denver did well in the first few\nweeks.  However, both cities    42    , and the numbers of deaths climbed again.\nBut there was one thing Portland did right.  The city used several ways of social\ndistancing at the same time to deal with the pandemic.     43    , sick people were kept\naway from healthy ones; schools were closed; public activities were not allowed.  All\nthese were useful in keeping people safe.\nThe lessons of the 1918 pandemic bring us hope.  While we are still learning to\nfight Covid-19, social distancing may be the best way to get us through the dark days,\nat least for now.\n＊  pandemic （疾病的）大流行　per 每(一)",
 "grp": "40～43",
-"oText": false,
 "disc": 0.59,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -26436,12 +26424,12 @@
 "sid": "eng",
 "year": 113,
 "no": 42,
-"q": "42. (A) had higher numbers of deaths (B) stopped social distancing too soon (C) began social distancing a second time (D) had the most days of social distancing",
+"q": "文章裡的第 42 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"had higher numbers of deaths",
+"stopped social distancing too soon",
+"began social distancing a second time",
+"had the most days of social distancing"
 ],
 "a": 1,
 "img": [
@@ -26456,7 +26444,6 @@
 ],
 "p": "(40-43)\nA HISTORY LESSON ON THE PANDEMIC\n2020.10.29\nSince the Covid-19 pandemic started, people have begun “social distancing”—\nkeeping a safe space between you and anyone you don’t live with.  Though it\nhas been a very popular topic this year, social distancing     40     .  In fact, it was\nwidely used in the U.S. in the flu pandemic in 1918.  But how well did it work?  The\nAmericans’ experience can tell us whether it really saved lives.\nFrom the picture, we can see that    41    started social distancing earlier than\nthe other three cities.  This helped the city keep the number of deaths down.  Besides\ntaking early action, keeping the action long enough was also important in fighting\nthe pandemic.  The picture shows that Portland and Denver did well in the first few\nweeks.  However, both cities    42    , and the numbers of deaths climbed again.\nBut there was one thing Portland did right.  The city used several ways of social\ndistancing at the same time to deal with the pandemic.     43    , sick people were kept\naway from healthy ones; schools were closed; public activities were not allowed.  All\nthese were useful in keeping people safe.\nThe lessons of the 1918 pandemic bring us hope.  While we are still learning to\nfight Covid-19, social distancing may be the best way to get us through the dark days,\nat least for now.\n＊  pandemic （疾病的）大流行　per 每(一)",
 "grp": "40～43",
-"oText": false,
 "disc": 0.43,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -26488,12 +26475,12 @@
 "sid": "eng",
 "year": 113,
 "no": 43,
-"q": "43. (A) Also (B) At first (C) However (D) For example",
+"q": "文章裡的第 43 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"Also",
+"At first",
+"However",
+"For example"
 ],
 "a": 3,
 "img": [
@@ -26508,7 +26495,6 @@
 ],
 "p": "(40-43)\nA HISTORY LESSON ON THE PANDEMIC\n2020.10.29\nSince the Covid-19 pandemic started, people have begun “social distancing”—\nkeeping a safe space between you and anyone you don’t live with.  Though it\nhas been a very popular topic this year, social distancing     40     .  In fact, it was\nwidely used in the U.S. in the flu pandemic in 1918.  But how well did it work?  The\nAmericans’ experience can tell us whether it really saved lives.\nFrom the picture, we can see that    41    started social distancing earlier than\nthe other three cities.  This helped the city keep the number of deaths down.  Besides\ntaking early action, keeping the action long enough was also important in fighting\nthe pandemic.  The picture shows that Portland and Denver did well in the first few\nweeks.  However, both cities    42    , and the numbers of deaths climbed again.\nBut there was one thing Portland did right.  The city used several ways of social\ndistancing at the same time to deal with the pandemic.     43    , sick people were kept\naway from healthy ones; schools were closed; public activities were not allowed.  All\nthese were useful in keeping people safe.\nThe lessons of the 1918 pandemic bring us hope.  While we are still learning to\nfight Covid-19, social distancing may be the best way to get us through the dark days,\nat least for now.\n＊  pandemic （疾病的）大流行　per 每(一)",
 "grp": "40～43",
-"oText": false,
 "disc": 0.64,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -37588,12 +37574,12 @@
 "sid": "eng",
 "year": 112,
 "no": 42,
-"q": "42. (A) what things are called (B) how sports are played (C) why different languages are spoken (D) what words are often spelled differently",
+"q": "文章裡的第 42 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"what things are called",
+"how sports are played",
+"why different languages are spoken",
+"what words are often spelled differently"
 ],
 "a": 0,
 "img": [
@@ -37608,7 +37594,6 @@
 ],
 "p": "(42-43)\nSpeaking American is a great book!\nLucia Leisure  ★★★★★\nI just love Josh Katz’s new book!  It’s about    42    in different parts of the US.\nThe information in the book was collected from the quiz that Katz built on the\nwebsite in 2013.  The quiz asked what words people use for something, and their\nanswers showed interesting facts.  For example, there are different names for\nsports shoes.  In most parts of the US, people say “tennis shoes.”  In the northeast\nof the country, people wear “sneakers.”  In some towns, “tennis shoes” and\n“sneakers” become “gym shoes.”\nThe use of words tells us where people are from, like Katz’s book says.  But in\nmy experience, it also shows    43   .  My family has lived in New York since my\ngrandparents.  It’s not surprising that I say “sneakers.”  But my grandfather says\n“plimsolls,” and my daughter says “kicks” or “vans.”  Maybe Katz can study this\ndifference for his next book.\n＊  website 網站",
 "grp": "42～43",
-"oText": false,
 "disc": 0.48,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -37640,12 +37625,12 @@
 "sid": "eng",
 "year": 112,
 "no": 43,
-"q": "43. (A) how old they are (B) who they speak to (C) where they grew up (D) whether they are men or women",
+"q": "文章裡的第 43 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"how old they are",
+"who they speak to",
+"where they grew up",
+"whether they are men or women"
 ],
 "a": 0,
 "img": [
@@ -37660,7 +37645,6 @@
 ],
 "p": "(42-43)\nSpeaking American is a great book!\nLucia Leisure  ★★★★★\nI just love Josh Katz’s new book!  It’s about    42    in different parts of the US.\nThe information in the book was collected from the quiz that Katz built on the\nwebsite in 2013.  The quiz asked what words people use for something, and their\nanswers showed interesting facts.  For example, there are different names for\nsports shoes.  In most parts of the US, people say “tennis shoes.”  In the northeast\nof the country, people wear “sneakers.”  In some towns, “tennis shoes” and\n“sneakers” become “gym shoes.”\nThe use of words tells us where people are from, like Katz’s book says.  But in\nmy experience, it also shows    43   .  My family has lived in New York since my\ngrandparents.  It’s not surprising that I say “sneakers.”  But my grandfather says\n“plimsolls,” and my daughter says “kicks” or “vans.”  Maybe Katz can study this\ndifference for his next book.\n＊  website 網站",
 "grp": "42～43",
-"oText": false,
 "disc": 0.55,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -48636,12 +48620,12 @@
 "sid": "eng",
 "year": 111,
 "no": 40,
-"q": "40. (A) in fact (B) at first (C) of course (D) for example",
+"q": "文章裡的第 40 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"in fact",
+"at first",
+"of course",
+"for example"
 ],
 "a": 3,
 "img": [
@@ -48656,7 +48640,6 @@
 ],
 "p": "(40-43)\nEnglish words are made of 26 letters, and palindromes and anagrams are two kinds\nof word games about spelling.  A palindrome is a word or a sentence that reads the\nsame from left to right or from right to left,    40   , “eye,” “Bob,” “my gym,” and\n“Was it a car or a cat I saw?”  An anagram of a word or words is made by putting the\nletters of the word or words in a different way.  Look at the words and their anagrams\nbelow.  Can you think of other possible anagrams of these words?\nAnagrams are often longer words that don’t really mean anything but are fun to\nsay.  Sometimes they can even mean something    42   , like when a common word,\n“restaurant,” becomes “Eat rats, run!”\nActually, palindromes and anagrams are    43   .  Palindromes can be used to learn\nmathematics and make music.  Anagrams are also a good way to hide something.  In\nhistory, people often hid their important studies in anagrams.  Can you think of any\nother way to use them?",
 "grp": "40～43",
-"oText": false,
 "disc": 0.68,
 "pull": true,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
@@ -48689,12 +48672,12 @@
 "sid": "eng",
 "year": 111,
 "no": 41,
-"q": "41. (A) take sit (B) Ms Easy (C) it makes (D) me steak",
+"q": "文章裡的第 41 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"take sit",
+"Ms Easy",
+"it makes",
+"me steak"
 ],
 "a": 2,
 "img": [
@@ -48709,7 +48692,6 @@
 ],
 "p": "(40-43)\nEnglish words are made of 26 letters, and palindromes and anagrams are two kinds\nof word games about spelling.  A palindrome is a word or a sentence that reads the\nsame from left to right or from right to left,    40   , “eye,” “Bob,” “my gym,” and\n“Was it a car or a cat I saw?”  An anagram of a word or words is made by putting the\nletters of the word or words in a different way.  Look at the words and their anagrams\nbelow.  Can you think of other possible anagrams of these words?\nAnagrams are often longer words that don’t really mean anything but are fun to\nsay.  Sometimes they can even mean something    42   , like when a common word,\n“restaurant,” becomes “Eat rats, run!”\nActually, palindromes and anagrams are    43   .  Palindromes can be used to learn\nmathematics and make music.  Anagrams are also a good way to hide something.  In\nhistory, people often hid their important studies in anagrams.  Can you think of any\nother way to use them?",
 "grp": "40～43",
-"oText": false,
 "disc": 0.52,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -48741,12 +48723,12 @@
 "sid": "eng",
 "year": 111,
 "no": 42,
-"q": "42. (A) strange (B) difficult (C) delicious (D) important",
+"q": "文章裡的第 42 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"strange",
+"difficult",
+"delicious",
+"important"
 ],
 "a": 0,
 "img": [
@@ -48761,7 +48743,6 @@
 ],
 "p": "(40-43)\nEnglish words are made of 26 letters, and palindromes and anagrams are two kinds\nof word games about spelling.  A palindrome is a word or a sentence that reads the\nsame from left to right or from right to left,    40   , “eye,” “Bob,” “my gym,” and\n“Was it a car or a cat I saw?”  An anagram of a word or words is made by putting the\nletters of the word or words in a different way.  Look at the words and their anagrams\nbelow.  Can you think of other possible anagrams of these words?\nAnagrams are often longer words that don’t really mean anything but are fun to\nsay.  Sometimes they can even mean something    42   , like when a common word,\n“restaurant,” becomes “Eat rats, run!”\nActually, palindromes and anagrams are    43   .  Palindromes can be used to learn\nmathematics and make music.  Anagrams are also a good way to hide something.  In\nhistory, people often hid their important studies in anagrams.  Can you think of any\nother way to use them?",
 "grp": "40～43",
-"oText": false,
 "disc": 0.64,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -48793,12 +48774,12 @@
 "sid": "eng",
 "year": 111,
 "no": 43,
-"q": "43. (A) more than just games (B) often played in public (C) not so popular as before (D) not first used to learn words",
+"q": "文章裡的第 43 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"more than just games",
+"often played in public",
+"not so popular as before",
+"not first used to learn words"
 ],
 "a": 0,
 "img": [
@@ -48813,7 +48794,6 @@
 ],
 "p": "(40-43)\nEnglish words are made of 26 letters, and palindromes and anagrams are two kinds\nof word games about spelling.  A palindrome is a word or a sentence that reads the\nsame from left to right or from right to left,    40   , “eye,” “Bob,” “my gym,” and\n“Was it a car or a cat I saw?”  An anagram of a word or words is made by putting the\nletters of the word or words in a different way.  Look at the words and their anagrams\nbelow.  Can you think of other possible anagrams of these words?\nAnagrams are often longer words that don’t really mean anything but are fun to\nsay.  Sometimes they can even mean something    42   , like when a common word,\n“restaurant,” becomes “Eat rats, run!”\nActually, palindromes and anagrams are    43   .  Palindromes can be used to learn\nmathematics and make music.  Anagrams are also a good way to hide something.  In\nhistory, people often hid their important studies in anagrams.  Can you think of any\nother way to use them?",
 "grp": "40～43",
-"oText": false,
 "disc": 0.41,
 "goal": "根據上下文辨認符合文意的字句（克漏字）",
 "stat": {
@@ -58619,12 +58599,12 @@
 "sid": "eng",
 "year": 111,
 "no": 38,
-"q": "38. (A) is (B) has been (C) used to be (D) was going to be",
+"q": "文章裡的第 38 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"is",
+"has been",
+"used to be",
+"was going to be"
 ],
 "a": 2,
 "img": [
@@ -58640,7 +58620,6 @@
 ],
 "p": "(38-41)\nJerry Stevens has been unhappy these months.  He   38   a proud businessman of a\nsuccessful shaved ice shop.  His highest sales numbers were 1,899 plates a week; people\ncalled him “Ice King.”  But all this changed when the cookie shop across the street started\nselling ice cream cookies.  It took away half of his business.\nAnd   39   when Dan, his dead sister’s only son, came to work for him.\nDan was a nice young man with a simple mind, too simple, maybe.  He always let\npeople try some shaved ice for free, but he never learned to see when “some” became “too\nmuch.”  Many people came, but few bought.  When the sales did not grow with the heat,\nJerry started to worry.  He wanted to send Dan home.  But how could he?  Dan had no\nfamily except him.\nThen, one day,   40  .  And it was from across the street.  The cookie shop\n41   a clerk.  For Jerry, it was a great chance to get Dan out of his store without\nsending him home.  After taking the shopkeeper to several nice dinners, Jerry got Dan the\njob.\nNow Jerry could finally try and save his store.  And maybe Dan would help by sending\nhim a few people who are thirsty from eating too\nmany cookies.\n＊ shaved ice 刨冰",
 "grp": "38～41",
-"oText": false,
 "e": "他現在不快樂。以前很驕傲、很成功，現在不是了。",
 "w": [
 "is 是現在，但他現在生意不好。",
@@ -58656,12 +58635,12 @@
 "sid": "eng",
 "year": 111,
 "no": 39,
-"q": "39. (A) things didn’t get better (B) he was ready to give up (C) the sales of shaved ice finally started to rise (D) the cookie shop was not successful for long",
+"q": "文章裡的第 39 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"things didn’t get better",
+"he was ready to give up",
+"the sales of shaved ice finally started to rise",
+"the cookie shop was not successful for long"
 ],
 "a": 0,
 "img": [
@@ -58677,7 +58656,6 @@
 ],
 "p": "(38-41)\nJerry Stevens has been unhappy these months.  He   38   a proud businessman of a\nsuccessful shaved ice shop.  His highest sales numbers were 1,899 plates a week; people\ncalled him “Ice King.”  But all this changed when the cookie shop across the street started\nselling ice cream cookies.  It took away half of his business.\nAnd   39   when Dan, his dead sister’s only son, came to work for him.\nDan was a nice young man with a simple mind, too simple, maybe.  He always let\npeople try some shaved ice for free, but he never learned to see when “some” became “too\nmuch.”  Many people came, but few bought.  When the sales did not grow with the heat,\nJerry started to worry.  He wanted to send Dan home.  But how could he?  Dan had no\nfamily except him.\nThen, one day,   40  .  And it was from across the street.  The cookie shop\n41   a clerk.  For Jerry, it was a great chance to get Dan out of his store without\nsending him home.  After taking the shopkeeper to several nice dinners, Jerry got Dan the\njob.\nNow Jerry could finally try and save his store.  And maybe Dan would help by sending\nhim a few people who are thirsty from eating too\nmany cookies.\n＊ shaved ice 刨冰",
 "grp": "38～41",
-"oText": false,
 "e": "前面說生意少了一半，後面說 Dan 讓人免費吃太多。所以情況沒有變好。",
 "w": [
 "對：事情沒有變好。",
@@ -58693,12 +58671,12 @@
 "sid": "eng",
 "year": 111,
 "no": 40,
-"q": "40. (A) his only hope died (B) good news arrived (C) worse trouble came (D) the hard time passed",
+"q": "文章裡的第 40 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"his only hope died",
+"good news arrived",
+"worse trouble came",
+"the hard time passed"
 ],
 "a": 1,
 "img": [
@@ -58714,7 +58692,6 @@
 ],
 "p": "(38-41)\nJerry Stevens has been unhappy these months.  He   38   a proud businessman of a\nsuccessful shaved ice shop.  His highest sales numbers were 1,899 plates a week; people\ncalled him “Ice King.”  But all this changed when the cookie shop across the street started\nselling ice cream cookies.  It took away half of his business.\nAnd   39   when Dan, his dead sister’s only son, came to work for him.\nDan was a nice young man with a simple mind, too simple, maybe.  He always let\npeople try some shaved ice for free, but he never learned to see when “some” became “too\nmuch.”  Many people came, but few bought.  When the sales did not grow with the heat,\nJerry started to worry.  He wanted to send Dan home.  But how could he?  Dan had no\nfamily except him.\nThen, one day,   40  .  And it was from across the street.  The cookie shop\n41   a clerk.  For Jerry, it was a great chance to get Dan out of his store without\nsending him home.  After taking the shopkeeper to several nice dinners, Jerry got Dan the\njob.\nNow Jerry could finally try and save his store.  And maybe Dan would help by sending\nhim a few people who are thirsty from eating too\nmany cookies.\n＊ shaved ice 刨冰",
 "grp": "38～41",
-"oText": false,
 "e": "後面說這是把 Dan 送走的好機會，所以是「好消息」。",
 "w": [
 "hope died 是希望沒了，相反。",
@@ -58730,12 +58707,12 @@
 "sid": "eng",
 "year": 111,
 "no": 41,
-"q": "41. (A) used to look for (B) has looked for (C) was looking for (D) had looked for",
+"q": "文章裡的第 41 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"used to look for",
+"has looked for",
+"was looking for",
+"had looked for"
 ],
 "a": 2,
 "img": [
@@ -58751,7 +58728,6 @@
 ],
 "p": "(38-41)\nJerry Stevens has been unhappy these months.  He   38   a proud businessman of a\nsuccessful shaved ice shop.  His highest sales numbers were 1,899 plates a week; people\ncalled him “Ice King.”  But all this changed when the cookie shop across the street started\nselling ice cream cookies.  It took away half of his business.\nAnd   39   when Dan, his dead sister’s only son, came to work for him.\nDan was a nice young man with a simple mind, too simple, maybe.  He always let\npeople try some shaved ice for free, but he never learned to see when “some” became “too\nmuch.”  Many people came, but few bought.  When the sales did not grow with the heat,\nJerry started to worry.  He wanted to send Dan home.  But how could he?  Dan had no\nfamily except him.\nThen, one day,   40  .  And it was from across the street.  The cookie shop\n41   a clerk.  For Jerry, it was a great chance to get Dan out of his store without\nsending him home.  After taking the shopkeeper to several nice dinners, Jerry got Dan the\njob.\nNow Jerry could finally try and save his store.  And maybe Dan would help by sending\nhim a few people who are thirsty from eating too\nmany cookies.\n＊ shaved ice 刨冰",
 "grp": "38～41",
-"oText": false,
 "e": "那時候餅乾店「正在找」店員，用過去進行式。",
 "w": [
 "used to 是以前常常，現在沒有。",
@@ -78589,12 +78565,12 @@
 "sid": "eng",
 "year": 103,
 "no": 33,
-"q": "33. (A) falling (B) special (C) growing (D) common",
+"q": "文章裡的第 33 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"falling",
+"special",
+"growing",
+"common"
 ],
 "a": 2,
 "img": [
@@ -78610,7 +78586,6 @@
 ],
 "p": "(33-35)\nDo you eat meat?  Well, if you do, then you might find our next news\ninteresting.  A study says that the world has a 　33　 need for meat.\nIn 1960, the world ate 64 million tonnes of meat, about 21 kg for each\nperson.  In 2007, the number rose to 268 million tonnes, about 40 kg\nfor each person.  At the same time, 　34　.  In the 1960s, beef was high\non the menu.  Of the meat that was eaten, 40% was beef.  In 2007, pork\nbecame the star.  Poultry also became popular, going up from 12% to 32%,\nthanks to people’s worries about their health these years.  And 　35　?\nYou’re guessing the U.S.A., right?  The answer is Luxembourg!  In 2007,\neach Luxembourger ate about 137 kg of meat!  Second to Luxembourgers\nare Americans.  In 2007, each American ate about 126 kg!  Now, enough\nwith the numbers.  I’m playing you a song called Currywurst.  The singer\nsings about his love for the meat dish of the same name.  Enjoy!\n＊ tonne 公噸     poultry 家禽(肉)",
 "grp": "33～35",
-"oText": false,
 "disc": 0.38,
 "e": "肉從 6400 萬噸變成 2 億 6800 萬噸，需要的肉越來越多。",
 "w": [
@@ -78627,12 +78602,12 @@
 "sid": "eng",
 "year": 103,
 "no": 34,
-"q": "34. (A) we have changed our way of cooking meat (B) new kinds of meat have come on the market (C) there have been changes in the list of favorite meats (D) doctors have been worried that we eat too much meat",
+"q": "文章裡的第 34 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"we have changed our way of cooking meat",
+"new kinds of meat have come on the market",
+"there have been changes in the list of favorite meats",
+"doctors have been worried that we eat too much meat"
 ],
 "a": 2,
 "img": [
@@ -78648,7 +78623,6 @@
 ],
 "p": "(33-35)\nDo you eat meat?  Well, if you do, then you might find our next news\ninteresting.  A study says that the world has a 　33　 need for meat.\nIn 1960, the world ate 64 million tonnes of meat, about 21 kg for each\nperson.  In 2007, the number rose to 268 million tonnes, about 40 kg\nfor each person.  At the same time, 　34　.  In the 1960s, beef was high\non the menu.  Of the meat that was eaten, 40% was beef.  In 2007, pork\nbecame the star.  Poultry also became popular, going up from 12% to 32%,\nthanks to people’s worries about their health these years.  And 　35　?\nYou’re guessing the U.S.A., right?  The answer is Luxembourg!  In 2007,\neach Luxembourger ate about 137 kg of meat!  Second to Luxembourgers\nare Americans.  In 2007, each American ate about 126 kg!  Now, enough\nwith the numbers.  I’m playing you a song called Currywurst.  The singer\nsings about his love for the meat dish of the same name.  Enjoy!\n＊ tonne 公噸     poultry 家禽(肉)",
 "grp": "33～35",
-"oText": false,
 "disc": 0.39,
 "e": "後面說：以前牛肉最多，後來變成豬肉，雞肉也變多。",
 "w": [
@@ -78665,12 +78639,12 @@
 "sid": "eng",
 "year": 103,
 "no": 35,
-"q": "35. (A) where does the world’s best meat come from (B) which country is the world’s biggest meat maker (C) where can you eat the world’s most delicious meat (D) which country uses up the most meat for each person",
+"q": "文章裡的第 35 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"where does the world’s best meat come from",
+"which country is the world’s biggest meat maker",
+"where can you eat the world’s most delicious meat",
+"which country uses up the most meat for each person"
 ],
 "a": 3,
 "img": [
@@ -78686,7 +78660,6 @@
 ],
 "p": "(33-35)\nDo you eat meat?  Well, if you do, then you might find our next news\ninteresting.  A study says that the world has a 　33　 need for meat.\nIn 1960, the world ate 64 million tonnes of meat, about 21 kg for each\nperson.  In 2007, the number rose to 268 million tonnes, about 40 kg\nfor each person.  At the same time, 　34　.  In the 1960s, beef was high\non the menu.  Of the meat that was eaten, 40% was beef.  In 2007, pork\nbecame the star.  Poultry also became popular, going up from 12% to 32%,\nthanks to people’s worries about their health these years.  And 　35　?\nYou’re guessing the U.S.A., right?  The answer is Luxembourg!  In 2007,\neach Luxembourger ate about 137 kg of meat!  Second to Luxembourgers\nare Americans.  In 2007, each American ate about 126 kg!  Now, enough\nwith the numbers.  I’m playing you a song called Currywurst.  The singer\nsings about his love for the meat dish of the same name.  Enjoy!\n＊ tonne 公噸     poultry 家禽(肉)",
 "grp": "33～35",
-"oText": false,
 "disc": 0.63,
 "e": "答案是盧森堡，後面說「每個人吃了 137 公斤」。",
 "w": [
@@ -79471,12 +79444,12 @@
 "sid": "eng",
 "year": 103,
 "no": 57,
-"q": "57. (A) hate (B) have hated (C) used to hate (D) would hate",
+"q": "文章裡的第 57 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"hate",
+"have hated",
+"used to hate",
+"would hate"
 ],
 "a": 2,
 "img": [
@@ -79492,7 +79465,6 @@
 ],
 "p": "(57-60)\nIt’s never comfortable to take a bus during rush hour on a\nhot summer day.  All my friends hate it.  And I…, well, I   57   it\ntoo.\nThe story happened two months ago.  I was on a bus that\nwas packed with almost everyone in the city.  I   58   my friend\nNeal to see a show.  And then he called and said he couldn’t\ncome.  “This is not what I planned for Friday!” I thought.  The air\non the bus was terrible; the man in front of me smelled like dead\nfish.  While I was feeling sorry for myself, a girl called my name.\nI didn’t recognize her at first.  Then I was surprised to find that\nshe was Hui-ting, my old neighbor.  I   59   Hui-ting in years.  We\nused to play together every day when we were kids.  We were\nhappy to see each other, so we decided to have dinner together.\nAnd that was the start of many dinners after.\nWith Hui-ting, the bus ride   60   something I love.  The bus is\nstill packed with people, but I enjoy the ride every day.\n(Xiang Chang, Taipei)\n＊ rush hour  尖峰時間    recognize  認出",
 "grp": "57～60",
-"oText": false,
 "disc": 0.39,
 "e": "最後說「現在很喜歡坐公車」，所以討厭是以前的事。",
 "w": [
@@ -79509,12 +79481,12 @@
 "sid": "eng",
 "year": 103,
 "no": 58,
-"q": "58. (A) used to meet (B) was going to meet (C) have met (D) had met",
+"q": "文章裡的第 58 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"used to meet",
+"was going to meet",
+"have met",
+"had met"
 ],
 "a": 1,
 "img": [
@@ -79530,7 +79502,6 @@
 ],
 "p": "(57-60)\nIt’s never comfortable to take a bus during rush hour on a\nhot summer day.  All my friends hate it.  And I…, well, I   57   it\ntoo.\nThe story happened two months ago.  I was on a bus that\nwas packed with almost everyone in the city.  I   58   my friend\nNeal to see a show.  And then he called and said he couldn’t\ncome.  “This is not what I planned for Friday!” I thought.  The air\non the bus was terrible; the man in front of me smelled like dead\nfish.  While I was feeling sorry for myself, a girl called my name.\nI didn’t recognize her at first.  Then I was surprised to find that\nshe was Hui-ting, my old neighbor.  I   59   Hui-ting in years.  We\nused to play together every day when we were kids.  We were\nhappy to see each other, so we decided to have dinner together.\nAnd that was the start of many dinners after.\nWith Hui-ting, the bus ride   60   something I love.  The bus is\nstill packed with people, but I enjoy the ride every day.\n(Xiang Chang, Taipei)\n＊ rush hour  尖峰時間    recognize  認出",
 "grp": "57～60",
-"oText": false,
 "disc": 0.48,
 "e": "他「正要去」見 Neal，可是 Neal 說不能來。",
 "w": [
@@ -79547,12 +79518,12 @@
 "sid": "eng",
 "year": 103,
 "no": 59,
-"q": "59. (A) won’t see (B) wouldn’t see (C) haven’t seen (D) hadn’t seen",
+"q": "文章裡的第 59 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"won’t see",
+"wouldn’t see",
+"haven’t seen",
+"hadn’t seen"
 ],
 "a": 3,
 "img": [
@@ -79568,7 +79539,6 @@
 ],
 "p": "(57-60)\nIt’s never comfortable to take a bus during rush hour on a\nhot summer day.  All my friends hate it.  And I…, well, I   57   it\ntoo.\nThe story happened two months ago.  I was on a bus that\nwas packed with almost everyone in the city.  I   58   my friend\nNeal to see a show.  And then he called and said he couldn’t\ncome.  “This is not what I planned for Friday!” I thought.  The air\non the bus was terrible; the man in front of me smelled like dead\nfish.  While I was feeling sorry for myself, a girl called my name.\nI didn’t recognize her at first.  Then I was surprised to find that\nshe was Hui-ting, my old neighbor.  I   59   Hui-ting in years.  We\nused to play together every day when we were kids.  We were\nhappy to see each other, so we decided to have dinner together.\nAnd that was the start of many dinners after.\nWith Hui-ting, the bus ride   60   something I love.  The bus is\nstill packed with people, but I enjoy the ride every day.\n(Xiang Chang, Taipei)\n＊ rush hour  尖峰時間    recognize  認出",
 "grp": "57～60",
-"oText": false,
 "disc": 0.43,
 "e": "那一天「以前」，已經好幾年沒見到她。",
 "w": [
@@ -79585,12 +79555,12 @@
 "sid": "eng",
 "year": 103,
 "no": 60,
-"q": "60. (A) has become (B) had become (C) will become (D) would become",
+"q": "文章裡的第 60 格，要填哪一個？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"has become",
+"had become",
+"will become",
+"would become"
 ],
 "a": 0,
 "img": [
@@ -79606,7 +79576,6 @@
 ],
 "p": "(57-60)\nIt’s never comfortable to take a bus during rush hour on a\nhot summer day.  All my friends hate it.  And I…, well, I   57   it\ntoo.\nThe story happened two months ago.  I was on a bus that\nwas packed with almost everyone in the city.  I   58   my friend\nNeal to see a show.  And then he called and said he couldn’t\ncome.  “This is not what I planned for Friday!” I thought.  The air\non the bus was terrible; the man in front of me smelled like dead\nfish.  While I was feeling sorry for myself, a girl called my name.\nI didn’t recognize her at first.  Then I was surprised to find that\nshe was Hui-ting, my old neighbor.  I   59   Hui-ting in years.  We\nused to play together every day when we were kids.  We were\nhappy to see each other, so we decided to have dinner together.\nAnd that was the start of many dinners after.\nWith Hui-ting, the bus ride   60   something I love.  The bus is\nstill packed with people, but I enjoy the ride every day.\n(Xiang Chang, Taipei)\n＊ rush hour  尖峰時間    recognize  認出",
 "grp": "57～60",
-"oText": false,
 "disc": 0.5,
 "e": "最後一段用現在式：公車還是很擠，但我每天都喜歡。",
 "w": [
