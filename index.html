@@ -257,7 +257,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=553d8e94"></script>
+<script src="plan.js?v=3fc80c6f"></script>
 <script src="qtext.js?v=4df6b973"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
@@ -1107,7 +1107,7 @@ function reportBtn(q){const wrap=h('span',{});const b=h('button',{class:'btn',st
 
 /* ===== 頁首：倒數與今日任務 ===== */
 /* 這個觀念還沒答對過幾題的學生，先出自編的簡單題，會考原題等一下再來（規則在 plan.js） */
-const warm=(left,cid)=>PlanCore.warmUp(left,(st.mastery[cid]||{r:0}).r);
+const warm=(left,cid,want)=>PlanCore.warmUp(left,(st.mastery[cid]||{r:0}).r,want,st.seen);
 const nextLessons=s=>PlanCore.lessonOrder(s.c,cScore,PlanCore.lessonCount(past));
 /* 今日任務：排什麼要和考前階段的提示一致（規則在 plan.js 的 PHASES）；考完或日期沒填對時，照第一階段排 */
 function planTasks(){const t=today(),out=[],ph=PlanCore.phase(dayDiff(t,st.examDate))||PlanCore.phase(Infinity);
@@ -1253,7 +1253,7 @@ function runPick(R,x){if(x.q)return x.q;
  if(x.w)return x.q=Object.assign({},anaOf(x.w.q),{cid:x.w.q.cid||x.w.cid});
  const id=x.f.c.id,all=PastCore.conceptPool(x.f.c.q,past,id).filter(q=>!q.grp),left=all.filter(q=>!R.used.has(q.id)),sc=cScore(id);
  R.want[id]=R.want[id]||(sc==null||sc<.5?1:sc<.8?2:3);
- const q=PastCore.conceptNext(warm(left.length?left:all,id),R.want[id],Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
+ const q=PastCore.conceptNext(warm(left.length?left:all,id,R.want[id]),R.want[id],Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
 VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:'card'},h('p',{},'今天的路線還沒開始。'),h('button',{class:'cta',onclick:()=>go('home')},'回今天')));
  if(!bankOk)return h('div',{class:'run'},h('div',{class:'card'},'題目準備中…'));
  if(R.over)return runEnd(R);
@@ -1362,7 +1362,7 @@ VIEWS.learn=()=>{
  const area=h('div',{});wrap.append(h('h3',{style:'margin-top:22px'},'馬上練習'),area);
  const sc=cScore(c.id);let want=sc==null?(target(s)>=3?2:1):sc<.5?1:sc<.8?2:3;const used=new Set(),qs=PastCore.conceptPool(c.q,past,c.id);/* 內建題＋這個觀念的歷屆原題 */
  area.append(h('p',{class:'small mute'},'題目會依你的表現調整：答對就往上一級，答錯就回到簡單一點的。'));
- const next=()=>{const q=PastCore.conceptNext(warm(qs.filter(x=>!used.has(x.id)),c.id),want,Math.random,seenDue(s.id));if(!q)return more();used.add(q.id);/* 難度最接近、看過次數少的題目裡隨機挑 */
+ const next=()=>{const q=PastCore.conceptNext(warm(qs.filter(x=>!used.has(x.id)),c.id,want),want,Math.random,seenDue(s.id));if(!q)return more();used.add(q.id);/* 難度最接近、看過次數少的題目裡隨機挑 */
   const nextBtn=ok=>{if(!ok)toWhy(area);area.append(sheet(ok,q.grp?'整組做完了！':cheer(ok,used.size),ok?'繼續，再來一題！':'往下看為什麼，下次就會了。',qs.some(x=>!used.has(x.id))?'下一題':'繼續',()=>{area.replaceChildren();next();window.scrollTo(0,area.getBoundingClientRect().top+scrollY-70)}))};
   if(q.grp){const g=PastCore.groupOf(past,q);saw(g);g.forEach(x=>used.add(x.id));/* 題組整組一起練；同組其他小題記到它們自己的觀念 */
    area.append(groupQuiz(g,(x,ok)=>{const mine=x.id===q.id;record(s.id,mine?c.id:(x.cid||('past-'+s.id)),x,ok);if(mine)want=Math.max(1,Math.min(3,want+(ok?1:-1)))},nextBtn));return}
@@ -1989,7 +1989,7 @@ function gStart(kind,cid){const s=subj(gv.sid),due=dueWrong(s.id);
 function gNext(b){if(b.cur)return b.cur;
  if(b.list){const w=b.list[b.r+b.w];return b.cur={q:Object.assign({},anaOf(w.q),{cid:w.q.cid||w.cid}),orig:w.q,cid:w.cid,how:'back'}}
  let left=gPool(b).filter(q=>!b.used.includes(q.id));if(!left.length){b.used=[];left=gPool(b)}
- if(b.kind==='stage')left=warm(left,b.cid);
+ if(b.kind==='stage')left=warm(left,b.cid,b.want);
  const q=PastCore.conceptNext(left,b.want,Math.random,seenDue(b.sid));b.used.push(q.id);
  const cur={q,orig:q,cid:b.kind==='boss'?(q.cid||'past-'+b.sid):b.cid,how:GameCore.howOf(q,st.seen,dueIds(b.sid))};saw([q]);return b.cur=cur}
 function gFoe(b){const s=subj(b.sid);if(b.kind==='boss')return{name:GameArt.bossName(b.sid),svg:GameArt.boss(b.sid)};if(b.kind==='wrong')return{name:'錯題怪',svg:GameArt.wrong()};

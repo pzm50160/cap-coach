@@ -105,9 +105,14 @@
     return { wrong, main, mix: rest - main };
   }
   /* 熱身：這個觀念還沒答對 WARM_N 題之前，先出自編題（有基礎題就先出基礎題）；歷屆原題（fixed）留到後面 */
-  const WARM_N = 2;
-  function warmUp(left, right) {
-    if (right >= WARM_N) return left;
+  /* 答對 STEP_N 題之前：難度剛好（want）又還沒看過（seen：題號→看過幾次）的自編題優先，走完中間的台階再碰原題 */
+  const WARM_N = 2, STEP_N = 5;
+  function warmUp(left, right, want, seen) {
+    if (right >= STEP_N) return left;
+    if (right >= WARM_N) {
+      const step = left.filter(q => !q.fixed && (q.d || 1) === want && !(seen && seen[q.id]));
+      return step.length ? step : left;
+    }
     const own = left.filter(q => !q.fixed), easy = own.filter(q => (q.d || 1) === 1);
     return easy.length ? easy : own.length ? own : left;
   }
@@ -150,7 +155,7 @@
     return low < 3 || !open ? keys.find(k => n(k) === low) : boss;
   }
 
-  const PlanCore = { nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
