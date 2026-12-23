@@ -9,7 +9,7 @@
   const CRIT_EVERY = 3;           // 每連續答對幾題爆擊一次
   const STAR_COINS = 10;          // 每一顆新拿到的星星給多少金幣
   const HP = { stage: 5, boss: 8 };
-  const HEARTS = 3, BOSS_EXTRA = 2; // 魔王用會考原題，比較難，多給愛心
+  const HEARTS = 5, BOSS_EXTRA = 3; // 調到答對一半的學生過半機會能贏、亂猜很難贏（tests/game.test.js 會算）
   const LV_HEARTS = [5, 10];      // 到這些等級各多一顆愛心
 
   // 裝扮：slot 是穿在哪裡，同一個位置只能穿一件；樣子畫在 gameart.js 的 hero

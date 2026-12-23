@@ -138,7 +138,7 @@ textarea{width:100%;line-height:1.8}
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=c87c0093"></script>
 <script src="past.js?v=c64b977d"></script>
-<script src="game.js?v=de8bb151"></script>
+<script src="game.js?v=c2e995d5"></script>
 <script src="gameart.js?v=a06a5f01"></script>
 <script>
 {
@@ -1179,7 +1179,7 @@ function gFoe(b){const s=subj(b.sid);if(b.kind==='boss')return{name:'考卷魔�
 function gameBattle(wrap){const b=battle,foe=gFoe(b);
  const me=art(GameArt.hero(st.game.wear),''),mo=art(foe.svg,''),hearts=h('div',{class:'ghp'}),hp=h('div',{class:'ghp'}),say=h('p',{class:'gsay',role:'status'},'答對就能打中'+foe.name+'！'),area=h('div',{});
  me.className='gchar';mo.className='gchar';
- const show=()=>{hearts.replaceChildren(h('span',{style:'color:#c4231b','aria-label':'你的愛心剩 '+b.hearts+' 顆'},'♥'.repeat(b.hearts)),h('span',{style:'opacity:.3','aria-hidden':'true'},'♥'.repeat(b.maxHearts-b.hearts)));
+ const show=()=>{const many=b.maxHearts>5;/* 超過 5 顆改寫數字，手機才放得下 */hearts.replaceChildren(h('span',{style:'color:#c4231b','aria-label':'你的愛心剩 '+b.hearts+' 顆'},many?'♥':'♥'.repeat(b.hearts)),h('span',many?{}:{style:'opacity:.3','aria-hidden':'true'},many?' '+b.hearts+' / '+b.maxHearts:'♥'.repeat(b.maxHearts-b.hearts)));
   hp.replaceChildren(h('div',{class:'gbar','aria-label':foe.name+'的血量剩 '+b.hp+' / '+b.max},h('i',{style:'width:'+b.hp/b.max*100+'%'})),h('span',{},b.hp+' / '+b.max))};
  const act=(el,c)=>{el.classList.remove('ghit','gatk','gatk2');void el.offsetWidth;el.classList.add(c)};
  const step=()=>{const cur=gNext(b);
