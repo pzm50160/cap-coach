@@ -135,7 +135,17 @@
     return [...(wrong.length ? [stop(null, wrong)] : []), ...r.fs.map(f => stop(f, r.steps.filter(x => x.f === f && !x.read)))];
   }
 
-  const PlanCore = { RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 冒險地圖的下一隻：還沒打贏的先；都打贏了、魔王也開了，就打魔王；最後回來把星星補滿。
+     stars 每一關幾顆星、keys 照地圖順序的關卡、open 魔王開了沒、boss 魔王的代號 */
+  function nextStage(stars, keys, open, boss) {
+    const n = k => stars[k] || 0, fresh = keys.find(k => !n(k));
+    if (fresh) return fresh;
+    if (open && !n(boss)) return boss;
+    const low = Math.min(...keys.map(n));
+    return low < 3 || !open ? keys.find(k => n(k) === low) : boss;
+  }
+
+  const PlanCore = { nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
