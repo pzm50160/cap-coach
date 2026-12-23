@@ -2455,7 +2455,7 @@ VIEWS.usage=()=>{
 /* ===== 學習卡（成語、易錯字、英文單字、數學公式、英聽對話） ===== */
 const NEW_PER_SESSION=10;/* 每一輪最多幾張新卡，避免一次塞太多 */
 let CARDS=null,cardRun=null,listenRate=0.85;
-function loadCards(){retry(()=>fetch('data/cards.json?v=62146489')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
+function loadCards(){retry(()=>fetch('data/cards.json?v=abe4f2b5')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
 function listenPlayer(c){
  const note=h('span',{class:'small mute'});
  const play=()=>{try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
