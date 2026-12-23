@@ -186,7 +186,7 @@ main .gres h2{margin-inline:auto}
 .opt.right{animation:optok .45s}.opt.wrong{animation:optno .4s}@keyframes optok{40%{transform:scale(1.035)}}@keyframes optno{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 .run .rcard h2{font-size:23px;background:none}
 /* 更多 */
-.ansns{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:12px}.ansn{min-height:46px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;font-weight:700;line-height:1.15;cursor:pointer}.ansn span{display:block;font-size:14px}.ansn.ok span{color:#2f9e55}.ansn.no{border-color:var(--red)}.ansn.no span{color:var(--red)}.ansn[aria-pressed=true]{background:var(--soft);box-shadow:0 0 0 2px var(--ink,currentColor)}
+.ansns{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:12px}.ansn{min-height:46px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;font-weight:700;line-height:1.15;cursor:pointer}.ansn span{display:block;font-size:14px}.ansn.blank{border-style:dashed}.ansn.blank span{color:var(--mute)}.ansn[aria-current]{background:var(--soft);box-shadow:0 0 0 2px var(--ink,currentColor)}.ansn.ok span{color:#2f9e55}.ansn.no{border-color:var(--red)}.ansn.no span{color:var(--red)}.ansn[aria-pressed=true]{background:var(--soft);box-shadow:0 0 0 2px var(--ink,currentColor)}
 .task{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}.task small{display:block;color:var(--mute)}.task i{flex:none;padding:6px 14px;border-radius:99px;background:var(--y);color:#24163a;font-style:normal;font-weight:800}.goals>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.goals>div small{grid-column:1/-1}.goals select{padding-left:8px;min-width:0}.goals .btn{padding:8px 12px}.goals details{margin-top:12px}.gnow{font-size:22px;font-weight:900}.gboxb i{padding:5px 16px;border-radius:99px;background:var(--y);color:#24163a;font-style:normal;font-weight:800}.mtips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:26px}.mtips .card{display:grid;gap:2px;padding:14px 18px;text-align:left;color:inherit;cursor:pointer;border-left:8px solid var(--y)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px}.mt{display:grid;justify-items:center;gap:2px;padding:16px 8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);color:inherit;text-align:center;font-weight:900;font-size:17px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.mt:hover{transform:translateY(-4px)}.mt .gart{width:66px;height:68px}.mt small{font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
 .lt{position:relative;align-content:start}.lt .bar{width:86%;margin:6px 0 2px}.lt.hot{border-color:var(--y);border-width:3px}.lt em{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:var(--y);color:#17161a;font-size:12px;font-style:normal}
@@ -1581,6 +1581,9 @@ function sprintView(wrap){const x=sprint,s=subj(x.sid);
   area.replaceChildren(quiz(it.q,ok=>{clearInterval(mockTimer);ok?x.r++:x.w++;record(x.sid,it.cid,it.q,ok);show();x.i++;if(!ok)toWhy(area);area.append(sheet(ok,cheer(ok,x.i),'時間停住了，看完再按。',x.items[x.i]?'下一題':'看結果',()=>{step();window.scrollTo(0,0)}))}));run()};
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+' 限時闖關'),score,h('span',{},'剩下 ',tm)),area,h('button',{class:'btn',style:'margin-top:10px',onclick:endSprint},'結束闖關'));show();step();return wrap}
 let mockOptOpen=false;
+/* 答案卡：每題選了哪個（畫面上的 A～D）、哪題還空著，點題號就跳過去。還沒交卷，不顯示對錯 */
+function examNums(items,list,a,b,turn){return h('div',{class:'ansns'},list.map(i=>{const it=items[i],k=it.pick==null?'':'ABCD'[it.order.indexOf(it.pick)],t=k?k+(it.guess?'？':''):'空';return h('button',{class:'ansn'+(k?'':' blank'),'aria-current':i>=a&&i<=b?'true':null,'aria-label':'第 '+(i+1)+' 題，'+(k?'選了 '+k+(it.guess?'，用猜的':''):'還沒寫'),onclick:()=>turn(i)},String(i+1),h('span',{'aria-hidden':'true'},t))}))}
+let cardOpen=false;/* 答案卡有沒有打開，換題時記住 */
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
  if(!mockRun&&!sprint)wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'像會考一樣，全部寫完才對答案。挑一科開始。'));/* 考試中只留題目 */
@@ -1615,19 +1618,19 @@ VIEWS.mock=()=>{
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  if(grp)box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，第 '+(ga+1)+'～'+(gb+1)+' 題都要作答。'),...pastMedia({pimg:q.pimg}));
  for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
-  box.append(...pastMedia(grp?Object.assign({},x,{hideP:true}):x,true));
+  box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...pastMedia(grp?Object.assign({},x,{hideP:true}):x,true));
   box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi)))),
    h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的')));
   if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
- const left=run.items.filter(x=>x.pick==null).length;const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
+ const blank=run.items.map((x,i)=>x.pick==null?i:-1).filter(i=>i>=0),left=blank.length,jump=i=>{turn(i);const e=document.getElementById('eq'+i);if(e)e.scrollIntoView()};const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
   h('div',{class:'row'},h('button',{class:'btn',disabled:ga===0,onclick:()=>turn(ga-1)},'上一題'),
    gb<run.items.length-1?h('button',{class:'btn pri',onclick:()=>turn(gb+1)},'下一題'):null,
    h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷'),
    h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key)dropExam();mockRun=null;render()}},'放棄'),
    run.key?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
- const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},'還有 '+left+' 題沒作答。'+(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn pri',onclick:finishMock},'確定交卷'));
- wrap.append(confirmBox);
+ const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},h('b',{},'還有 '+left+' 題沒作答，點題號回去寫：')),examNums(run.items,blank,ga,gb,jump),h('p',{},(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn',onclick:finishMock},'不寫了，確定交卷'));
+ wrap.append(confirmBox,h('details',{class:'card',style:'margin-top:14px',open:cardOpen,ontoggle:e=>{cardOpen=e.target.open}},h('summary',{style:'cursor:pointer'},h('b',{},'答案卡'),h('span',{class:'small mute'},left?'　還有 '+left+' 題沒寫':'　全部寫完了')),h('p',{class:'small mute'},'不會的先跳過，寫完會的再點題號回來。'),examNums(run.items,run.items.map((x,i)=>i),ga,gb,jump)));
  return wrap};
 /* 兩種一起用：學生有 AI 時，依趨勢抽一個單元再出一題 */
 function trendAI(s){const holder=h('div',{});
@@ -1646,7 +1649,7 @@ function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(m
  run.r=r;run.lv=run.diff||run.items.length<LV_MIN_N?null:LevelCore.capLevel(run.sid,r/run.items.length);
  if(!run.weak)st.mocks.unshift(Object.assign({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv},run.g?{g:run.g}:{},run.k?{k:run.k}:{}));st.mocks=st.mocks.slice(0,30);
  for(let i=0;i<run.items.filter(x=>x.pick!=null).length;i++)activity();/* 作答幾題就算今天做了幾題 */
- save();render()}
+ save();render();if(clsNow('mock'))window.scrollTo(0,0)}
 function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=run.items.filter(x=>x.again),lucky=run.items.filter(x=>x.guess&&x.pick===x.q.a);
  const wrongBy={};for(const it of run.items)if(it.pick!==it.q.a){const f=lessonOf(it.q,it.cid),k=f?f.c.t:(it.q.u||'歷屆試題');(wrongBy[k]=wrongBy[k]||{n:0,f}).n++}
  const weak=Object.entries(wrongBy).sort((a,b)=>b[1].n-a[1].n).slice(0,4);
