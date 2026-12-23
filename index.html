@@ -585,7 +585,7 @@ function quiz(q,onDone){
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
   fb.append(h('b',{},ok?'答對了！':'這題錯了，已放進錯題本。'),' ',q.e||'');
   if(!ok){const cs=order.filter(i=>cut.has(i));fb.append((ElimCore.answerNotes(q,oi,cs)?null:elimBox(q,cs,oi))||'',explainBox(q,oi,cs))}
-  fb.append(anaBox(q,oi)||'');
+  fb.append(hearBox(q)||'',anaBox(q,oi)||'');
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;onDone&&onDone(ok);const rec=lastRec;
   if(rec&&(rec.xp||rec.coin))fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},(rec.xp?'經驗值 +'+rec.xp+'。':'')+(rec.coin?'這題可以換金幣，明天結算。':ok?'':'看懂解析，下次就會了。')));
@@ -635,6 +635,11 @@ function anaBox(q,pick){q=anaOf(q);const r=PastCore.statNote(q,pick);if(!q.goal&
   r&&r.mine?h('p',{style:'margin:4px 0;color:var(--red)'},h('b',{},'你也選了 '+L(r.trap.i)+'：這是這題最多人掉的陷阱。看懂它為什麼錯，下次就不會再掉進去。')):null,
   q.pull?h('p',{style:'margin:4px 0'},h('b',{},'拉分題：'),'會考時高分和低分的考生在這題差最多（鑑別度 '+q.disc.toFixed(2)+'，這一科的前四分之一）。練會它，最能拉開分數。'):null,
   h('p',{class:'small mute',style:'margin:6px 0 0'},'資料來源：心測中心公布的會考各科試題分析、各題鑑別度'))}
+/* 聽力原文（data/past_hear.json）：作答後才給看 */
+const hearOf=q=>{const b=q.audio&&past.find(x=>'past-'+x.id===q.id);return b&&b.hear?b:null};
+function hearBox(q){const b=hearOf(q);if(!b)return null;
+ return h('details',{class:'elim'},h('summary',{},h('b',{},'看聽力原文')),h('p',{class:'small mute',style:'margin:6px 0'},'先看一遍，找出剛才沒聽懂的那一句，再按播放重聽一次。'),
+  ...b.hear.split('\n').map(t=>h('p',{lang:'en',style:'margin:4px 0'},t)),h('p',{class:'small mute',style:'margin:6px 0 0'},b.hearBy==='官方錄音稿'?'原文來源：心測中心公布的試題分析':'這一年官方沒有公布原文，由'+b.hearBy+'，以錄音為準。'))}
 /* 刪去法：答錯時說明刪掉的選項（規則在 elim.js） */
 function elimBox(q,cut,pick){const r=ElimCore.elimNotes(q,cut,pick);if(!r)return null;
  const box=h('div',{class:'elim'}),nt=t=>t===ElimCore.NO_NOTE&&!q.e?'這題沒有逐項說明，可以按下面的「用最簡單的方法教我」請 AI 講解。':t;
@@ -648,7 +653,7 @@ function showExplain(box,x){box.replaceChildren(
  h('b',{},'正確的想法：'),h('div',{class:'steps',style:'margin:8px 0'},(x.steps||[]).map(t=>h('div',{},h('p',{style:'margin:8px 0'},t)))),
  x.tip?h('p',{style:'margin:6px 0;padding:10px;border-radius:10px;background:var(--y);color:#141414'},h('b',{},'記住這句：'),x.tip):'')}
 /* 已核對過的解析。原卷 PDF 抽出來的分數、根號常常亂掉，AI 要照這個講才不會教錯 */
-const explainFacts=q=>{q=anaOf(q);const w=(q.w||[]).map((t,i)=>i+'. '+t).join('\n');return(q.e||w?'以下是已經核對過的解析。題目文字裡的分數、根號可能抽取時亂掉了，以解析為準，不可以和它矛盾：\n'+(q.e?q.e+'\n':'')+(w?'各選項：\n'+w+'\n':''):'')};
+const explainFacts=q=>{q=anaOf(q);const w=(q.w||[]).map((t,i)=>i+'. '+t).join('\n'),r=q.audio?hearOf(q):null;return(r?'聽力內容：\n'+r.hear+'\n':'')+(q.e||w?'以下是已經核對過的解析。題目文字裡的分數、根號可能抽取時亂掉了，以解析為準，不可以和它矛盾：\n'+(q.e?q.e+'\n':'')+(w?'各選項：\n'+w+'\n':''):'')};
 async function makeExplain(q,pick,prev){
  const f=q.cid?findC(q.cid):null;
  const r=await askJSON('你是很有耐心的國中家教，學生程度比較弱、容易沒信心。學生剛剛答錯一題，請用國中生一看就懂的白話，教他正確的想法。不要責備，不要堆專有名詞，每句話短一點。正確答案以我給的為準，不可以改。\n'+
@@ -897,7 +902,7 @@ function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)
 let past=[],pastState='loading',practiceOk=false;
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return fetch('data/practice.json?v=10af1033').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){return fetch('data/past.json?v=0c58b1a0').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
+function loadPast(){return fetch('data/past.json?v=93fd7bd8').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1154,7 +1159,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
   h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{mockRun=null;render()}},'回模擬考列表'),h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
  wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),...run.items.map((it,i)=>{const q=it.q,ok=it.pick===q.a,same=i>0&&q.grp&&run.items[i-1].q.grp===q.grp;/* 題組的文章只在第一小題放 */
   return h('div',{class:'q',id:'ans'+i},h('p',{class:'qt'},(i+1)+'. '+(ok?it.guess?'猜對　':'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(same?Object.assign({},q,{hideP:true}):q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
-   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':PastCore.optName(q,it.pick))+'｜正確答案：'+PastCore.optName(q,q.a)),h('p',{class:'small mute'},q.e||''),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
+   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':PastCore.optName(q,it.pick))+'｜正確答案：'+PastCore.optName(q,q.a)),h('p',{class:'small mute'},q.e||''),hearBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
  return wrap}
 /* 學習報告 */
 /* 備份與還原：作文和素材只在這台裝置，存成檔案才不怕換裝置或清除瀏覽資料 */
@@ -1228,7 +1233,7 @@ function wrongDetail(w){const q=anaOf(w.q),b=/* 用題庫裡最新的解析，�
  b.append(...pastMedia(q));
  b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 正確答案':''),(q.w||[])[i]?h('div',{class:'small',style:'margin-top:4px;font-weight:400'},String(q.w[i]).replace(/^對：/,'對，')):null))));
  if(q.e)b.append(h('p',{},h('b',{},'解析：'),q.e));
- b.append(anaBox(q,null)||'');
+ b.append(hearBox(q)||'',anaBox(q,null)||'');
  if(w.explain){const x=h('div',{});showExplain(x,w.explain);b.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'之前的白話講解：'),x)}
  b.append(whyRow(()=>w));
  return b}
