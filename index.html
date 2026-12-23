@@ -1523,6 +1523,8 @@ function guessPaper(sid,set){const stats=pastStats(sid);
   return{q,cid:x.c||('past-'+sid),order:PastCore.optionOrder(q,shuffle),pick:null}})}
 /* 學生自己選的出題設定。n 是 0 代表照各科標準題數 */
 const MOCK_OPT=[['n','題數',[[0,'標準'],[5,'5 題'],[10,'10 題'],[15,'15 題'],[20,'20 題']]],['diff','難度',[['','像會考（混合）'],['easy','簡單'],['hard','困難']]],['len','題目長短',[['','不限'],['short','字少'],['long','字多']]]];
+const mockSizes=sid=>{const d=MOCK[sid][0],n=st.mockOpt.n;return MOCK_OPT[0][2].filter(([v])=>v!==d).map(([v,t])=>({v,t:v?t:d+' 題（標準）',on:n===v||!v&&n===d}))};
+const mockSay=(sid,n)=>[n+' 題',...MOCK_OPT.slice(1).map(([key,,vs])=>st.mockOpt[key]?vs.find(v=>v[0]===st.mockOpt[key])[1]:key==='diff'?'難度像會考':'')].filter(Boolean).join('、');
 const mockN=sid=>st.mockOpt.n||MOCK[sid][0];
 const mockMin=(sid,n)=>Math.max(1,Math.round(MOCK[sid][1]*n/MOCK[sid][0]));/* 時間照題數比例 */
 const mockLen=sid=>sid==='lis'?'':st.mockOpt.len;/* 聽力是用聽的，不分字多字少 */
@@ -1590,15 +1592,14 @@ VIEWS.mock=()=>{
  loadGuess();
  if(sprint&&!mockRun)return sprintView(wrap);
  if(!mockRun){
-  const optName=([key,,vs])=>(vs.find(v=>v[0]===st.mockOpt[key])||vs[0])[1];
   const s=subj(mockSid()),last=st.mocks.find(m=>m.sid===s.id&&!m.g&&!/整份$/.test(m.k||'')),n=mockN(s.id);
   wrap.append(resumeCard(),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{paperSid=x.id;render()}},x.name))),
    h('div',{class:'card'},h('h3',{},'小考卷'),h('p',{class:'small mute'},n+' 題｜'+mockMin(s.id,n)+' 分鐘｜'+(last?'上次 '+last.d+'，答對 '+last.r+'/'+last.n+lvText(last.lv):'還沒考過')),
     h('button',{class:'btn pri',onclick:()=>{startMock(s);render()}},'開始'),
-    h('details',{class:'other',open:mockOptOpen,ontoggle:e=>{mockOptOpen=e.target.open}},h('summary',{class:'small'},'換題數或難度（現在：'+MOCK_OPT.map(optName).join('、')+'）'),
+    h('details',{class:'other',open:mockOptOpen,ontoggle:e=>{mockOptOpen=e.target.open}},h('summary',{class:'small'},'換題數或難度（現在：'+mockSay(s.id,n)+'）'),
    ...MOCK_OPT.map(([key,name,vs])=>h('div',{class:'row',style:'margin-top:8px'},h('b',{style:'min-width:70px'},name),
-    ...vs.map(([v,t])=>h('button',{class:'btn','aria-pressed':String(st.mockOpt[key]===v),onclick:()=>{st.mockOpt[key]=v;save();render()}},t)))),
-   h('p',{class:'small mute',style:'margin-top:10px'},'選好會記住，下次一樣。沒看過的題目會先出，錯題本裡今天該複習的題目會混進約五分之一重考。「像會考」是基礎、進階、挑戰大約 4：4：2。題組不拆開，所以題數可能少 1～2 題；選的條件題目不夠時，會用最接近的補。聽力不分字多字少，猜題卷是固定的，不受這裡影響。')),
+    ...(key==='n'?mockSizes(s.id):vs.map(([v,t])=>({v,t,on:st.mockOpt[key]===v}))).map(({v,t,on})=>h('button',{class:'btn','aria-pressed':String(on),onclick:()=>{st.mockOpt[key]=v;save();render()}},t)))),
+   h('p',{class:'small mute',style:'margin-top:10px'},'選好會記住，下次一樣。先出沒看過的題目，也會混進幾題該複習的錯題。題組不拆開，所以可能少 1～2 題。')),
     h('details',{class:'other'},h('summary',{class:'small'},'其他考法'),h('div',{class:'row',style:'margin-top:8px'},
      hasWeak(s)?h('button',{class:'btn',onclick:()=>{startWeak(s);render()}},'弱點衝刺 '+WEAK_N+' 題'):null,
      ...guessSets(s.id).map(k=>h('button',{class:'btn',onclick:()=>{mockRun={sid:s.id,items:guessPaper(s.id,k),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false,g:k};render()}},'猜題卷 '+k))),
