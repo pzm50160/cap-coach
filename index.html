@@ -124,6 +124,7 @@ textarea{width:100%;line-height:1.8}
 .gmute{position:absolute;right:8px;top:8px;z-index:2;min-height:32px;padding:2px 10px;font-size:13px;border-radius:99px;border:2px solid #33204a;background:#fffffff0;color:#24163a;font-weight:700;cursor:pointer}
 .gfloat{position:absolute;left:0;right:0;top:4px;text-align:center;font-weight:900;font-size:26px;color:#d6262e;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff;pointer-events:none;animation:gfloat .9s forwards}
 .ghit{animation:ghit .5s}.gatk{animation:gatk .45s}.gatk2{animation:gatk2 .45s}.gdie{animation:gdie .9s forwards}
+.ggift{display:flex;gap:12px;align-items:center;margin-top:10px;padding:8px 12px;border-radius:14px;border:2.5px solid #33204a;background:#fff3c4;color:#24163a}.ggift .gart{background:none;animation:gpop .6s backwards}
 .gwave{animation:gwave 1.8s ease-in-out infinite;transform-origin:60px 76px}.gtwink{animation:gtw 1.3s ease-in-out infinite}.gcloud{animation:gcloud 16s ease-in-out infinite alternate}
 .gconf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:gconf 2.4s linear forwards}
 @keyframes gidle{50%{transform:scale(1.025,.965)}}@keyframes gwave{50%{transform:skewX(3deg)}}@keyframes gtw{50%{opacity:.35}}@keyframes gcloud{to{transform:translateX(38px)}}
@@ -151,9 +152,9 @@ textarea{width:100%;line-height:1.8}
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=c87c0093"></script>
 <script src="past.js?v=c64b977d"></script>
-<script src="coin.js?v=8b59b9ce"></script>
-<script src="game.js?v=59e80d58"></script>
-<script src="gameart.js?v=b000b043"></script>
+<script src="coin.js?v=44fc37a8"></script>
+<script src="game.js?v=0897d06c"></script>
+<script src="gameart.js?v=518bbe2b"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -415,7 +416,7 @@ const COIN_KEY=KEY+'-coins';
 const coinSnaps=()=>{try{return JSON.parse(localStorage.getItem(COIN_KEY)||'null')||{}}catch(e){return{}}};
 function restoreState(s){const now={coin:st.coin,own:st.game.own};st=Object.assign(def(),s);
  if(CoinCore.blank(now.coin))CoinCore.adopt(st);else delete st.game.coins;/* 舊備份裡的金幣，只有這台還沒有金幣紀錄時才搬 */
- const m=CoinCore.restore(coinSnaps()[st.coin.id]||null,{coin:st.coin,own:st.game.own},now);st.coin=m.coin;st.game.own=m.own}
+ const m=CoinCore.restore(coinSnaps()[st.coin.id]||null,{coin:st.coin,own:st.game.own},now);st.coin=m.coin;st.game.own=m.own;CoinCore.adopt(st)}
 function save(){st.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(COIN_KEY,JSON.stringify(Object.assign(coinSnaps(),{[st.coin.id]:{coin:st.coin,own:st.game.own}})));saveFailed=false}catch(e){if(!saveFailed)toast('紀錄存不進去（瀏覽器空間滿了，或是無痕模式）。請到「學習報告」備份。');saveFailed=true}
  clearTimeout(saveT);saveT=setTimeout(()=>{if(dbDoc)dbDoc.set({json:JSON.stringify(st)}).catch(()=>{})},900)}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -447,6 +448,7 @@ let lastRec=null;
 /* 每一種作答最後都會到這裡，金幣只在這裡算。blank：沒作答，或考試時自己說是猜對的 */
 function settleW(sid,cid,q,ok,blank){lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
  lastRec.coin=CoinCore.answer(st.coin,{id:q.id,ok,blank,was:!!was,due,still:!!findWrong(q)},today());
+ lastRec.gift=lastRec.coin?CoinCore.gift(st.coin,q.id):0;
  if(g){st.graduated=(st.graduated||0)+1;st.wrongDone=[Object.assign({},g,{doneDate:today()}),...(st.wrongDone||[])].slice(0,WRONG_DONE_MAX)}}
 /* 這一科錯題本裡今天該複習的題目 */
 const dueWrong=sid=>st.wrong.filter(w=>w.sid===sid&&w.due<=today()&&w.q.id);
@@ -535,6 +537,7 @@ function quiz(q,onDone){
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;onDone&&onDone(ok);const rec=lastRec;
   if(rec&&rec.coin)fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},'這題可以換金幣，明天結算。'));
+  if(rec&&rec.gift)fb.append(h('div',{class:'ggift'},art(GameArt.gift(),'width:64px;height:66px;flex:none'),h('div',{},h('b',{},'出現禮物！裡面有 '+rec.gift+' 個金幣'),h('div',{class:'small'},'今天達到標準，明天就拿得到。'))));
   if(ok&&rec){const g=h('button',{class:'btn',onclick:()=>{markGuess(rec);g.replaceWith(h('p',{class:'small',style:'margin:8px 0 0'},'已放進錯題本，明天再練一次。知道自己哪裡不確定，進步最快。'))}},'其實我是猜的');fb.append(h('div',{style:'margin-top:8px'},g))}}},'('+'ABCD'[k]+') '+q.o[oi]);
   const x=h('button',{class:'cutb','aria-label':'刪去選項 '+'ABCD'[k],onclick:()=>{if(done)return;const on=!cut.has(oi);on?cut.add(oi):cut.delete(oi);b.classList.toggle('cut',on);b.disabled=on;x.textContent=on?'復原':'刪去'}},'刪去');
   btns.push(b);cuts.push(x);list.append(h('div',{class:'orow'},b,x))});
@@ -1189,17 +1192,17 @@ VIEWS.review=()=>{
 let coinOpen=false;/* 老師密碼輸入過了；離開這一頁就鎖回去 */
 window.addEventListener('hashchange',()=>{coinOpen=false});
 const coinHash=async pw=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(st.coin.id+'|'+pw)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const COIN_F=[['per','每學會一題給幾個'],['min','當天至少要做幾題'],['p0','答對率至少幾 % 才有金幣'],['p1','加成一：答對率滿幾 %'],['b1','加成一：多給幾個'],['p2','加成二：答對率滿幾 %'],['b2','加成二：再多給幾個'],['cap','每天最多幾個']];
+const COIN_F=[['per','每學會一題給幾個'],['min','當天至少要做幾題'],['p0','答對率至少幾 % 才有金幣'],['p1','加成一：答對率滿幾 %'],['b1','加成一：多給幾個'],['p2','加成二：答對率滿幾 %'],['b2','加成二：再多給幾個'],['cap','每天最多幾個'],['crit','冒險模式隨機爆擊：機率 %'],['gp','隨機禮物：出現機率 %'],['gx','隨機禮物：最多幾個金幣']];
 const COIN_EX=[[10,4],[20,5],[20,12],[20,16],[50,40]];
 const coinTable=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},h('thead',{},h('tr',{},head.map(x=>h('th',{style:'text-align:left;padding:6px 4px'},x)))),h('tbody',{},rows.map(r=>h('tr',{style:'border-top:1px solid var(--line)'},r.map(x=>h('td',{style:'padding:6px 4px'},x)))))));
 const coinEx=rule=>coinTable(['當天做幾題','答對幾題','拿到金幣'],COIN_EX.map(([n,r])=>[n,r+'（'+Math.round(r/n*100)+'%）',h('b',{},String(CoinCore.sample(rule,n,r)))]));
 function coinToday(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0,r:0,k:0},p=d.n?Math.round(d.r/d.n*100):0;
  const why=d.n<R.min?'再做 '+(R.min-d.n)+' 題就達到今天的最低題數。':d.r/d.n*100<R.p0?'答對率要滿 '+R.p0+'% 才有金幣。慢慢想，不要用猜的。':'照現在的成績，明天會拿到 '+CoinCore.pending(st.coin,today())+' 個金幣。';
- return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')),h('p',{class:'small',style:'margin:4px 0 0'},why))}
+ return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')+(d.g?'，禮物有 '+d.g+' 個金幣':'')),h('p',{class:'small',style:'margin:4px 0 0'},why))}
 function coinRules(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding-left:20px'},[
   '當天做滿 '+R.min+' 題，而且答對率滿 '+R.p0+'%，才有金幣。用猜的很難拿到。','每學會一題 '+R.per+' 個金幣，每一題只算一次。',
   '答對率滿 '+R.p1+'% 多 '+R.b1+' 個，滿 '+R.p2+'% 再多 '+R.b2+' 個。每天最多 '+R.cap+' 個。','答錯不會倒扣。答錯的題目要在錯題本連續答對 3 次、真的學會，才會算金幣。',
-  '隔天才結算，用一整天的答對率算。','已經算過的題目、剛看過答案的錯題、AI 臨時出的題目，不算題數也不算金幣。'].map(x=>h('li',{style:'margin:4px 0'},x)))}
+  R.gp?'每學會一題，有 '+R.gp+'% 的機會出現禮物，裡面有 '+(R.gx>1?'1～'+R.gx:'1')+' 個金幣。當天達到標準才拿得到，也算在每天上限內。':'','隔天才結算，用一整天的答對率算。','已經算過的題目、剛看過答案的錯題、AI 臨時出的題目，不算題數也不算金幣。'].filter(Boolean).map(x=>h('li',{style:'margin:4px 0'},x)))}
 function coinTeacher(){const c=st.coin,box=h('div',{}),msg=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),tell=(t,ok)=>{msg.style.color=ok?'':'var(--red)';msg.textContent=t};
  const pw=label=>h('input',{type:'password',autocomplete:'off','aria-label':label,placeholder:label});
  if(!window.crypto||!crypto.subtle){box.append(h('p',{},'這個瀏覽器不支援密碼功能，請改用網站的正式網址（https 開頭）打開。'));return box}
@@ -1210,7 +1213,7 @@ function coinTeacher(){const c=st.coin,box=h('div',{}),msg=h('p',{class:'small',
   if(c.lock)box.append(h('details',{style:'margin-top:10px'},h('summary',{class:'small mute',style:'cursor:pointer'},'忘記密碼'),h('p',{class:'small'},'只能重新開始：密碼和規則會清掉，剩下的金幣也會歸零。'),h('button',{class:'btn',onclick:()=>{if(!confirm('剩下的 '+CoinCore.balance(c)+' 個金幣會歸零，不能復原。確定要重新開始嗎？'))return;c.spent=Math.max(c.spent,c.earned);c.lock='';c.rule=Object.assign({},CoinCore.RULE);save();render()}},'清掉密碼並把金幣歸零')));
   return box}
  const ins={},ex=h('div',{style:'margin-top:12px'}),val=()=>Object.fromEntries(COIN_F.map(([k])=>[k,ins[k].value===''?NaN:+ins[k].value]));
- const show=()=>ex.replaceChildren(h('b',{},'照上面的數字，學生會拿到：'),coinEx(val()));
+ const show=()=>ex.replaceChildren(h('b',{},'照上面的數字，學生會拿到（禮物另外加，不超過每天上限）：'),coinEx(val()));
  const what=h('input',{type:'text',placeholder:'換什麼？例如：貼紙一張','aria-label':'換什麼'}),num=h('input',{type:'number',min:1,step:1,placeholder:'金幣數','aria-label':'扣幾個金幣',style:'width:110px'});
  box.append(h('h4',{style:'margin:0 0 8px'},'換獎品（扣金幣）'),h('div',{class:'row'},what,num,h('button',{class:'btn pri',onclick:()=>{const n=+num.value,t=what.value.trim();if(!t){tell('請先寫換什麼，之後才查得到。');return}
    if(!CoinCore.spend(c,n,t,today())){tell('金幣數要是 1～'+CoinCore.balance(c)+' 的整數。');return}save();toast('已扣 '+n+' 個金幣：'+t);render()}},'扣金幣')),
@@ -1253,14 +1256,14 @@ function gameBattle(wrap){const b=battle,foe=gFoe(b);
  const mute=h('button',{class:'gmute',onclick:()=>{st.game.mute=!st.game.mute;save();mute.textContent=st.game.mute?'音效：關':'音效：開'}},st.game.mute?'音效：關':'音效：開');
  const step=()=>{const cur=gNext(b);
   area.replaceChildren(cur.how==='back'&&b.kind!=='wrong'?h('p',{class:'small',style:'margin:10px 0 0;font-weight:700'},'這是你以前答錯的題目，答對經驗值最多！'):'',quiz(cur.q,ok=>{
-   const g=GameCore.reward(cur.how,cur.q.d,ok),r=GameCore.hit(b,ok);
+   const g=GameCore.reward(cur.how,cur.q.d,ok),r=GameCore.hit(b,ok,Math.random()*100<st.coin.rule.crit);
    st.game.xp+=g.xp;b.xp+=g.xp;b.cur=null;b.want=Math.max(1,Math.min(3,b.want+(ok?1:-1)));
    if(b.over)b.res=GameCore.finish(st.game,b);
-   record(b.sid,cur.cid,cur.orig,ok);if(lastRec.coin)b.k++;
-   act(me,ok?'gatk':'ghit');act(mo,ok?(b.over==='win'?'gdie':'ghit'):'gatk2');show();gSound(ok?(r.crit?'crit':'hit'):'hurt');
+   record(b.sid,cur.cid,cur.orig,ok);const gift=lastRec.gift;if(lastRec.coin)b.k++;b.g=(b.g||0)+gift;
+   act(me,ok?'gatk':'ghit');act(mo,ok?(b.over==='win'?'gdie':'ghit'):'gatk2');show();gSound(ok?(r.crit?'crit':'hit'):'hurt');if(gift)setTimeout(()=>gSound('gift'),350);
    if(ok)pop(mo,art('<svg viewBox="0 0 120 124" width="100%" height="100%"><path d="M8 26Q70 40 112 104Q58 62 8 26Z" fill="#fff" stroke="#ffd400" stroke-width="3"/></svg>','background:none;position:absolute;inset:0;animation:gslash .35s forwards'));
    pop(ok?mo:me,h('div',{class:'gfloat'},ok?(r.crit?'爆擊 ':'')+'−'+r.dmg:'−1 ♥'));
-   say.textContent=ok?(r.crit?'連續答對，爆擊！':'打中了！')+'怪物血量 −'+r.dmg+'｜經驗值 +'+g.xp:'被打到了，愛心 −1。看懂解析，下次就換你贏。';
+   say.textContent=ok?(r.crit?(b.combo%GameCore.CRIT_EVERY?'運氣真好，爆擊！':'連續答對，爆擊！'):'打中了！')+'經驗值 +'+g.xp+(gift?'，掉出禮物！':''):'被打到了，愛心 −1。看懂解析，下次就換你贏。';
    area.append(h('button',{class:'btn pri',onclick:()=>{if(b.over){gShow('map');return}step();window.scrollTo({top:document.querySelector('nav').offsetTop})}},b.over?'看結果':'下一回合'))}));};
  const bg=art(GameArt.scene(b.kind==='stage'?subj(b.sid).c.findIndex(c=>c.id===b.cid):b.kind==='boss'?-1:3));bg.className='gbg';
  wrap.append(h('div',{class:'gscene'},bg,h('div',{class:'gfight'},h('div',{class:'gside'},me,hearts),say,h('div',{class:'gside'},mo,hp)),mute),area,
@@ -1273,7 +1276,7 @@ function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',up=gLv()
   h('h2',{},win?'打敗'+foe.name+'了！':b.over==='end'?'趕走了 '+b.r+' 隻，還有 '+b.w+' 隻逃走了':foe.name+'還站著，再試一次！'),
   win&&b.kind!=='wrong'?h('div',{class:'gstar','aria-label':'拿到 '+b.res.stars+' 顆星'},[...starText(b.res.stars)].map((x,i)=>h('span',{style:'animation-delay:'+(.2+i*.25)+'s'},x))):null,
   h('p',{},'答對 '+b.r+' 題、答錯 '+b.w+' 題｜經驗值 +'+b.xp),
-  b.k?h('p',{class:'small'},'有 '+b.k+' 題可以換金幣，明天用今天全部的答對率結算。'):null,
+  b.k?h('p',{class:'small'},'有 '+b.k+' 題可以換金幣，明天用今天全部的答對率結算。'+(b.g?'禮物裡還有 '+b.g+' 個金幣。':'')):null,
   up?h('p',{class:'gup'},'升級了！現在是等級 '+gLv()+(GameCore.heartsAt(gLv())>GameCore.heartsAt(b.lv0)?'，愛心多一顆':'')):null,
   b.w?h('p',{class:'small mute'},'答錯的 '+b.w+' 題會變成錯題怪，明天再來找你。打敗牠們，經驗值最多。'):null,
   b.over!=='lose'?null:h('p',{class:'small mute'},'輸了不會扣任何東西，剛剛拿到的經驗值都留著。'),
@@ -1286,7 +1289,7 @@ function gamePre(wrap){const s=subj(gv.sid),boss=gv.cid===GameCore.bossKey(s.id)
  wrap.append(h('button',{class:'btn',onclick:()=>gShow('map')},'← 回地圖'),
   h('div',{class:'card gres',style:'margin-top:14px'},art(foe.svg,'width:140px;height:140px;margin:0 auto'),h('h2',{},foe.name),
    h('p',{},boss?'出的都是會考歷屆原題，考'+s.name+'全部範圍。':'考的是「'+c.t+'」。'),
-   h('p',{class:'small mute'},'怪物血量 '+hs.max+'｜你有 '+hs.hearts+' 顆愛心｜每連續答對 3 題會爆擊'),
+   h('p',{class:'small mute'},'怪物血量 '+hs.max+'｜你有 '+hs.hearts+' 顆愛心｜每連續答對 3 題會爆擊'+(st.coin.rule.crit?'，平常也有機會隨機爆擊':'')),
    h('button',{class:'btn pri',disabled:!ready,onclick:()=>gStart(boss?'boss':'stage',boss?undefined:c.id)},ready?'開始戰鬥':'題目載入中…')),
   c?h('details',{class:'card',style:'margin-top:14px',open:cScore(c.id)==null},h('summary',{style:'cursor:pointer'},h('b',{},'祕笈：打之前先看這個')),h('div',{class:'lesson',style:'margin-top:10px'},c.l)):'');return wrap}
 const SLOT={hat:'頭上',cape:'披風',arm:'武器'};

@@ -71,6 +71,9 @@
   /* 錯題怪：身上有叉叉的幽靈 */
   const wrong = () => svg('錯題怪', '<defs>' + lin('wgh', '#ffffff', '#b9b0ef') + '</defs>' + shadow(30) + '<path d="M22 100V56Q22 14 60 14Q98 14 98 56V100Q90 110 80 100Q70 112 60 101Q50 112 40 100Q30 110 22 100Z" fill="url(#wgh)" ' + L + '/>' + '<path d="M22 66Q10 66 8 78M98 66Q110 66 112 78" ' + L + ' fill="none"/>' + shine(40, 30) + eyes(45, 75, 50, 8.500) + '<ellipse cx="60" cy="66" rx="5" ry="6" fill="#5a1230" ' + T + '/><path d="M51 78L69 94M69 78L51 94" stroke="#e5342b" stroke-width="6.500" stroke-linecap="round"/>');
 
+  /* 禮物盒 */
+  const gift = () => svg('禮物', '<defs>' + lin('gbox', '#ff8cc0', '#d63a7c') + lin('glid', '#ffb3d6', '#f0559a') + lin('grib', '#fff0a0', '#f2a900') + '</defs>' + shadow(38) + '<path d="M22 56H98V108H22Z" fill="url(#gbox)" ' + L + '/><path d="M15 38H105V58H15Z" fill="url(#glid)" ' + L + '/><path d="M52 38H68V108H52Z" fill="url(#grib)" ' + L + '/><path d="M60 38Q34 34 32 20Q34 6 48 14Q58 22 60 38Q62 22 72 14Q86 6 88 20Q86 34 60 38Z" fill="url(#grib)" ' + L + '/><path class="gtwink" d="M104 8l2.500 7 7 2.500-7 2.500-2.500 7-2.500-7-7-2.500 7-2.500z" fill="#ffe66b" ' + T + '/>');
+
   /* ---- 場景：草原、沙漠、雪山、夜森林輪流，魔王在城堡 ---- */
   const tree = (x, y, z, a, b) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><rect x="-4" y="-14" width="8" height="16" fill="#7a4d2e"/><circle cx="-12" cy="-24" r="14" fill="' + b + '"/><circle cx="12" cy="-24" r="14" fill="' + b + '"/><circle cx="0" cy="-34" r="17" fill="' + a + '"/></g>';
   const pine = (x, y, z, a, b) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><rect x="-4" y="-8" width="8" height="10" fill="#5a3b2a"/><path d="M0 -64L20 -30H-20Z" fill="' + a + '"/><path d="M0 -46L26 -8H-26Z" fill="' + b + '"/></g>';
@@ -99,6 +102,7 @@
   /* ---- 音效：每個音是 [頻率, 第幾秒開始, 多長, 音色] ---- */
   const SOUND = {
     hit: [[520, 0, .07, 'square'], [780, .06, .1, 'square']], crit: [[520, 0, .06, 'square'], [780, .06, .06, 'square'], [1040, .12, .16, 'square']], hurt: [[220, 0, .12, 'sawtooth'], [150, .1, .18, 'sawtooth']],
+    gift: [[784, 0, .08, 'triangle'], [988, .08, .08, 'triangle'], [1319, .16, .3, 'triangle']],
     win: [[523, 0, .12, 'triangle'], [659, .12, .12, 'triangle'], [784, .24, .12, 'triangle'], [1047, .36, .34, 'triangle']], lose: [[392, 0, .18, 'triangle'], [330, .18, .18, 'triangle'], [262, .36, .34, 'triangle']], buy: [[988, 0, .07, 'square'], [1319, .07, .22, 'square']],
   };
   let ac = null;
@@ -114,7 +118,7 @@
     } catch (e) { /* 不支援音效的瀏覽器就安靜地玩 */ }
   }
 
-  const GameArt = { hero, monster, boss, wrong, nameOf, scene, road, sound, SOUND, WEAR };
+  const GameArt = { hero, monster, boss, wrong, gift, nameOf, scene, road, sound, SOUND, WEAR };
   if (typeof module !== 'undefined' && module.exports) module.exports = GameArt;
   else root.GameArt = GameArt;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

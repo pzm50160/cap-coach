@@ -51,12 +51,13 @@
     return { kind, sid, cid, hp: max, max, hearts, maxHearts: hearts, combo: 0, r: 0, w: 0, xp: 0, k: 0, over: '' };
   }
   // 答一題。over：'' 還沒結束、win 打贏、lose 愛心用完、end 錯題怪問完了但有逃走的
-  function hit(b, ok) {
+  // lucky：這題運氣好爆擊（機率由老師設定，網頁抽好傳進來）；和連續答對的爆擊不疊加
+  function hit(b, ok, lucky) {
     if (b.over) return { dmg: 0, crit: false };
     let dmg = 0, crit = false;
     if (ok) {
       b.r++; b.combo++;
-      crit = b.kind !== 'wrong' && b.combo % CRIT_EVERY === 0;
+      crit = b.kind !== 'wrong' && (!!lucky || b.combo % CRIT_EVERY === 0);
       dmg = crit ? 2 : 1;
       b.hp = Math.max(0, b.hp - dmg);
     } else { b.w++; b.combo = 0; b.hearts--; }
@@ -93,7 +94,7 @@
     if (g.wear[it.slot] === id) delete g.wear[it.slot]; else g.wear[it.slot] = id;
   }
 
-  const GameCore = { OPEN, WRONG_MAX, LV_HEARTS, ITEMS, fresh, bossKey, levelOf, heartsAt, howOf, reward, start, hit, starsOf, finish, bossNeed, cleared, bossOpen, buy, wear };
+  const GameCore = { OPEN, WRONG_MAX, CRIT_EVERY, LV_HEARTS, ITEMS, fresh, bossKey, levelOf, heartsAt, howOf, reward, start, hit, starsOf, finish, bossNeed, cleared, bossOpen, buy, wear };
   if (typeof module !== 'undefined' && module.exports) module.exports = GameCore;
   else root.GameCore = GameCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
