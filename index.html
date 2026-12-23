@@ -186,7 +186,7 @@ main .gres h2{margin-inline:auto}
 .opt.right{animation:optok .45s}.opt.wrong{animation:optno .4s}@keyframes optok{40%{transform:scale(1.035)}}@keyframes optno{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 .run .rcard h2{font-size:23px;background:none}
 /* 更多 */
-.mtips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:26px}.mtips .card{display:grid;gap:2px;padding:14px 18px;text-align:left;color:inherit;cursor:pointer;border-left:8px solid var(--y)}
+.task{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}.task small{display:block;color:var(--mute)}.task i{flex:none;padding:6px 14px;border-radius:99px;background:var(--y);color:#24163a;font-style:normal;font-weight:800}.goals>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.goals>div small{grid-column:1/-1}.goals select{padding-left:8px;min-width:0}.goals .btn{padding:8px 12px}.goals details{margin-top:12px}.gnow{font-size:22px;font-weight:900}.mtips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:26px}.mtips .card{display:grid;gap:2px;padding:14px 18px;text-align:left;color:inherit;cursor:pointer;border-left:8px solid var(--y)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px}.mt{display:grid;justify-items:center;gap:2px;padding:16px 8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);color:inherit;text-align:center;font-weight:900;font-size:17px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.mt:hover{transform:translateY(-4px)}.mt .gart{width:66px;height:68px}.mt small{font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
 .lt{position:relative;align-content:start}.lt .bar{width:86%;margin:6px 0 2px}.lt.hot{border-color:var(--y);border-width:3px}.lt em{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:var(--y);color:#17161a;font-size:12px;font-style:normal}
 .lhi{display:flex;align-items:center;gap:12px;margin:14px 0 12px}.lhi .gart{flex:none;width:104px;height:106px}.lhi h2{margin:0 0 6px}.lhi p{margin:0}.lfield{display:block;margin:0 0 14px}.lfield b{display:block;margin-bottom:6px}.lfield input{width:100%;min-height:54px;font-size:19px}.login .cta{margin-top:4px}.empty{display:grid;justify-items:center;gap:6px;margin-top:16px;padding:26px 18px;text-align:center}.empty .gart{width:110px;height:112px}.empty p{margin:0 0 10px}
@@ -1167,21 +1167,21 @@ function planCard(){const xs=PlanCore.dayPlan(st.plan,new Date().getDay());
   ...(xs.length?xs.map(planRow):[h('p',{class:'mute'},st.plan.length?'今天沒有排，休息一下，或把錯題清一清。':'還沒有排計畫。排好一週，每天照著做就好。')]),
   h('button',{class:'btn',style:'margin-top:12px',onclick:()=>go('plan')},st.plan.length?'看整週、修改':'排一週計畫'))}
 VIEWS.plan=()=>{const msg=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),opt=(v,t)=>h('option',{value:v},t);
- const w=h('select',{'aria-label':'星期幾'},[1,2,3,4,5,6,0].map(i=>opt(i,'星期'+WD[i]))),tm=h('input',{type:'time',value:'19:00','aria-label':'幾點開始',style:'min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg)'}),
-  m=h('select',{'aria-label':'多久'},[15,30,45,60,90].map(n=>opt(n,n+' 分鐘')));m.value='30';
+ const w=h('select',{'aria-label':'星期幾'},[1,2,3,4,5,6,0].map(i=>opt(i,'星期'+WD[i]))),time=()=>h('input',{type:'time',value:'19:00','aria-label':'幾點開始',style:'min-height:48px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg)'}),
+  long=()=>{const e=h('select',{'aria-label':'多久'},[15,30,45,60,90].map(n=>opt(n,n+' 分鐘')));e.value='30';return e},tm=time(),m=long(),tm0=time(),m0=long(),lab=(t,e)=>h('label',{class:'lfield',style:'flex:1'},h('b',{},t),e);
  const k=h('select',{'aria-label':'做什麼'},planKinds().map(([v,t])=>opt(v,t)));
  const add=()=>{const n={id:Date.now()+''+Math.random(),w:+w.value,t:tm.value,m:+m.value,k:k.value};if(!n.t){msg.textContent='請先填幾點開始。';return}
   const c=PlanCore.clash(st.plan,n);if(c){msg.textContent='星期'+WD[n.w]+' '+c.t+' 已經排了「'+kindName(c.k)+'」，時間重疊了。';return}
   st.plan=[...st.plan,n];save();render()};
  const auto=()=>{if(st.plan.length&&!confirm('會用自動排的計畫取代現在這一週，要繼續嗎？'))return;
-  st.plan=PlanCore.autoWeek(SUBJ.map(s=>({id:s.id,gap:target(s)-(estLevel(s)??-1)})),tm.value||'19:00',+m.value);save();render()};
+  st.plan=PlanCore.autoWeek(SUBJ.map(s=>({id:s.id,gap:target(s)-(estLevel(s)??-1)})),tm0.value||'19:00',+m0.value);save();render();toast('排好了，每週都照這樣。想改可以刪掉再自己加。')};
  return h('div',{},h('h2',{},'每週讀書計畫'),h('p',{class:'mute'},'像課表一樣排一次，之後每週重複。首頁會提醒你今天要做什麼。'),
-  h('div',{class:'card'},h('h3',{},'加一格'),h('div',{class:'row'},w,tm,m,k,h('button',{class:'btn pri',onclick:add},'加進去')),msg,
-   h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:auto},'幫我自動排一週')),
-   h('p',{class:'small mute',style:'margin:8px 0 0'},'自動排：用上面選的時間和長度，星期一到六每科至少一次，離目標最遠的兩科多練一次，星期日休息。')),
-  h('div',{class:'grid',style:'margin-top:16px'},[1,2,3,4,5,6,0].map(i=>{const xs=PlanCore.dayPlan(st.plan,i);
+  h('div',{class:'card'},h('div',{style:'display:flex;gap:12px'},lab('每天幾點開始？',tm0),lab('一次多久？',m0)),h('button',{class:'cta',onclick:auto},'幫我排好一週'),
+   h('p',{class:'small mute',style:'margin:14px 0 0'},'星期一到六每天一科，離目標最遠的兩科多練一次，星期日休息。'),
+   h('details',{style:'margin-top:10px'},h('summary',{},'自己加一格'),h('div',{class:'row',style:'margin-top:10px'},w,tm,m,k,h('button',{class:'btn pri',onclick:add},'加進去')),msg)),
+  st.plan.length?h('div',{class:'grid',style:'margin-top:16px'},[1,2,3,4,5,6,0].map(i=>{const xs=PlanCore.dayPlan(st.plan,i);
    return h('div',{class:'card',style:i===new Date().getDay()?'outline:3px solid var(--y)':''},h('h3',{},'星期'+WD[i]+(i===new Date().getDay()?'（今天）':'')),
-    ...(xs.length?xs.map(x=>h('div',{class:'row',style:'margin-top:8px;justify-content:space-between'},h('span',{},h('b',{},x.t),'　'+kindName(x.k)+'　'+x.m+' 分'),h('button',{class:'btn',style:'min-height:36px;padding:4px 12px;font-size:14px','aria-label':'刪除星期'+WD[i]+' '+x.t+' '+kindName(x.k),onclick:()=>{st.plan=st.plan.filter(y=>y.id!==x.id);save();render()}},'刪除'))):[h('p',{class:'small mute'},'沒有排')]))})),
+    ...(xs.length?xs.map(x=>h('div',{class:'row',style:'margin-top:8px;justify-content:space-between'},h('span',{},h('b',{},x.t),'　'+kindName(x.k)+'　'+x.m+' 分'),h('button',{class:'btn',style:'min-height:36px;padding:4px 12px;font-size:14px','aria-label':'刪除星期'+WD[i]+' '+x.t+' '+kindName(x.k),onclick:()=>{st.plan=st.plan.filter(y=>y.id!==x.id);save();render()}},'刪除'))):[h('p',{class:'small mute'},'沒有排')]))})):null,
   h('button',{class:'btn',style:'margin-top:16px',onclick:()=>go('home')},'回今天'))};
 /* 今天的收穫：做了什麼、拿到多少 */
 function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?st.got.by:{},sum=Object.values(by).reduce((a,x)=>a+x.xp,0),row=(a,b)=>h('p',{class:'small',style:'margin:4px 0;display:flex;justify-content:space-between;gap:12px'},h('span',{},a),h('b',{style:'white-space:nowrap'},b));
@@ -1291,17 +1291,16 @@ VIEWS.goals=()=>{
   phaseCard(),
   gainCard(),
   h('h2',{},'每一科：現在在哪、想到哪'),
-  h('p',{class:'mute'},'先選每一科的目標。程度不好也沒關係，從 C 拉到 B 就是最值得的一步。目前等級是依照你在這裡做題的結果粗估的，不是會考正式的換算，做越多越準。'),
-  h('div',{class:'grid'},SUBJ.map(s=>{const e=estLevel(s),t=target(s);
+  h('p',{class:'mute'},'選你想考到的等級。從 C 拉到 B，就是最值得的一步。'),
+  h('div',{class:'card goals'},...SUBJ.map(s=>{const e=estLevel(s),t=target(s);
    const sel=h('select',{'aria-label':s.name+'目標',onchange:ev=>{st.targets[s.id]=+ev.target.value;save();render()}},LV.map((l,i)=>h('option',{value:i,selected:i===t},'目標 '+l)));
-   return h('div',{class:'card'},h('h3',{},s.name),
-    h('div',{class:'lvl'},h('span',{class:'mute'},'目前粗估'),h('b',{},e==null?'？':LV[e]),h('span',{class:'mute'},'→'),sel),
-    h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.round((e+1)/(t+1)*100>100?100:(e+1)/(t+1)*100))+'%'})),
-    h('p',{class:'small mute'},(e==null?'':e>=t?'已達目標，可以把目標往上調。':'還差 '+(t-e)+' 個等級。')+estNote(s)),
-    h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{cur.diag=s.id;go('diag')}},'診斷'),h('button',{class:'btn',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'去學')))})),
+   return h('div',{},h('b',{},s.name),h('span',{class:'gnow','aria-label':'目前粗估'},e==null?'？':LV[e]),h('span',{class:'mute'},'→'),sel,
+    e==null?h('button',{class:'btn',onclick:()=>{cur.diag=s.id;go('diag')}},'診斷'):h('button',{class:'btn',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'去學'),
+    h('small',{class:'mute'},(e==null?'':e>=t?'到目標了，可以往上調。':'還差 '+(t-e)+' 級。')+estNote(s)))}),
+   h('details',{},h('summary',{},'等級怎麼算的？'),h('p',{class:'small mute',style:'margin:6px 0 0'},'依你在這裡做題的結果粗估，不是會考正式的換算。做越多題越準；還是「？」的科目，做一次診斷（'+DiagCore.N+' 題）就會有。'))),
   h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'作文目標'),h('p',{},'目前目標：'+ESSAY_GOAL[st.essayTarget].name),h('button',{class:'btn',onclick:()=>{cur.etab='goal';go('essay')}},'調整作文目標')),
   badgeCard(),
-  h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'會考日期'),h('p',{class:'small mute'},'116 年會考是 2027 年 5 月 15 日（六）、16 日（日）。其他重要日子：3 月 4～6 日報名、4 月 9 日寄准考證、6 月 4 日寄成績單並開放網路查詢。資料來源：教育部公布的 116 學年度重要日程表，詳細以各區簡章為準。不是今年要考的同學，可以在這裡改日期。'),date));
+  h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'會考日期'),h('p',{},'116 年會考：2027 年 5 月 15 日（六）、16 日（日）'),h('p',{class:'small mute'},'不是今年要考，可以在這裡改日期。'),date,h('details',{style:'margin-top:10px'},h('summary',{},'其他重要日子'),h('p',{class:'small mute',style:'margin:6px 0 0'},'3 月 4～6 日報名、4 月 9 日寄准考證、6 月 4 日寄成績單並開放網路查詢。資料來源：教育部公布的 116 學年度重要日程表，詳細以各區簡章為準。'))));
 };
 
 function aiUsageCard(){
@@ -1315,25 +1314,28 @@ function aiUsageCard(){
 /* 診斷 */
 VIEWS.diag=()=>{
  const wrap=h('div',{});const s=subj(cur.diag||'chi');
- wrap.append(h('h2',{},'程度診斷'),h('p',{class:'mute'},'每次 '+DiagCore.N+' 題，每題代表一個重要觀念，多做幾次就會輪完全部。不會就猜，這不是考試，是幫你找出要先補哪裡。'),
-  h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.diag=x.id;render()}},x.name))));
+ const intro=h('div',{},h('p',{class:'mute'},'只有 '+DiagCore.N+' 題。不會就猜，這不是考試，是幫你找出要先補哪裡。'),
+  h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.diag=x.id;render()}},x.name))));wrap.append(h('h2',{},'程度診斷'),intro);
  /* 每個觀念隨機一題，避開上次診斷出過的（需求 40） */
  const pq=PastCore.diagSource(past,s.id);/* 一個觀念一題，不出題組題 */st.diagLast=st.diagLast||{};
  const qs=DiagCore.choose(s.c,st.mastery,st.diagLast,DiagCore.N).map(c=>({c,q:DiagCore.pick(PastCore.freshest(DiagCore.pool(c.q,pq,c.id),st.seen),st.diagLast[c.id])})).filter(x=>x.q);let i=0;const res=[];const area=h('div',{});wrap.append(area);
- const step=()=>{if(i>=qs.length){
-   effort('diag',s.id);const e=estLevel(s);
-   area.replaceChildren(h('div',{class:'card'},h('h3',{},'診斷結果'),h('div',{class:'lvl'},h('span',{},'粗估等級'),h('b',{},e==null?'？':LV[e])),
-    h('div',{style:'margin:10px 0'},res.map(r=>h('p',{style:'margin:4px 0'},(r.ok?'會了：':'要補：')+r.c.t))),
-    h('div',{class:'row'},(()=>{const weak=res.find(r=>!r.ok);return weak?h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=weak.c.id;go('learn')}},'先補「'+weak.c.t+'」'):h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},aiOff()?'全對！去學新的一課':'全對！去挑戰 AI 題目')})(),
+ const step=()=>{if(i)intro.remove();if(i>=qs.length){
+   effort('diag',s.id);const e=estLevel(s),good=res.filter(r=>r.ok),weak=res.filter(r=>!r.ok),
+    learn=c=>{cur.sid=s.id;cur.cid=c?c.id:null;go('learn')},line=r=>h('button',{class:'task',onclick:()=>learn(r.c)},h('span',{},h('b',{},r.c.t)),h('i',{},'去學'));
+   area.replaceChildren(h('div',{class:'card'},h('h3',{},s.name+'診斷結果'),h('div',{class:'lvl'},h('span',{},'粗估等級'),h('b',{},e==null?'？':LV[e])),
+    good.length?h('p',{},h('b',{},'✓ 已經會了 '+good.length+' 個：'),good.map(r=>r.c.t).join('、')):h('p',{},'還沒有答對的也沒關係，現在知道要從哪裡開始了。'),
+    weak.length?h('h3',{style:'margin-top:16px'},'先補這 '+Math.min(3,weak.length)+' 個就好'):null,...weak.slice(0,3).map(line),
+    weak.length>3?h('details',{style:'margin-top:12px'},h('summary',{},'還有 '+(weak.length-3)+' 個，之後再補'),...weak.slice(3).map(line)):null,
+    h('div',{class:'row',style:'margin-top:16px'},weak.length?null:h('button',{class:'btn pri',onclick:()=>learn(null)},aiOff()?'全對！去學新的一課':'全對！去挑戰 AI 題目'),
      h('button',{class:'btn',onclick:()=>render()},'重新診斷'))));return}
   const {c,q}=qs[i];saw([q]);
-  area.replaceChildren(h('p',{class:'mute'},'第 '+(i+1)+' / '+qs.length+' 題｜'+c.t),quiz(q,ok=>{st.diagLast[c.id]=q.id;res.push({c,ok});record(s.id,c.id,q,ok);
+  area.replaceChildren(h('p',{class:'mute'},s.name+'｜第 '+(i+1)+' / '+qs.length+' 題｜'+c.t),quiz(q,ok=>{st.diagLast[c.id]=q.id;res.push({c,ok});record(s.id,c.id,q,ok);
    if(!ok)toWhy(area);area.append(sheet(ok,cheer(ok,i),ok?'這個觀念會了。':'找到要補的地方了，往下看為什麼。',i+1<qs.length?'下一題':'看結果',()=>{i++;step();window.scrollTo(0,0)}))}))};
  step();return wrap};
 /* 微課程 */
 VIEWS.learn=()=>{
  const s=subj(cur.sid),wrap=h('div',{});
- wrap.append(h('h2',{},'微課程'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.sid=x.id;cur.cid=null;render()}},x.name))));
+ wrap.append(cur.cid?'':h('h2',{},'微課程'),cur.cid?'':h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.sid=x.id;cur.cid=null;render()}},x.name))));
  if(!cur.cid){const n5=PlanCore.lessonCount(past),first=nextLessons(s).slice(0,3);
   wrap.append(h('p',{class:'mute'},'一次只學一件事。「建議先學」的，是你答錯過或會考常考的。練會了，怪物下面的條就會變長（看最近 '+LevelCore.CONCEPT_N+' 題）。'),
    h('div',{class:'mgrid'},[...first,...s.c.filter(c=>!first.includes(c))].map(c=>{const sc=cScore(c.id);return h('button',{class:'mt lt'+(first.includes(c)?' hot':''),onclick:()=>{cur.cid=c.id;render();window.scrollTo(0,0)}},
@@ -1701,20 +1703,21 @@ VIEWS.report=()=>{
  weak.sort((a,b)=>a.sc-b.sc);
  const wk7=(window.BadgeCore?BadgeCore.dayRows(st.days,st.done,days[0],t):[]).reduce((a,x)=>({n:a.n+x.n,r:a.r+(x.r||0)}),{n:0,r:0});
  const whys=PlanCore.whyStats([...st.wrong,...(st.wrongDone||[])]),whyMax=whys.length?whys[0].n:1;
- const lines=['【會考搶分教練 學習報告】'+t,'距離會考 '+Math.max(0,dayDiff(t,st.examDate))+' 天，連續學習 '+(st.last===t||st.last===addDays(t,-1)?st.streak:0)+' 天',
+ const noEst=SUBJ.filter(s=>estLevel(s)==null),lines=['【會考搶分教練 學習報告】'+t,'距離會考 '+Math.max(0,dayDiff(t,st.examDate))+' 天，連續學習 '+(st.last===t||st.last===addDays(t,-1)?st.streak:0)+' 天',
   '近 7 天做題：'+cnt.reduce((a,b)=>a+b,0)+' 題'+(wk7.n?'，有記對錯的 '+wk7.n+' 題中答對 '+wk7.r+' 題'+pctText(wk7.r,wk7.n):''),
-  ...SUBJ.map(s=>{const e=estLevel(s);return s.name+'：目前粗估 '+(e==null?'還不能估':LV[e])+'（'+estNote(s)+'），目標 '+LV[target(s)]}),
+  ...SUBJ.filter(s=>estLevel(s)!=null).map(s=>s.name+'：目前粗估 '+LV[estLevel(s)]+'（'+estNote(s)+'），目標 '+LV[target(s)]),
+  noEst.length?'題數還不夠估：'+noEst.map(s=>s.name).join('、')+'（每科滿 '+LevelCore.MIN_N+' 題才會估）':'',
   weak.length?'最需要加強：'+weak.slice(0,3).map(w=>w.s.name+'「'+w.c.t+'」').join('、'):'',
   st.essays.length?'最近作文：'+st.essays.slice(0,3).map(e=>e.level?e.level+' 級分':'自己檢查').join('、')+'（目標 '+st.essayTarget+' 級分）':'',
   '錯題本待複習：'+st.wrong.filter(w=>w.due<=t).length+' 題',
   whys.length?'最常錯的原因：'+whys.map(x=>x.name+' '+x.n+' 題').join('、'):''].filter(Boolean);
- const copyMsg=h('span',{class:'small mute'});
+ const copyMsg=h('span',{class:'small mute'}),weakCard=h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},h('b',{},w.c.t),h('small',{},w.s.name+'｜熟練度 '+Math.round(w.sc*100)+'%')),h('i',{},'去練'))):h('p',{class:'mute'},'目前沒有要特別加強的。同一個觀念做過 2 題以上而且最近答錯過，才會列在這裡。'));
  return h('div',{},h('h2',{},'學習報告'),h('p',{class:'mute'},'給自己看，也可以複製下來傳給家長或老師。'),
   h('div',{class:'grid'},
-   h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
+   weak.length?weakCard:null,h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
     days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
    h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))})),
-   h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'目前沒有要特別加強的。同一個觀念做過 2 題以上而且最近答錯過，才會列在這裡。')),
+   weak.length?null:weakCard,
    h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.some(e=>e.level)?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.filter(e=>e.level).slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
   h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'你最常錯在哪裡'),...(whys.length?[...whys.map(x=>h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},x.name),h('b',{},x.n+' 題')),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(x.n/whyMax*100)+'%'})))),h('p',{},h('b',{},'先改這個：'),whys[0].tip)]:[h('p',{class:'mute'},'答錯時，在解析下面標「觀念不會、算錯或漏寫、看錯題目」，這裡就會統計出來。')])),
   dayLogCard(),
