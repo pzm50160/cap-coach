@@ -106,25 +106,38 @@ textarea{width:100%;line-height:1.8}
 .steps>div::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--y);color:#141414;font-weight:900;display:grid;place-items:center}
 .big{font-size:56px;font-weight:900;line-height:1}
 /* 冒險模式 */
-.gart{background:light-dark(transparent,#dfe6d6);border-radius:16px}/* 圖的線條是黑色，深色模式要墊淺底才看得到 */
+.gart{background:light-dark(transparent,#dfe6d6);border-radius:16px}/* 圖的線條是深色，深色模式要墊淺底才看得到 */
 .ghero,.gwrong{display:flex;gap:16px;align-items:center}.gwrong{margin-top:14px;border:3px solid var(--red)}
-.gmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;max-width:760px;margin:18px auto 0;padding:22px 16px;border-radius:18px;background:light-dark(#cfeec0,#22351f)}
-.gnode{position:relative;display:grid;align-content:start;justify-items:stretch;text-align:center;padding:10px 6px;border:3px solid light-dark(#141414,#8a8a82);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.35}
-.gnode:disabled{cursor:default}.gnode:not(:disabled):hover{outline:3px solid var(--y)}
-.gboss{background:light-dark(#fff3b8,#3a3210)}
-.gright::after,.gleft::after,.gdown::after{content:"";position:absolute;border:0 dashed light-dark(#6b8f5a,#7fa56c)}
-.gright::after{left:calc(100% + 5px);top:50%;width:19px;border-top-width:5px}.gleft::after{right:calc(100% + 5px);top:50%;width:19px;border-top-width:5px}.gdown::after{top:calc(100% + 5px);left:50%;height:19px;border-left-width:5px}
-.gstar2{color:light-dark(#a86f00,#ffd400);letter-spacing:2px}.gstar{font-size:44px;line-height:1.2;color:light-dark(#c78500,#ffd400)}
-.gres{text-align:center}.gup{display:inline-block;background:var(--y);color:#141414;font-weight:900;padding:6px 16px;border-radius:99px}
-.gscene{position:sticky;top:60px;z-index:4;display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:8px;align-items:center;padding:8px 12px;border:3px solid #141414;border-radius:16px;background:linear-gradient(#bfe6ff 68%,#9ed488 68%);color:#141414}
-.gchar{width:84px;height:84px;margin:0 auto}.gside{text-align:center}.gsay{margin:0;padding:6px 10px;border-radius:10px;background:#ffffffd9;text-align:center;font-weight:700;font-size:15px}
-.ghp{min-height:24px;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.ghp>span{font-size:16px}.gbar{height:10px;border:2px solid #141414;border-radius:99px;background:#fff;overflow:hidden}.gbar i{display:block;height:100%;background:#e5342b;transition:width .4s}
-.ghit{animation:ghit .5s}.gatk{animation:gatk .45s}.gatk2{animation:gatk2 .45s}
+.gmap{position:relative;overflow:hidden;max-width:820px;margin:18px auto 0;padding:18px 10px;border-radius:22px;border:3px solid light-dark(#33204a,#5d6b52);background:radial-gradient(circle at 18% 22%,#d9f3b4 0 9%,transparent 9.5%),radial-gradient(circle at 84% 40%,#a6dc86 0 11%,transparent 11.5%),radial-gradient(circle at 30% 74%,#a6dc86 0 8%,transparent 8.5%),linear-gradient(#c8eda2,#8fcf78 60%,#6fb765)}
+.ggrid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;row-gap:0}.groad{position:absolute;inset:0}
+.gnode{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 4px 14px;border:0;background:none;color:#24163a;cursor:pointer;line-height:1.3}
+.gnode .gart{background:radial-gradient(ellipse 50% 13% at 50% 89%,#5c9a48 0 98%,transparent),radial-gradient(ellipse 50% 13% at 50% 93%,#3c6f33 0 98%,transparent);background-repeat:no-repeat;background-size:100% 97%;background-position:bottom;width:min(118px,100%);aspect-ratio:1;transition:transform .15s}
+.gnode:disabled{cursor:default}.gnode:not(:disabled):hover .gart{transform:translateY(-5px) scale(1.05)}
+.gplate{display:grid;width:100%;max-width:190px;padding:5px 6px;border-radius:12px;border:2.5px solid #33204a;background:#fffdf5;text-align:center;box-shadow:0 3px 0 #33204a}.gboss .gplate{background:#ffe58a}
+.gstar2{color:#b06f00;letter-spacing:2px}.gstar{font-size:46px;line-height:1.2;color:light-dark(#d08a00,#ffd400)}.gstar span{display:inline-block;animation:gpop .5s backwards}
+.gres{position:relative;overflow:hidden;text-align:center}.gup{display:inline-block;background:var(--y);color:#141414;font-weight:900;padding:6px 16px;border-radius:99px}
+.gscene{position:sticky;top:60px;z-index:4;overflow:hidden;max-width:820px;margin:0 auto;border:3px solid #33204a;border-radius:18px;color:#24163a}.gbg{position:absolute;inset:0}
+.gfight{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:8px;align-items:end;padding:12px 16px 10px}
+.gchar{position:relative;width:124px;height:128px;margin:0 auto}.gchar>svg{animation:gidle 2.4s ease-in-out infinite;transform-origin:50% 100%}.gside{text-align:center}
+.gsay{position:relative;z-index:1;align-self:center;margin:0;padding:8px 12px;border-radius:12px;border:2.5px solid #33204a;background:#fffffff0;text-align:center;font-weight:700;font-size:15px}
+.ghp{min-height:26px;padding:1px 8px;border-radius:99px;background:#ffffffe6;font-size:14px;font-weight:700;line-height:1.5;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}.ghp>span{font-size:15px}.gbar{flex:1;height:11px;border:2px solid #33204a;border-radius:99px;background:#fff;overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(#ff8d7a,#d6262e);transition:width .4s}
+.gmute{position:absolute;right:8px;top:8px;z-index:2;min-height:32px;padding:2px 10px;font-size:13px;border-radius:99px;border:2px solid #33204a;background:#fffffff0;color:#24163a;font-weight:700;cursor:pointer}
+.gfloat{position:absolute;left:0;right:0;top:4px;text-align:center;font-weight:900;font-size:26px;color:#d6262e;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff;pointer-events:none;animation:gfloat .9s forwards}
+.ghit{animation:ghit .5s}.gatk{animation:gatk .45s}.gatk2{animation:gatk2 .45s}.gdie{animation:gdie .9s forwards}
+.gwave{animation:gwave 1.8s ease-in-out infinite;transform-origin:60px 76px}.gtwink{animation:gtw 1.3s ease-in-out infinite}.gcloud{animation:gcloud 16s ease-in-out infinite alternate}
+.gconf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:gconf 2.4s linear forwards}
+@keyframes gidle{50%{transform:scale(1.025,.965)}}@keyframes gwave{50%{transform:skewX(3deg)}}@keyframes gtw{50%{opacity:.35}}@keyframes gcloud{to{transform:translateX(38px)}}
+@keyframes gpop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.35)}}
+@keyframes gfloat{0%{transform:scale(.5)}25%{transform:translateY(-6px) scale(1.25)}100%{transform:translateY(-34px);opacity:0}}
+@keyframes gslash{0%{clip-path:inset(0 100% 0 0)}60%{clip-path:inset(0)}100%{clip-path:inset(0);opacity:0}}
+@keyframes gconf{to{transform:translateY(420px) rotate(620deg);opacity:.2}}
+@keyframes gdie{30%{transform:translateX(8px) rotate(8deg)}100%{transform:translateY(20px) rotate(80deg) scale(.4);opacity:0}}
 @keyframes ghit{20%{transform:translateX(-9px) rotate(-7deg);opacity:.45}50%{transform:translateX(9px) rotate(7deg)}80%{transform:translateX(-5px);opacity:.7}}
-@keyframes gatk{45%{transform:translateX(34px) rotate(12deg)}}
-@keyframes gatk2{45%{transform:translateX(-34px) rotate(-12deg)}}
-@media(max-width:480px){.gmap{gap:20px;padding:14px 8px}.gright::after,.gleft::after{width:13px}.gdown::after{height:13px}.gscene{grid-template-columns:84px minmax(0,1fr) 84px;padding:6px}.gchar{width:66px;height:66px}.gsay{font-size:13px;padding:4px 6px}.gnode{font-size:14px}.gnode .small{font-size:12px}}
+@keyframes gatk{45%{transform:translateX(46px) rotate(12deg)}}
+@keyframes gatk2{45%{transform:translateX(-46px) rotate(-12deg)}}
+@media(max-width:560px){.gmap{padding:10px 2px}.gnode{font-size:14px;padding:4px 3px 10px}.gnode .small{font-size:12px}.gfight{grid-template-columns:92px minmax(0,1fr) 92px;gap:4px;padding:6px 6px 6px}.gchar{width:84px;height:86px}.gsay{font-size:13px;padding:4px 6px;align-self:end;margin-bottom:8px}.ghp{padding:1px 5px;gap:4px}.ghp>span{font-size:13px}.gmute{right:50%;transform:translateX(50%);top:5px;min-height:28px;font-size:12px}}
 @media(max-height:520px){.gscene{position:static}}
+@media(prefers-reduced-motion:reduce){.gconf{display:none}}
 </style>
 <main><div class="wrap" id="view"></div></main>
 <footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a></footer>
@@ -138,8 +151,9 @@ textarea{width:100%;line-height:1.8}
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=c87c0093"></script>
 <script src="past.js?v=c64b977d"></script>
-<script src="game.js?v=c2e995d5"></script>
-<script src="gameart.js?v=a06a5f01"></script>
+<script src="coin.js?v=8b59b9ce"></script>
+<script src="game.js?v=59e80d58"></script>
+<script src="gameart.js?v=b000b043"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -388,12 +402,21 @@ const SKELETON=[
 
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),savedAt:0});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),coin:CoinCore.fresh(uid()),savedAt:0});
 let st=def();
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(def(),s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)useState(s)}catch(e){}
 let dbDoc=null,saveT=0;
 let saveFailed=false;
-function save(){st.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));saveFailed=false}catch(e){if(!saveFailed)toast('紀錄存不進去（瀏覽器空間滿了，或是無痕模式）。請到「學習報告」備份。');saveFailed=true}
+/* 換成另一份紀錄（開網頁、別的分頁、雲端） */
+function useState(s){st=Object.assign(def(),s);CoinCore.adopt(st)}
+/* 每個學生最後的金幣狀態另外存一份，還原舊備份時才知道哪些已經花掉了 */
+const COIN_KEY=KEY+'-coins';
+const coinSnaps=()=>{try{return JSON.parse(localStorage.getItem(COIN_KEY)||'null')||{}}catch(e){return{}}};
+function restoreState(s){const now={coin:st.coin,own:st.game.own};st=Object.assign(def(),s);
+ if(CoinCore.blank(now.coin))CoinCore.adopt(st);else delete st.game.coins;/* 舊備份裡的金幣，只有這台還沒有金幣紀錄時才搬 */
+ const m=CoinCore.restore(coinSnaps()[st.coin.id]||null,{coin:st.coin,own:st.game.own},now);st.coin=m.coin;st.game.own=m.own}
+function save(){st.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(COIN_KEY,JSON.stringify(Object.assign(coinSnaps(),{[st.coin.id]:{coin:st.coin,own:st.game.own}})));saveFailed=false}catch(e){if(!saveFailed)toast('紀錄存不進去（瀏覽器空間滿了，或是無痕模式）。請到「學習報告」備份。');saveFailed=true}
  clearTimeout(saveT);saveT=setTimeout(()=>{if(dbDoc)dbDoc.set({json:JSON.stringify(st)}).catch(()=>{})},900)}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
@@ -421,7 +444,9 @@ function markGuess({sid,cid,q,one}){if(one)one[1]=0;for(const k of new Set([cid,
  save();header()}
 /* 更新錯題本；連續答對 3 次就畢業。lastRec：剛記錄的那一題，給「我是猜的」按鈕用 */
 let lastRec=null;
-function settleW(sid,cid,q,ok){lastRec={sid,cid,q};const g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
+/* 每一種作答最後都會到這裡，金幣只在這裡算。blank：沒作答，或考試時自己說是猜對的 */
+function settleW(sid,cid,q,ok,blank){lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
+ lastRec.coin=CoinCore.answer(st.coin,{id:q.id,ok,blank,was:!!was,due,still:!!findWrong(q)},today());
  if(g){st.graduated=(st.graduated||0)+1;st.wrongDone=[Object.assign({},g,{doneDate:today()}),...(st.wrongDone||[])].slice(0,WRONG_DONE_MAX)}}
 /* 這一科錯題本裡今天該複習的題目 */
 const dueWrong=sid=>st.wrong.filter(w=>w.sid===sid&&w.due<=today()&&w.q.id);
@@ -509,6 +534,7 @@ function quiz(q,onDone){
   fb.append(anaBox(q,oi)||'');
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;onDone&&onDone(ok);const rec=lastRec;
+  if(rec&&rec.coin)fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},'這題可以換金幣，明天結算。'));
   if(ok&&rec){const g=h('button',{class:'btn',onclick:()=>{markGuess(rec);g.replaceWith(h('p',{class:'small',style:'margin:8px 0 0'},'已放進錯題本，明天再練一次。知道自己哪裡不確定，進步最快。'))}},'其實我是猜的');fb.append(h('div',{style:'margin-top:8px'},g))}}},'('+'ABCD'[k]+') '+q.o[oi]);
   const x=h('button',{class:'cutb','aria-label':'刪去選項 '+'ABCD'[k],onclick:()=>{if(done)return;const on=!cut.has(oi);on?cut.add(oi):cut.delete(oi);b.classList.toggle('cut',on);b.disabled=on;x.textContent=on?'復原':'刪去'}},'刪去');
   btns.push(b);cuts.push(x);list.append(h('div',{class:'orow'},b,x))});
@@ -630,15 +656,17 @@ function planTasks(){const t=today(),out=[];
 function header(){
  const d=dayDiff(today(),st.examDate);document.getElementById('days').textContent=d>=0?d:'0';
  const n=st.done[today()]||0;
- document.getElementById('streak').textContent=st.last===today()?'連續 '+st.streak+' 天｜今天做了 '+n+(window.BadgeCore?' / '+BadgeCore.goalStatus(n,st.dailyGoal).goal:'')+' 題':(st.streak&&st.last===addDays(today(),-1)?'已連續 '+st.streak+' 天，今天別斷掉':'今天還沒開始');
+ document.getElementById('streak').textContent=(st.last===today()?'連續 '+st.streak+' 天｜今天做了 '+n+(window.BadgeCore?' / '+BadgeCore.goalStatus(n,st.dailyGoal).goal:'')+' 題':(st.streak&&st.last===addDays(today(),-1)?'已連續 '+st.streak+' 天，今天別斷掉':'今天還沒開始'))+'｜金幣 '+CoinCore.balance(st.coin);
  const box=document.getElementById('tasks');box.replaceChildren(...planTasks().map(x=>h('button',{class:'task',onclick:x.go},h('span',{class:'bub'}),h('span',{},x.t,h('small',{},x.s)))));
  checkBadges()}
 
 /* ===== 路由 ===== */
-const ROUTES=[['home','總覽'],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
+const ROUTES=[['home','總覽'],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['coin','金幣',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
 const cur={sid:'chi',cid:null,diag:null,etab:'goal',tsid:'math'};
 function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:document.querySelector('nav').offsetTop})}
-function render(){const r=(location.hash||'#home').slice(1),R=ROUTES.some(x=>x[0]===r)?r:'home';
+/* 結算前幾天的金幣 */
+function coinSettle(){const n=CoinCore.settle(st.coin,today());if(n){save();toast('之前做題的金幣結算好了：+'+n+' 個！')}}
+function render(){coinSettle();const r=(location.hash||'#home').slice(1),R=ROUTES.some(x=>x[0]===r)?r:'home';
  document.getElementById('nav').replaceChildren(...ROUTES.filter(x=>!x[2]).map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===R?'page':null},n)));
  const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());header()}
 window.addEventListener('hashchange',render);
@@ -647,8 +675,8 @@ window.addEventListener('hashchange',render);
 let shownDay=today();
 function syncState(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  const newer=!!s&&(s.savedAt||0)>(st.savedAt||0),newDay=shownDay!==today();if(!newer&&!newDay)return;
- if(newer)st=Object.assign(def(),s);shownDay=today();
- if(['home','report'].includes((location.hash||'#home').slice(1)))render();else header()}
+ if(newer)useState(s);shownDay=today();
+ if(['home','report','coin'].includes((location.hash||'#home').slice(1)))render();else header()}
 window.addEventListener('storage',e=>{if(e.key===KEY)syncState()});
 window.addEventListener('pageshow',syncState);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncState()});
@@ -1029,7 +1057,7 @@ function trendAI(s){const holder=h('div',{});
 function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(mockTimer);run.done=true;if(run.key)dropExam();
  let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
   addMastery(run.sid,it.cid,it.q,ok,it.pick==null,it.guess);
-  settleW(run.sid,it.cid,it.q,ok&&!it.guess)}/* 猜對的分數照算，但要放進錯題本再練 */
+  settleW(run.sid,it.cid,it.q,ok&&!it.guess,it.pick==null||ok&&it.guess)}/* 猜對的分數照算，但要放進錯題本再練 */
  run.r=r;run.lv=run.diff||run.items.length<LV_MIN_N?null:LevelCore.capLevel(run.sid,r/run.items.length);
  if(!run.weak)st.mocks.unshift(Object.assign({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv},run.g?{g:run.g}:{},run.k?{k:run.k}:{}));st.mocks=st.mocks.slice(0,30);
  for(let i=0;i<run.items.filter(x=>x.pick!=null).length;i++)activity();/* 作答幾題就算今天做了幾題 */
@@ -1063,15 +1091,15 @@ function downloadFile(file){const a=h('a',{href:URL.createObjectURL(file),downlo
 function backupCard(){if(!window.BackupCore)return null;const msg=h('p',{class:'small',style:'margin:8px 0 0'});
  const inp=h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let b;try{b=BackupCore.readBackup(await f.text(),def)}catch(er){msg.style.color='var(--red)';msg.textContent=er.message+'，現在的紀錄沒有變動。';return}
-  if(!confirm('要用備份檔取代這台裝置的紀錄嗎？\n\n備份檔（'+b.info.at+'）：'+sumText(b.info)+'\n這台裝置現在：'+sumText(BackupCore.summary(st))+'\n\n兩邊不會合併。還原後如果後悔，可以按「復原」。'))return;
+  if(!confirm('要用備份檔取代這台裝置的紀錄嗎？\n\n備份檔（'+b.info.at+'）：'+sumText(b.info)+'\n這台裝置現在：'+sumText(BackupCore.summary(st))+'\n\n兩邊不會合併（已經花掉的金幣不會回來）。還原後如果後悔，可以按「復原」。'))return;
   try{localStorage.setItem(PREV,JSON.stringify(st))}catch(er){if(!confirm('空間不夠，沒辦法保留現在的紀錄，還原後就不能復原。還是要繼續嗎？'))return}
-  st=b.state;save();render();toast('已還原備份')}});
+  restoreState(b.state);save();render();toast('已還原備份')}});
  const hasPrev=!!localStorage.getItem(PREV);
  return h('div',{class:'card',id:'backup',style:'margin-top:16px'},h('h3',{},'備份我的紀錄'),
   h('p',{},'紀錄只存在這台裝置的瀏覽器。換裝置或清除瀏覽資料就會不見，建議每兩週備份一次。'),
   h('p',{class:'small mute'},(st.backupAt?'上次備份：'+st.backupAt:'還沒有備份過')+'。備份檔不含 AI 金鑰，換裝置後要重新貼上金鑰。'),
   h('div',{class:'row'},h('button',{class:'btn pri',onclick:saveBackup},'備份成檔案'),h('button',{class:'btn',onclick:()=>inp.click()},'從檔案還原'),inp,
-   hasPrev?h('button',{class:'btn',onclick:()=>{const p=localStorage.getItem(PREV);if(!p||!confirm('要換回還原之前的紀錄嗎？'))return;st=Object.assign(def(),JSON.parse(p));localStorage.removeItem(PREV);save();render();toast('已換回原本的紀錄')}},'復原（換回還原前的紀錄）'):null),msg)}
+   hasPrev?h('button',{class:'btn',onclick:()=>{const p=localStorage.getItem(PREV);if(!p||!confirm('要換回還原之前的紀錄嗎？'))return;restoreState(JSON.parse(p));localStorage.removeItem(PREV);save();render();toast('已換回原本的紀錄')}},'復原（換回還原前的紀錄）'):null),msg)}
 /* 每天的做題紀錄：做幾題、對幾題，可以選日期往前查 */
 const pctText=(r,n)=>n?'（'+Math.round(r/n*100)+'%）':'';
 function dayLogCard(){if(!window.BadgeCore)return null;
@@ -1157,11 +1185,50 @@ VIEWS.review=()=>{
    activity();save();header();
    area.append(h('p',{class:'small'},ok?(w.box>=3?'連續答對 3 次，這題畢業了！':'下次複習：'+w.due):'沒關係，明天再試一次。'),h('button',{class:'btn pri',onclick:()=>{i++;step()}},'下一題'))}))};
  step();wrap.append(wrongList(t));return wrap};
+/* ===== 金幣：給學生的獎勵（規則在 coin.js）。老師設定要密碼；資料在學生的瀏覽器裡，擋得住隨手改，擋不住懂程式的人 ===== */
+let coinOpen=false;/* 老師密碼輸入過了；離開這一頁就鎖回去 */
+window.addEventListener('hashchange',()=>{coinOpen=false});
+const coinHash=async pw=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(st.coin.id+'|'+pw)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const COIN_F=[['per','每學會一題給幾個'],['min','當天至少要做幾題'],['p0','答對率至少幾 % 才有金幣'],['p1','加成一：答對率滿幾 %'],['b1','加成一：多給幾個'],['p2','加成二：答對率滿幾 %'],['b2','加成二：再多給幾個'],['cap','每天最多幾個']];
+const COIN_EX=[[10,4],[20,5],[20,12],[20,16],[50,40]];
+const coinTable=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},h('thead',{},h('tr',{},head.map(x=>h('th',{style:'text-align:left;padding:6px 4px'},x)))),h('tbody',{},rows.map(r=>h('tr',{style:'border-top:1px solid var(--line)'},r.map(x=>h('td',{style:'padding:6px 4px'},x)))))));
+const coinEx=rule=>coinTable(['當天做幾題','答對幾題','拿到金幣'],COIN_EX.map(([n,r])=>[n,r+'（'+Math.round(r/n*100)+'%）',h('b',{},String(CoinCore.sample(rule,n,r)))]));
+function coinToday(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0,r:0,k:0},p=d.n?Math.round(d.r/d.n*100):0;
+ const why=d.n<R.min?'再做 '+(R.min-d.n)+' 題就達到今天的最低題數。':d.r/d.n*100<R.p0?'答對率要滿 '+R.p0+'% 才有金幣。慢慢想，不要用猜的。':'照現在的成績，明天會拿到 '+CoinCore.pending(st.coin,today())+' 個金幣。';
+ return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')),h('p',{class:'small',style:'margin:4px 0 0'},why))}
+function coinRules(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding-left:20px'},[
+  '當天做滿 '+R.min+' 題，而且答對率滿 '+R.p0+'%，才有金幣。用猜的很難拿到。','每學會一題 '+R.per+' 個金幣，每一題只算一次。',
+  '答對率滿 '+R.p1+'% 多 '+R.b1+' 個，滿 '+R.p2+'% 再多 '+R.b2+' 個。每天最多 '+R.cap+' 個。','答錯不會倒扣。答錯的題目要在錯題本連續答對 3 次、真的學會，才會算金幣。',
+  '隔天才結算，用一整天的答對率算。','已經算過的題目、剛看過答案的錯題、AI 臨時出的題目，不算題數也不算金幣。'].map(x=>h('li',{style:'margin:4px 0'},x)))}
+function coinTeacher(){const c=st.coin,box=h('div',{}),msg=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),tell=(t,ok)=>{msg.style.color=ok?'':'var(--red)';msg.textContent=t};
+ const pw=label=>h('input',{type:'password',autocomplete:'off','aria-label':label,placeholder:label});
+ if(!window.crypto||!crypto.subtle){box.append(h('p',{},'這個瀏覽器不支援密碼功能，請改用網站的正式網址（https 開頭）打開。'));return box}
+ if(!coinOpen){const a=pw(c.lock?'老師密碼':'設定老師密碼（至少 4 個字）'),b=c.lock?null:pw('再輸入一次');
+  const enter=async()=>{if(!c.lock){if(a.value.length<4){tell('密碼至少要 4 個字。');return}if(a.value!==b.value){tell('兩次輸入的不一樣。');return}c.lock=await coinHash(a.value);save()}
+   else if(await coinHash(a.value)!==c.lock){tell('密碼不對。');return}coinOpen=true;render()};
+  box.append(h('p',{class:'small mute'},c.lock?'輸入老師密碼，才能改規則或扣金幣。':'第一次使用，請由老師或家長設定密碼。設好以後，學生就不能自己改規則。'),h('div',{class:'row'},a,b,h('button',{class:'btn pri',onclick:enter},c.lock?'打開':'設定密碼')),msg);
+  if(c.lock)box.append(h('details',{style:'margin-top:10px'},h('summary',{class:'small mute',style:'cursor:pointer'},'忘記密碼'),h('p',{class:'small'},'只能重新開始：密碼和規則會清掉，剩下的金幣也會歸零。'),h('button',{class:'btn',onclick:()=>{if(!confirm('剩下的 '+CoinCore.balance(c)+' 個金幣會歸零，不能復原。確定要重新開始嗎？'))return;c.spent=Math.max(c.spent,c.earned);c.lock='';c.rule=Object.assign({},CoinCore.RULE);save();render()}},'清掉密碼並把金幣歸零')));
+  return box}
+ const ins={},ex=h('div',{style:'margin-top:12px'}),val=()=>Object.fromEntries(COIN_F.map(([k])=>[k,ins[k].value===''?NaN:+ins[k].value]));
+ const show=()=>ex.replaceChildren(h('b',{},'照上面的數字，學生會拿到：'),coinEx(val()));
+ const what=h('input',{type:'text',placeholder:'換什麼？例如：貼紙一張','aria-label':'換什麼'}),num=h('input',{type:'number',min:1,step:1,placeholder:'金幣數','aria-label':'扣幾個金幣',style:'width:110px'});
+ box.append(h('h4',{style:'margin:0 0 8px'},'換獎品（扣金幣）'),h('div',{class:'row'},what,num,h('button',{class:'btn pri',onclick:()=>{const n=+num.value,t=what.value.trim();if(!t){tell('請先寫換什麼，之後才查得到。');return}
+   if(!CoinCore.spend(c,n,t,today())){tell('金幣數要是 1～'+CoinCore.balance(c)+' 的整數。');return}save();toast('已扣 '+n+' 個金幣：'+t);render()}},'扣金幣')),
+  h('h4',{style:'margin:20px 0 8px'},'獎勵規則'),h('div',{class:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(210px,1fr))'},COIN_F.map(([k,t])=>h('label',{class:'small'},t,h('br'),ins[k]=h('input',{type:'number',min:0,max:999,step:1,value:c.rule[k],oninput:show,style:'width:110px'})))),ex,
+  h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn pri',onclick:()=>{const e=CoinCore.setRule(c,val());if(e){tell(e);return}save();toast('規則改好了，今天的金幣也會用新規則結算');render()}},'儲存規則'),
+   h('button',{class:'btn',onclick:()=>{for(const [k] of COIN_F)ins[k].value=CoinCore.RULE[k];show()}},'填回預設值'),h('button',{class:'btn',onclick:()=>{coinOpen=false;render()}},'鎖起來')),msg);show();return box}
+VIEWS.coin=()=>{const c=st.coin,ds=Object.keys(c.days).filter(k=>c.days[k].s!==undefined).sort().reverse().slice(0,14);
+ return h('div',{},h('h2',{},'金幣'),h('div',{class:'grid'},h('div',{class:'card'},h('div',{class:'big'},String(CoinCore.balance(c))),h('p',{},'現在有的金幣'),h('button',{class:'btn',onclick:()=>{gv.v='shop';go('game')}},'去換裝扮')),h('div',{class:'card'},coinToday())),
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'怎麼拿金幣'),coinRules(),h('div',{style:'margin-top:12px'},coinEx(c.rule))),
+  h('details',{class:'card',style:'margin-top:14px',open:coinOpen},h('summary',{style:'cursor:pointer'},h('b',{},'老師設定：改規則、換獎品')),h('div',{style:'margin-top:12px'},coinTeacher())),
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'最近拿到的金幣'),ds.length?coinTable(['日期','做幾題','答對','拿到'],ds.map(k=>{const d=c.days[k];return[k,d.n,d.r+'（'+Math.round(d.r/Math.max(1,d.n)*100)+'%）',h('b',{},String(d.s))]})):h('p',{class:'small mute'},'還沒有結算過。今天做題，明天就會看到。')),
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'花掉的金幣'),c.log.length?coinTable(['日期','換了什麼','金幣'],c.log.slice(0,20).map(x=>[x.d,x.t,'−'+x.n])):h('p',{class:'small mute'},'還沒有花過。')))};
 /* ===== 冒險模式：題目變成打怪（規則在 game.js，圖在 gameart.js）。作答一樣走 record，熟練度、錯題本、學習報告都會算 ===== */
 let battle=null;/* 進行中的戰鬥；離開這一頁再回來可以接著打 */
 const gv={v:'map',cid:null,sid:GameCore.OPEN[0]};
 const art=(s,css)=>{const e=h('div',{class:'gart',style:css||''});e.innerHTML=s;return e};
 const gLv=()=>GameCore.levelOf(st.game.xp).lv;
+const gSound=n=>{if(!st.game.mute)GameArt.sound(n)};
 const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const gShow=(v,cid)=>{gv.v=v;gv.cid=cid||null;render();window.scrollTo({top:document.querySelector('nav').offsetTop})};
 /* 這場戰鬥可以出的題目；題組要讀長文，不放進遊戲 */
@@ -1182,24 +1249,31 @@ function gameBattle(wrap){const b=battle,foe=gFoe(b);
  const show=()=>{const many=b.maxHearts>5;/* 超過 5 顆改寫數字，手機才放得下 */hearts.replaceChildren(h('span',{style:'color:#c4231b','aria-label':'你的愛心剩 '+b.hearts+' 顆'},many?'♥':'♥'.repeat(b.hearts)),h('span',many?{}:{style:'opacity:.3','aria-hidden':'true'},many?' '+b.hearts+' / '+b.maxHearts:'♥'.repeat(b.maxHearts-b.hearts)));
   hp.replaceChildren(h('div',{class:'gbar','aria-label':foe.name+'的血量剩 '+b.hp+' / '+b.max},h('i',{style:'width:'+b.hp/b.max*100+'%'})),h('span',{},b.hp+' / '+b.max))};
  const act=(el,c)=>{el.classList.remove('ghit','gatk','gatk2');void el.offsetWidth;el.classList.add(c)};
+ const pop=(el,node)=>{el.append(node);setTimeout(()=>node.remove(),950)};/* 飄字和刀光：時間到就拿掉（關閉動畫的裝置也會拿掉） */
+ const mute=h('button',{class:'gmute',onclick:()=>{st.game.mute=!st.game.mute;save();mute.textContent=st.game.mute?'音效：關':'音效：開'}},st.game.mute?'音效：關':'音效：開');
  const step=()=>{const cur=gNext(b);
   area.replaceChildren(cur.how==='back'&&b.kind!=='wrong'?h('p',{class:'small',style:'margin:10px 0 0;font-weight:700'},'這是你以前答錯的題目，答對經驗值最多！'):'',quiz(cur.q,ok=>{
    const g=GameCore.reward(cur.how,cur.q.d,ok),r=GameCore.hit(b,ok);
-   st.game.xp+=g.xp;st.game.coins+=g.coins;b.xp+=g.xp;b.coins+=g.coins;b.cur=null;b.want=Math.max(1,Math.min(3,b.want+(ok?1:-1)));
-   if(b.over){b.res=GameCore.finish(st.game,b);b.coins+=b.res.coins}
-   record(b.sid,cur.cid,cur.orig,ok);
-   act(me,ok?'gatk':'ghit');act(mo,ok?'ghit':'gatk2');show();
-   say.textContent=ok?(r.crit?'連續答對，爆擊！':'打中了！')+'怪物血量 −'+r.dmg+'｜經驗值 +'+g.xp+(g.coins?'｜金幣 +'+g.coins:''):'被打到了，愛心 −1。看懂解析，下次就換你贏。';
+   st.game.xp+=g.xp;b.xp+=g.xp;b.cur=null;b.want=Math.max(1,Math.min(3,b.want+(ok?1:-1)));
+   if(b.over)b.res=GameCore.finish(st.game,b);
+   record(b.sid,cur.cid,cur.orig,ok);if(lastRec.coin)b.k++;
+   act(me,ok?'gatk':'ghit');act(mo,ok?(b.over==='win'?'gdie':'ghit'):'gatk2');show();gSound(ok?(r.crit?'crit':'hit'):'hurt');
+   if(ok)pop(mo,art('<svg viewBox="0 0 120 124" width="100%" height="100%"><path d="M8 26Q70 40 112 104Q58 62 8 26Z" fill="#fff" stroke="#ffd400" stroke-width="3"/></svg>','background:none;position:absolute;inset:0;animation:gslash .35s forwards'));
+   pop(ok?mo:me,h('div',{class:'gfloat'},ok?(r.crit?'爆擊 ':'')+'−'+r.dmg:'−1 ♥'));
+   say.textContent=ok?(r.crit?'連續答對，爆擊！':'打中了！')+'怪物血量 −'+r.dmg+'｜經驗值 +'+g.xp:'被打到了，愛心 −1。看懂解析，下次就換你贏。';
    area.append(h('button',{class:'btn pri',onclick:()=>{if(b.over){gShow('map');return}step();window.scrollTo({top:document.querySelector('nav').offsetTop})}},b.over?'看結果':'下一回合'))}));};
- wrap.append(h('div',{class:'gscene'},h('div',{class:'gside'},me,hearts),say,h('div',{class:'gside'},mo,hp)),area,
+ const bg=art(GameArt.scene(b.kind==='stage'?subj(b.sid).c.findIndex(c=>c.id===b.cid):b.kind==='boss'?-1:3));bg.className='gbg';
+ wrap.append(h('div',{class:'gscene'},bg,h('div',{class:'gfight'},h('div',{class:'gside'},me,hearts),say,h('div',{class:'gside'},mo,hp)),mute),area,
   h('button',{class:'btn',style:'margin-top:14px',onclick:()=>{battle=null;gShow('map')}},'先撤退（已拿到的經驗值會留著）'));
  show();step();return wrap}
 function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',up=gLv()>b.lv0,c=b.cid&&subj(b.sid).c.find(x=>x.id===b.cid);
  const end=f=>()=>{battle=null;f()};
- wrap.append(h('div',{class:'card gres'},art(win?GameArt.hero(st.game.wear):foe.svg,'width:130px;height:130px;margin:0 auto'),
+ if(!b.rang){b.rang=true;gSound(win?'win':'lose')}
+ wrap.append(h('div',{class:'card gres'},win?Array.from({length:26},(_,i)=>h('i',{class:'gconf','aria-hidden':'true',style:'left:'+(i*37%100)+'%;background:'+['#ffd400','#ff7466','#5cb4ff','#74d168','#b184ff'][i%5]+';animation-delay:'+(i%7)*.13+'s'})):null,art(win?GameArt.hero(st.game.wear):foe.svg,'width:130px;height:130px;margin:0 auto'),
   h('h2',{},win?'打敗'+foe.name+'了！':b.over==='end'?'趕走了 '+b.r+' 隻，還有 '+b.w+' 隻逃走了':foe.name+'還站著，再試一次！'),
-  win&&b.kind!=='wrong'?h('div',{class:'gstar','aria-label':'拿到 '+b.res.stars+' 顆星'},starText(b.res.stars)):null,
-  h('p',{},'答對 '+b.r+' 題、答錯 '+b.w+' 題｜經驗值 +'+b.xp+'｜金幣 +'+b.coins),
+  win&&b.kind!=='wrong'?h('div',{class:'gstar','aria-label':'拿到 '+b.res.stars+' 顆星'},[...starText(b.res.stars)].map((x,i)=>h('span',{style:'animation-delay:'+(.2+i*.25)+'s'},x))):null,
+  h('p',{},'答對 '+b.r+' 題、答錯 '+b.w+' 題｜經驗值 +'+b.xp),
+  b.k?h('p',{class:'small'},'有 '+b.k+' 題可以換金幣，明天用今天全部的答對率結算。'):null,
   up?h('p',{class:'gup'},'升級了！現在是等級 '+gLv()+(GameCore.heartsAt(gLv())>GameCore.heartsAt(b.lv0)?'，愛心多一顆':'')):null,
   b.w?h('p',{class:'small mute'},'答錯的 '+b.w+' 題會變成錯題怪，明天再來找你。打敗牠們，經驗值最多。'):null,
   b.over!=='lose'?null:h('p',{class:'small mute'},'輸了不會扣任何東西，剛剛拿到的經驗值都留著。'),
@@ -1216,11 +1290,16 @@ function gamePre(wrap){const s=subj(gv.sid),boss=gv.cid===GameCore.bossKey(s.id)
    h('button',{class:'btn pri',disabled:!ready,onclick:()=>gStart(boss?'boss':'stage',boss?undefined:c.id)},ready?'開始戰鬥':'題目載入中…')),
   c?h('details',{class:'card',style:'margin-top:14px',open:cScore(c.id)==null},h('summary',{style:'cursor:pointer'},h('b',{},'祕笈：打之前先看這個')),h('div',{class:'lesson',style:'margin-top:10px'},c.l)):'');return wrap}
 const SLOT={hat:'頭上',cape:'披風',arm:'武器'};
-function gameShop(wrap){const g=st.game;
- wrap.append(h('button',{class:'btn',onclick:()=>gShow('map')},'← 回地圖'),h('div',{class:'row',style:'margin:14px 0;align-items:center'},art(GameArt.hero(g.wear),'width:130px;height:130px'),h('div',{},h('h2',{},'換裝扮'),h('p',{style:'margin:0;font-weight:700'},'你有 '+g.coins+' 個金幣'),h('p',{class:'small mute',style:'margin:4px 0 0'},'裝扮只是好看，不會讓題目變簡單。'))),
+function gameShop(wrap){const g=st.game,have=CoinCore.balance(st.coin);
+ wrap.append(h('button',{class:'btn',onclick:()=>gShow('map')},'← 回地圖'),h('div',{class:'row',style:'margin:14px 0;align-items:center'},art(GameArt.hero(g.wear),'width:130px;height:130px'),h('div',{},h('h2',{},'換裝扮'),h('p',{style:'margin:0;font-weight:700'},'你有 '+CoinCore.balance(st.coin)+' 個金幣'),h('p',{class:'small mute',style:'margin:4px 0 0'},'裝扮只是好看，不會讓題目變簡單。'))),
   h('div',{class:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},GameCore.ITEMS.map(x=>{const own=g.own.includes(x.id),on=g.wear[x.slot]===x.id;
    return h('div',{class:'card',style:'text-align:center'},art(GameArt.hero({[x.slot]:x.id}),'width:96px;height:96px;margin:0 auto'),h('b',{},x.name),h('p',{class:'small mute',style:'margin:2px 0 8px'},SLOT[x.slot]+(own?'｜已擁有':'｜'+x.price+' 金幣')),
-    h('button',{class:on||own?'btn':'btn pri',disabled:!own&&g.coins<x.price,onclick:()=>{own?GameCore.wear(g,x.id):GameCore.buy(g,x.id);save();render()}},on?'脫掉':own?'穿上':g.coins<x.price?'還差 '+(x.price-g.coins):'買下來'))})));return wrap}
+    h('button',{class:on||own?'btn':'btn pri',disabled:!own&&have<x.price,onclick:()=>{own?GameCore.wear(g,x.id):gSound('buy')||GameCore.buy(g,x.id,(n,t)=>CoinCore.spend(st.coin,n,'裝扮：'+t,today()));save();render()}},on?'脫掉':own?'穿上':have<x.price?'還差 '+(x.price-have):'買下來'))})));return wrap}
+/* 地圖：三欄左右來回走，路畫在後面 */
+function gMap(xs){const road=art(GameArt.road(xs.length));road.className='groad';
+ return h('div',{class:'gmap'},h('div',{class:'ggrid'},road,xs.map((x,i)=>{const row=Math.floor(i/3),col=row%2?2-i%3:i%3,n=st.game.stars[x.k]||0;
+  return h('button',{class:'gnode'+(x.boss?' gboss':''),style:'grid-row:'+(row+1)+';grid-column:'+(col+1),disabled:!x.open,onclick:()=>gShow('pre',x.k)},art(x.svg,x.open?'':'filter:grayscale(1) brightness(.8)'),
+   h('span',{class:'gplate'},h('b',{},x.name),h('span',{class:'small'},x.sub),h('span',{class:'gstar2','aria-label':n+' 顆星'},starText(n))))})))}
 VIEWS.game=()=>{const wrap=h('div',{class:'game'}),s=subj(gv.sid),g=st.game;
  if(battle)return battle.over&&!battle.cur?gameResult(wrap):gameBattle(wrap);
  if(gv.v==='pre'&&gv.cid)return gamePre(wrap);
@@ -1228,13 +1307,12 @@ VIEWS.game=()=>{const wrap=h('div',{class:'game'}),s=subj(gv.sid),g=st.game;
  const L=GameCore.levelOf(g.xp),cids=s.c.filter(c=>!c.auto).map(c=>c.id),n=GameCore.cleared(g.stars,cids),need=GameCore.bossNeed(cids),open=GameCore.bossOpen(g.stars,cids),due=dueWrong(s.id).length,wait=st.wrong.filter(w=>w.sid===s.id).length-due,bk=GameCore.bossKey(s.id);
  const nh=GameCore.LV_HEARTS.find(x=>x>L.lv);
  wrap.append(h('h2',{},'冒險模式'),h('p',{class:'mute'},'答對就攻擊怪物，答錯會扣愛心。題目和微課程一樣，做過的都會算進學習報告。目前先開放'+GameCore.OPEN.map(x=>subj(x).name).join('、')+'試玩。'),
-  h('div',{class:'card ghero'},art(GameArt.hero(g.wear),'width:110px;height:110px;flex:none'),h('div',{style:'flex:1'},h('div',{class:'lvl'},h('b',{},'等級 '+L.lv),h('span',{style:'font-weight:700'},g.coins+' 金幣')),
+  h('div',{class:'card ghero'},art(GameArt.hero(g.wear),'width:110px;height:110px;flex:none'),h('div',{style:'flex:1'},h('div',{class:'lvl'},h('b',{},'等級 '+L.lv),h('span',{style:'font-weight:700'},CoinCore.balance(st.coin)+' 金幣')),
     h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),h('p',{class:'small mute',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級'+(nh?'｜等級 '+nh+' 會多一顆愛心':'')),
-    h('button',{class:'btn',onclick:()=>gShow('shop')},'換裝扮'))),
+    h('div',{class:'row'},h('button',{class:'btn',onclick:()=>gShow('shop')},'換裝扮'),h('button',{class:'btn',onclick:()=>go('coin')},'怎麼拿金幣')))),
   due?h('div',{class:'card gwrong'},art(GameArt.wrong(),'width:84px;height:84px;flex:none'),h('div',{style:'flex:1'},h('b',{},'錯題怪出現了 '+due+' 隻！'),h('p',{class:'small',style:'margin:4px 0 8px'},'都是你以前答錯的題目，打敗牠們經驗值最多。'),h('button',{class:'btn pri',onclick:()=>gStart('wrong')},'去打錯題怪')))
    :wait>0?h('p',{class:'small mute',style:'margin:14px 0 0'},'還有 '+wait+' 隻錯題怪躲起來了，過幾天會再出現。'):'',
-  h('div',{class:'gmap'},[...s.c.filter(c=>!c.auto).map((c,i)=>({k:c.id,name:GameArt.nameOf(c.id,c.t),sub:c.t,svg:GameArt.monster(c.id,i,c.t),open:true})),{k:bk,name:'考卷魔王',sub:open?'會考歷屆原題':'再打贏 '+(need-n)+' 關就會開',svg:GameArt.boss(),open,boss:true}].map((x,i,all)=>{const row=Math.floor(i/3),col=row%2?2-i%3:i%3,last=i===all.length-1;
-   return h('button',{class:'gnode'+(x.boss?' gboss':'')+(last?'':i%3===2?' gdown':row%2?' gleft':' gright'),style:'grid-row:'+(row+1)+';grid-column:'+(col+1),disabled:!x.open,onclick:()=>gShow('pre',x.k)},art(x.svg,'width:min(84px,100%);aspect-ratio:1;margin:0 auto'+(x.open?'':';filter:grayscale(1);opacity:.5')),h('b',{},x.name),h('span',{class:'small'},x.sub),h('span',{class:'gstar2','aria-label':(g.stars[x.k]||0)+' 顆星'},starText(g.stars[x.k]||0)))})));
+  gMap([...s.c.filter(c=>!c.auto).map((c,i)=>({k:c.id,name:GameArt.nameOf(c.id,c.t),sub:c.t,svg:GameArt.monster(c.id,i,c.t),open:true})),{k:bk,name:'考卷魔王',sub:open?'會考歷屆原題':'再打贏 '+(need-n)+' 關就會開',svg:GameArt.boss(),open,boss:true}]));
  return wrap};
 /* AI 家教 */
 const chats={};
@@ -1579,7 +1657,7 @@ if(window.claude&&claude.use){
  claude.use('assets').then(a=>{assetsNs=a||null;if((location.hash||'').slice(1)==='bank')render()}).catch(()=>{});
  Promise.all([claude.use('db'),claude.use('user')]).then(async([db,u])=>{if(db){dbRoot=db;loadBank();loadExtra();loadExpl()}else{bankState='err'}if(!db||!u)return;const id=await u.id();if(!id)return;
   dbDoc=db.doc('data/users/'+id+'/state');const snap=await dbDoc.get();
-  if(snap.exists){try{const r=JSON.parse(snap.data().json);if(r&&(r.savedAt||0)>(st.savedAt||0)){st=Object.assign(def(),r);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}}catch(e){}}
+  if(snap.exists){try{const r=JSON.parse(snap.data().json);if(r&&(r.savedAt||0)>(st.savedAt||0)){useState(r);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}}catch(e){}}
   else if(st.savedAt)dbDoc.set({json:JSON.stringify(st)}).catch(()=>{})}).catch(()=>{});
 }else{bankState='err';initAI();render()}
 }
