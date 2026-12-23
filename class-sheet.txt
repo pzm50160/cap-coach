@@ -674,12 +674,15 @@
 
 /* 全班金幣：在老師的 Google 試算表裡執行的程式（網站不會載入這個檔案）。
  * tools/build_class.js 把 coin.js、past.js、game.js 和這個檔案合成 class-sheet.txt，老師整份貼到 Apps Script。
- * 原則：網站只送「做了哪一題、選了哪個答案」，對答案、錯題規則、金幣全部在這裡算；網站上的數字只是顯示。 */
+ * 原則：網站只送「做了哪一題、選了哪個答案」，對答案、錯題規則、金幣全部在這裡算；網站上的數字只是顯示。
+ * 另外幫學生保管學習紀錄（等級、寵物、錯題本），換裝置登入才接得上；這裡不看內容，也不拿來算金幣。 */
 /* global SpreadsheetApp, LockService, CacheService, PropertiesService, UrlFetchApp, Utilities, ContentService, CoinCore, PastCore, GameCore */
 const SITE = '__SITE__';                 // 網站網址，在網站按「複製程式」時自動填入；用來下載題目答案
 const TZ = 'Asia/Taipei';                // 會考只在台灣考，換日用台灣時間
 const SEATS = 40;                        // 第一次建立表格時先準備幾個座號；之後老師可以自己增減
-const S_STU = '學生', S_PAY = '換獎品', S_SET = '設定', S_DATA = '資料（請勿更改）';
+const S_STU = '學生', S_PAY = '換獎品', S_SET = '設定', S_DATA = '資料（請勿更改）', S_SAVE = '學習紀錄（請勿更改）';
+const VER = 2;                           // 程式版本：網站用來提醒老師貼的是不是舊版
+const MAX_SAVE = 1000000;                // 一個學生的學習紀錄最多幾個字（用很多的學生大約 5 萬）
 const MAX_EV = 200, MAX_DEV = 20, BAD_MAX = 10, BAD_SEC = 600, CHUNK = 45000; // 一格最多 50000 字，長資料切成幾格
 const FAST = 3;                          // 幾秒以內作答算太快（老師可以在「設定」改）
 
@@ -757,12 +760,29 @@ function loadStu(seat) {
   const cells = sh.getRange(i + 2, 2, 1, Math.max(1, sh.getLastColumn() - 1)).getValues()[0];
   return { row: i + 2, s: unpack(seat, cells.map(x => String(x).slice(1)).join('')) };
 }
-function saveStu(seat, row, s) {
-  const sh = sheet(S_DATA), t = pack(s), cells = [];
+/* 寫一列：head 是前幾格，t 是長文字，切成幾格接在後面；比以前短的時候要把多的格子清空 */
+function writeRow(sh, row, head, t) {
+  const cells = head.slice();
   for (let i = 0; i < t.length; i += CHUNK) cells.push('#' + t.slice(i, i + CHUNK));
-  while (cells.length < sh.getLastColumn() - 1) cells.push('');
-  sh.getRange(row || sh.getLastRow() + 1, 1, 1, cells.length + 1).setValues([[seat, ...cells]]);
-  showStu(seat, s);
+  while (cells.length < sh.getLastColumn()) cells.push('');
+  sh.getRange(row || sh.getLastRow() + 1, 1, 1, cells.length).setValues([cells]);
+}
+function saveStu(seat, row, s) { writeRow(sheet(S_DATA), row, [seat], pack(s)); showStu(seat, s); }
+
+/* ---- 學習紀錄：一人一列，座號、版本、存檔時間、內容。sv 是那台裝置手上的版本，一樣才能存；不一樣就把內容給它，合併好再存 ---- */
+function syncSave(seat, sv, save) {
+  let sh = sheet(S_SAVE);
+  const at = sh ? rowsOf(sh, 2).findIndex(r => seatOf(r[0]) === seat) : -1, ver = at < 0 ? 0 : Number(sh.getRange(at + 2, 2).getValues()[0][0]) || 0;
+  if (sv !== ver) return { sv: ver, save: ver ? sh.getRange(at + 2, 4, 1, Math.max(1, sh.getLastColumn() - 3)).getValues()[0].map(x => String(x).slice(1)).join('') : '' };
+  if (typeof save !== 'string' || save.length > MAX_SAVE || !/^[A-Za-z0-9+/]+={0,2}$/.test(save)) return { sv: ver };
+  if (!sh) {                                                       // 老師重貼程式後不用再執行 setup
+    sh = SpreadsheetApp.getActive().insertSheet(S_SAVE);
+    sh.getRange(1, 1, 1, 4).setValues([['座號', '版本', '存檔時間', '內容']]);
+    sh.hideSheet();
+  }
+  const now = new Date(), next = Math.max(ver + 1, now.getTime()); // 用時間當版本：老師刪掉重來，也不會和以前的一樣
+  writeRow(sh, at < 0 ? 0 : at + 2, [seat, next, now], save);
+  return { sv: next, saved: true };
 }
 /* 更新「學生」表上老師看的數字 */
 function showStu(seat, s) {
@@ -845,13 +865,14 @@ function handle(b) {
     }
     if (pack(s) !== before) saveStu(seat, row, s);
     const c = s.coin, log = [...pay, ...c.log].sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0)).slice(0, 50);
-    return { ok: true, ack: s.dev[dev] || 0, bought, own: s.own, coin: { id: c.id, earned: c.earned, spent: c.spent + paid, paid: Object.keys(c.paid), days: c.days, rule, lock: '', log } };
+    const sync = Number.isFinite(b.sv) ? syncSave(seat, b.sv, b.save) : {};
+    return { ok: true, ...sync, ack: s.dev[dev] || 0, bought, own: s.own, coin: { id: c.id, earned: c.earned, spent: c.spent + paid, paid: Object.keys(c.paid), days: c.days, rule, lock: '', log } };
   } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
 
 /* ---- 網站連進來的地方 ---- */
 const reply = x => ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON);
-function doGet() { return reply(sheet(S_STU) ? { ok: true, app: 'cap-coach-class', n: rowsOf(sheet(S_STU), 1).filter(r => seatOf(r[0])).length } : { ok: false, err: 'setup' }); }
+function doGet() { return reply(sheet(S_STU) ? { ok: true, app: 'cap-coach-class', ver: VER, n: rowsOf(sheet(S_STU), 1).filter(r => seatOf(r[0])).length } : { ok: false, err: 'setup' }); }
 function doPost(e) {
   let b = null;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return reply({ ok: false, err: 'bad' }); }

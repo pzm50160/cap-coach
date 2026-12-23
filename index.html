@@ -196,6 +196,7 @@ main .gres h2{margin-inline:auto}
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
 <script src="gameart.js?v=2d9a70f4"></script>
+<script src="sync.js?v=3a42e4d1"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -461,6 +462,7 @@ function restoreState(s){const now={coin:st.coin,own:st.game.own};st=Object.assi
  if(CoinCore.blank(now.coin))CoinCore.adopt(st);else delete st.game.coins;/* 舊備份裡的金幣，只有這台還沒有金幣紀錄時才搬 */
  const m=CoinCore.restore(coinSnaps()[st.coin.id]||null,{coin:st.coin,own:st.game.own},now);st.coin=m.coin;st.game.own=m.own;CoinCore.adopt(st);gameAdopt();if(inClass())st.coin=now.coin}
 function save(){st.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(COIN_KEY,JSON.stringify(Object.assign(coinSnaps(),{[st.coin.id]:{coin:st.coin,own:st.game.own}})));saveFailed=false}catch(e){if(!saveFailed)toast('紀錄存不進去（瀏覽器空間滿了，或是無痕模式）。請到「學習報告」備份。');saveFailed=true}
+ if(canUse())classLater(SAVE_GAP);/* 有新紀錄，等一下存到老師的試算表 */
  clearTimeout(saveT);saveT=setTimeout(()=>{if(dbDoc)dbDoc.set({json:JSON.stringify(st)}).catch(()=>{})},900)}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
@@ -1153,7 +1155,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
    h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':PastCore.optName(q,it.pick))+'｜正確答案：'+PastCore.optName(q,q.a)),h('p',{class:'small mute'},q.e||''),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick))}));
  return wrap}
 /* 學習報告 */
-/* 備份與還原：紀錄只在這台裝置，存成檔案才不怕換裝置或清除瀏覽資料 */
+/* 備份與還原：作文和素材只在這台裝置，存成檔案才不怕換裝置或清除瀏覽資料 */
 const PREV=KEY+'-before';/* 還原前的紀錄，按錯可以復原 */
 const sumText=i=>'做題 '+i.days+' 天、共 '+i.total+' 題、錯題本 '+i.wrong+' 題';
 async function saveBackup(){const name='會考搶分教練備份-'+today()+'.json',file=new File([BackupCore.makeBackup(Object.assign({},st,{backupAt:today()}),today(),def)],name,{type:'application/json'});
@@ -1169,7 +1171,7 @@ function backupCard(){if(!window.BackupCore)return null;const msg=h('p',{class:'
   restoreState(b.state);save();render();toast('已還原備份')}});
  const hasPrev=!!localStorage.getItem(PREV);
  return h('div',{class:'card',id:'backup',style:'margin-top:16px'},h('h3',{},'備份我的紀錄'),
-  h('p',{},'紀錄只存在這台裝置的瀏覽器。換裝置或清除瀏覽資料就會不見，建議每兩週備份一次。'),
+  h('p',{},'等級、寵物、錯題本會存到老師的試算表。作文和素材只存在這台裝置的瀏覽器，清除瀏覽資料就會不見，建議每兩週備份一次。'),
   h('p',{class:'small mute'},(st.backupAt?'上次備份：'+st.backupAt:'還沒有備份過')+'。備份檔不含 AI 金鑰，換裝置後要重新貼上金鑰。'),
   h('div',{class:'row'},h('button',{class:'btn pri',onclick:saveBackup},'備份成檔案'),h('button',{class:'btn',onclick:()=>inp.click()},'從檔案還原'),inp,
    hasPrev?h('button',{class:'btn',onclick:()=>{const p=localStorage.getItem(PREV);if(!p||!confirm('要換回還原之前的紀錄嗎？'))return;restoreState(JSON.parse(p));localStorage.removeItem(PREV);save();render();toast('已換回原本的紀錄')}},'復原（換回還原前的紀錄）'):null),msg)}
@@ -1296,7 +1298,7 @@ function switchSeat(me){const old=localStorage.getItem(OWNER_KEY),keep=k=>KEY+'-
 const clsNow=k=>location.hash==='#'+k;
 let clsT=0,clsRun=Promise.resolve();
 async function classPost(c,body){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),40000);
- try{const r=await fetch('https://script.google.com/macros/s/'+c.id+'/exec',{method:'POST',body:JSON.stringify(Object.assign({seat:c.seat,pw:c.pw,dev:c.dev},body)),signal:ctl.signal,keepalive:true});
+ try{const r=await fetch('https://script.google.com/macros/s/'+c.id+'/exec',{method:'POST',body:JSON.stringify(Object.assign({seat:c.seat,pw:c.pw,dev:c.dev},body)),signal:ctl.signal,keepalive:JSON.stringify(body).length<60000});/* 太大的內容，瀏覽器不准在關掉網頁後繼續送 */
   const x=await r.json();return x&&typeof x==='object'?x:{ok:false,err:'net'}}catch(e){return{ok:false,err:'net'}}finally{clearTimeout(t)}}
 /* 換成試算表算好的金幣 */
 function classApply(r){const old=st.coin.id===r.coin.id?st.coin.earned:null;
@@ -1305,18 +1307,48 @@ function classApply(r){const old=st.coin.id===r.coin.id?st.coin.earned:null;
 /* 每答一題就排進等待送出的清單；清單存在瀏覽器，關掉網頁或沒網路也不會不見 */
 function classPush(id,a){const c=cls();if(!c||!c.seat||!id||/^(ai|bank)-/.test(id))return;
  c.seq=(c.seq||0)+1;c.q=[...(c.q||[]),{s:c.seq,i:id,p:a.p==null?null:a.p,g:a.g?1:0,t:a.t}];clsSet(c);classLater(c.q.length>=CLS_BATCH?0:CLS_WAIT)}
-function classLater(ms){if(clsT&&ms)return;clearTimeout(clsT);clsT=setTimeout(()=>{clsT=0;classSync()},ms+Math.random()*3000)}
+let clsAt=0;
+function classLater(ms){const at=Date.now()+ms+Math.random()*3000;if(clsT&&clsAt<=at)return;clearTimeout(clsT);clsAt=at;/* 已經排了更早的就不用再排 */
+ clsT=setTimeout(()=>{clsT=0;const c=cls();if(c&&((c.q||[]).length||syncDirty()))classSync()},at-Date.now())}
+/* ===== 學習紀錄跨裝置：整份存在老師的試算表，換裝置登入就接著用。合併規則在 sync.js =====
+   每個座號在這台裝置記一份 rec：{v 試算表上的版本, base 上次兩邊一樣的樣子, by 各裝置的記號, sent 送出去還沒收到回覆的那份} */
+const SAVE_GAP=180000;/* 最多每 3 分鐘存一次，全班同時用才不會塞車；離開網頁和登出時會馬上存 */
+let savedT=0,syncWait=false;
+const syncKey=c=>KEY+'-sync-'+seatName(c);
+const syncGet=c=>{try{return JSON.parse(localStorage.getItem(syncKey(c))||'null')||{v:0}}catch(e){return{v:0}}};
+const syncPut=(c,rec)=>{try{localStorage.setItem(syncKey(c),JSON.stringify(rec));return true}catch(e){return false}};
+const syncText=()=>SyncCore.text(SyncCore.pick(st));
+/* 有沒有還沒存上去的新紀錄。old：老師貼的還是舊版程式，不能存 */
+const syncDirty=()=>{const c=cls();return!!(c&&c.seat&&!c.old&&SyncCore.canPack()&&syncText()!==syncGet(c).base)};
+/* 換掉整份紀錄後一定要重畫（畫面上的按鈕抓著舊紀錄，不重畫的話開到的東西會不見），所以正在作答、打怪、開寶箱、玩小遊戲時先不換 */
+const canSwap=()=>['home','report','coin'].some(clsNow)||!location.hash||clsNow('game')&&!battle&&!mini&&gv.v==='map';
+/* 要跟著送出的部分。上一份還不知道有沒有送到時，先問版本，不急著送新的 */
+async function syncOut(c,force){if(!SyncCore.canPack())return{};
+ const rec=syncGet(c),out={sv:rec.v};if(c.old||rec.sent||syncWait||!force&&Date.now()-savedT<SAVE_GAP)return out;
+ const t=syncText();if(t===rec.base)return out;
+ const n=Date.now(),by=Object.fromEntries([...Object.entries(rec.by||{}).filter(x=>x[0]!==c.dev),[c.dev,n]].slice(-20)),save=await SyncCore.pack(JSON.parse(t),by);
+ if(!syncPut(c,Object.assign(rec,{sent:{n,t,by}})))return out;/* 記不下來就不送，免得之後重複加 */
+ savedT=n;return Object.assign(out,{save})}
+/* 處理試算表的回覆；回傳有沒有接上別台裝置的紀錄 */
+async function syncIn(c,r,force){const rec=syncGet(c),sent=rec.sent;if(r.sv===undefined){if(sent){delete rec.sent;syncPut(c,rec)}return false}
+ if(r.saved&&sent){syncPut(c,{v:r.sv,base:sent.t,by:sent.by});return false}
+ if(r.save===undefined){if(sent){delete rec.sent;syncPut(c,rec)}return false}/* 版本一樣 */
+ if(r.save===''){syncPut(c,{v:0});savedT=0;return false}/* 試算表上沒有，下一次整份存上去 */
+ if(!force&&!canSwap()){syncWait=true;return false}
+ const x=await SyncCore.unpack(r.save,def());if(!x||!force&&!canSwap()){syncWait=!!x;return false}
+ const mine=SyncCore.pick(st),all=SyncCore.merge(SyncCore.baseOf(rec,x,c.dev),mine,x.s,def()),had=SyncCore.text(all)!==SyncCore.text(mine);
+ useState(Object.assign({},st,all));syncWait=false;savedT=0;save();syncPut(c,{v:r.sv,base:SyncCore.text(x.s),by:x.by});render();return had}
 /* 送出並更新。一次只跑一個；失敗就留著，等一下再送（試算表看流水號，重送不會重複算） */
-function classSync(more){return clsRun=clsRun.then(async()=>{const c=cls();if(!c||!c.seat)return{ok:false,err:'login'};
-  const r=await classPost(c,Object.assign({ev:(c.q||[]).slice(0,200)},more)),n=cls();if(!n||n.seat!==c.seat||n.id!==c.id)return r;
-  if(r.ok){n.q=(n.q||[]).filter(x=>x.s>r.ack);n.at=Date.now();n.err=''}else n.err=r.err||'net';clsSet(n);
-  if(r.ok)classApply(r);
+function classSync(more,force){return clsRun=clsRun.then(async()=>{const c=cls();if(!c||!c.seat)return{ok:false,err:'login'};
+  const r=await classPost(c,Object.assign({ev:(c.q||[]).slice(0,200)},await syncOut(c,force),more)),n=cls();if(!n||n.seat!==c.seat||n.id!==c.id)return r;
+  if(r.ok){n.q=(n.q||[]).filter(x=>x.s>r.ack);n.at=Date.now();n.err='';n.old=r.sv===undefined&&SyncCore.canPack()}else n.err=r.err||'net';clsSet(n);
+  if(r.ok){classApply(r);if(await syncIn(n,r))toast('已接上你在別台裝置的紀錄。');if(syncDirty()&&!syncWait)classLater(savedT?SAVE_GAP:0)}
   if(r.ok?n.q.length:n.q&&n.q.length&&n.err!=='login')classLater(r.ok?0:CLS_RETRY);
   if(clsNow('coin')||n.err==='login'&&c.err!=='login')render();return r})}
 function classStart(){if(!canUse())return;if(!localStorage.getItem(OWNER_KEY))localStorage.setItem(OWNER_KEY,seatName(cls()));classSync()}
 window.addEventListener('online',classStart);
-window.addEventListener('hashchange',()=>{if(clsNow('coin'))classStart()});
-document.addEventListener('visibilitychange',()=>{const c=cls();if(document.hidden&&canUse()&&(c.q||[]).length)classSync()});
+window.addEventListener('hashchange',()=>{if(clsNow('coin')||syncWait&&canSwap())classStart()});
+document.addEventListener('visibilitychange',()=>{if(!canUse())return;const c=cls();if(document.hidden?(c.q||[]).length||syncDirty():Date.now()-(c.at||0)>CLS_WAIT)classSync(null,document.hidden)});/* 離開時存上去；切回來時看別台有沒有新紀錄 */
 /* 老師給的連結 #class=代號：記下班級，換成登入頁 */
 const LINK_RE=/#class=([\w-]{20,200})/;
 function classLink(){const m=LINK_RE.exec(location.hash);if(!m)return;const c=cls();
@@ -1329,42 +1361,49 @@ VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{},h('h2',{},'登入班級')),te
  const seat=h('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'座號',placeholder:'座號',value:c.seat||'',style:'width:110px'}),pw=h('input',{type:'password',autocomplete:'off','aria-label':'密碼',placeholder:'老師給的密碼'}),msg=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'},c.err==='login'?'密碼已經改過，請用新的密碼重新登入。':'');
  const btn=h('button',{class:'btn pri'},'登入');
  const enter=async()=>{const s=seat.value.trim(),p=pw.value.trim();if(!s||!p){msg.textContent='座號和密碼都要填。';return}btn.disabled=true;msg.textContent='正在登入…';
-  const n=c.seat===s?Object.assign({},c,{pw:p,err:''}):{id:c.id,seat:s,pw:p,dev:uid(),seq:0,q:[],err:''},r=await classPost(n,{ev:[]});btn.disabled=false;
+  const n=c.seat===s?Object.assign({},c,{pw:p,err:''}):{id:c.id,seat:s,pw:p,dev:uid(),seq:0,q:[],err:''},r=await classPost(n,Object.assign({ev:[]},SyncCore.canPack()?{sv:syncGet(n).v}:{}));btn.disabled=false;
   if(!r.ok){msg.textContent=CLS_MSG[r.err]||CLS_MSG.net;return}
   try{switchSeat(seatName(n))}catch(e){msg.textContent='這台裝置的空間滿了，沒辦法換人登入。請換一個瀏覽器。';return}
-  n.at=Date.now();clsSet(n);classApply(r);toast('登入成功！做什麼都會有收穫。');go('home')};
+  n.at=Date.now();n.old=r.sv===undefined&&SyncCore.canPack();clsSet(n);classApply(r);syncWait=false;savedT=0;const had=await syncIn(n,r,true);toast(had?'登入成功！已接上你之前的紀錄。':'登入成功！做什麼都會有收穫。');go('home');classLater(0)};
  btn.addEventListener('click',enter);pw.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
- wrap.append(h('div',{class:'card'},canUse()?h('p',{},'現在登入的是座號 '+c.seat+'。'):h('p',{},'要先登入才能使用。用老師給你的座號和密碼登入，同一台裝置登入一次就會記住。'),h('div',{class:'row'},seat,pw,btn),msg,h('p',{class:'small mute',style:'margin:12px 0 0'},'金幣從登入後開始算。做的題目、選的答案、答題時間會傳給老師；作文和學習報告不會傳，只存在這台裝置。')),canUse()?'':teach);return wrap};
+ wrap.append(h('div',{class:'card'},canUse()?h('p',{},'現在登入的是座號 '+c.seat+'。'):h('p',{},'要先登入才能使用。用老師給你的座號和密碼登入，同一台裝置登入一次就會記住。'),h('div',{class:'row'},seat,pw,btn),msg,h('p',{class:'small mute',style:'margin:12px 0 0'},'金幣從登入後開始算。做的題目、選的答案、答題時間，還有等級、寵物、錯題本這些學習紀錄，會存到老師的試算表，換裝置登入就能接著用。作文和素材不會傳，只存在這台裝置。')),canUse()?'':teach);return wrap};
 /* 金幣頁最上面的班級狀態 */
 function classCard(){const c=cls();if(!c||!c.seat)return null;const n=(c.q||[]).length;
- const out=async()=>{await classSync();const k=(cls().q||[]).length;if(!confirm(k?'還有 '+k+' 題沒傳給老師，現在登出就不會算金幣。確定要登出嗎？':'確定要登出嗎？金幣都在老師那裡，下次登入還在。'))return;
+ const out=async()=>{for(let i=0;i<3&&(!i||syncDirty()&&!cls().err);i++)await classSync(null,true);/* 別台有新紀錄時要先合併再存一次 */const k=(cls().q||[]).length;if(!confirm(k?'還有 '+k+' 題沒傳給老師，現在登出就不會算金幣。確定要登出嗎？':syncDirty()?'最新的學習紀錄還沒存到老師那裡，換裝置會看不到。確定要登出嗎？':'確定要登出嗎？金幣都在老師那裡，下次登入還在。'))return;
   save();clsSet({id:c.id});go('class')};
  return h('div',{class:'card',style:'margin-bottom:14px'},h('b',{},'座號 '+c.seat),h('p',{class:'small',style:'margin:4px 0 8px'+(c.err?';color:var(--red)':'')},c.err?CLS_MSG[c.err]||CLS_MSG.net:'金幣以老師的試算表為準。'+(c.at?'上次更新：'+new Date(c.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'。':''),n?' 還有 '+n+' 題等著傳給老師，會自動傳送。':''),
+  h('p',{class:'small mute',style:'margin:0 0 8px'},!SyncCore.canPack()?'這台裝置的系統太舊，學習紀錄只能存在這台。':c.old?'老師的試算表還是舊版程式，等級、寵物、錯題本目前只存在這台裝置。':'等級、寵物、錯題本會自動存起來，換裝置登入就能接著用。作文和素材只存在這台裝置。'),
   h('div',{class:'row'},c.err==='login'?h('button',{class:'btn pri',onclick:()=>go('class')},'重新登入'):h('button',{class:'btn',onclick:()=>classSync()},'更新金幣'),h('button',{class:'btn',onclick:out},'登出')))}
 /* 買裝扮：登入班級時由試算表扣金幣 */
 async function classBuy(x,btn){btn.disabled=true;btn.textContent='請稍等…';const r=await classSync({buy:x.id});
  if(r.ok&&r.own.includes(x.id)){st.game.wear[x.slot]=x.id;save();gSound('buy')}else toast(r.ok?'金幣不夠，沒有買成。':CLS_MSG[r.err]||CLS_MSG.net);
  if(clsNow('game')&&gv.v==='shop')render()}
 /* 老師的設定教學 */
-VIEWS.teacher=()=>{const wrap=h('div',{},canUse()?null:h('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>go('class')},'← 回登入'),h('h2',{},'全班金幣：老師設定'),h('p',{class:'mute'},'學生要用座號登入才能使用這個網站，金幣記在你自己的 Google 試算表，學生改不到。照順序做一次就好，請用電腦操作。Google 偶爾會改畫面，按鈕的字可能和這裡稍有不同。'));
+VIEWS.teacher=()=>{const wrap=h('div',{},canUse()?null:h('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>go('class')},'← 回登入'),h('h2',{},'全班金幣：老師設定'),h('p',{class:'mute'},'學生要用座號登入才能使用這個網站，金幣和學習紀錄記在你自己的 Google 試算表。照順序做一次就好，請用電腦操作。Google 偶爾會改畫面，按鈕的字可能和這裡稍有不同。'));
  const step=(n,t,...x)=>h('div',{class:'card',style:'margin-top:14px'},h('h3',{},n+'. '+t),...x),li=(...a)=>h('ol',{style:'margin:0;padding-left:22px'},a.map(x=>h('li',{style:'margin:6px 0'},x)));
- const say=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),hold=h('div',{});
- const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent='瀏覽器不讓網頁複製，請自己全選下面的文字再複製。';const a=h('textarea',{readonly:true,rows:6,style:'width:100%'});a.value=t;hold.replaceChildren(a);a.select()}};
- const code=h('button',{class:'btn pri',onclick:async()=>{say.textContent='正在準備…';try{const r=await fetch('class-sheet.txt?v=d8e184f4');if(!r.ok)throw 0;copy((await r.text()).replace(/__SITE__/g,location.origin+location.pathname.replace(/[^/]*$/,'')),say,'已複製整份程式。')}catch(e){say.textContent='下載失敗，請重新整理再試。'}}},'複製程式');
+ const say=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),hold=h('div',{}),box0=hold;
+ const copy=async(t,el,ok,hold=box0)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent='瀏覽器不讓網頁複製，請自己全選下面的文字再複製。';const a=h('textarea',{readonly:true,rows:6,style:'width:100%'});a.value=t;hold.replaceChildren(a);a.select()}};
+ const codeBtn=(name,say,hold)=>h('button',{class:'btn pri',onclick:async()=>{say.textContent='正在準備…';try{const r=await fetch('class-sheet.txt?v=7c42e19d');if(!r.ok)throw 0;copy((await r.text()).replace(/__SITE__/g,location.origin+location.pathname.replace(/[^/]*$/,'')),say,'已複製整份程式。',hold)}catch(e){say.textContent='下載失敗，請重新整理再試。'}}},name);
+ const code=codeBtn('複製程式',say,hold),say2=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),hold2=h('div',{}),code2=codeBtn('複製新版程式',say2,hold2),isNew=r=>(r.ver||1)>=2;/* class-server.js 的 VER */
  const url=h('input',{type:'text','aria-label':'網頁應用程式網址',placeholder:'https://script.google.com/macros/s/…/exec',style:'flex:1;min-width:220px'}),got=h('div',{role:'status',style:'margin-top:10px'});
  const check=h('button',{class:'btn pri',onclick:async()=>{const m=/^https:\/\/script\.google\.com\/.*\/s\/([\w-]{20,200})\/exec/.exec(url.value.trim())||/^https:\/\/script\.google\.com\/macros\/s\/([\w-]{20,200})\/exec/.exec(url.value.trim());
    if(!m){got.replaceChildren(h('p',{style:'color:var(--red)'},'這不是網頁應用程式的網址。要用 https://script.google.com 開頭、/exec 結尾的那一個。'));return}
    check.disabled=true;got.textContent='正在測試…';let r=null;try{r=await(await fetch('https://script.google.com/macros/s/'+m[1]+'/exec')).json()}catch(e){}check.disabled=false;
    if(!r||!r.ok||r.app!=='cap-coach-class'){got.replaceChildren(h('p',{style:'color:var(--red)'},r&&r.err==='setup'?'連到了，但表格還沒建立。請回第 2 步執行 setup。':'連不到。最常見的原因：「誰可以存取」沒有選「所有人」，或是還沒按允許。學校的帳號可能不能選所有人，請改用個人的 Google 帳號。'));return}
    const link=location.origin+location.pathname+'#class='+m[1],s=h('p',{class:'small'});
-   got.replaceChildren(h('p',{},h('b',{},'連上了！'),'目前有 '+r.n+' 個座號。把這個連結給學生：'),h('p',{style:'word-break:break-all'},h('b',{},link)),h('button',{class:'btn',onclick:()=>copy(link,s,'已複製學生連結。')},'複製學生連結'),s)}},'測試連線');
- wrap.append(
+   got.replaceChildren(isNew(r)?'':h('p',{style:'color:var(--red)'},'這是舊版程式，學生換裝置時學習紀錄接不上。請照最上面的步驟更新。'),h('p',{},h('b',{},'連上了！'),'目前有 '+r.n+' 個座號。把這個連結給學生：'),h('p',{style:'word-break:break-all'},h('b',{},link)),h('button',{class:'btn',onclick:()=>copy(link,s,'已複製學生連結。')},'複製學生連結'),s)}},'測試連線');
+ /* 已經設定過的老師：看試算表上的程式是不是新版 */
+ const verSay=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),verBtn=h('button',{class:'btn',onclick:async()=>{const c=cls();if(!c||!c.id){verSay.textContent='請先用學生連結打開這個網站一次，才知道是哪一個班級。';return}
+  verBtn.disabled=true;verSay.textContent='正在檢查…';let r=null;try{r=await(await fetch('https://script.google.com/macros/s/'+c.id+'/exec')).json()}catch(e){}verBtn.disabled=false;verSay.textContent=!r||!r.ok?'連不到試算表，請等一下再試。':isNew(r)?'已經是新版，不用再貼。':'還是舊版。請照上面的步驟更新；貼完一定要部署「新版本」才會生效。'}},'檢查是不是新版');
+ wrap.append(h('div',{class:'card'},h('h3',{},'以前設定過？更新程式就好'),h('p',{class:'small'},'新版會把學生的等級、寵物、錯題本存到試算表，換裝置也接得上。金幣、密碼、學生連結都不會變。'),
+   li('按下面的「複製新版程式」。','打開原本的試算表，按「擴充功能」→「Apps Script」，把原本的字全部刪掉，貼上，按儲存。','按右上角「部署」→「管理部署作業」→ 鉛筆圖示，「版本」選「新版本」，再按「部署」。','回到這裡按「檢查是不是新版」。'),
+   h('div',{class:'row',style:'margin-top:10px'},code2,verBtn),say2,hold2,verSay),
   step(1,'把程式貼到試算表',li('打開 sheets.new，建立一份新的試算表，取個名字，例如「班級金幣」。','上方選單按「擴充功能」→「Apps Script」，會開新分頁。','按下面的「複製程式」。回到 Apps Script，把原本的字全部刪掉，貼上，按儲存（磁片圖示）。'),h('div',{class:'row',style:'margin-top:10px'},code),say,hold),
   step(2,'建立表格',li('Apps Script 上方的函式選單選「setup」，按「執行」。','Google 會要求授權：選你的帳號。如果出現「Google 尚未驗證這個應用程式」，那是因為程式是你自己貼的，按「進階」→「前往…（不安全）」→「允許」。','回到試算表，會多出「學生」「換獎品」「設定」三張表。學生表已經有座號和隨機密碼，多的座號整列刪掉就好。')),
   step(3,'讓網站連得到',li('Apps Script 右上角按「部署」→「新增部署作業」。','「選取類型」旁的齒輪選「網頁應用程式」。','「執行身分」選「我」，「誰可以存取」選「所有人」。不要選「所有已登入 Google 帳戶的使用者」。','按「部署」，複製「網頁應用程式」的網址，貼到下面。'),h('div',{class:'row',style:'margin-top:10px'},url,check),got),
   step(4,'發給學生',li('把學生連結傳給全班。','把「學生」表上每個人自己的密碼，個別告訴他。密碼可以直接在表格上改。','學生登入後從 0 個金幣開始算。','你自己要用的話，也用一個座號登入，例如在最下面多加一列。')),
-  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'平常怎麼用'),h('ul',{style:'margin:0;padding-left:20px'},['看金幣：「學生」表的「可用金幣」。每天第一個學生上線時，會把全班昨天的金幣結算好。也可以按選單「全班金幣」→「更新全班金幣」。','換獎品：在「換獎品」表加一行，填座號、獎品、扣幾個金幣，馬上就扣。填錯了，把那一行刪掉就還原。填負數就是加金幣。','改規則：在「設定」表改數字，馬上生效。填錯時「檢查結果」會告訴你。','「那天太快作答幾題」很多，代表可能在亂按或抄答案，換獎品前可以問一下。','不要把試算表的「共用」開給學生，也不要改「資料」表（已經隱藏）。'].map(x=>h('li',{style:'margin:6px 0'},x)))),
-  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'先知道的事'),h('ul',{style:'margin:0;padding-left:20px'},['學生的座號、做了哪些題、選的答案和時間會存在你的試算表。建議先告訴家長，名字欄可以不填。','擋不住學生互相抄答案，或上網查答案。','網站之後如果請你更新程式：重貼一次、儲存，再按「部署」→「管理部署作業」→ 編輯（鉛筆），版本選「新版本」再部署。學生的連結不用換，金幣也不會不見。','全班同時交卷時可能會慢一點，網站會自動重送，不會漏掉。'].map(x=>h('li',{style:'margin:6px 0'},x)))));
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'平常怎麼用'),h('ul',{style:'margin:0;padding-left:20px'},['看金幣：「學生」表的「可用金幣」。每天第一個學生上線時，會把全班昨天的金幣結算好。也可以按選單「全班金幣」→「更新全班金幣」。','換獎品：在「換獎品」表加一行，填座號、獎品、扣幾個金幣，馬上就扣。填錯了，把那一行刪掉就還原。填負數就是加金幣。','改規則：在「設定」表改數字，馬上生效。填錯時「檢查結果」會告訴你。','「那天太快作答幾題」很多，代表可能在亂按或抄答案，換獎品前可以問一下。','不要把試算表的「共用」開給學生，也不要改「資料」和「學習紀錄」表（已經隱藏）。'].map(x=>h('li',{style:'margin:6px 0'},x)))),
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'先知道的事'),h('ul',{style:'margin:0;padding-left:20px'},['學生的座號、做了哪些題、選的答案和時間，還有等級、寵物、錯題本，會存在你的試算表；作文和素材不會。建議先告訴家長，名字欄可以不填。','擋不住學生互相抄答案，或上網查答案。','網站之後如果請你更新程式：重貼一次、儲存，再按「部署」→「管理部署作業」→ 編輯（鉛筆），版本選「新版本」再部署。學生的連結不用換，金幣也不會不見。','全班同時交卷時可能會慢一點，網站會自動重送，不會漏掉。'].map(x=>h('li',{style:'margin:6px 0'},x)))));
  return wrap};
 /* ===== 冒險模式：題目變成打怪（規則在 game.js，圖在 gameart.js）。作答一樣走 record，熟練度、錯題本、學習報告都會算 ===== */
 let battle=null;/* 進行中的戰鬥；離開這一頁再回來可以接著打 */
