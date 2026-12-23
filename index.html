@@ -200,7 +200,7 @@ main .gres h2{margin-inline:auto}
 .fbtn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cta.no{background:var(--card);color:var(--ink)}
 .gline{border:0;border-top:2px dashed var(--line);margin:22px 0}
 .other{margin-top:12px}.other summary{cursor:pointer;padding:6px 0;color:var(--mute)}
-.mopt{margin-bottom:14px;padding:14px 18px}.mopt summary{cursor:pointer}.mopt summary span{display:block;margin:2px 0 0 18px}
+.papers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.papers .btn{display:block;text-align:left;margin:0}.papers .btn span{display:block}
 @media(max-width:400px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.hact{gap:20px;height:190px}.hact .gme{width:128px!important;height:132px!important}.hsay{font-size:15px;padding:10px 13px}.rsheet .cta{min-width:112px}}
 @media(max-height:520px){.rstage{position:static}}
@@ -1549,19 +1549,19 @@ function keepExam(run){if(!run.key)return;run.left=Math.max(0,Math.round((run.en
 const dropExam=()=>{try{localStorage.removeItem(EXAM_KEY)}catch(e){}};
 const paperName=key=>key.endsWith('ref')?key.slice(0,-3)+' 年參考試題本':key+' 年考卷';
 const pastItem=b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)});
-let paperSid='math';
+let paperSid='';/* 模擬考選哪一科：還沒選就用上次考的那一科 */
+const mockSid=()=>paperSid||(st.mocks[0]||SUBJ[0]).sid||SUBJ[0].id;
 function startPaper(sid,key){const run={sid,key,k:paperName(key)+'整份',items:mockItems(PastCore.paperOf(past,sid,key).map(pastItem),sid),i:0,end:Date.now()+PlanCore.PAPER_MIN[sid]*60000,done:false};mockRun=run;keepExam(run)}
 function resumePaper(){const r=PlanCore.unpackRun(savedExam(),id=>{const b=past.find(x=>'past-'+x.id===id);return b&&pastItem(b)});
  if(!r){dropExam();toast('這份考卷的題目更新過，沒辦法接著寫，請重新開始。');render();return}
  mockRun=Object.assign(r,{k:paperName(r.key)+'整份',end:Date.now()+r.left*1000,done:false});render()}
 /* 寫到一半的考卷：放在模擬考頁最上面 */
 function resumeCard(){const sv=savedExam();return sv&&past.length?h('div',{class:'card',style:'margin-bottom:14px'},h('h3',{},'還沒寫完：'+subj(sv.sid).name+' '+paperName(sv.key)),h('p',{},'已寫 '+sv.items.filter(x=>x.pick!=null).length+' / '+sv.items.length+' 題，還剩 '+Math.ceil(sv.left/60)+' 分鐘'),h('button',{class:'btn pri',onclick:resumePaper},'接著寫')):''}
-function paperCard(){const sv=savedExam(),s=subj(paperSid),ps=PastCore.papers(past,paperSid);
- return h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'歷屆整份考卷'),h('p',{class:'small mute'},'用正式考試的時間，寫一整份真的考卷，最能練時間分配。寫到一半可以先存起來。'),
-  h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===paperSid),onclick:()=>{paperSid=x.id;render()}},x.name))),
-  ps.length?h('div',{class:'row'},ps.map(p=>{const last=st.mocks.find(m=>m.sid===s.id&&m.k===paperName(p.key)+'整份');
-   return h('button',{class:'btn',onclick:()=>{if(sv&&!confirm('還有一份考卷沒寫完，開始新的會蓋掉它，要繼續嗎？'))return;startPaper(s.id,p.key);render()}},paperName(p.key)+'（'+p.n+' 題）'+(last?'　上次 '+last.r+'/'+last.n:''))})):h('p',{class:'mute'},pastState==='loading'?'載入中…':'目前讀不到歷屆試題。'),
-  h('p',{class:'small mute',style:'margin:10px 0 0'},'時間：'+PlanCore.PAPER_MIN[paperSid]+' 分鐘。'+(paperSid==='math'?'正式考試還有非選擇題，這裡只有選擇題，所以時間會比較充裕。':'')+'題數比正式考卷少的，是有幾題的圖沒辦法放上來。'))}
+function paperCard(s){const sv=savedExam(),ps=PastCore.papers(past,s.id);
+ return h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'整份考古題'),h('p',{class:'small mute'},'真的會考考卷，照正式時間寫 '+PlanCore.PAPER_MIN[s.id]+' 分鐘。寫到一半可以先存起來。'),
+  ps.length?h('div',{class:'papers'},ps.map(p=>{const last=st.mocks.find(m=>m.sid===s.id&&m.k===paperName(p.key)+'整份');
+   return h('button',{class:'btn',onclick:()=>{if(sv&&!confirm('還有一份考卷沒寫完，開始新的會蓋掉它，要繼續嗎？'))return;startPaper(s.id,p.key);render()}},h('b',{},paperName(p.key)),h('span',{class:'small mute'},last?'上次答對 '+last.r+'/'+last.n:p.n+' 題'))})):h('p',{class:'mute'},pastState==='loading'?'載入中…':'目前讀不到歷屆試題。'),
+  h('p',{class:'small mute',style:'margin:10px 0 0'},(s.id==='math'?'正式考試還有非選擇題，這裡只有選擇題，所以時間會比較充裕。':'')+'題數比正式考卷少的，是有幾題的圖沒辦法放上來。'))}
 /* ===== 限時闖關：3 分鐘答對幾題，跟自己的最佳紀錄比。看解析時不扣時間，鼓勵把錯的看懂 ===== */
 let sprint=null;
 /* 英文另外把單字卡變成題目，歸在這一科的單字觀念 */
@@ -1569,8 +1569,8 @@ const sprintWords=s=>{const d=CARDS&&CARDS.decks.find(d=>d.type==='vocab'&&d.sid
 function startSprint(s){const all=shuffle(PlanCore.sprintPool([...mockPool(s,true),...sprintWords(s)])).sort((a,b)=>(st.seen[a.q.id]||0)-(st.seen[b.q.id]||0));
  sprint={sid:s.id,items:all,i:0,ms:PlanCore.SPRINT_SEC*1000,r:0,w:0,done:false}}
 function endSprint(){const x=sprint;if(!x||x.done)return;clearInterval(mockTimer);x.done=true;x.best=PlanCore.isBest(st.best[x.sid],x);if(x.best){st.best[x.sid]={r:x.r,w:x.w,d:today()};save()}render()}
-function sprintCard(){return h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'限時闖關'),h('p',{class:'small mute'},'3 分鐘，看你能答對幾題。都是短題，看解析時會停錶，慢慢看沒關係。'),
- h('div',{class:'row'},SUBJ.filter(s=>s.id!=='lis').map(s=>{const b=st.best[s.id];return h('button',{class:'btn',onclick:()=>{startSprint(s);render()}},s.name+(b?'（最佳 '+b.r+' 題）':''))})))}
+function sprintCard(s){if(s.id==='lis')return'';const b=st.best[s.id];/* 聽力要播音檔，不適合搶時間 */
+ return h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'限時闖關'),h('p',{class:'small mute'},'3 分鐘，看你能答對幾題。都是短題，看解析時會停錶。'),h('button',{class:'btn',onclick:()=>{startSprint(s);render()}},'開始 3 分鐘'),b?h('span',{class:'small mute',style:'margin-left:10px'},'最佳紀錄：答對 '+b.r+' 題'):null)}
 function sprintView(wrap){const x=sprint,s=subj(x.sid);
  if(x.done){const b=st.best[x.sid];wrap.append(h('div',{class:'card'},h('h3',{},s.name+' 限時闖關結果'),h('div',{class:'lvl'},h('b',{},'答對 '+x.r+' 題'),h('span',{class:'mute'},'答錯 '+x.w+' 題')),
    h('p',{},x.best?'新紀錄！比之前的自己更強了。':b?'最佳紀錄是答對 '+b.r+' 題（'+b.d+'），再挑戰一次！':'別急，先看懂題目再作答。'),x.w?h('p',{class:'small mute'},'答錯的題目已放進錯題本。'):null,
@@ -1586,26 +1586,25 @@ function examNums(items,list,a,b,turn){return h('div',{class:'ansns'},list.map(i
 let cardOpen=false;/* 答案卡有沒有打開，換題時記住 */
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
- if(!mockRun&&!sprint)wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'像會考一樣，全部寫完才對答案。挑一科開始。'));/* 考試中只留題目 */
+ if(!mockRun&&!sprint)wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'像會考一樣，全部寫完才對答案。先選科目。'));/* 考試中只留題目 */
  loadGuess();
  if(sprint&&!mockRun)return sprintView(wrap);
  if(!mockRun){
   const optName=([key,,vs])=>(vs.find(v=>v[0]===st.mockOpt[key])||vs[0])[1];
-  wrap.append(resumeCard(),h('details',{class:'card mopt',open:mockOptOpen,ontoggle:e=>{mockOptOpen=e.target.open}},h('summary',{},h('b',{},'想換題數或難度'),h('span',{class:'small mute'},'現在：'+MOCK_OPT.map(optName).join('、'))),
+  const s=subj(mockSid()),last=st.mocks.find(m=>m.sid===s.id&&!m.g&&!/整份$/.test(m.k||'')),n=mockN(s.id);
+  wrap.append(resumeCard(),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{paperSid=x.id;render()}},x.name))),
+   h('div',{class:'card'},h('h3',{},'小考卷'),h('p',{class:'small mute'},n+' 題｜'+mockMin(s.id,n)+' 分鐘｜'+(last?'上次 '+last.d+'，答對 '+last.r+'/'+last.n+lvText(last.lv):'還沒考過')),
+    h('button',{class:'btn pri',onclick:()=>{startMock(s);render()}},'開始'),
+    h('details',{class:'other',open:mockOptOpen,ontoggle:e=>{mockOptOpen=e.target.open}},h('summary',{class:'small'},'換題數或難度（現在：'+MOCK_OPT.map(optName).join('、')+'）'),
    ...MOCK_OPT.map(([key,name,vs])=>h('div',{class:'row',style:'margin-top:8px'},h('b',{style:'min-width:70px'},name),
     ...vs.map(([v,t])=>h('button',{class:'btn','aria-pressed':String(st.mockOpt[key]===v),onclick:()=>{st.mockOpt[key]=v;save();render()}},t)))),
-   h('p',{class:'small mute',style:'margin-top:10px'},'選好會記住，下次一樣。沒看過的題目會先出，錯題本裡今天該複習的題目會混進約五分之一重考。「像會考」是基礎、進階、挑戰大約 4：4：2。題組不拆開，所以題數可能少 1～2 題；選的條件題目不夠時，會用最接近的補。聽力不分字多字少，猜題卷是固定的，不受這裡影響。')));
-  wrap.append(h('div',{class:'grid'},SUBJ.map(s=>{const last=st.mocks.find(m=>m.sid===s.id);
-   return h('div',{class:'card'},h('h3',{},s.name),h('p',{class:'small mute'},mockN(s.id)+' 題｜'+mockMin(s.id,mockN(s.id))+' 分鐘'),
-    last?h('p',{class:'small'},'上次：'+last.d+'，答對 '+last.r+'/'+last.n+lvText(last.lv)):h('p',{class:'small mute'},'還沒考過'),
-    h('button',{class:'btn pri',onclick:()=>{startMock(s);render()}},'開始'),
+   h('p',{class:'small mute',style:'margin-top:10px'},'選好會記住，下次一樣。沒看過的題目會先出，錯題本裡今天該複習的題目會混進約五分之一重考。「像會考」是基礎、進階、挑戰大約 4：4：2。題組不拆開，所以題數可能少 1～2 題；選的條件題目不夠時，會用最接近的補。聽力不分字多字少，猜題卷是固定的，不受這裡影響。')),
     h('details',{class:'other'},h('summary',{class:'small'},'其他考法'),h('div',{class:'row',style:'margin-top:8px'},
      hasWeak(s)?h('button',{class:'btn',onclick:()=>{startWeak(s);render()}},'弱點衝刺 '+WEAK_N+' 題'):null,
      ...guessSets(s.id).map(k=>h('button',{class:'btn',onclick:()=>{mockRun={sid:s.id,items:guessPaper(s.id,k),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false,g:k};render()}},'猜題卷 '+k))),
-     trendAI(s)))})),
-   h('p',{class:'small mute',style:'margin-top:10px'},'猜題卷：依 111～115 年會考各單元的出題比例配題、全部原創，依趨勢推測，不保證會考。'),
-   paperCard(),sprintCard(),
-   st.mocks.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的模擬考'),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:4px 0'},m.d+'｜'+subj(m.sid).name+(m.g?' 猜題卷 '+m.g:'')+(m.k?'（'+m.k+'）':'')+'｜'+m.r+'/'+m.n+lvText(m.lv)))):'');
+     h('p',{class:'small mute',style:'margin:8px 0 0'},'猜題卷：依 111～115 年會考各單元的出題比例配題、全部原創，依趨勢推測，不保證會考。'),trendAI(s))),
+   paperCard(s),sprintCard(s),
+   st.mocks.length?h('details',{class:'card',style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'最近的模擬考')),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:6px 0 0'},m.d+'｜'+subj(m.sid).name+(m.g?' 猜題卷 '+m.g:'')+(m.k?'（'+m.k+'）':'')+'｜'+m.r+'/'+m.n+lvText(m.lv)))):'');
   return wrap}
  const run=mockRun,s=subj(run.sid);
  if(run.done)return mockResult(wrap,run,s);
