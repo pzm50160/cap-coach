@@ -57,7 +57,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <nav aria-label="主選單"><div class="wrap" id="nav"></div></nav>
 <style>
 main{padding-block:18px 60px;min-height:88vh}
-main h2{width:fit-content;background:linear-gradient(transparent 64%,color-mix(in srgb,var(--y) 62%,transparent) 0 92%,transparent 0)}/* 螢光筆畫線 */
+main h2{width:fit-content;background:linear-gradient(transparent 64%,light-dark(#ffd4009e,#e8bf0059) 0 92%,transparent 0)}/* 螢光筆畫線 */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .tabs button{min-height:44px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;transition:border-color .15s}
@@ -160,9 +160,9 @@ main .gres h2{margin-inline:auto}
 .hact{display:flex;align-items:flex-end;justify-content:center;gap:26px;height:214px;padding:0 16px 12px}.hact .gme{animation:gidle 2.4s ease-in-out infinite;transform-origin:50% 100%;cursor:pointer;border:0;padding:0;background:none}
 .hact .gme.hop{animation:hop .6s cubic-bezier(.3,1.5,.6,1)}
 .hsay{position:relative;align-self:center;max-width:230px;margin:0;padding:12px 16px;border-radius:20px;background:#fff;font-weight:700;line-height:1.45;box-shadow:0 10px 24px -12px #1b1030aa}.hsay::before{content:"";position:absolute;left:-9px;bottom:20px;width:20px;height:20px;background:#fff;transform:rotate(45deg);border-radius:4px}
-.hbox{position:relative;padding:18px 18px 22px;background:#fffdf5;border-top:3px solid #33204a}
+.hbox{position:relative;padding:18px 18px 22px;background:light-dark(#fffdf5,#231a38);color:light-dark(#24163a,#f3efff);border-top:3px solid #33204a}
 .hpath{list-style:none;display:flex;justify-content:space-between;margin:0 0 18px;padding:0;position:relative}.hpath::before{content:"";position:absolute;left:11%;right:11%;top:25px;border-top:5px dotted #d9b56b}
-.hpath li{position:relative;flex:1;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;font-weight:700;line-height:1.35;text-align:center;padding:0 3px}.hpath small{font-size:13px;font-weight:400;color:#5f5c55}
+.hpath li{position:relative;flex:1;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;font-weight:700;line-height:1.35;text-align:center;padding:0 3px}.hpath small{font-size:13px;font-weight:400;color:var(--mute)}
 .hpath .dot{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #33204a,0 6px 0 #33204a}.hpath .dot .gart{width:42px;height:43px}.hpath .dot{margin-bottom:9px}.hpath .ok .dot{background:#ffd400}
 .cta{display:block;width:100%;min-height:68px;padding:10px 18px;border:3px solid #33204a;border-radius:22px;background:linear-gradient(#ffe45c,#ffc400);color:#24163a;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #33204a;transition:transform .08s,box-shadow .08s}
 .cta small{display:block;font-size:14px;font-weight:700}.cta:active{transform:translateY(6px);box-shadow:0 1px 0 #33204a}.cta:disabled{opacity:.6}.cta.go{animation:ctab 2.6s ease-in-out infinite}.cta.go:active{animation:none}
@@ -192,6 +192,12 @@ main .gres h2{margin-inline:auto}
 .empty{display:grid;justify-items:center;gap:6px;margin-top:16px;padding:26px 18px;text-align:center}.empty .gart{width:110px;height:112px}.empty p{margin:0 0 10px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{padding:6px 4px}.seg small{display:block;font-weight:400}
 .self label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.self input{width:22px;height:22px;flex:none;margin:2px 0 0}
+/* 學習卡：像一張真的卡片，點一下翻面 */
+.fcard{display:flex;flex-direction:column;min-height:380px;margin-top:16px;border-radius:26px;border-color:transparent;box-shadow:0 0 0 3px #33204a,0 8px 0 3px #33204a,0 26px 34px -18px #1b1030aa;text-align:center;cursor:pointer}.fcard.back{cursor:default;animation:fturn .32s ease-out}
+@keyframes fturn{from{transform:perspective(900px) rotateY(80deg)}}
+.ff{margin:auto 0;padding:18px 0;font-size:36px;font-weight:900;line-height:1.35}.ff.long{font-size:23px}.back .ff{margin:0;padding:4px 0 12px;font-size:28px}.back .ff.long{font-size:20px}.fcard .fb{flex:1;margin:0 0 18px;text-align:left}.fa{font-size:19px;font-weight:700}
+.fbtn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cta.no{background:var(--card);color:var(--ink)}
+.gline{border:0;border-top:2px dashed var(--line);margin:22px 0}
 .other{margin-top:12px}.other summary{cursor:pointer;padding:6px 0;color:var(--mute)}
 .mopt{margin-bottom:14px;padding:14px 18px}.mopt summary{cursor:pointer}.mopt summary span{display:block;margin:2px 0 0 18px}
 @media(max-width:400px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1574,7 +1580,7 @@ VIEWS.mock=()=>{
  if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  if(grp)box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，第 '+(ga+1)+'～'+(gb+1)+' 題都要作答。'),...pastMedia({pimg:q.pimg}));
- for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;
+ for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
   box.append(...pastMedia(grp?Object.assign({},x,{hideP:true}):x));
   box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+x.o[oi]))),
    h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的')));
@@ -1704,16 +1710,21 @@ function wrongDetail(w){const q=anaOf(w.q),b=/* 用題庫裡最新的解析，�
  return b}
 /* 錯題的科目與觀念；歷屆題沒標觀念的用單元 */
 function wrongName(w){const f=lessonOf(w.q,w.cid),u=f?f.c.t:anaOf(w.q).u;return subj(w.sid).name+(u?'・'+u:'')}
+/* 清單標題：有乾淨文字就寫題目開頭，學生才想得起來是哪一題；沒有的（看圖題）寫出處 */
+const wrongTitle=q=>{const x=(QText.bigText(anaOf(q))||PastCore.listTitle(q).replace('國中教育會考','會考').replace('（心測中心）','')).replace(/\s+/g,' ');return x.length>30?x.slice(0,30)+'…':x};
 function wrongItem(w,t,done){const locked=!done&&w.due<=t;
- const y=PlanCore.WHYS.find(x=>x.id===w.why),meta=(anaOf(w.q).pull?'拉分題｜':'')+(y?y.name+'｜':'')+(done?'已畢業（'+w.doneDate+'）':locked?'今天要複習，做完才看得到答案':'下次複習 '+w.due+'｜已連續答對 '+w.box+' 次');
- const d=h('details',{class:'card',style:'margin-top:8px'},h('summary',{style:'cursor:pointer'},h('b',{},wrongName(w)+'｜'),PastCore.listTitle(w.q).slice(0,30)+(PastCore.listTitle(w.q).length>30?'…':''),h('br'),h('span',{class:'small mute'},(w.d?w.d+' 答錯｜':'')+meta)));
+ const y=PlanCore.WHYS.find(x=>x.id===w.why),meta=(anaOf(w.q).pull?'拉分題｜':'')+(y?y.name+'｜':'')+(done?'已畢業（'+w.doneDate+'）':locked?'今天要複習，做完才看得到答案':(k=>k===1?'明天':k+' 天後')(dayDiff(t,w.due))+'複習｜再答對 '+Math.max(1,3-w.box)+' 次就畢業');
+ const d=h('details',{class:'card',style:'margin-top:8px'},h('summary',{style:'cursor:pointer'},h('b',{},wrongName(w)+'｜'),wrongTitle(w.q),h('br'),h('span',{class:'small mute'},(w.d?w.d.slice(5).replace('-','/')+' 答錯｜':'')+meta)));
  if(!locked)d.addEventListener('toggle',()=>{if(d.open&&d.children.length<2)d.append(wrongDetail(w))});/* 打開才產生內容，題目多也不會卡 */
  return d}
+/* 清單一次列 10 個，按「再看」才接著列，錯題多的學生打開不會看到一長串 */
+function pageList(xs,make){const box=h('div',{}),more=h('button',{class:'btn',style:'margin-top:10px',onclick:()=>add()});let n=0;
+ const add=()=>{box.append(...xs.slice(n,n+10).map(make));n+=10;more.hidden=n>=xs.length;more.textContent='再看 '+Math.min(10,xs.length-n)+' 題（還有 '+(xs.length-n)+' 題）'};add();return h('div',{},box,more)}
 function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrongDone||[];
  const cur=st.wrong.slice().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);
  box.append(h('h3',{},'所有錯題（'+cur.length+' 題）'),h('p',{class:'small mute'},'點一題就能看題目、正確答案和解析。'),
-  ...(cur.length?cur.map(w=>wrongItem(w,t,false)):[h('p',{class:'small mute'},'目前沒有錯題。')]));
- if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),...done.map(w=>wrongItem(w,t,true))));
+  cur.length?pageList(cur,w=>wrongItem(w,t,false)):h('p',{class:'small mute'},'目前沒有錯題。'));
+ if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),pageList(done,w=>wrongItem(w,t,true))));
  return box}
 VIEWS.review=()=>{
  const t=today(),due=PastCore.pullFirst(st.wrong.filter(w=>w.due<=t),w=>!!anaOf(w.q).pull),wrap=h('div',{});/* 拉分題先複習 */
@@ -2394,17 +2405,19 @@ function listenPlayer(c){
    speechSynthesis.speak(u)}}catch(e){note.textContent='這台裝置不能朗讀英文。'}};
  return h('div',{class:'row'},h('button',{class:'btn pri',onclick:play},'播放對話'),
   h('div',{class:'tabs',style:'margin:0'},[['慢',0.7],['正常',0.85],['快',1]].map(([n,v])=>h('button',{'aria-pressed':String(listenRate===v),onclick:()=>{listenRate=v;render()}},n))),note)}
+const newCards=(d,ids)=>({d,ids,i:0,flip:false,known:0,rated:{}});
 function cardSession(wrap){const r=cardRun,d=r.d;
- if(r.i>=r.ids.length){wrap.append(h('div',{class:'card'},h('h3',{},d.name+'：這一輪完成！'),h('p',{},'這次記住 '+r.known+' 張'+(r.xp?'，經驗值 +'+r.xp:'')+'。還不會的卡，明天會再出現。'),h('button',{class:'btn pri',onclick:()=>{cardRun=null;render()}},'回學習卡')));return wrap}
+ if(r.i>=r.ids.length){const next=CardCore.pickSession(d,st.cards,today(),NEW_PER_SESSION,shuffle);wrap.append(h('div',{class:'card empty'},art(GameArt.hero(st.game.wear)),h('h3',{},d.name+'：這一輪完成！'),h('p',{},'這次記住 '+r.known+' 張'+(r.xp?'，經驗值 +'+r.xp:'')+'。還不會的卡，明天會再出現。'),
+  next.length?h('button',{class:'cta',onclick:()=>{cardRun=newCards(d,next);render();window.scrollTo(0,0)}},'再來 '+next.length+' 張'):'',h('button',{class:next.length?'btn':'cta',style:next.length?'margin-top:14px':'',onclick:()=>{cardRun=null;render()}},'回學習卡')));return wrap}
  const c=d.cards.find(x=>x.id===r.ids[r.i]);
- const top=h('div',{class:'row',style:'justify-content:space-between'},h('span',{},d.name+'｜第 '+(r.i+1)+' / '+r.ids.length+' 張'+(r.xp?'｜經驗值 +'+r.xp:'')),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束這一輪'));
- const box=h('div',{class:'q'});
+ const top=h('div',{class:'row',style:'justify-content:space-between'},h('b',{},d.name+'　'+(r.i+1)+' / '+r.ids.length,r.xp?h('span',{class:'small mute',style:'font-weight:400'},'　經驗值 +'+r.xp):null),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束'));
+ const flip=()=>{r.flip=true;render()},box=h('div',{class:'q fcard'+(r.flip?' back':''),onclick:e=>{if(!r.flip&&!e.target.closest('button'))flip()}});/* 整張卡片都可以點 */
  if(d.type==='listen')box.append(h('p',{class:'qt'},c.f),listenPlayer(c));
- else box.append(h('p',{style:'font-size:28px;font-weight:900;margin:6px 0'},c.f),...(d.type==='vocab'?[h('button',{class:'btn',onclick:()=>speak(c.say)},'播放發音')]:[]));/* 原生 append 會把 null 印成字，所以用陣列展開 */
- if(!r.flip)box.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn pri',onclick:()=>{r.flip=true;render()}},'翻面看答案')));
+ else box.append(h('p',{class:'ff'+(c.f.length>12?' long':'')},c.f),...(d.type==='vocab'?[h('button',{class:'btn',onclick:()=>speak(c.say)},'播放發音')]:[]));/* 原生 append 會把 null 印成字，所以用陣列展開 */
+ if(!r.flip)box.append(h('p',{class:'small mute'},'先想想看，再翻面'),h('button',{class:'cta',onclick:flip},'翻面看答案'));
  else{
   if(d.type==='listen')box.append(h('div',{class:'fb'},h('p',{},h('b',{},'答案：'),c.b),...c.lines.map(l=>h('p',{class:'small'},l.who+'：'+l.en,h('br'),h('span',{class:'mute'},l.zh)))));
-  else box.append(h('div',{class:'fb'},h('p',{style:'font-size:18px'},c.b),
+  else box.append(h('div',{class:'fb'},h('p',{class:'fa'},c.b),
    c.ex?h('p',{},h('b',{},d.type==='formula'?'例題：':'例句：'),c.ex,d.type==='vocab'?h('button',{class:'btn',style:'margin-left:8px',onclick:()=>speak(c.ex)},'播放例句'):null):null,
    c.exzh?h('p',{class:'small mute'},c.exzh):null,
    c.exa?h('p',{},h('b',{},'答案：'),c.exa):null,
@@ -2412,22 +2425,22 @@ function cardSession(wrap){const r=cardRun,d=r.d;
   /* 同一輪第二次出現的卡只是再練一次，不改複習日期（「還不會」的卡明天一定會再出現） */
   const mark=knew=>{if(!r.rated[c.id]){r.rated[c.id]=1;r.xp=(r.xp||0)+gainXp('card',c.id);st.cards[c.id]=CardCore.rate(st.cards[c.id],knew,today());if(!knew)r.ids.push(c.id)}
    if(knew)r.known++;save();r.i++;r.flip=false;render()};
-  box.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn pri',onclick:()=>mark(true)},'會了'),h('button',{class:'btn',onclick:()=>mark(false)},'還不會')));
+  box.append(h('div',{class:'fbtn'},h('button',{class:'cta no',onclick:()=>mark(false)},'還不會'),h('button',{class:'cta',onclick:()=>mark(true)},'會了')));
  }
- wrap.append(top,box);return wrap}
+ wrap.append(top,h('div',{class:'bar'},h('i',{style:'width:'+Math.round(r.i/r.ids.length*100)+'%'})),box);return wrap}
 VIEWS.cards=()=>{
  const wrap=h('div',{});wrap.append(h('h2',{},'學習卡'));
  if(!window.CardCore||CARDS===false){wrap.append(h('p',{class:'card'},'學習卡目前讀不到，請重新整理頁面再試一次。'));return wrap}
  if(!CARDS){wrap.append(h('p',{class:'mute'},'載入中…'));return wrap}
  if(cardRun)return cardSession(wrap);
- wrap.append(h('p',{class:'mute'},'先看正面自己想答案，再翻面對答案。「會了」的卡隔 3 天、7 天再出現，連續 3 次就算熟練；「還不會」明天再來。每一輪最多 '+NEW_PER_SESSION+' 張新卡。'));
+ wrap.append(h('p',{class:'mute'},'先看正面自己想答案，再翻面對答案。記住的過幾天再考你一次，不會的明天再來。每一輪最多 '+NEW_PER_SESSION+' 張新卡。'));
  const t=today();
  wrap.append(h('div',{class:'grid'},CARDS.decks.map(d=>{const p=CardCore.deckProgress(d,st.cards,t),ids=CardCore.pickSession(d,st.cards,t,NEW_PER_SESSION,shuffle);
   return h('div',{class:'card'},h('h3',{},d.name),h('p',{class:'small mute'},d.desc),
    h('div',{class:'bar'},h('i',{style:'width:'+Math.round(p.mastered/p.total*100)+'%'})),
    h('p',{class:'small'},'熟練 '+p.mastered+'｜學習中 '+p.learning+'｜還沒看 '+p.unseen+'（共 '+p.total+' 張）'),
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
-   h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun={d,ids,i:0,flip:false,known:0,rated:{}};render()}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
+   h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun=newCards(d,ids);render();window.scrollTo(0,0)}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
 loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
 
