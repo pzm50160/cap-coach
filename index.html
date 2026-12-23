@@ -1691,7 +1691,7 @@ function backupCard(){if(!window.BackupCore)return null;const msg=h('p',{class:'
   try{localStorage.setItem(PREV,JSON.stringify(st))}catch(er){if(!confirm('空間不夠，沒辦法保留現在的紀錄，還原後就不能復原。還是要繼續嗎？'))return}
   restoreState(b.state);save();render();toast('已還原備份')}});
  const hasPrev=!!localStorage.getItem(PREV);
- return h('div',{class:'card',id:'backup',style:'margin-top:16px'},h('h3',{},'備份我的紀錄'),
+ return h('details',{class:'card',id:'backup',open:BackupCore.needBackup(st,today()),style:'margin-top:16px'},h('summary',{style:'cursor:pointer'},h('b',{},'備份我的紀錄')),
   h('p',{},'等級、寵物、錯題本會存到老師的試算表。作文和素材只存在這台裝置的瀏覽器，清除瀏覽資料就會不見，建議每兩週備份一次。'),
   h('p',{class:'small mute'},(st.backupAt?'上次備份：'+st.backupAt:'還沒有備份過')+'。備份檔不含「AI 設定」，換裝置後要重新設定。'),
   h('div',{class:'row'},h('button',{class:'btn pri',onclick:saveBackup},'備份成檔案'),h('button',{class:'btn',onclick:()=>inp.click()},'從檔案還原'),inp,
@@ -1708,9 +1708,10 @@ function dayLogCard(){if(!window.BadgeCore)return null;
     ...SUBJ.filter(s=>x.by[s.id]).map(s=>h('p',{class:'small',style:'margin:6px 0 0 18px'},s.name+'：做 '+x.by[s.id].n+' 題，答對 '+x.by[s.id].r+' 題'+pctText(x.by[s.id].r,x.by[s.id].n))),
     x.extra?h('p',{class:'small mute',style:'margin:6px 0 0 18px'},'另有 '+x.extra+' 題只有題數（作文，或這個功能上線前做的）'):null)))};
  draw();
- return h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'每天的做題紀錄'),h('p',{class:'small mute'},'點日期可以看每一科。紀錄存在這台裝置的瀏覽器裡。'),
+ return h('details',{class:'card',style:'margin-top:16px'},h('summary',{style:'cursor:pointer'},h('b',{},'每天的做題紀錄')),h('p',{class:'small mute'},'點日期可以看每一科。紀錄存在這台裝置的瀏覽器裡。'),
   h('div',{class:'row'},from,'到',to,range(7),range(30),range(0)),box)}
 VIEWS.report=()=>{
+ if(!Object.values(st.done).some(Boolean)&&!st.essays.length)return h('div',{},h('h2',{},'學習報告'),h('div',{class:'card empty'},art(GameArt.hero(st.game.wear)),h('h3',{},'還沒有紀錄'),h('p',{class:'mute'},'做完幾題再回來，這裡會告訴你每科大概幾級、先補哪裡最快。'),h('button',{class:'cta',onclick:()=>go('home')},'去今天的 20 分鐘')),backupCard());
  const t=today(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),cnt=days.map(d=>st.done[d]||0),max=Math.max(1,...cnt);
  const weak=[];for(const s of SUBJ)for(const c of s.c){if(LevelCore.isWeak(nowOf(c.id)))weak.push({s,c,sc:cScore(c.id)})}
  for(const s of SUBJ)for(const k of triedUnits(s.id)){if(LevelCore.isWeak(nowOf(k)))weak.push({s,c:{t:k.slice(unitKey(s.id,'').length)},sc:cScore(k),unit:k})}
@@ -1730,13 +1731,13 @@ VIEWS.report=()=>{
   h('div',{class:'grid'},
    weak.length?weakCard:null,h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
     days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
-   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))})),
+   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.filter(s=>estInfo(s).n).map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))}),(n=>n.length?h('p',{class:'small mute',style:'margin:10px 0 0'},'還沒做過：'+n.map(s=>s.name).join('、')):null)(SUBJ.filter(s=>!estInfo(s).n))),
    weak.length?null:weakCard,
-   h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.some(e=>e.level)?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.filter(e=>e.level).slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
-  h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'你最常錯在哪裡'),...(whys.length?[...whys.map(x=>h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},x.name),h('b',{},x.n+' 題')),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(x.n/whyMax*100)+'%'})))),h('p',{},h('b',{},'先改這個：'),whys[0].tip)]:[h('p',{class:'mute'},'答錯時，在解析下面標「觀念不會、算錯或漏寫、看錯題目」，這裡就會統計出來。')])),
+   !st.essays.some(e=>e.level)?null:h('div',{class:'card'},h('h3',{},'作文級分變化'),h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.filter(e=>e.level).slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
+  !whys.length&&!st.wrong.length?null:h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'你最常錯在哪裡'),...(whys.length?[...whys.map(x=>h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},x.name),h('b',{},x.n+' 題')),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(x.n/whyMax*100)+'%'})))),h('p',{},h('b',{},'先改這個：'),whys[0].tip)]:[h('p',{class:'mute'},'答錯時，在解析下面標「觀念不會、算錯或漏寫、看錯題目」，這裡就會統計出來。')])),
   dayLogCard(),
   backupCard(),
-  h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'可以傳給家長的文字'),h('div',{class:'ai'},lines.join('\n')),
+  h('details',{class:'card',style:'margin-top:16px'},h('summary',{style:'cursor:pointer'},h('b',{},'可以傳給家長的文字')),h('div',{class:'ai'},lines.join('\n')),
    h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));copyMsg.textContent='已複製'}catch(e){copyMsg.textContent='無法自動複製，請直接選取上面的文字'}}},'複製文字'),copyMsg)))};
 /* 錯題本 */
 /* 錯題列表：可以回頭看題目、正確答案、解析。今天要複習的先不給看答案。 */
