@@ -1273,8 +1273,11 @@ VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{},h('h2',{},'登入班級'));
   n.at=Date.now();clsSet(n);classApply(r);toast('登入成功，開始賺金幣吧！');go('coin')};
  btn.addEventListener('click',enter);pw.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
  wrap.append(h('div',{class:'card'},h('div',{class:'row'},seat,pw,btn),msg,h('p',{class:'small mute',style:'margin:12px 0 0'},'登入後從 0 個金幣開始算。做的題目、選的答案、答題時間會傳給老師；作文、錯題本和學習報告不會傳。')));return wrap};
+/* 打開過班級連結卻沒登入：提醒現在的金幣老師看不到。沒有班級的人不會看到 */
+function classNag(){const c=cls();if(!c||!c.id||c.seat)return'';
+ return h('div',{class:'classnag',role:'note',style:'margin:14px 0;padding:12px 16px;border:2px solid var(--red);border-radius:12px;text-align:left'},h('p',{style:'margin:0 0 8px'},h('b',{},'你還沒登入班級。'),'現在的金幣老師看不到，不能換獎品，之後登入也不會補算。'),h('button',{class:'btn pri',onclick:()=>go('class')},'登入班級'))}
 /* 金幣頁最上面的班級狀態 */
-function classCard(){const c=cls();if(!c||!c.seat)return null;const n=(c.q||[]).length;
+function classCard(){const c=cls();if(!c||!c.seat)return classNag();const n=(c.q||[]).length;
  const out=async()=>{await classSync();const k=(cls().q||[]).length;if(!confirm(k?'還有 '+k+' 題沒傳給老師，現在登出就不會算金幣。確定要登出嗎？':'確定要登出嗎？金幣都在老師那裡，下次登入還在。'))return;
   clsSet({id:c.id});st.coin=CoinCore.fresh(uid());save();go('class')};
  return h('div',{class:'card',style:'margin-bottom:14px'},h('b',{},'座號 '+c.seat),h('p',{class:'small',style:'margin:4px 0 8px'+(c.err?';color:var(--red)':'')},c.err?CLS_MSG[c.err]||CLS_MSG.net:'金幣以老師的試算表為準。'+(c.at?'上次更新：'+new Date(c.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'。':''),n?' 還有 '+n+' 題等著傳給老師，會自動傳送。':''),
@@ -1354,7 +1357,7 @@ function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',up=gLv()
   h('h2',{},win?'打敗'+foe.name+'了！':b.over==='end'?'趕走了 '+b.r+' 隻，還有 '+b.w+' 隻逃走了':foe.name+'還站著，再試一次！'),
   win&&b.kind!=='wrong'?h('div',{class:'gstar','aria-label':'拿到 '+b.res.stars+' 顆星'},[...starText(b.res.stars)].map((x,i)=>h('span',{style:'animation-delay:'+(.2+i*.25)+'s'},x))):null,
   h('p',{},'答對 '+b.r+' 題、答錯 '+b.w+' 題｜經驗值 +'+b.xp),
-  b.k?h('p',{class:'small'},'有 '+b.k+' 題可以換金幣，明天用今天全部的答對率結算。'+(b.g?'禮物裡還有 '+b.g+' 個金幣。':'')):null,
+  b.k?h('p',{class:'small'},'有 '+b.k+' 題可以換金幣，明天用今天全部的答對率結算。'+(b.g?'禮物裡還有 '+b.g+' 個金幣。':'')):null,classNag(),
   up?h('p',{class:'gup'},'升級了！現在是等級 '+gLv()+(GameCore.heartsAt(gLv())>GameCore.heartsAt(b.lv0)?'，愛心多一顆':'')):null,
   b.w?h('p',{class:'small mute'},'答錯的 '+b.w+' 題會變成錯題怪，明天再來找你。打敗牠們，經驗值最多。'):null,
   b.over!=='lose'?null:h('p',{class:'small mute'},'輸了不會扣任何東西，剛剛拿到的經驗值都留著。'),
@@ -1387,7 +1390,7 @@ VIEWS.game=()=>{const wrap=h('div',{class:'game'}),s=subj(gv.sid),g=st.game;
  if(gv.v==='shop')return gameShop(wrap);
  const L=GameCore.levelOf(g.xp),cids=s.c.filter(c=>!c.auto).map(c=>c.id),n=GameCore.cleared(g.stars,cids),need=GameCore.bossNeed(cids),open=GameCore.bossOpen(g.stars,cids),due=dueWrong(s.id).length,wait=st.wrong.filter(w=>w.sid===s.id).length-due,bk=GameCore.bossKey(s.id);
  const nh=GameCore.LV_HEARTS.find(x=>x>L.lv);
- wrap.append(h('h2',{},'冒險模式'),h('p',{class:'mute'},'答對就攻擊怪物，答錯會扣愛心。題目和微課程一樣，做過的都會算進學習報告。目前先開放'+GameCore.OPEN.map(x=>subj(x).name).join('、')+'試玩。'),
+ wrap.append(h('h2',{},'冒險模式'),h('p',{class:'mute'},'答對就攻擊怪物，答錯會扣愛心。題目和微課程一樣，做過的都會算進學習報告。目前先開放'+GameCore.OPEN.map(x=>subj(x).name).join('、')+'試玩。'),classNag(),
   h('div',{class:'card ghero'},art(GameArt.hero(g.wear),'width:110px;height:110px;flex:none'),h('div',{style:'flex:1'},h('div',{class:'lvl'},h('b',{},'等級 '+L.lv),h('span',{style:'font-weight:700'},CoinCore.balance(st.coin)+' 金幣')),
     h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),h('p',{class:'small mute',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級'+(nh?'｜等級 '+nh+' 會多一顆愛心':'')),
     h('div',{class:'row'},h('button',{class:'btn',onclick:()=>gShow('shop')},'換裝扮'),h('button',{class:'btn',onclick:()=>go('coin')},'怎麼拿金幣')))),
