@@ -162,7 +162,7 @@ main .gres h2{margin-inline:auto}
 .hsay{position:relative;align-self:center;max-width:230px;margin:0;padding:12px 16px;border-radius:20px;background:#fff;font-weight:700;line-height:1.45;box-shadow:0 10px 24px -12px #1b1030aa}.hsay::before{content:"";position:absolute;left:-9px;bottom:20px;width:20px;height:20px;background:#fff;transform:rotate(45deg);border-radius:4px}
 .hbox{position:relative;padding:18px 18px 22px;background:light-dark(#fffdf5,#231a38);color:light-dark(#24163a,#f3efff);border-top:3px solid #33204a}
 .hpath{list-style:none;display:flex;justify-content:space-between;margin:0 0 18px;padding:0;position:relative}.hpath::before{content:"";position:absolute;left:11%;right:11%;top:25px;border-top:5px dotted #d9b56b}
-.hpath li{position:relative;flex:1;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;font-weight:700;line-height:1.35;text-align:center;padding:0 3px}.hpath small{font-size:13px;font-weight:400;color:var(--mute)}
+.hpath.wait{min-height:144px}.hpath li{position:relative;flex:1;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;font-weight:700;line-height:1.35;text-align:center;text-wrap:balance;padding:0 3px}.hpath small{word-break:keep-all;font-size:13px;font-weight:400;color:var(--mute)}
 .hpath .dot{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #33204a,0 6px 0 #33204a}.hpath .dot .gart{width:42px;height:43px}.hpath .dot{margin-bottom:9px}.hpath .ok .dot{background:#ffd400}
 .cta{display:block;width:100%;min-height:68px;padding:10px 18px;border:3px solid #33204a;border-radius:22px;background:linear-gradient(#ffe45c,#ffc400);color:#24163a;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #33204a;transition:transform .08s,box-shadow .08s}
 .cta small{display:block;font-size:14px;font-weight:700}.cta:active{transform:translateY(6px);box-shadow:0 1px 0 #33204a}.cta:disabled{opacity:.6}.cta.go{animation:ctab 2.6s ease-in-out infinite}.cta.go:active{animation:none}
@@ -1210,6 +1210,9 @@ function runLessons(){const ph=PlanCore.phase(dayDiff(today(),st.examDate))||Pla
  if(!ph.lesson){const old=SUBJ.flatMap(s=>s.c.filter(c=>cScore(c.id)!=null).map(c=>({s,c}))).sort((a,b)=>cScore(a.c.id)-cScore(b.c.id)).slice(0,2);if(old.length===2)return{lesson:false,xs:old}}
  return{lesson:!!ph.lesson,xs:gapSubs().slice(0,2).map(s=>({s,c:nextLessons(s)[0]}))}}
 const monsterOf=f=>GameArt.monster(f.c.id,f.s.c.findIndex(c=>c.id===f.c.id),f.c.t);
+const WAIT_DOTS='<svg viewBox="0 0 40 40"><g fill="#cbc4b2"><circle cx="9" cy="20" r="4"/><circle cx="20" cy="20" r="4"/><circle cx="31" cy="20" r="4"/></g></svg>';
+/* 題庫還沒到之前，排出來的兩課之後會換，先寫「準備中」 */
+const homeStop=(x,ready)=>!x.f?{t:'贏回錯題',n:x.n+'\u00a0題'}:ready?{t:x.f.c.t,n:x.f.s.name+' '+x.n+'\u00a0題'}:{t:'準備中',n:''};
 VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,sv=savedExam();
  const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0,g=window.BadgeCore?BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal):null;
  const line=over?'今天的份做完了，你比昨天的自己更強！':mid?'路走到一半，我們接著把它走完！':P.wrong?'有 '+P.wrong+' 題錯題跑出來了，先去贏回來！':alive>1?'已經連續 '+alive+' 天了，今天也一起出發！':'不用全部都會。先把最容易拿的分拿到！';
@@ -1221,7 +1224,7 @@ VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesso
   if(!mid)await runStart(btn);gSound('tap');go('run')}},over?(boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'):mid?'接著走':'開始今天的 20 分鐘',over?null:h('small',{},mid?'還剩 '+(now.total-now.n)+' 題':PlanCore.RUN_N+' 題'+boxHint()));
  return h('div',{style:'max-width:760px;margin:0 auto'},
   h('section',{class:'hhome'+(night?' night':''),'aria-label':'今天'},bg,h('div',{class:'hcount'},'距離會考還有',h('b',{},String(d)),'天'),h('div',{class:'hact'},me,say),
-   h('div',{class:'hbox'},over&&!now?null:h('ol',{class:'hpath'},...PlanCore.routeStops(now||runPlan()).map(x=>x.f?stop(monsterOf(x.f),x.f.c.t,x.f.s.name+' '+x.n+' 題',x.ok):stop(GameArt.wrong(),'贏回錯題',x.n+' 題',x.ok)),stop(GameArt.box('wood',!!now&&!!now.over),now&&now.over?'完成！':'終點','拿獎勵',!!now&&!!now.over)),
+   h('div',{class:'hbox'},over&&!now?null:h('ol',{class:'hpath'+(bankOk||now?'':' wait')},...PlanCore.routeStops(now||runPlan()).map(x=>{const s=homeStop(x,bankOk||!!now);return stop(!x.f?GameArt.wrong():s.n?monsterOf(x.f):WAIT_DOTS,s.t,s.n,x.ok)}),stop(GameArt.box('wood',!!now&&!!now.over),now&&now.over?'完成！':'終點','拿獎勵',!!now&&!!now.over)),
     btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?'接著走，還剩 '+(now.total-now.n)+' 題':'還想練？再走一輪'):null)),
   sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+paperName(sv.key)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
   h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
