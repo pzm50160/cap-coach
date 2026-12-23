@@ -187,6 +187,9 @@ main .gres h2{margin-inline:auto}
 /* 更多 */
 .mtips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:26px}.mtips .card{display:grid;gap:2px;padding:14px 18px;text-align:left;color:inherit;cursor:pointer;border-left:8px solid var(--y)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px}.mt{display:grid;justify-items:center;gap:2px;padding:16px 8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);color:inherit;text-align:center;font-weight:900;font-size:17px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.mt:hover{transform:translateY(-4px)}.mt .gart{width:66px;height:68px}.mt small{font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
+.lt{position:relative;align-content:start}.lt .bar{width:86%;margin:6px 0 2px}.lt.hot{border-color:var(--y);border-width:3px}.lt em{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:var(--y);color:#17161a;font-size:12px;font-style:normal}
+.empty{display:grid;justify-items:center;gap:6px;margin-top:16px;padding:26px 18px;text-align:center}.empty .gart{width:110px;height:112px}.empty p{margin:0 0 10px}
+.mopt{margin-bottom:14px;padding:14px 18px}.mopt summary{cursor:pointer}.mopt summary span{display:block;margin:2px 0 0 18px}
 @media(max-width:400px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.hact{gap:20px;height:190px}.hact .gme{width:128px!important;height:132px!important}.hsay{font-size:15px;padding:10px 13px}.rsheet .cta{min-width:112px}}
 @media(max-height:520px){.rstage{position:static}}
@@ -1285,16 +1288,16 @@ VIEWS.learn=()=>{
  const s=subj(cur.sid),wrap=h('div',{});
  wrap.append(h('h2',{},'微課程'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.sid=x.id;cur.cid=null;render()}},x.name))));
  if(!cur.cid){const n5=PlanCore.lessonCount(past),first=nextLessons(s).slice(0,3);
-  wrap.append(h('p',{class:'mute'},'一次只學一件事。藍色條是你這個觀念的熟練度，看最近 '+LevelCore.CONCEPT_N+' 題，練會了就會往上。標「建議先學」的，是你答錯過或會考常考的。'),
-   h('div',{class:'grid'},[...first,...s.c.filter(c=>!first.includes(c))].map(c=>{const sc=cScore(c.id);return h('button',{class:'card',style:'text-align:left;border:0;cursor:pointer;color:inherit',onclick:()=>{cur.cid=c.id;render()}},
-    first.includes(c)?h('span',{class:'tag'},'建議先學'):null,h('h3',{},c.t),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((sc??0)*100)+'%'})),h('span',{class:'small mute'},(sc==null?'還沒練習':'熟練度 '+Math.round(sc*100)+'%')+'｜'+(c.q.length+past.filter(b=>b.c===c.id).length)+' 題'+(n5[c.id]?'｜近五年考 '+n5[c.id]+' 題':'')+(c.auto?'｜新觀念':'')))})));
+  wrap.append(h('p',{class:'mute'},'一次只學一件事。「建議先學」的，是你答錯過或會考常考的。練會了，怪物下面的條就會變長（看最近 '+LevelCore.CONCEPT_N+' 題）。'),
+   h('div',{class:'mgrid'},[...first,...s.c.filter(c=>!first.includes(c))].map(c=>{const sc=cScore(c.id);return h('button',{class:'mt lt'+(first.includes(c)?' hot':''),onclick:()=>{cur.cid=c.id;render();window.scrollTo(0,0)}},
+    first.includes(c)?h('em',{},'建議先學'):null,art(monsterOf({s,c})),h('span',{},c.t),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((sc??0)*100)+'%'})),h('small',{},(sc==null?'還沒練習':'熟練 '+Math.round(sc*100)+'%')+(c.auto?'｜新觀念':'')),n5[c.id]?h('small',{},'近五年考 '+n5[c.id]+' 題'):null)})));
   wrap.append(pastSection(s));
   if(s.id==='math')wrap.append(mathOpen());
   return wrap}
  const c=s.c.find(x=>x.id===cur.cid);
  const simp=h('div',{});
  wrap.append(h('button',{class:'btn',onclick:()=>{cur.cid=null;render()}},'← 回 '+s.name+' 觀念列表'),
-  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},c.t),h('div',{class:'lesson'},c.l),
+  h('div',{class:'card',style:'margin-top:14px'},h('div',{class:'rcard'},art(monsterOf({s,c})),h('h3',{},c.t)),h('div',{class:'lesson',style:'margin-top:10px'},c.l),
    h('div',{class:'row',style:'margin-top:14px'},aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=s.name+'・'+c.t;
     const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+s.name+'：'+c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+c.l,{modelTier:'quick'}).catch(e=>errMsg(e));
     simp.replaceChildren(h('div',{class:'ai'},t))})),simp));
@@ -1520,15 +1523,17 @@ function sprintView(wrap){const x=sprint,s=subj(x.sid);
  const tm=h('b',{}),score=h('span',{}),area=h('div',{}),show=()=>{const n=Math.ceil(x.ms/1000);tm.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');score.textContent='答對 '+x.r+'｜答錯 '+x.w};
  const run=()=>{let last=Date.now();clearInterval(mockTimer);mockTimer=setInterval(()=>{if(sprint!==x){clearInterval(mockTimer);return}if(!wrap.isConnected){last=Date.now();return}/* 離開這一頁就停錶 */const n=Date.now();x.ms-=n-last;last=n;show();if(x.ms<=0)endSprint()},200)};
  const step=()=>{const it=x.items[x.i];if(!it){endSprint();return}saw([it.q]);
-  area.replaceChildren(quiz(it.q,ok=>{clearInterval(mockTimer);ok?x.r++:x.w++;record(x.sid,it.cid,it.q,ok);show();x.i++;const b=h('button',{class:'btn pri',onclick:step},'下一題（開始計時）');area.append(b)}));run()};
+  area.replaceChildren(quiz(it.q,ok=>{clearInterval(mockTimer);ok?x.r++:x.w++;record(x.sid,it.cid,it.q,ok);show();x.i++;if(!ok)toWhy(area);area.append(sheet(ok,cheer(ok,x.i),'時間停住了，看完再按。',x.items[x.i]?'下一題':'看結果',()=>{step();window.scrollTo(0,0)}))}));run()};
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+' 限時闖關'),score,h('span',{},'剩下 ',tm)),area,h('button',{class:'btn',style:'margin-top:10px',onclick:endSprint},'結束闖關'));show();step();return wrap}
+let mockOptOpen=false;
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
- wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考：題數比較少、時間按比例縮短。寫完才對答案，最像真的考試。'));
+ if(!mockRun&&!sprint)wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考，寫完才對答案。挑一科，按「開始」。'));/* 考試中只留題目 */
  loadGuess();
  if(sprint&&!mockRun)return sprintView(wrap);
  if(!mockRun){
-  wrap.append(h('div',{class:'card',style:'margin-bottom:14px'},h('h3',{},'這次想怎麼考'),
+  const optName=([key,,vs])=>(vs.find(v=>v[0]===st.mockOpt[key])||vs[0])[1];
+  wrap.append(h('details',{class:'card mopt',open:mockOptOpen,ontoggle:e=>{mockOptOpen=e.target.open}},h('summary',{},h('b',{},'想換題數或難度'),h('span',{class:'small mute'},'現在：'+MOCK_OPT.map(optName).join('、'))),
    ...MOCK_OPT.map(([key,name,vs])=>h('div',{class:'row',style:'margin-top:8px'},h('b',{style:'min-width:70px'},name),
     ...vs.map(([v,t])=>h('button',{class:'btn','aria-pressed':String(st.mockOpt[key]===v),onclick:()=>{st.mockOpt[key]=v;save();render()}},t)))),
    h('p',{class:'small mute',style:'margin-top:10px'},'選好會記住，下次一樣。沒看過的題目會先出，錯題本裡今天該複習的題目會混進約五分之一重考。「像會考」是基礎、進階、挑戰大約 4：4：2。題組不拆開，所以題數可能少 1～2 題；選的條件題目不夠時，會用最接近的補。聽力不分字多字少，猜題卷是固定的，不受這裡影響。')));
@@ -1555,15 +1560,15 @@ VIEWS.mock=()=>{
  if(grp)box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，第 '+(ga+1)+'～'+(gb+1)+' 題都要作答。'),...pastMedia({pimg:q.pimg}));
  for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;
   box.append(...pastMedia(grp?Object.assign({},x,{hideP:true}):x));
-  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:x.q),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+x.o[oi]))),
+  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') '+x.o[oi]))),
    h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的')));
   if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
- const left=run.items.filter(x=>x.pick==null).length;
+ const left=run.items.filter(x=>x.pick==null).length;const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
-  h('div',{class:'row'},h('button',{class:'btn',disabled:ga===0,onclick:()=>{run.i=ga-1;render()}},'上一題'),
-   gb<run.items.length-1?h('button',{class:'btn pri',onclick:()=>{run.i=gb+1;render()}},'下一題'):null,
-   h('button',{class:'btn',onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;return}finishMock()}},'交卷'),
-   h('button',{class:'btn',onclick:()=>{if(run.key&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key)dropExam();mockRun=null;render()}},'放棄'),
+  h('div',{class:'row'},h('button',{class:'btn',disabled:ga===0,onclick:()=>turn(ga-1)},'上一題'),
+   gb<run.items.length-1?h('button',{class:'btn pri',onclick:()=>turn(gb+1)},'下一題'):null,
+   h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷'),
+   h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key)dropExam();mockRun=null;render()}},'放棄'),
    run.key?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},'還有 '+left+' 題沒作答。'+(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn pri',onclick:finishMock},'確定交卷'));
  wrap.append(confirmBox);
@@ -1591,6 +1596,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
  const weak=Object.entries(wrongBy).sort((a,b)=>b[1].n-a[1].n).slice(0,4);
  wrap.append(h('div',{class:'card'},h('h3',{},s.name+(run.weak?' 弱點衝刺結果':(run.g?' 猜題卷 '+run.g:'')+(run.k?'（'+run.k+'）':'')+' 模擬考結果')),
   h('div',{class:'lvl'},h('b',{},run.r+' / '+run.items.length),...(run.lv==null?[]:[h('span',{},'粗估等級'),h('b',{},LV[run.lv]),h('span',{class:'mute'},'目標 '+LV[target(s)])])),
+  h('p',{},run.r===run.items.length?'全部答對，太強了！':run.r*2>=run.items.length?'答對超過一半，錯的補起來就更穩。':'現在錯，考試就不會錯。從下面挑一題弄懂就好。'),
   ...(run.lv==null?[h('p',{class:'small mute'},'題數比較少或指定了難度，不能代表會考程度，所以不換算等級。錯的題目已放進錯題本。')]:[h('p',{class:'small mute'},'依 '+LevelCore.LEVEL_YEAR+' 年會考的官方級距換算：把答對比例放大到正式考卷的題數再查表。正式會考每年門檻會依試題難度微調。'),
   h('p',{class:'small mute'},'等級是依答對比例粗估的，會考正式的等級要看全國考生的表現，這裡只供參考。錯的題目已放進錯題本。')]),
   run.xp?h('p',{},h('b',{},'這次的收穫：'),'經驗值 +'+run.xp+(run.coin?'，有 '+run.coin+' 題可以換金幣，明天結算':'')+(run.gift?'，禮物裡還有 '+run.gift+' 個金幣':'')+'。'):null,
@@ -1698,7 +1704,9 @@ VIEWS.review=()=>{
  wrap.append(h('h2',{},'錯題本'),h('p',{style:'margin:0'},'今天要複習 ',h('b',{class:'rnum'},String(due.length)),' 題，全部 ',h('b',{class:'rnum'},String(st.wrong.length)),' 題'),
   h('p',{class:'mute small',style:'margin:4px 0 0'},'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'));
  const area=h('div',{});wrap.append(area);
- if(!due.length){area.append(h('p',{style:'margin-top:16px'},st.wrong.length?'今天的複習做完了，明天再來！':'目前沒有錯題。去做診斷或微課程吧。'));
+ if(!due.length){area.append(h('div',{class:'card empty'},art(st.wrong.length?GameArt.hero(st.game.wear):GameArt.wrong()),h('h3',{},st.wrong.length?'今天的錯題都贏回來了！':'還沒有錯題'),
+   h('p',{class:'mute'},st.wrong.length?'明天再來看看還記不記得。':'做題目時答錯的，會自動跑來這裡，等你把它贏回來。'),h('button',{class:'cta',onclick:()=>go('home')},'去今天的 20 分鐘')));
+  if(!st.wrong.length&&!(st.wrongDone||[]).length)return wrap;
   wrap.append(wrongList(t));
   return wrap}
  let i=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('p',{style:'margin-top:16px;font-weight:700'},'今天的錯題複習完成！'),h('button',{class:'btn pri',onclick:()=>go('home')},'回今天'));return}
