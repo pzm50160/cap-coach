@@ -1195,8 +1195,7 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
  return h('div',{class:'card',style:'margin-bottom:18px'},h('h3',{},'今天的收穫'),
   h('div',{style:'display:flex;gap:30px;align-items:center'},meArt(110),h('div',{style:'flex:1;min-width:0'},h('div',{class:'lvl'},h('span',{class:'gtag'},GameCore.titleOf(L.lv)),h('b',{},'等級 '+L.lv),h('span',{},'今天經驗值 +'+sum)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),h('p',{class:'small mute',style:'margin:0'},'再 '+(L.need-L.into)+' 經驗值升級'))),
   dayTrack(),h('div',{class:'row',style:'margin:10px 0'},h('button',{class:'btn'+(boxCount()?' pri':''),onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'開寶箱（'+boxCount()+' 個）':'去冒險')),
-  ...Object.entries(by).map(([k,x])=>row(k==='q'?'做題 '+x.n+' 題':effName(k)+' × '+x.n,'+'+x.xp)),
-  sum?null:h('p',{class:'small mute'},'今天還沒開始。不管做哪一個功能，都會有收穫。'),
+  sum?h('details',{},h('summary',{class:'small',style:'cursor:pointer'},'今天拿到的經驗值明細'),...Object.entries(by).map(([k,x])=>row(k==='q'?'做題 '+x.n+' 題':effName(k)+' × '+x.n,'+'+x.xp))):h('p',{class:'small mute'},'今天還沒開始。不管做哪一個功能，都會有收穫。'),
   h('div',{style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('b',{},'今天的金幣'),coinToday()),
   h('details',{style:'margin-top:10px'},h('summary',{class:'small',style:'cursor:pointer'},'做什麼有什麼收穫？'),
    h('p',{class:'small',style:'margin:8px 0 4px'},h('b',{},'做題目：'),'經驗值和金幣都有。每一科、每一種練習都算，不是只有冒險模式。'),
@@ -1298,9 +1297,6 @@ VIEWS.more=()=>{const I=GameArt.icon,t=(k,svg,n,d,f)=>h('button',{class:'mt',onc
 VIEWS.goals=()=>{
  const date=h('input',{type:'date',value:st.examDate,onchange:e=>{if(e.target.value){st.examDate=e.target.value;save();header()}}});
  return h('div',{},h('h2',{},'目標與等級'),
-  phaseCard(),
-  gainCard(),
-  h('h2',{},'每一科：現在在哪、想到哪'),
   h('p',{class:'mute'},'選你想考到的等級。從 C 拉到 B，就是最值得的一步。'),
   h('div',{class:'card goals'},...SUBJ.map(s=>{const e=estLevel(s),t=target(s);
    const sel=h('select',{'aria-label':s.name+'目標',onchange:ev=>{st.targets[s.id]=+ev.target.value;save();render()}},LV.map((l,i)=>h('option',{value:i,selected:i===t},'目標 '+l)));
@@ -1309,6 +1305,8 @@ VIEWS.goals=()=>{
     h('small',{class:'mute'},(e==null?'':e>=t?'到目標了，可以往上調。':'還差 '+(t-e)+' 級。')+estNote(s)))}),
    h('details',{},h('summary',{},'等級怎麼算的？'),h('p',{class:'small mute',style:'margin:6px 0 0'},'依你在這裡做題的結果粗估，不是會考正式的換算。做越多題越準；還是「？」的科目，做一次診斷（'+DiagCore.N+' 題）就會有。'))),
   h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'作文目標'),h('p',{},'目前目標：'+ESSAY_GOAL[st.essayTarget].name),h('button',{class:'btn',onclick:()=>{cur.etab='goal';go('essay')}},'調整作文目標')),
+  h('div',{style:'height:18px'}),phaseCard(),
+  gainCard(),
   badgeCard(),
   h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'會考日期'),h('p',{},'116 年會考：2027 年 5 月 15 日（六）、16 日（日）'),h('p',{class:'small mute'},'不是今年要考，可以在這裡改日期。'),date,h('details',{style:'margin-top:10px'},h('summary',{},'其他重要日子'),h('p',{class:'small mute',style:'margin:6px 0 0'},'3 月 4～6 日報名、4 月 9 日寄准考證、6 月 4 日寄成績單並開放網路查詢。資料來源：教育部公布的 116 學年度重要日程表，詳細以各區簡章為準。'))));
 };
