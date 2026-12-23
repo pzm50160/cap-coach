@@ -98,10 +98,10 @@
 "no": 3,
 "q": "3. 【資料一】 歷史，大多是猜測，剩下的，是偏見。史學家的價值判斷如同 一把最尖利的剪刀，裁剪出他筆下最符合他好惡的形狀。 【資料二】 史學與時俱變，史學家的解釋也互有出入，那麼歷史究竟有沒 有客觀性呢？其實歷史的客觀性是不容懷疑的。史學家從各種 角度來觀察歷史，使歷史的面貌越來越清楚。 上課時老師提供這兩則資料給同學討論，關於資料的解讀，下列何者的發言最恰當？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"根據資料一，我認為史學家對歷史的猜測不帶偏見",
+"依照資料二，我看見歷史不一定具有客觀性",
+"我發現資料一、二都認為我們不可以懷疑史學家的記載",
+"我覺得資料一、二都認為史學家對歷史會有不同詮釋"
 ],
 "a": 3,
 "img": [
@@ -111,7 +111,6 @@
 "d": 1,
 "rate": 0.89,
 "src": "115 年國中教育會考 國文 第 3 題（心測中心）",
-"oText": false,
 "disc": 0.45,
 "goal": "能比較不同文本的內容",
 "stat": {
@@ -607,10 +606,10 @@
 "no": 14,
 "q": "14. 2010年在名古屋舉辦的《聯合國生物多樣性公約》第10次大會，通過的 20項「愛知目標」，其中一項目標是2020年底全球海洋保護區的面積要達到 10%（又稱10 × 20目標），但這項目標後來只達到6～8%。2022年在蒙特婁 舉行第15次大會，又擬定2030年以前全球的陸域和海域要有30%保護區（又 稱30 × 30目標）。 根據本文，「30 × 30目標」的兩個數字所代表的意義，最可能是下列何者？ 前者 後者 (A) 大會舉行的年分 (B) 陸域和海域保護區的面積百分比 (C) 預計達成目標的年分 (D) 海洋保護區的面積百分比",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"前者：大會舉行的年分；後者：海洋保護區的面積百分比",
+"前者：陸域和海域保護區的面積百分比；後者：預計達成目標的年分",
+"前者：預計達成目標的年分；後者：陸域和海域保護區的面積百分比",
+"前者：海洋保護區的面積百分比；後者：大會舉行的年分"
 ],
 "a": 1,
 "img": [
@@ -620,7 +619,6 @@
 "d": 2,
 "rate": 0.57,
 "src": "115 年國中教育會考 國文 第 14 題（心測中心）",
-"oText": false,
 "disc": 0.4,
 "goal": "能理解文意",
 "stat": {
@@ -700,10 +698,10 @@
 "no": 16,
 "q": "16. 下列友人對話中的稱謂，何者使用最恰當？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"「小女今天身體不適。」「請代我向令嬡傳達慰問之意。」",
+"「家兄大學畢業了嗎？」「是，家兄目前就讀研究所。」",
+"「愚父子今天會到貴校參訪。」「歡迎賢昆仲的蒞臨。」",
+"「請問令堂退休了嗎？」「家父還沒退休，仍在職。」"
 ],
 "a": 0,
 "img": [
@@ -713,7 +711,6 @@
 "d": 2,
 "rate": 0.51,
 "src": "115 年國中教育會考 國文 第 16 題（心測中心）",
-"oText": false,
 "disc": 0.5,
 "goal": "能依語境評斷稱謂使用的適切性",
 "stat": {
@@ -11372,10 +11369,10 @@
 "no": 1,
 "q": "1. \b 根據資料，右側詐騙簡訊使用了哪一種話術？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"① 語言運用",
+"② 情感共鳴",
+"③ 聲稱相似經歷",
+"④ 引發情緒反應"
 ],
 "a": 3,
 "img": [
@@ -11385,7 +11382,6 @@
 "d": 1,
 "rate": 0.9,
 "src": "114 年國中教育會考 國文 第 1 題（心測中心）",
-"oText": false,
 "disc": 0.43,
 "goal": "能應用文本",
 "stat": {
@@ -11742,10 +11738,10 @@
 "no": 9,
 "q": "9. 中式花茶依加工方式，可分為三種：第一種是成品內沒有花但香氣濃郁 的茶，如茉莉花茶；第二種是成品內有花的茶，如玫瑰烏龍茶；第三種是純 花茶，成品內沒有茶葉，如菊花茶、蓮花茶等。其中第一種等級最高，又稱 「香片」。香片是將乾燥後的茶葉與新鮮的香花依比例混合，靜置陰涼處，等 茶葉吸收花的香氣後將花篩除，再烘乾製成。 根據本文，下列花茶店店員針對顧客需求所給的建議，何者不恰當？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"顧客：不想喝含有茶葉的茶；店員：可選菊花茶",
+"顧客：想在沖泡時看到花瓣；店員：可買蓮花茶",
+"顧客：想送等級最高的花茶給客戶；店員：可送玫瑰烏龍茶",
+"顧客：想自製茉莉香片；店員：可備乾燥茶葉和新鮮茉莉花"
 ],
 "a": 2,
 "img": [
@@ -11755,7 +11751,6 @@
 "d": 1,
 "rate": 0.78,
 "src": "114 年國中教育會考 國文 第 9 題（心測中心）",
-"oText": false,
 "disc": 0.48,
 "goal": "能應用文本",
 "stat": {
@@ -12298,10 +12293,10 @@
 "no": 21,
 "q": "21. ࠆॗᗊ 世界盃足球賽在16強賽到4強賽之間採單淘汰制（輸一場即遭淘汰），根據這 張賽程表推判，下列結果何者最可能出現？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"冠軍：阿根廷；亞軍：巴西；季軍：英格蘭",
+"冠軍：荷蘭；亞軍：波蘭；季軍：澳大利亞",
+"冠軍：法國；亞軍：西班牙；季軍：葡萄牙",
+"冠軍：克羅埃西亞；亞軍：摩洛哥；季軍：塞內加爾"
 ],
 "a": 3,
 "img": [
@@ -12311,7 +12306,6 @@
 "d": 2,
 "rate": 0.61,
 "src": "114 年國中教育會考 國文 第 21 題（心測中心）",
-"oText": false,
 "disc": 0.54,
 "pull": true,
 "goal": "能根據文本推論",
@@ -12393,10 +12387,10 @@
 "no": 23,
 "q": "23. 「令遠方之卒守塞，一歲而更，不知胡人之能。不如選常居者家室田作，且以 備之，以便為之高城深塹。先為室屋、具田器，乃募民免罪、拜爵，予冬夏 衣、廩食，能自給而止。塞下之民，祿利不厚，不可使久居危難之地。胡人入 驅而能止其所驅者，以其半予之。如是則邑里相救助，赴胡不避死，全親戚而 利其財也。此與遠方之戍卒，不習地勢而心畏胡者，功相萬也。」關於文中 「遠卒守塞」、「募民屯戍」的比較，下列何者最恰當？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"駐地的久暫：遠卒守塞「久居」；募民屯戍「一歲而更」",
+"獲得的福利：遠卒守塞「室屋、田器」；募民屯戍「冬夏衣、廩食」",
+"對地勢的了解：遠卒守塞「熟習」；募民屯戍「不熟習」",
+"對胡人的心態：遠卒守塞「畏懼」；募民屯戍「不畏懼」"
 ],
 "a": 3,
 "img": [
@@ -12406,7 +12400,6 @@
 "d": 3,
 "rate": 0.43,
 "src": "114 年國中教育會考 國文 第 23 題（心測中心）",
-"oText": false,
 "disc": 0.42,
 "goal": "能理解文意",
 "stat": {
@@ -12949,10 +12942,10 @@
 "no": 34,
 "q": "34. 根據本文，下列店家的說明何者最不可能是「縮水式漲價」？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"因氣候異常蜂蜜歉收，依不同蜜源，部分產品價格將微幅調漲",
+"近期蛋品價格持續上漲，即日起擔仔麵所附的滷蛋一顆改為半顆",
+"本公司特別將飲料杯設計為曲線瓶，價格不變，容量由500c.c.變400c.c.，方便消費者隨時暢飲",
+"因應原物料價格調整，原本隨教科書贈送的作業簿，不再免費提供"
 ],
 "a": 0,
 "img": [
@@ -12967,7 +12960,6 @@
 ],
 "p": "請閱讀以下短文，並回答34 ～ 35題：\n包裝袋裡的空氣比洋芋片多？盒內的穀片變少了？這都不是你的錯覺，廠商\n這種「價格不變、分量減少」的「縮水式漲價」策略已重出江湖。近來許多商\n品以「偷斤減兩」的方式變相漲價，從衛生紙、早餐穀片到貓罐頭都有。\n某些品牌為了避免顧客看到售價上漲，採用「縮水式漲價」，讓顧客支付\n一樣的價格，但產品內容變少。甚至以更極端的手法「剋扣式漲價」，表面上\n價格不變，產品品質卻下降。\n調查發現，62%受調者表示，如果採用縮水式或剋扣式漲價，他們可能停止\n購買該產品，比單純漲價的反應還激烈。與其再繼續使用蹩腳的漲價方式，一\n些企業選擇走另一條路，比如：推出銅板價格的小包裝新品項，或是用搭售方\n式，讓消費者誤以為買到更便宜的產品。如此一來，消費者不易與原先的價格\n比較，也就緩和了抗拒購買的心理。\n——改寫自《商業周刊》",
 "grp": "34～35",
-"oText": false,
 "disc": 0.52,
 "goal": "能應用文本",
 "stat": {
@@ -16746,10 +16738,10 @@
 "no": 3,
 "q": "3. 圖( 一) 方格紙格線上的八條等長線段形成一個 線對稱圖形。圖中有四條線段標示上號碼，判斷 擦去下列哪個選項中的兩條線段後，剩下的圖形 不是線對稱圖形？ (A) 和2 (B) 和3 (C) 2 和3 (D) 2 和4",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"①和②",
+"①和③",
+"②和③",
+"②和④"
 ],
 "a": 2,
 "img": [
@@ -16759,7 +16751,6 @@
 "d": 1,
 "rate": 0.88,
 "src": "114 年國中教育會考 數學 第 3 題（心測中心）",
-"oText": false,
 "disc": 0.46,
 "goal": "評量學生是否能分辨線對稱圖形",
 "stat": {
@@ -18055,10 +18046,10 @@
 "no": 6,
 "q": "6. 臺灣地下水資源豐富，許多地區都有取用地下水，若使用不當則可能造成 災害。小盈想在簡報中說明過度抽取地下水所造成的影響，則下列照片及其 說明何者最適合？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"地層下陷使新屋與舊屋高度有落差",
+"山壁旁的房屋受土石滑動而受損",
+"泥砂混合雨水向下沖毀房屋",
+"房屋受地面搖晃而結構受損"
 ],
 "a": 0,
 "img": [
@@ -18068,7 +18059,6 @@
 "d": 1,
 "rate": 0.95,
 "src": "114 年國中教育會考 自然 第 6 題（心測中心）",
-"oText": false,
 "disc": 0.32,
 "goal": "能知道超抽地下水可能造成的災害",
 "stat": {
@@ -19030,10 +19020,10 @@
 "no": 27,
 "q": "27. 博物館展示一臺19世紀的骨董複式顯微鏡，如 圖(十三)。小文根據博物館提供的說明，比較該 顯微鏡和現代複式顯微鏡各構造的功能，何者 差異最大？ 圖(十三)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"骨董顯微鏡：甲；現代顯微鏡：物鏡",
+"骨董顯微鏡：乙；現代顯微鏡：調節輪",
+"骨董顯微鏡：丙；現代顯微鏡：載物臺",
+"骨董顯微鏡：丁；現代顯微鏡：光圈"
 ],
 "a": 3,
 "img": [
@@ -19043,7 +19033,6 @@
 "d": 3,
 "rate": 0.42,
 "src": "114 年國中教育會考 自然 第 27 題（心測中心）",
-"oText": false,
 "disc": 0.22,
 "goal": "能將對顯微鏡的理解類推到陌生的情境",
 "stat": {
@@ -19264,10 +19253,10 @@
 "no": 32,
 "q": "32. 在適當的條件下，H2S和SO2會發生反應， 表(六) 生成H 2O和S。小如記錄某一反應裝置內 反應前、反應後各物質的質量，如表(六)。 下列何組數據最可能是上述反應後各物質 的質量？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"甲 64、乙 70、丙 2、丁 0",
+"甲 2、乙 0、丙 36、丁 98",
+"甲 20、乙 48、丙 0、丁 68",
+"甲 0、乙 32、丙 54、丁 48"
 ],
 "a": 1,
 "img": [
@@ -19277,7 +19266,6 @@
 "d": 2,
 "rate": 0.47,
 "src": "114 年國中教育會考 自然 第 32 題（心測中心）",
-"oText": false,
 "disc": 0.48,
 "goal": "能了解化學反應式與質量守恆的概念",
 "stat": {
@@ -22121,10 +22109,10 @@
 "no": 43,
 "q": "43. 下列何項展品，最可能屬於該博物館的主要館藏？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"巴比倫城門",
+"阿茲提克容器",
+"南島語族樹皮布",
+"因紐特獵具"
 ],
 "a": 1,
 "img": [
@@ -22139,7 +22127,6 @@
 ],
 "p": "二、題組：(43～54題)\n閱讀下列選文，回答第 43 至 45 題：\n位於墨西哥首都的國立人類學博物館，館藏以當地古文明的文物為主，大約\n有六十萬件。博物館的建築設計，呼應該地古文明信仰中的四種自然力量：風、\n火、水、土元素，充滿與大自然的共融感。\n一樓的展示廳為常設展，其中一塊區域專門展示當\n地古文明的農業。由於農業發展與宗教神話有密不可分\n的關係，因此展覽廳特別展示了保佑農業生產的神官雕\n像，如圖(十九)所示。神官雕像手中握著的物品，是原\n產於美洲的作物，也是當地古文明所倚重的主食。\n雖然博物館的收藏相當豐富，但在展品的說明上，\n受過去殖民歷史影響，大多僅採用今日當地的官方語\n文。若改善上述不足之處，勢必能造福更多到館參觀的\n外國旅客，增進對當地文化的了解。\n圖(十九)",
 "grp": "43～45",
-"oText": false,
 "disc": 0.58,
 "pull": true,
 "goal": "認識美洲重要的古文明。",
@@ -22876,10 +22863,10 @@
 "no": 4,
 "q": "4. 某些問卷使用了否定詞，受訪者有時不易理解內容，感到混淆。根據下列問卷 題目，阿寶的立場與其選擇相符的是哪一個？ 問卷題目 阿寶的立場 阿寶的選擇 (A) 您是否同意廢除最低工資的設立？ (B) 您是否同意禁止種植基因改造植物？ (C) 您是否同意政府不應全面禁止動物 實驗？ (D) 您是否同意政府不可為了國家建設而 提高稅率？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"您是否同意廢除最低工資的設立？立場：最低工資要受到保障；選擇：同意",
+"您是否同意禁止種植基因改造植物？立場：反對基因改造；選擇：同意",
+"您是否同意政府不應全面禁止動物實驗？立場：人類福祉應優先於其他動物；選擇：不同意",
+"您是否同意政府不可為了國家建設而提高稅率？立場：不想多繳稅；選擇：不同意"
 ],
 "a": 1,
 "img": [
@@ -22889,7 +22876,6 @@
 "d": 1,
 "rate": 0.74,
 "src": "113 年國中教育會考 國文 第 4 題（心測中心）",
-"oText": false,
 "disc": 0.51,
 "goal": "能理解句意",
 "stat": {
@@ -23198,10 +23184,10 @@
 "no": 11,
 "q": "11. 下列各項比賽優勝的獎牌題辭，何者搭配最恰當？ 比賽項目 題辭 (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"演說：妙筆生花",
+"作文：新鶯出谷",
+"書法：鐵畫銀鉤",
+"歌唱：口若懸河"
 ],
 "a": 2,
 "img": [
@@ -23211,7 +23197,6 @@
 "d": 1,
 "rate": 0.81,
 "src": "113 年國中教育會考 國文 第 11 題（心測中心）",
-"oText": false,
 "disc": 0.5,
 "goal": "能依語境評斷題辭使用的適切性",
 "stat": {
@@ -29168,10 +29153,10 @@
 "no": 1,
 "q": "1. 戰場上士兵為了避免被敵軍瞄準，通常不會以直線前進，而會以之字形的路線 前進。圖(一)實線表示直線的甲路線，虛線表示之字形的乙路線，由X點移動至 Y點採用甲、乙兩種不同路線的位移與路徑長關係，下列何者正確？ 圖(一)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"位移大小：甲＝乙；路徑長：甲＝乙",
+"位移大小：甲＝乙；路徑長：甲＜乙",
+"位移大小：甲＜乙；路徑長：甲＝乙",
+"位移大小：甲＜乙；路徑長：甲＜乙"
 ],
 "a": 1,
 "img": [
@@ -29181,7 +29166,6 @@
 "d": 1,
 "rate": 0.79,
 "src": "113 年國中教育會考 自然 第 1 題（心測中心）",
-"oText": false,
 "disc": 0.56,
 "pull": true,
 "goal": "能知道位移與路徑長的定義",
@@ -30846,10 +30830,10 @@
 "no": 37,
 "q": "37. 已知甲、乙兩種不同的金屬元素分別與同濃度的鹽酸反應，反應後只會產生 氫氣與金屬的氯化物。取甲金屬24.3 g與鹽酸反應，另取乙金屬65.4 g與鹽酸 反應，兩個反應的金屬都完全耗盡，且產生的氫氣質量均為2.0 g，則比較兩個 反應的反應物與產物的質量，下列何者正確？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"鹽酸消耗質量：相同；產物總質量：相同",
+"鹽酸消耗質量：相同；產物總質量：不同",
+"鹽酸消耗質量：不同；產物總質量：相同",
+"鹽酸消耗質量：不同；產物總質量：不同"
 ],
 "a": 1,
 "img": [
@@ -30859,7 +30843,6 @@
 "d": 3,
 "rate": 0.37,
 "src": "113 年國中教育會考 自然 第 37 題（心測中心）",
-"oText": false,
 "disc": 0.32,
 "goal": "能了解化學反應遵守質量守恆與原子不滅",
 "stat": {
@@ -31818,10 +31801,10 @@
 "no": 7,
 "q": "7. 古代人們在繪製地圖時，通常會將自己所處的區域放在地圖 中央。圖(四)是某地區出土的古世界地圖及其說明，該地區 當時所使用的文字，最可能為下列何者？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"象形文字",
+"拉丁文",
+"片假名",
+"楔形文字"
 ],
 "a": 3,
 "img": [
@@ -31831,7 +31814,6 @@
 "d": 1,
 "rate": 0.8,
 "src": "113 年國中教育會考 社會 第 7 題（心測中心）",
-"oText": false,
 "disc": 0.51,
 "goal": "認識西亞古文明的文化成就。",
 "stat": {
@@ -34457,10 +34439,10 @@
 "no": 9,
 "q": "9. 小平欲致贈匾額祝賀下列四個單位，匾額上所使用的題辭何者不恰當？ 單位 題辭 (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"美滿家具店：版築有功",
+"幸福大飯店：貴客盈門",
+"健康醫院：仁心仁術",
+"快樂國小：桃李滿門"
 ],
 "a": 0,
 "img": [
@@ -34470,7 +34452,6 @@
 "d": 2,
 "rate": 0.55,
 "src": "112 年國中教育會考 國文 第 9 題（心測中心）",
-"oText": false,
 "disc": 0.5,
 "goal": "能依語境評斷題辭使用的適切性",
 "stat": {
@@ -46314,10 +46295,10 @@
 "no": 21,
 "q": "21. 根據這張表格的說明，下列何者最可能是會意字？",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"悶（ㄇㄣˋ）：心中不愉快",
+"弦（ㄒㄧㄢˊ）：緊繫在弓上的索、線",
+"燈（ㄉㄥ）：照明的發光器具",
+"刪（ㄕㄢ）：以刀削去簡冊有問題的內容"
 ],
 "a": 3,
 "img": [
@@ -46327,7 +46308,6 @@
 "d": 2,
 "rate": 0.59,
 "src": "111 年國中教育會考 國文 第 21 題（心測中心）",
-"oText": false,
 "disc": 0.52,
 "goal": "能辨別常用字造字原則",
 "stat": {
@@ -48802,10 +48782,10 @@
 "no": 30,
 "q": "30. There are four important points in the report: a. What “No Overtime Day” is b. Why “No Overtime Day” fails c. Why there is “No Overtime Day” in the country d. How workers deal with “No Overtime Day” ＊ order 排序 How are they ordered in the report? (A) a→c→d→b. (B) a→d→c→b. (C) c→a→b→d. (D) c→a→d→b.",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"a→c→d→b.",
+"a→d→c→b.",
+"c→a→b→d.",
+"c→a→d→b."
 ],
 "a": 3,
 "img": [
@@ -48820,7 +48800,6 @@
 ],
 "p": "(30-32)\nThe problem of long working hours is a real headache in our country. It\nkills many people every year (see Figure 1), and many companies are trying\nto change that.  They have at least one “No Overtime Day” in a week, and it\nis often Wednesday. On “No Overtime Day,” workers are asked to leave their\noffices before 8 p.m. At 8 p.m., companies play the song “There’s Always\nTomorrow” and turn off all the lights.\nHowever, after the workers walk out of their offices, they don’t go home.\nSome go back later, turn on their table lamps, and keep working, and others\nfind somewhere else to work until very late at night. Restaurants and coffee\nshops are busier on Wednesday evenings, and they have started selling drinks\nand meals for these workers.\nBut why do these people keep working?  A study shows that workers who\nwork more hours often have a bigger chance to get paid more and rise higher\nin their companies.  This is true for both men and women (see Figure 2).\nWorking long hours has become a way to show that people are hard-working.\nClearly, this must be changed before the problem gets any worse.\nFigure 1\nFigure 2\n＊ average 平均",
 "grp": "30～32",
-"oText": false,
 "disc": 0.53,
 "goal": "指出文意結構",
 "stat": {
@@ -58727,10 +58706,10 @@
 "no": 17,
 "q": "17. Tammy is going to Tokyo next week. She is not sure whether she should bring a coat or sweater. What words should she type in to look for the information on the Internet? (A) Tokyo festival (B) (C) Tokyo train (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"Tokyo festival",
+"Tokyo restaurant",
+"Tokyo train",
+"Tokyo weather"
 ],
 "a": 3,
 "img": [
@@ -58741,7 +58720,6 @@
 "rate": null,
 "src": "111 年國中教育會考參考試題本 英語閱讀 第 17 題（心測中心）",
 "ref": true,
-"oText": false,
 "e": "她想知道要不要帶外套，要查「天氣」。",
 "w": [
 "festival 是節慶。",
@@ -58862,10 +58840,10 @@
 "no": 21,
 "q": "21. Look at the calendar. If Sean has a book festival card, when can he use it? (A) March 3. (B) March 14. (C) March 23. (D) March 29. ＊ calendar 月曆",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"March 3.",
+"March 14.",
+"March 23.",
+"March 29."
 ],
 "a": 2,
 "img": [
@@ -58881,7 +58859,6 @@
 ],
 "p": "(19-21)\nDo you have some books you don’t want?\nYour old love may be someone’s new favorite.\nBring one book to the Town Library & get another one home for free!\n・ When & How:\nMarch 2 - March 14   Bring one book for one book festival card.\nMarch 16 - March 31  Bring one card for one book you like to read.\n・ What books:\nAll kinds of books EXCEPT school books, comic books, and dictionaries.\nNotice:\n①Your book must be in good shape, without any page missing.\n②Your book must be clean, and nothing is written on it.\nWant to know more?  Please call 1234-5678. (We are closed on Mondays.)\n-Town Library-",
 "grp": "19～21",
-"oText": false,
 "e": "3/16～3/31 可以用卡片換書，但星期一休館。",
 "w": [
 "3/3 是帶書來換卡片的時間。",
@@ -59188,10 +59165,10 @@
 "no": 30,
 "q": "30. Which of the four things below is designed in the same way as the new lunch box? ＊ design 設計 (A) (B) Don’t worry that you’ll make garbage after you use this dish. It is made of leaves! Just put it in the ground in your garden. (C) (D) The cover of this butter package can be used as a knife! No other knife is needed.",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"Don’t worry that you’ll make garbage after you use this dish. It is made of leaves! Just put it in the ground in your garden.",
+"After you finish eating with this spoon, you can eat the spoon too! It is made of rice and flour.",
+"The cover of this butter package can be used as a knife! No other knife is needed.",
+"You can not only write on this note paper but also grow plants with it. There are seeds inside the paper!"
 ],
 "a": 2,
 "img": [
@@ -59207,7 +59184,6 @@
 ],
 "p": "(29-31)\nIn Taiwan, more than ten million people eat out every day.  And every day 17.5 million\npaper lunch boxes and 2.8 million pairs of chopsticks are thrown away after they are used just\nonce.  That’s a lot of garbage.\nNow, a new kind of paper lunch box could help a little with\nthis problem.  This new lunch box doesn’t look much different\nfrom other lunch boxes.  But on the back of its cover, there is a\ndotted line in the shape of a spoon or a pair of chopsticks.  Pull\noff the piece along the dotted line and you’ll get a spoon or\nchopsticks.  You can use them to eat.  This way, less garbage is\nmade after the meal.  Besides, you’ll never have to worry about\nbringing a spoon or chopsticks with you.\nThough this new lunch box will still be used just once and thrown away, for restaurants\nthat sell hundreds of boxed lunches a day and for people who need to buy them, it is a lovely\nidea that makes eating out friendlier to our planet.\n＊ dotted line 虛線",
 "grp": "29～31",
-"oText": false,
 "e": "新便當盒：盒子的一部分可以變成餐具。找一樣的設計。",
 "w": [
 "用葉子做的盤子，沒有變成別的用具。",
@@ -60603,10 +60579,10 @@
 "no": 7,
 "q": "7. 瑋婷觀察爸爸在家中利用茶壺煮水時，茶壺內水量的多少似乎會影響水煮沸所 需的時間，她假設當茶壺內水量越多，將水煮沸所需的時間也越多。若要驗證 她的假設是否合理，下列哪一種實驗設計可直接用來驗證她的假設？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"在完全相同的茶壺中，分別裝入不同水量，以同一個瓦斯爐的相同火力加熱，測量水從室溫加熱到沸騰所需時間",
+"使用不同大小的茶壺，分別裝入等量的水，以同一個瓦斯爐的相同火力加熱，測量水從室溫加熱到沸騰所需時間",
+"在完全相同的茶壺中，分別裝入不同水量，以同一個瓦斯爐的相同火力加熱，將水加熱5分鐘，測量瓦斯桶減輕的重量",
+"在完全相同的茶壺中，分別裝入等量的水，以同一個瓦斯爐的大、中、小不同的火力加熱，測量水從室溫加熱到沸騰所需時間"
 ],
 "a": 0,
 "img": [
@@ -60617,7 +60593,6 @@
 "rate": null,
 "src": "111 年國中教育會考參考試題本 自然 第 7 題（心測中心）",
 "ref": true,
-"oText": false,
 "e": "要驗證「水量」的影響，只能改變水量，其他都要一樣，而且要量煮沸的時間。",
 "w": [
 "對：只有水量不同，量的是煮沸時間。",
@@ -61036,10 +61011,10 @@
 "no": 21,
 "q": "21. 某新聞網站的記者在地震過後取得的地震資訊與 等震度分布情形如圖(十六)所示。若他想在網站 刊登地震快報與相關資訊，下列是他構想的四個 標題，何者最不符合圖中的資訊？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"13:43 南投地震　規模6.3　深度10.0公里",
+"13:43 南投地震　最大震度在仁愛鄉6.3級",
+"中部地震　臺灣全島都有1級以上的震度",
+"中部地震　各地震度　嘉義4級　臺北2級"
 ],
 "a": 1,
 "img": [
@@ -61050,7 +61025,6 @@
 "rate": null,
 "src": "111 年國中教育會考參考試題本 自然 第 21 題（心測中心）",
 "ref": true,
-"oText": false,
 "e": "題目要選不符合的。規模是放出的能量（6.3）；震度是搖晃的程度，用「級」。",
 "w": [
 "時間、規模、深度都和圖上一樣。",
@@ -61690,10 +61664,10 @@
 "no": 42,
 "q": "42. 將種有植株的兩相同盆栽，分別放在甲、乙兩個獨立的黑暗房間內，且將光源 擺放在不同位置照射植株，經一段時間後，其生長狀況如圖(三十二)所示。若此 時把光源移開，再經一段時間後，觀察莖的生長方向。若圖(三十三)為預測莖生 長方向的示意圖，則下列有關甲、乙兩處的莖生長之敘述，何者最合理？ ˗ ˗ 圖(三十二) 圖(三十三) (A)兩處的莖皆如 生長 (B)兩處的莖皆如 生長 (C)甲處的莖如 生長；乙處的莖如 生長 (D)甲處的莖如 生長；乙處的莖如 生長",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"兩處的莖皆如①生長",
+"兩處的莖皆如②生長",
+"甲處的莖如①生長；乙處的莖如③生長",
+"甲處的莖如③生長；乙處的莖如①生長"
 ],
 "a": 0,
 "img": [
@@ -61704,7 +61678,6 @@
 "rate": null,
 "src": "111 年國中教育會考參考試題本 自然 第 42 題（心測中心）",
 "ref": true,
-"oText": false,
 "e": "光源拿走後，只剩下重力的影響。莖有「背地性」，會往上長。",
 "w": [
 "對：兩個的莖都會往上彎。",
@@ -63780,10 +63753,10 @@
 "no": 1,
 "q": "1. 觀光局推出探索圖(一)中十個島嶼的活動。 ᢼіऑ৭ 榓䤽 小蘭的外國朋友想來臺灣進行島嶼旅遊， ᢻݎ೅৭ 她為友人規畫了下列行程：先浮潛、欣賞 當地原住民的地下屋及品嘗飛魚料理；接 憸敧 ᢳᓺύ৭ ᢺ੩ᔐ 著欣賞柱狀玄武岩及石滬景觀；最後欣賞 ᢹӢٕᔐ 國家公園內的戰地風光及風獅爺文化。上 ᢸ՚ᔐ 述行程依序應為右圖中哪些島嶼？ ᢷΝजᔐ 㽵㸽 (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"①→②→④",
+"②→⑦→⑨",
+"③→⑤→⑧",
+"④→⑥→⑩"
 ],
 "a": 2,
 "img": [
@@ -63794,7 +63767,6 @@
 "rate": 0.92,
 "src": "110 年國中教育會考 社會 第 1 題（心測中心）",
 "old": true,
-"oText": false,
 "disc": 0.38,
 "e": "地下屋、飛魚 → 蘭嶼；玄武岩、石滬 → 澎湖；戰地、風獅爺、國家公園 → 金門。",
 "w": [
@@ -72373,10 +72345,10 @@
 "no": 21,
 "q": "21. 阿華至博物館參觀卑南文化遺址的展覽，他最可能在展覽中看到哪一項該史 前文化的出土文物？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"銅錢",
+"陶罐",
+"鐵製農具",
+"甲骨文"
 ],
 "a": 1,
 "img": [
@@ -72387,7 +72359,6 @@
 "rate": 0.75,
 "src": "106 年國中教育會考 社會 第 21 題（心測中心）",
 "old": true,
-"oText": false,
 "disc": 0.43,
 "e": "卑南文化是「新石器時代」，會做陶器和磨石器，還沒有鐵。",
 "w": [
@@ -75798,10 +75769,10 @@
 "no": 8,
 "q": "8. 十六世紀時，馬丁路德批判羅馬教會，揭開宗教改革的序幕。下列資料中何者 最可能是馬丁路德的主張？ (A) (B) (C) (D)",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"你們從我主耶穌基督的代理人那裡得到了贖罪券，你就能夠完全獲得赦免。",
+"靈魂獲得赦罪不需仰賴神職人員，只需要《聖經》，而《聖經》的領會只能依靠信仰。",
+"國王，我們最高的統治者，和他的繼承者，應該被接受且被尊為英格蘭教會唯一至高的首領。",
+"耶路撒冷現在被基督的敵人占領，為了免除你們的罪惡，而在天國得到不朽的光榮，趕緊前往援助吧！"
 ],
 "a": 1,
 "img": [
@@ -75812,7 +75783,6 @@
 "rate": 0.69,
 "src": "104 年國中教育會考 社會 第 8 題（心測中心）",
 "old": true,
-"oText": false,
 "disc": 0.54,
 "pull": true,
 "e": "馬丁路德說：只要相信上帝、讀聖經就能得救，不用買贖罪券。",
@@ -76825,10 +76795,10 @@
 "no": 42,
 "q": "42. 飯店業者常運用需求法則，針對不同時段 表(五) 的來客數量設定不同的價格，希望盡可能 時段原本房價(元) 優惠後房價(元) 提高住房率。表(五)為某飯店原本房價及 甲 4000 2800 優惠後房價，根據表中資料判斷，若不考 乙 4000 2000 慮其他條件，下列何者最可能是該飯店推 丙 4000 3600 出優惠方案之前的住房情況？ (A) (B) (C) (D) 時段住房率 時段住房率 時段住房率 時段住房率 甲 40% 甲 70% 甲 70% 甲 乙 90% 乙 40% 乙 90% 乙 丙 70% 丙 90% 丙 40% 丙",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"甲 40%、乙 90%、丙 70%",
+"甲 70%、乙 40%、丙 90%",
+"甲 70%、乙 90%、丙 40%",
+"甲 90%、乙 40%、丙 70%"
 ],
 "a": 1,
 "img": [
@@ -76839,7 +76809,6 @@
 "rate": 0.54,
 "src": "104 年國中教育會考 社會 第 42 題（心測中心）",
 "old": true,
-"oText": false,
 "disc": 0.36,
 "e": "住的人越少，就要越便宜。乙降最多，丙降最少。",
 "w": [
@@ -80070,10 +80039,10 @@
 "no": 50,
 "q": "50. Here are reviews about Nathan Lang’s movies. From the reading, which is most likely a review for Dreams? ＊ review 評論 likely 可能 (A) …nothing new in the story; Nathan Lang clearly didn’t do enough homework about his part in the movie. It was no surprise that the movie didn’t make it into the top 10 list the first week it was out… (B) …it became Nathan Lang’s second best-selling movie and also th",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"…nothing new in the story; Nathan Lang clearly didn’t do enough homework about his part in the movie. It was no surprise that the movie didn’t make it into the top 10 list the first week it was out…",
+"…it became Nathan Lang’s second best-selling movie and also this year’s third best-selling movie in the country and may even get him another best actor award…",
+"…see him not as the actor Nathan Lang anymore but as the poor old man in the movie. However, good acting does not always help with the ticket sales...",
+"…the story is fresh and interesting, but the acting is not. However, it has been the country’s best-selling movie for the past three weeks. Clearly Nathan Lang’s fans cared less about his acting than his handsome face.…"
 ],
 "a": 2,
 "img": [
@@ -80089,7 +80058,6 @@
 ],
 "p": "(48-50)\nForever Takes a Bow\nActor Nathan Lang, 78 years old, died in his sleep last night in his\nhouse.  Nathan Lang started his acting life in the 1970s.  He was most\nknown for playing Justin Maud in Young Hours.  The movie made the\nworld swoon over him.  Women wanted a husband like him; men wanted\na brother like him.  Forever Justin, his fans called him.  After Young Hours,\nNathan Lang was seen in several big movies: Fallen, After Tonight, and\nKilling Jules.  The last one won him a best actor award.  In the 1980s, Nathan\nLang lost his shine on the big screen.  During this time, his movies never\nentered the top 20 list.  Nathan Lang’s last movie was Dreams.  Though the\nmovie won him two best actor awards, it did not bring his fans back to the\ntheater.\nThis Saturday morning, 10 o’clock at St. Peter’s Church, there will be\na “movie party,” as Lang wished.  Friends and family will get together and\nenjoy once again the good times he brought to the world.\n＊ award   獎項",
 "grp": "48～50",
-"oText": false,
 "disc": 0.38,
 "e": "Dreams：演得很好（得兩個獎），但是沒有人去看。",
 "w": [
@@ -81461,10 +81429,10 @@
 "no": 6,
 "q": "6. 若二元一次聯立方程式 { 5x − y = 5 的解為 x = a ， y = b ，則 a + b 之值為何？ 1 y = 5 x 5 (A) 4 75 (B) 13 (C) 31 25 (D) 29 25",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"5/4",
+"75/13",
+"31/25",
+"29/25"
 ],
 "a": 0,
 "img": [
@@ -81475,7 +81443,6 @@
 "rate": 0.63,
 "src": "103 年國中教育會考 數學 第 6 題（心測中心）",
 "old": true,
-"oText": false,
 "disc": 0.65,
 "pull": true,
 "e": "把 y ＝ x/5 放進第一個式子：5x － x/5 ＝ 5，24x/5 ＝ 5。",
@@ -82526,10 +82493,10 @@
 "no": 15,
 "q": "15. 力的單位為 N(牛頓)，長度的單位為 m(公尺)，時間的單位為 s(秒)，由單位的組 合即可推知該物理量的物理意義。功的定義為作用力乘以物體沿作用力方向的 位移，功率的定義為單位時間內所作的功，由此可知下列何者為功率的單位？ (C) N•m N•s (A) N•s (B) N•m•s (D) s",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"N・s",
+"N・m・s",
+"(N・m)/s",
+"(N・s)/m"
 ],
 "a": 2,
 "img": [
@@ -82540,7 +82507,6 @@
 "rate": 0.71,
 "src": "103 年國中教育會考 自然 第 15 題（心測中心）",
 "old": true,
-"oText": false,
 "disc": 0.44,
 "e": "功 ＝ 力 × 距離（N·m）。功率 ＝ 功 ÷ 時間。",
 "w": [
