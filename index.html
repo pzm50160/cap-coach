@@ -197,7 +197,7 @@ main .gres h2{margin-inline:auto}
 .fcard{display:flex;flex-direction:column;min-height:380px;margin-top:16px;border-radius:26px;border-color:transparent;box-shadow:0 0 0 3px #33204a,0 8px 0 3px #33204a,0 26px 34px -18px #1b1030aa;text-align:center;cursor:pointer}.fcard.back{cursor:default;animation:fturn .32s ease-out}
 @keyframes fturn{from{transform:perspective(900px) rotateY(80deg)}}
 .ff{margin:auto 0;padding:18px 0;font-size:36px;font-weight:900;line-height:1.35}.ff.long{font-size:23px}.back .ff{margin:0;padding:4px 0 12px;font-size:28px}.back .ff.long{font-size:20px}.fcard .fb{flex:1;margin:0 0 18px;text-align:left}.fa{font-size:19px;font-weight:700}
-.opts.two{grid-template-columns:1fr 1fr;gap:12px}.opts.two .opt{text-align:center;font-size:26px;font-weight:900;white-space:nowrap}.fbtn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cta.no{background:var(--card);color:var(--ink)}
+.ftry{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--y) 14%,var(--card));text-align:left}.opts.two{grid-template-columns:1fr 1fr;gap:12px}.opts.two .opt{text-align:center;font-size:26px;font-weight:900;white-space:nowrap}.fbtn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cta.no{background:var(--card);color:var(--ink)}
 .gline{border:0;border-top:2px dashed var(--line);margin:22px 0}
 .other{margin-top:12px}.other summary{cursor:pointer;padding:6px 0;color:var(--mute)}
 .papers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.papers .btn{display:block;text-align:left;margin:0}.papers .btn span{display:block}
@@ -2455,7 +2455,7 @@ VIEWS.usage=()=>{
 /* ===== 學習卡（成語、易錯字、英文單字、數學公式、英聽對話） ===== */
 const NEW_PER_SESSION=10;/* 每一輪最多幾張新卡，避免一次塞太多 */
 let CARDS=null,cardRun=null,listenRate=0.85;
-function loadCards(){retry(()=>fetch('data/cards.json?v=d32e10fa')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
+function loadCards(){retry(()=>fetch('data/cards.json?v=62146489')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
 function listenPlayer(c){
  const note=h('span',{class:'small mute'});
  const play=()=>{try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
@@ -2475,7 +2475,7 @@ function cardSession(wrap){const r=cardRun,d=r.d;
  if(d.type==='listen')box.append(h('p',{class:'qt'},c.f),listenPlayer(c));
  else if(pick)box.append(h('p',{class:'ff long'},c.f.split('：')[0]),h('div',{class:'opts two'},pick.map(o=>h('button',{class:'opt'+(r.flip?o===ans?' right':o===r.pick?' wrong':'':''),disabled:r.flip,onclick:()=>{r.pick=o;flip()}},o))));
  else box.append(h('p',{class:'ff'+(c.f.length>12?' long':'')},c.f),...(d.type==='vocab'?[h('button',{class:'btn',onclick:()=>speak(c.say)},'播放發音')]:[]));/* 原生 append 會把 null 印成字，所以用陣列展開 */
- if(!r.flip)box.append(...(pick?[h('button',{class:'btn',style:'margin-top:16px',onclick:flip},'不知道，看答案')]:[h('p',{class:'small mute'},'先想想看，再翻面'),h('button',{class:'cta',onclick:flip},'翻面看答案')]));
+ if(!r.flip)box.append(...(pick?[h('button',{class:'btn',style:'margin-top:16px',onclick:flip},'不知道，看答案')]:[...(d.type==='formula'?[h('p',{class:'ftry'},h('b',{},'算算看：'),c.ex)]:[]),h('p',{class:'small mute'},d.type==='formula'?'先在紙上算，再翻面':'先想想看，再翻面'),h('button',{class:'cta',onclick:flip},'翻面看答案')]));
  else{
   if(d.type==='listen')box.append(h('div',{class:'fb'},h('p',{},h('b',{},'答案：'),c.b),...c.lines.map(l=>h('p',{class:'small'},l.who+'：'+l.en,h('br'),h('span',{class:'mute'},l.zh)))));
   else box.append(h('div',{class:'fb'},h('p',{class:'fa'},pick?c.b.slice(ans.length+1):c.b),
