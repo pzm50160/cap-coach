@@ -2471,11 +2471,12 @@ function cardSession(wrap){const r=cardRun,d=r.d;
  const c=d.cards.find(x=>x.id===r.ids[r.i]);
  const top=h('div',{class:'row',style:'justify-content:space-between'},h('b',{},d.name+'　'+(r.i+1)+' / '+r.ids.length,r.xp?h('span',{class:'small mute',style:'font-weight:400'},'　經驗值 +'+r.xp):null),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束'));
  const pick=d.type==='char'?c.f.split('：')[1].split('？').filter(Boolean):null,ans=pick&&c.b.split('。')[0];/* 易錯字卡：背面第一個字就是答案 */
+ const FRONT={formula:'先在紙上算，再翻面',listen:'先按播放，聽完想好答案再翻面'};
  const flip=()=>{r.flip=true;render()},box=h('div',{class:'q fcard'+(r.flip?' back':''),onclick:e=>{if(!r.flip&&!pick&&!e.target.closest('button'))flip()}});/* 整張卡片都可以點；要選答案的除外 */
  if(d.type==='listen')box.append(h('p',{class:'qt'},c.f),listenPlayer(c));
  else if(pick)box.append(h('p',{class:'ff long'},c.f.split('：')[0]),h('div',{class:'opts two'},pick.map(o=>h('button',{class:'opt'+(r.flip?o===ans?' right':o===r.pick?' wrong':'':''),disabled:r.flip,onclick:()=>{r.pick=o;flip()}},o))));
  else box.append(h('p',{class:'ff'+(c.f.length>12?' long':'')},c.f),...(d.type==='vocab'?[h('button',{class:'btn',onclick:()=>speak(c.say)},'播放發音')]:[]));/* 原生 append 會把 null 印成字，所以用陣列展開 */
- if(!r.flip)box.append(...(pick?[h('button',{class:'btn',style:'margin-top:16px',onclick:flip},'不知道，看答案')]:[...(d.type==='formula'?[h('p',{class:'ftry'},h('b',{},'算算看：'),c.ex)]:[]),h('p',{class:'small mute'},d.type==='formula'?'先在紙上算，再翻面':'先想想看，再翻面'),h('button',{class:'cta',onclick:flip},'翻面看答案')]));
+ if(!r.flip)box.append(...(pick?[h('button',{class:'btn',style:'margin-top:16px',onclick:flip},'不知道，看答案')]:[...(d.type==='formula'?[h('p',{class:'ftry'},h('b',{},'算算看：'),c.ex)]:[]),h('p',{class:'small mute',style:d.type==='listen'?'margin-top:auto':''},FRONT[d.type]||'先想想看，再翻面'),h('button',{class:'cta',onclick:flip},'翻面看答案')]));
  else{
   if(d.type==='listen')box.append(h('div',{class:'fb'},h('p',{},h('b',{},'答案：'),c.b),...c.lines.map(l=>h('p',{class:'small'},l.who+'：'+l.en,h('br'),h('span',{class:'mute'},l.zh)))));
   else box.append(h('div',{class:'fb'},h('p',{class:'fa'},pick?c.b.slice(ans.length+1):c.b),
