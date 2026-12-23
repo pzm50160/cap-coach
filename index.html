@@ -15,7 +15,8 @@
 <meta name="robots" content="noindex,nofollow"><!-- 先不讓搜尋引擎收錄，只給拿到網址的學生用；要公開推廣時刪掉這行 -->
 <meta name="claude:search" content="國中教育會考的學習網頁 App，給程度較弱的國三生使用。包含每日計畫、會考倒數、六科程度診斷、三分鐘微課程、錯題間隔複習、AI 家教，以及可選目標級分的作文練習與批改。黃色答案卡風格的讀書計畫與題庫工具。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<!-- 字型慢慢載：字型網站很慢或被擋掉時，先用電腦內建的字，網頁不用等 -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf8f1,#121316);--ink:light-dark(#17161a,#f1f1ee);--mute:light-dark(#5f5c55,#a9a9a3);--card:light-dark(#ffffff,#1d1f24);--soft:light-dark(#f5f2e8,#282b32);--line:light-dark(#e6e1d3,#343740);--edge:light-dark(#cbc4b2,#4a4e58);--sh:light-dark(0 1px 2px #5a46100f,0 1px 2px #0006),light-dark(0 10px 28px -12px #5a461038,0 10px 28px -12px #000a);--y:light-dark(#ffd400,#e8bf00);--blue:light-dark(#2343ff,#8d9dff);--red:light-dark(#d62828,#ff6b6b);--ok:light-dark(#2343ff,#8d9dff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -509,7 +510,7 @@ sci:[
   {q:'發生日食的時候，誰在中間？',o:['月球','地球','太陽','金星'],a:0,e:'月球跑到太陽和地球中間，把太陽擋住。',w:['對：月球擋住了太陽。','地球在中間時，發生的是月食。','太陽在中間的話，看不到日食。','日食是月球擋住太陽，不是金星。']}]},
  {id:'n18',plus:true,t:'電與磁、電功率',l:'．電線通電，旁邊會有磁場。右手握住電線，大拇指比電流方向，四指彎的方向就是磁場方向。\n．線圈裡的磁場「有改變」，才會產生感應電流，發電機就是這樣。\n．電功率（瓦）＝電壓×電流。\n．1 度電＝1000 瓦的電器用 1 小時。\n．延長線接太多電器，電流太大會發熱，可能起火。',q:[
   {q:'1000 瓦的電暖器用 2 小時，用了幾度電？',o:['2 度','1000 度','2000 度','0.5 度'],a:0,e:'1 度＝1000 瓦用 1 小時，用 2 小時就是 2 度。',w:['對：1×2＝2。','1000 是瓦數，還要換算成度。','2000 要再除以 1000。','0.5 是除反了，要用乘的。']},
-  {q:'線圈接上檢流計，怎麼做才會產生感應電流？',o:['把磁鐵插進線圈的那一刻','磁鐵放在線圈裡面不動','磁鐵放在線圈旁邊不動','把磁鐵拿走，放著不管'],a:0,e:'線圈裡的磁場有改變，才會有感應電流。',w:['對：磁鐵在動，磁場就在改變。','磁鐵不動，磁場沒有改變。','磁鐵不動，磁場沒有改變。','沒有磁鐵，磁場也沒有改變。']}]},
+  {q:'線圈接上檢流計，怎麼做才會產生感應電流？',o:['把磁鐵插進線圈的那一刻','磁鐵放在線圈裡面不動','磁鐵放在線圈旁邊不動','旁邊沒有磁鐵，只接檢流計'],a:0,e:'線圈裡的磁場有改變，才會有感應電流。',w:['對：磁鐵在動，磁場就在改變。','磁鐵不動，磁場沒有改變。','磁鐵不動，磁場沒有改變。','沒有磁鐵，磁場就不會改變。']}]},
  {id:'n19',plus:true,t:'有機化合物',l:'．有機化合物：含有碳的化合物。但是二氧化碳、一氧化碳、碳酸鈣這類不算。\n．醇：例如酒精（乙醇），溶在水裡是中性。\n．有機酸：例如醋酸，溶在水裡是酸性。\n．酸＋醇 → 酯＋水。酯常有水果的香味。\n．油＋氫氧化鈉 → 肥皂＋甘油，叫做皂化。加濃食鹽水，肥皂會浮上來。',q:[
   {q:'下面哪一個是有機化合物？',o:['酒精','二氧化碳','食鹽','水'],a:0,e:'酒精含有碳，而且不是二氧化碳這類例外。',w:['對：酒精（乙醇）是有機化合物。','二氧化碳雖然有碳，但是例外，不算。','食鹽是氯化鈉，沒有碳。','水只有氫和氧，沒有碳。']},
   {q:'醋酸和酒精反應，會生成一種有水果香味的東西，它是哪一類？',o:['酯類','肥皂','金屬','鹼類'],a:0,e:'酸＋醇 → 酯＋水，酯常有香味。',w:['對：酸加醇會生成酯。','肥皂是油和氫氧化鈉做的。','醋酸和酒精裡面沒有金屬。','酯不是鹼，酸和醇也不會變成鹼。']}]}]
@@ -1103,7 +1104,7 @@ let past=[],pastState='loading',practiceOk=false;
 /* 網路不穩時隔 1 秒、3 秒再抓一次 */
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
-function loadPractice(){return retry(()=>fetch('data/practice.json?v=bc4d598d')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPractice(){return retry(()=>fetch('data/practice.json?v=6fe15d50')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
 function loadPast(){return retry(()=>fetch('data/past.json?v=dc0befea')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
@@ -1216,7 +1217,7 @@ const MOCK={chi:[20,35],eng:[20,30],lis:[10,12],math:[12,40],soc:[20,35],sci:[20
 let mockRun=null,mockTimer=0;
 /* 猜題卷（需求 38）：Claude 先出好的 data/guess.json，依 111～115 年各單元的出題比例配題 */
 let GUESS=null;
-function loadGuess(){if(GUESS!==null)return;GUESS='loading';fetch('data/guess.json?v=6e9072b5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GUESS=d}).catch(()=>{GUESS=false}).then(()=>{if((location.hash||'').slice(1)==='mock'&&!mockRun)render()})}
+function loadGuess(){if(GUESS!==null)return;GUESS='loading';fetch('data/guess.json?v=869d4665').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GUESS=d}).catch(()=>{GUESS=false}).then(()=>{if((location.hash||'').slice(1)==='mock'&&!mockRun)render()})}
 function pastStats(sid){const mine=past.filter(b=>b.sid===sid&&b.u);if(!mine.length)return null;return TrendCore.unitStats(past,sid,[...new Set(mine.map(b=>b.u))])}
 function guessSets(sid){return GUESS&&GUESS!=='loading'?[...new Set(GUESS.items.filter(x=>x.sid===sid).map(x=>x.set))].sort((a,b)=>a-b):[]}
 function guessPaper(sid,set){const stats=pastStats(sid);
