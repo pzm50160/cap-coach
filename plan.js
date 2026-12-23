@@ -107,7 +107,35 @@
     return easy.length ? easy : own.length ? own : left;
   }
 
-  const PlanCore = { RUN_N, runParts, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 今天的路線：一段一段的步驟。used 先放進要贏回的錯題，主課才不會馬上又出同一題 */
+  function routeNew({ d, wrong, fs, parts, was }) {
+    const steps = wrong.slice(0, parts.wrong).map(w => ({ w }));
+    fs.forEach((f, i) => { steps.push({ f, read: true }); for (let k = 0; k < (i ? parts.mix : parts.main); k++) steps.push({ f }); });
+    return { d, steps, i: 0, n: 0, total: RUN_N, right: 0, combo: 0, best: 0, xp: 0, k: 0, want: {}, used: new Set(steps.filter(x => x.w).map(x => x.w.q.id)), fs, was };
+  }
+  /* 走到一半的路線存在瀏覽器：只存題號，題目內容回題庫拿 */
+  const ROUTE_KEYS = ['d', 'i', 'n', 'total', 'right', 'combo', 'best', 'xp', 'k', 'want', 'was'];
+  const packRoute = r => Object.assign(Object.fromEntries(ROUTE_KEYS.map(k => [k, r[k]])), {
+    over: !!r.over, used: [...r.used], fs: r.fs.map(f => f.c.id),
+    steps: r.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, id: x.w.q.id }, f: x.f && r.fs.indexOf(x.f), read: x.read, ans: x.ans, qid: x.q ? x.q.id : x.qid })),
+  });
+  /* 接著走。隔天、走完了、或那一課已經不在了就回傳 null（重新排） */
+  function unpackRoute(s, today, findLesson) {
+    if (!s || s.over || s.d !== today || !Array.isArray(s.steps) || !Array.isArray(s.fs) || !(s.i < s.steps.length)) return null;
+    const fs = s.fs.map(findLesson);
+    if (fs.some(f => !f)) return null;
+    return Object.assign(Object.fromEntries(ROUTE_KEYS.map(k => [k, s[k]])), {
+      fs, used: new Set(s.used),
+      steps: s.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, q: { id: x.w.id } }, f: x.f == null ? undefined : fs[x.f], read: x.read, ans: x.ans, qid: x.qid })),
+    });
+  }
+  /* 路線圖上的站：錯題一站（有才放），每一課一站。n 幾題、ok 走完了沒 */
+  function routeStops(r) {
+    const stop = (f, xs) => ({ f, n: xs.length, ok: xs.every(x => x.ans) }), wrong = r.steps.filter(x => x.w);
+    return [...(wrong.length ? [stop(null, wrong)] : []), ...r.fs.map(f => stop(f, r.steps.filter(x => x.f === f && !x.read)))];
+  }
+
+  const PlanCore = { RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
