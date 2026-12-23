@@ -149,6 +149,7 @@ textarea{width:100%;line-height:1.8}
 .gpop{border:0;border-radius:26px;padding:28px;width:min(92vw,400px);text-align:center;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px #000c;overflow:hidden}.gpop[open]{animation:gin .4s cubic-bezier(.3,1.4,.6,1)}.gpop::backdrop{background:#1b1030b0}.gpop .gme{margin:0 auto 6px}.gpop h2{margin:0 auto 10px}.gpop ul{list-style:none;margin:0 0 18px;padding:0}.gpop li{margin:6px 0;padding:6px 12px;border-radius:12px;background:var(--soft);font-weight:700}
 main .gres h2{margin-inline:auto}
 .gsec{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:14px}.gsec>.gart{width:104px;height:106px}
+.rnum{font-size:26px;font-weight:900}.qbig{font-weight:500;white-space:pre-line;margin:10px 0;line-height:1.7}.qnot{color:var(--red);border-bottom:4px double currentColor}.qpic{border:0;background:none;padding:6px 4px;font:inherit;font-size:13px;font-weight:400;color:var(--mute);text-decoration:underline;cursor:zoom-in}
 .zoom{display:block;max-width:100%;margin:8px 0;padding:0;border:0;background:none;color:inherit;text-align:right;cursor:zoom-in}.zoom img{display:block;max-width:100%;border-radius:10px;background:#fff}.zoom small{font-size:13px;color:var(--mute);text-decoration:underline}
 .zoomd{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#fff;color:#141414}.zoomd[open]{display:flex;flex-direction:column}.zbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#24163a;color:#fff;font-size:14px}.zbar .btn{flex:none;background:#ffd400;color:#24163a;border-color:#ffd400}.zbox{flex:1;overflow:auto;padding:14px}.zbox img{display:block;width:max(100%,780px);max-width:1100px;margin:0 auto}
 /* 今天：開場畫面 */
@@ -176,7 +177,7 @@ main .gres h2{margin-inline:auto}
 .rtop{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:900}.rtop span,.rtop button{padding:4px 12px;border-radius:99px;background:#fffffff0;color:#24163a}.rtop button{border:0;min-height:34px;font-weight:700;font-size:14px;cursor:pointer}
 .rcombo{position:absolute;left:0;right:0;top:36px;text-align:center;font-size:25px;font-weight:900;color:#e0364f;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 5px #fff;animation:gfloat 1.2s forwards;pointer-events:none}
 .rcard{display:flex;gap:16px;align-items:center}.rcard .gart{flex:none;width:96px;height:98px;background:none;animation:gidle 2.4s ease-in-out infinite;transform-origin:50% 100%}
-.rsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -14px 34px -16px #0008;animation:rup .32s cubic-bezier(.3,1.4,.6,1)}.rsheet>div{max-width:724px;margin:0 auto;display:flex;align-items:center;gap:14px}.rsheet p{flex:1;margin:0;line-height:1.35}.rsheet p b{font-size:19px;font-weight:900}.rsheet p span{display:block;font-size:14px;color:var(--mute)}
+#view:has(.rsheet){padding-bottom:130px}.rsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -14px 34px -16px #0008;animation:rup .32s cubic-bezier(.3,1.4,.6,1)}.rsheet>div{max-width:724px;margin:0 auto;display:flex;align-items:center;gap:14px}.rsheet p{flex:1;margin:0;line-height:1.35}.rsheet p b{font-size:19px;font-weight:900}.rsheet p span{display:block;font-size:14px;color:var(--mute)}
 .rsheet .cta{width:auto;min-width:128px;min-height:54px;font-size:19px;border-radius:18px;box-shadow:0 5px 0 #33204a}.rsheet.good{border-color:#2f9e55;background:light-dark(#e9fbef,#17301f)}.rsheet.bad{border-color:#ff8a5c;background:light-dark(#fff1ea,#36211a)}
 .toast{padding:9px 18px;border-radius:99px;background:#24163a;color:#ffe58a;font-size:15px;font-weight:700;box-shadow:0 10px 24px -10px #000a;animation:gin .35s cubic-bezier(.3,1.5,.6,1)}
 @keyframes rup{from{transform:translateY(100%)}}
@@ -241,6 +242,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=a821978c"></script>
+<script src="qtext.js?v=29f702ae"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
@@ -912,7 +914,7 @@ function quiz(q,onDone){
  if(q.say)box.append(h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'mute small'},'可以重複播放')));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  box.append(...pastMedia(q));
- box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,(q.pics||[]).length?null:q.q));
+ box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,...(q.pics||[]).length?[]:notMarks(q.q)));
  const t0=Date.now(),order=PastCore.optionOrder(q,shuffle),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set();let done=false;
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;lastPick={p:oi,t:Math.round((Date.now()-t0)/1000)};
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
@@ -934,7 +936,7 @@ function groupQuiz(qs,onEach,onEnd){const box=h('div',{}),first=qs[0];let k=0,ri
  if(first.p&&!(first.pimg||[]).length)box.append(h('div',{class:'passage'},first.p));
  box.append(...pastMedia({pimg:first.pimg}));
  const step=()=>{const q=qs[k];box.append(quiz(Object.assign({},q,{hideP:true}),ok=>{if(ok)right++;onEach(q,ok);k++;
-  if(k<qs.length)step();else{box.append(h('p',{class:'fb'},h('b',{},'這組 '+qs.length+' 題答對 '+right+' 題。')));onEnd&&onEnd()}}))};
+  if(k<qs.length)step();else{box.append(h('p',{class:'fb'},h('b',{},'這組 '+qs.length+' 題答對 '+right+' 題。')));onEnd&&onEnd(right===qs.length)}}))};
  step();return box}
 /* 手寫計算紙：每題一張，手指、觸控筆、滑鼠都能寫；換題就是新的一張 */
 function scratchPad(){const wrap=h('div',{style:'margin-top:10px'}),cv=h('canvas',{class:'pad','aria-label':'計算紙，可以用手指或筆在上面寫'}),ctx=cv.getContext('2d');let erase=false,last=null,ready=false;
@@ -964,10 +966,13 @@ const zoomable=(src,alt)=>h('button',{class:'zoom',type:'button','aria-label':'�
 function zoomPic(src,alt){const d=h('dialog',{class:'zoomd','aria-label':alt},h('div',{class:'zbar'},h('span',{},'用手指左右滑著看，手機轉橫更好讀'),h('button',{class:'btn',onclick:()=>d.close()},'關閉')),h('div',{class:'zbox'},h('img',{src,alt}))),shut=()=>d.close();
  window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{window.removeEventListener('hashchange',shut);d.remove()});document.body.append(d);d.showModal()}
 /* 歷屆試題：題組文章原卷圖、官方聽力音檔、題目原卷圖（轉換規則在 past.js） */
+const notMarks=t=>QText.askNot(t).map(x=>x.not?h('b',{class:'qnot'},x.t):x.t);/* 問「哪一個不對」時，把「不」標出來 */
 function pastMedia(q){/* q.hideP：題組的文章已經在上面出現過，這一小題不再放 */const out=[];
  for(const f of q.hideP?[]:q.pimg||[])out.push(zoomable(f,'題組文章（會考原卷）'));
  if(q.audio)out.push(h('audio',{controls:true,preload:'none',src:q.audio,style:'width:100%;margin:8px 0'}));
- for(const f of q.pics||[])out.push(zoomable(f,'題目（會考原卷）'));
+ const big=q.raw?'':QText.bigText(q);/* 文字乾淨的題目用大字顯示，原卷的圖收在按鈕裡；其他題目照舊看圖 */
+ if(big)out.push(h('p',{class:'qt qbig'},...notMarks(big),' ',h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(q.pics[0],'題目（會考原卷）')},'看原卷')));
+ else for(const f of q.pics||[])out.push(zoomable(f,'題目（會考原卷）'));
  return out}
 /* 心測中心試題分析：這題在考什麼、全國答對率、待加強的考生最常掉進哪個陷阱（判斷規則在 past.js 的 statNote） */
 function anaOf(q){if(!String(q.id||'').startsWith('past-'))return q;/* 錯題本存的是當時的題目：到題庫用題號取最新的分析與鑑別度 */
@@ -1180,7 +1185,8 @@ async function runStart(btn){btn.disabled=true;btn.textContent='題目準備中�
 const boxHint=()=>{const[n,k]=GameCore.DAILY[0],left=n-GameCore.dayOf(st.game,today()).r;return left>0?'，答對 '+left+' 題新題送'+GameCore.BOX[k].name:''};
 /* 答完題固定在畫面下方的結果列：每天的路線和戰鬥共用。toWhy：答錯時捲到解析 */
 const sheet=(ok,say,sub,label,next)=>h('div',{class:'rsheet '+(ok?'good':'bad'),role:'status'},h('div',{},h('p',{},h('b',{},say),h('span',{},sub)),h('button',{class:'cta',onclick:next},label)));
-const toWhy=area=>setTimeout(()=>{const f=area.querySelector('.fb');if(f)window.scrollTo({top:f.getBoundingClientRect().top+scrollY-300,behavior:'smooth'})},450);
+const cheer=(ok,n)=>ok?['答對了！','漂亮！','太強了！','就是這樣！'][n%4]:['差一點！','沒關係！','看懂就會了！'][n%3];
+const toWhy=area=>setTimeout(()=>{const f=[...area.querySelectorAll('.fb')].pop();if(f)window.scrollTo({top:f.getBoundingClientRect().top+scrollY-300,behavior:'smooth'})},450);
 /* 出題：和微課程同一套規則，但不出要讀長文的題組 */
 function runPick(R,x){if(x.q)return x.q;
  if(x.w&&!x.w.q.o){const q=bankFinder()(x.w.q.id);if(!q)return null;x.w.q=q}/* 接著走的時候只有題號，回題庫拿題目 */
@@ -1212,8 +1218,7 @@ VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:
    move();cnt.textContent='完成 '+R.n+' / '+R.total+' 題';act(ok?'hop':'ghit');gSound(ok?(R.combo>2?'crit':'hit'):'hurt');
    const nx=R.steps[R.i+1],last=!nx||nx.f!==x.f;foe.className='rfoe';void foe.offsetWidth;foe.classList.add(last?'gdie':ok?'ghit':'gatk2');/* 這一課的最後一題做完，怪物就讓路 */
    if(R.combo>1){const c=h('div',{class:'rcombo','aria-hidden':'true'},'連對 '+R.combo+' 題！');stage.append(c);setTimeout(()=>c.remove(),1250)}if(R.combo===3||R.combo===6||R.combo===10){const c=confetti();stage.append(c);setTimeout(()=>c.remove(),2600)}
-   const say=ok?['答對了！','漂亮！','太強了！','就是這樣！'][R.n%4]:['差一點！','沒關係！','看懂就會了！'][R.n%3];
-   area.append(sheet(ok,say,(lastRec.xp?'經驗值 +'+lastRec.xp+'。':'')+(ok?'':'往下看為什麼，下次就會了。'),R.i+1<R.steps.length?'下一題':boxCount()?'開寶箱':'看成果',next))}))};
+   area.append(sheet(ok,cheer(ok,R.n),(lastRec.xp?'經驗值 +'+lastRec.xp+'。':'')+(ok?'':'往下看為什麼，下次就會了。'),R.i+1<R.steps.length?'下一題':boxCount()?'開寶箱':'看成果',next))}))};
  wrap.append(stage,area);step();return wrap};
 function runEnd(R){if(!R.paid){R.paid=true;keepRun();if(!runDone()){st.planDone=PlanCore.toggleDone(st.planDone,today(),'run');gainXp('plan','run')}save();gSound('win');setTimeout(levelPop,1600)}
  const pc=v=>v==null?0:Math.round(v*100);
@@ -1269,11 +1274,11 @@ VIEWS.diag=()=>{
    effort('diag',s.id);const e=estLevel(s);
    area.replaceChildren(h('div',{class:'card'},h('h3',{},'診斷結果'),h('div',{class:'lvl'},h('span',{},'粗估等級'),h('b',{},e==null?'？':LV[e])),
     h('div',{style:'margin:10px 0'},res.map(r=>h('p',{style:'margin:4px 0'},(r.ok?'會了：':'要補：')+r.c.t))),
-    h('div',{class:'row'},(()=>{const weak=res.find(r=>!r.ok);return weak?h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=weak.c.id;go('learn')}},'先補「'+weak.c.t+'」'):h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'全對！去挑戰 AI 題目')})(),
+    h('div',{class:'row'},(()=>{const weak=res.find(r=>!r.ok);return weak?h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=weak.c.id;go('learn')}},'先補「'+weak.c.t+'」'):h('button',{class:'btn pri',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},aiOff()?'全對！去學新的一課':'全對！去挑戰 AI 題目')})(),
      h('button',{class:'btn',onclick:()=>render()},'重新診斷'))));return}
   const {c,q}=qs[i];saw([q]);
   area.replaceChildren(h('p',{class:'mute'},'第 '+(i+1)+' / '+qs.length+' 題｜'+c.t),quiz(q,ok=>{st.diagLast[c.id]=q.id;res.push({c,ok});record(s.id,c.id,q,ok);
-   area.append(h('button',{class:'btn pri',onclick:()=>{i++;step()}},i+1<qs.length?'下一題':'看結果'))}))};
+   if(!ok)toWhy(area);area.append(sheet(ok,cheer(ok,i),ok?'這個觀念會了。':'找到要補的地方了，往下看為什麼。',i+1<qs.length?'下一題':'看結果',()=>{i++;step();window.scrollTo(0,0)}))}))};
  step();return wrap};
 /* 微課程 */
 VIEWS.learn=()=>{
@@ -1298,10 +1303,10 @@ VIEWS.learn=()=>{
  const sc=cScore(c.id);let want=sc==null?(target(s)>=3?2:1):sc<.5?1:sc<.8?2:3;const used=new Set(),qs=PastCore.conceptPool(c.q,past,c.id);/* 內建題＋這個觀念的歷屆原題 */
  area.append(h('p',{class:'small mute'},'題目會依你的表現調整：答對就往上一級，答錯就回到簡單一點的。'));
  const next=()=>{const q=PastCore.conceptNext(warm(qs.filter(x=>!used.has(x.id)),c.id),want,Math.random,seenDue(s.id));if(!q)return more();used.add(q.id);/* 難度最接近、看過次數少的題目裡隨機挑 */
-  const nextBtn=()=>area.append(h('button',{class:'btn pri',onclick:e=>{e.target.remove();next()}},qs.some(x=>!used.has(x.id))?'下一題':'繼續'));
+  const nextBtn=ok=>{if(!ok)toWhy(area);area.append(sheet(ok,q.grp?'整組做完了！':cheer(ok,used.size),ok?'繼續，再來一題！':'往下看為什麼，下次就會了。',qs.some(x=>!used.has(x.id))?'下一題':'繼續',()=>{area.replaceChildren();next();window.scrollTo(0,area.getBoundingClientRect().top+scrollY-70)}))};
   if(q.grp){const g=PastCore.groupOf(past,q);saw(g);g.forEach(x=>used.add(x.id));/* 題組整組一起練；同組其他小題記到它們自己的觀念 */
    area.append(groupQuiz(g,(x,ok)=>{const mine=x.id===q.id;record(s.id,mine?c.id:(x.cid||('past-'+s.id)),x,ok);if(mine)want=Math.max(1,Math.min(3,want+(ok?1:-1)))},nextBtn));return}
-  saw([q]);area.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)));nextBtn()}))};
+  saw([q]);area.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)));nextBtn(ok)}))};
  const more=()=>{const holder=h('div',{});
   area.append(h('div',{class:'card',style:'margin-top:14px'},h('p',{},'這一課的題目都練過一輪了，很厲害！'+(aiOff()?'換一課，或去冒險模式打這隻怪。':'還想練，可以讓 AI 出新題目。')),aiBtn('AI 再出一題',async()=>{curLabel=s.name+'・'+c.t;
    try{const q=await genQ(s,c,want);holder.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)))}))}catch(e){holder.append(h('p',{class:'mute'},errMsg(e)))}}),holder))};
@@ -1383,7 +1388,7 @@ VIEWS.check=()=>{
   h('div',{class:'row small mute',style:'justify-content:space-between'},h('span',{},'第 '+(k+1)+' / '+ids.length+' 題｜'+b.id),prev?h('b',{},prev.ok?'上次標：沒問題':'上次標：有問題'):null),
   h('h3',{style:'margin:6px 0'},b.src),
   warn.length?h('div',{class:'elim'},h('b',{},'程式掃描抓到：'),...warn.map(r=>h('p',{style:'margin:4px 0'},(r.lv==='high'?'⚠ 嚴重：':'可能：')+r.m))):null,
-  ...pastMedia(q),
+  ...pastMedia(Object.assign({},q,{raw:true})),
   (q.pics||[]).length?null:h('p',{class:'qt'},q.q),
   h('div',{class:'opts'},...q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':''),style:'cursor:default'},'('+'ABCD'[i]+') '+o+(i===q.a?'　← 標的答案':'')))),
   h('p',{class:'small mute'},['單元：'+(b.u||'未標'),'難度：'+(DN[q.d]||''),b.rate!=null?'全國通過率 '+Math.round(b.rate*100)+'%':'官方一律給分',b.disc!=null?'鑑別度 '+b.disc:'',b.pull?'拉分題':'',b.old?'舊課綱年份':'',b.ref?'參考題本':''].filter(Boolean).join('｜')),
@@ -1690,8 +1695,8 @@ function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrong
  return box}
 VIEWS.review=()=>{
  const t=today(),due=PastCore.pullFirst(st.wrong.filter(w=>w.due<=t),w=>!!anaOf(w.q).pull),wrap=h('div',{});/* 拉分題先複習 */
- wrap.append(h('h2',{},'錯題本'),h('p',{class:'mute'},'錯的題目會在隔 1 天、3 天、7 天後再出現。連續答對 3 次，就算真的會了，會自動移出。'),
-  h('div',{class:'grid'},h('div',{class:'card'},h('div',{class:'big'},String(due.length)),h('p',{},'今天要複習')),h('div',{class:'card'},h('div',{class:'big'},String(st.wrong.length)),h('p',{},'錯題本裡全部'))));
+ wrap.append(h('h2',{},'錯題本'),h('p',{style:'margin:0'},'今天要複習 ',h('b',{class:'rnum'},String(due.length)),' 題，全部 ',h('b',{class:'rnum'},String(st.wrong.length)),' 題'),
+  h('p',{class:'mute small',style:'margin:4px 0 0'},'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'));
  const area=h('div',{});wrap.append(area);
  if(!due.length){area.append(h('p',{style:'margin-top:16px'},st.wrong.length?'今天的複習做完了，明天再來！':'目前沒有錯題。去做診斷或微課程吧。'));
   wrap.append(wrongList(t));
@@ -1703,7 +1708,7 @@ VIEWS.review=()=>{
    const one=addMastery(w.sid,w.cid,w.q,ok);
    settleW(w.sid,w.cid,w.q,ok);lastRec.one=one;
    activity();save();header();
-   area.append(h('p',{class:'small'},ok?(w.box>=3?'連續答對 3 次，這題畢業了！':'下次複習：'+w.due):'沒關係，明天再試一次。'),h('button',{class:'btn pri',onclick:()=>{i++;step()}},'下一題'))}))};
+   if(!ok)toWhy(area);area.append(sheet(ok,ok&&w.box>=3?'這題畢業了！':cheer(ok,i),ok?(w.box>=3?'連續答對 3 次，不會再出現了。':'過幾天再考你一次，記得住才算會。'):'往下看為什麼，明天再試一次。',i+1<due.length?'下一題':'完成',()=>{i++;step();window.scrollTo(0,0)}))}))};
  step();wrap.append(wrongList(t));return wrap};
 /* ===== 金幣：給學生的獎勵（規則在 coin.js）。老師設定要密碼；資料在學生的瀏覽器裡，擋得住隨手改，擋不住懂程式的人 ===== */
 const COIN_EX=[[10,4],[20,5],[20,12],[20,16],[50,40]];
