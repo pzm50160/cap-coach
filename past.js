@@ -268,5 +268,5 @@
 
   const api = { papers, paperOf, fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, guessWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else window.PastCore = api;
+  else globalThis.PastCore = api;
 })();

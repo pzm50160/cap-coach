@@ -1,0 +1,666 @@
+/**
+ * @OnlyCurrentDoc
+ */
+/* 會考搶分教練：全班金幣。整份貼到 Google 試算表的 Apps Script，存檔後執行 setup。只能存取這一份試算表 */
+/* 會考搶分教練：金幣（給學生的獎勵）規則
+ * 原則：拿到幾個只看「真的學會幾題」。每一題一輩子只算一次；答錯的要等從錯題本畢業才算；
+ * 當天題數不夠或答對率太低就沒有（用猜的很難拿到）；隔天才用整天的結果結算。答錯不倒扣，學生才敢做題。
+ * 網頁用全域 CoinCore；測試用 require('../coin.js')。 */
+(function (root) {
+  'use strict';
+  /* 預設規則，老師可以在「金幣」頁改。per 每題幾個、min 當天至少做幾題、p0 答對率至少幾 %，
+     p1／b1 答對率滿 p1 % 加 b1 個，滿 p2 % 再加 b2 個，cap 每天上限；
+     crit 冒險模式隨機爆擊的機率 %、gp 出現禮物的機率 %、gx 禮物最多幾個金幣 */
+  const RULE = { per: 1, min: 10, p0: 40, p1: 60, b1: 5, p2: 80, b2: 5, cap: 50, crit: 10, gp: 10, gx: 5 };
+  const LOG_MAX = 100;
+
+  /* id：這份金幣紀錄的代號，還原備份時用來認是不是同一個人。
+     paid 算過的題目；days[日期]={n 做幾題, r 對幾題, k 幾題可以換金幣, g 禮物裡的金幣, s 結算拿到幾個（還沒結算就沒有）} */
+  const fresh = id => ({ id: id || '', earned: 0, spent: 0, paid: {}, days: {}, rule: Object.assign({}, RULE), lock: '', log: [] });
+  const balance = c => Math.max(0, c.earned - c.spent);
+
+  function calc(rule, { n, r, k, g }) {
+    const pct = n ? r / n * 100 : 0;
+    if (n < rule.min || pct < rule.p0) return 0;
+    return Math.min(rule.cap, k * rule.per + (g || 0) + (pct >= rule.p1 ? rule.b1 : 0) + (pct >= rule.p2 ? rule.b2 : 0));
+  }
+  const sample = (rule, n, r) => calc(rule, { n, r, k: r });
+
+  /* 用文字算出 0～1 的固定數字（FNV-1a）。不用亂數：同一個學生同一題的結果永遠一樣，重新整理或還原備份都不能重抽 */
+  function luck(s) {
+    let x = 2166136261;
+    for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
+    x = Math.imul(x ^ (x >>> 16), 2246822507); x = Math.imul(x ^ (x >>> 13), 3266489909);
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  /* 這一題有沒有禮物，裡面幾個金幣（0 是沒有）。金幣和做題的一起在隔天結算，一樣要達標、一樣算在上限內 */
+  const gift = (c, id) => (luck(c.id + '|禮物|' + id) * 100 < c.rule.gp ? 1 + Math.floor(luck(c.id + '|大小|' + id) * c.rule.gx) : 0);
+
+  /* 答完一題。a：id 題號、ok 對不對、blank 沒作答、was／due 答之前在不在錯題本／是不是該複習了、still 答完還在不在錯題本。
+     剛看過答案（在錯題本裡、還沒到複習日）和算過的題目都不計。回傳這題有沒有換到金幣 */
+  function answer(c, a, today) {
+    if (a.blank || !a.id || /^(bank|ai)-/.test(a.id) || c.paid[a.id] || (a.was && !a.due)) return false;
+    const d = c.days[today] || (c.days[today] = { n: 0, r: 0, k: 0 }), win = a.ok && !a.still;
+    d.n++;
+    if (a.ok) d.r++;
+    if (win) { d.k++; d.g = (d.g || 0) + gift(c, a.id); c.paid[a.id] = 1; }
+    return win;
+  }
+
+  /* 結算今天以前還沒結算的日子，回傳這次拿到幾個 */
+  function settle(c, today) {
+    let sum = 0;
+    for (const k of Object.keys(c.days)) {
+      const d = c.days[k];
+      if (k >= today || d.s !== undefined) continue;
+      d.s = calc(c.rule, d); sum += d.s;
+    }
+    c.earned += sum;
+    return sum;
+  }
+  const pending = (c, today) => { const d = c.days[today]; return d && d.s === undefined ? calc(c.rule, d) : 0; };
+
+  /* 改規則；有問題就回傳原因，規則不變 */
+  function setRule(c, r) {
+    const ks = Object.keys(RULE);
+    if (ks.some(k => !Number.isInteger(r[k]) || r[k] < 0 || r[k] > 999)) return '每一格都要填 0～999 的整數。';
+    if (r.min < 1 || r.cap < 1) return '「至少做幾題」和「每天上限」至少要 1。';
+    if (r.p2 > 100 || r.p1 > r.p2 || r.p0 > r.p1) return '答對率要由低到高，而且不能超過 100。';
+    if (r.crit > 100 || r.gp > 100) return '爆擊和禮物的機率不能超過 100。';
+    if (r.gp && !r.gx) return '要送禮物的話，「禮物最多幾個金幣」至少要 1。';
+    c.rule = Object.fromEntries(ks.map(k => [k, r[k]]));
+    return '';
+  }
+
+  function spend(c, n, what, today) {
+    if (!Number.isInteger(n) || n < 1 || n > balance(c)) return false;
+    c.spent += n;
+    c.log = [{ d: today, n, t: String(what) }, ...c.log].slice(0, LOG_MAX);
+    return true;
+  }
+
+  /* 還原備份：last 是這台裝置上同一個代號最後的金幣狀態（沒有就 null），b 是備份檔裡的。
+     花掉的、算過的題目、結算過的日子一律以多的為準，舊備份才不能把花掉的金幣變回來 */
+  const blank = c => !c.earned && !Object.keys(c.paid).length && !Object.keys(c.days).length;
+  /* now 是還原前這台裝置的狀態：舊備份沒有金幣紀錄時就維持現在的，不然清掉領過的紀錄又能再領 */
+  function restore(last, b, now) {
+    if (now && blank(b.coin)) return { coin: now.coin, own: [...new Set([...now.own, ...b.own])] };
+    if (!last || last.coin.id !== b.coin.id) return b;
+    const x = last.coin, y = b.coin, days = Object.assign({}, y.days);
+    for (const k in x.days) if (!days[k] || x.days[k].s !== undefined || (days[k].s === undefined && x.days[k].n > days[k].n)) days[k] = x.days[k];
+    return {
+      own: [...new Set([...last.own, ...b.own])],
+      coin: Object.assign({}, x, { earned: Math.max(x.earned, y.earned), spent: Math.max(x.spent, y.spent), paid: Object.assign({}, y.paid, x.paid), days, log: x.spent >= y.spent ? x.log : y.log }),
+    };
+  }
+
+  /* 以前存的紀錄：金幣在 game.coins 的搬過來，規則少了後來新增的項目就補預設值 */
+  function adopt(st) {
+    st.coin.rule = Object.assign({}, RULE, st.coin.rule);
+    if (st.game && st.game.coins !== undefined) { st.coin.earned += Math.max(0, +st.game.coins || 0); delete st.game.coins; }
+  }
+
+  const CoinCore = { RULE, fresh, balance, calc, sample, gift, answer, settle, pending, setRule, spend, blank, restore, adopt };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CoinCore;
+  else root.CoinCore = CoinCore;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// 歷屆會考試題：把 data/past.json 的一題轉成網站作答用的題目。
+// 每題用原卷裁切圖顯示（圖表、算式和考卷一樣），圖上印著 (A)(B)(C)(D)，
+// 所以這類題目 fixed=true，選項順序不能打亂。
+(function () {
+  const NO_TEXT = '（見上圖）';
+
+  // 題組代號：同一份考卷（年份＋是否參考題本＋科目，取自 id）的同一組題號範圍；不是題組回傳空字串
+  function groupKey(b) {
+    return b && b.grp ? String(b.id).replace(/-\d+$/, '') + '|' + b.grp : '';
+  }
+
+  function fromPast(b) {
+    const n = Array.isArray(b.o) ? b.o.length : 0;
+    const q = {
+      p: String(b.p || ''),                 // 題組文章文字：給 AI 講解用，畫面上顯示 pimg
+      q: String(b.q || ''),
+      o: Array.from({ length: n }, (_, i) => b.oText === false ? NO_TEXT : String(b.o[i] || NO_TEXT)),
+      a: +b.a,
+      e: String(b.e || ''),                 // 一句話解析（data/past_expl.json，沒寫的題目是空白）
+      d: [1, 2, 3].includes(+b.d) ? +b.d : 2,
+      src: '出處：' + String(b.src || ''),
+      id: 'past-' + b.id,
+      cid: b.c ? String(b.c) : '',          // 對應的微課程觀念（沒有對應就空白）
+      pics: Array.isArray(b.img) ? b.img.map(String) : [],
+      pimg: Array.isArray(b.pimg) ? b.pimg.map(String) : [],
+      audio: b.audio ? String(b.audio) : '',
+      fixed: true,
+      grp: groupKey(b),                     // 題組代號（同一份考卷同一組相同）；不是題組是空字串
+      no: +b.no || 0,
+      u: b.u ? String(b.u) : '',            // 單元（例如「歷史（臺灣）」）
+    };
+    // 逐項說明：句數要和選項數相同才帶出，答錯時才能一個一個選項講
+    if (Array.isArray(b.w) && b.w.length === n) q.w = b.w.map(String);
+    // 心測中心試題分析：評量目標、全體與待加強組考生選各選項的百分比（數量和選項數對得上才帶出）
+    q.goal = b.goal ? String(b.goal) : '';
+    const okArr = v => Array.isArray(v) && v.length === n && v.every(x => typeof x === 'number' && isFinite(x));
+    if (b.stat && okArr(b.stat.all) && okArr(b.stat.low)) q.stat = { all: b.stat.all.slice(), low: b.stat.low.slice() };
+    // 心測中心各題鑑別度；拉分題＝同一科鑑別度前四分之一（tools/apply_tags.py 算好），沒有鑑別度就不算
+    if (typeof b.disc === 'number' && isFinite(b.disc)) q.disc = b.disc;
+    q.pull = q.disc !== undefined && b.pull === true;
+    if (typeof b.rate === 'number' && isFinite(b.rate)) q.rate = b.rate; // 全國答對率（0～1）
+    return q;
+  }
+
+  // 題組整組一起練：回傳同組全部小題（照題號）；不是題組就只有它自己
+  function groupOf(pastRaw, q) {
+    if (!q.grp) return [q];
+    const m = pastRaw.filter(b => groupKey(b) === q.grp).sort((x, y) => x.no - y.no).map(fromPast);
+    return m.length ? m : [q];
+  }
+
+  // 模擬考一頁放一整組：第 i 題所在的題組範圍 [起, 迄]（items 每個有 q；連在一起的同組題）
+  function groupSpan(items, i) {
+    const g = items[i].q.grp;
+    let s = i, e = i;
+    if (!g) return [i, i];
+    while (s > 0 && items[s - 1].q.grp === g) s--;
+    while (e < items.length - 1 && items[e + 1].q.grp === g) e++;
+    return [s, e];
+  }
+
+  // 看過幾次：seen＝{題號: 次數}。出題時先出看過次數最少的，全部看過一輪才會重複
+  const timesSeen = (seen, q) => (seen && seen[q.id]) || 0;
+  function markSeen(seen, qs) { for (const q of qs) seen[q.id] = timesSeen(seen, q) + 1; }
+  function freshest(list, seen, qOf) {
+    const n = x => timesSeen(seen, qOf ? qOf(x) : x), min = Math.min(...list.map(n));
+    return list.filter(x => n(x) === min);
+  }
+
+  // 是不是同一題：有代號就比代號。題目文字不能當依據，每年聽力都有「第1 題」；舊紀錄沒有代號才比文字
+  const sameQ = (a, b) => (a.id && b.id ? a.id === b.id : a.q === b.q);
+
+  // 作答後更新錯題本 list（不管在哪裡作答都用同一套規則）：
+  // 答錯：放進去，或把進度歸零，明天複習。到期答對：3 天、7 天後再出現，連續第三次答對就移出並回傳那一筆（畢業）。
+  // 還沒到期就答對：不算進度，要隔一段時間還會才算真的會。
+  const WRONG_GAPS = [1, 3, 7];
+  function settleWrong(list, { sid, cid, q }, ok, today, addDays) {
+    const i = list.findIndex(w => sameQ(w.q, q)), w = list[i];
+    if (!w) {
+      if (!ok) list.push({ id: Date.now() + '' + Math.random(), sid, cid, q, box: 0, due: addDays(today, WRONG_GAPS[0]), d: today });
+      return null;
+    }
+    if (!ok) { w.box = 0; w.due = addDays(today, WRONG_GAPS[0]); return null; }
+    if (w.due > today) return null;
+    w.box++;
+    if (w.box >= WRONG_GAPS.length) { list.splice(i, 1); return w; }
+    w.due = addDays(today, WRONG_GAPS[w.box]);
+    return null;
+  }
+
+  // 「我是猜的」：剛剛答對但其實是猜的，當成答錯處理。如果剛剛因此畢業，先取消畢業。
+  // done 是已畢業清單（有 doneDate）。回傳是不是取消了畢業
+  function guessWrong(list, done, item, today, addDays) {
+    const g = done.findIndex(w => w.doneDate === today && sameQ(w.q, item.q));
+    if (g >= 0) done.splice(g, 1);
+    settleWrong(list, item, false, today, addDays);
+    return g >= 0;
+  }
+
+  // 把題目分成一份一份：單題自己一份，題組整組一份（不能拆開）
+  function toUnits(all) {
+    const units = [], byG = {};
+    for (const x of all) {
+      const g = x.q.grp;
+      if (!g) { units.push([x]); continue; }
+      if (!byG[g]) units.push(byG[g] = []);
+      byG[g].push(x);
+    }
+    units.forEach(u => u.sort((a, b) => (a.q.no || 0) - (b.q.no || 0)));
+    return units;
+  }
+
+  // 要讀多少字：題組的文章只算一次，再加各小題的題目與選項
+  function unitLength(u) {
+    const t = q => String(q.q || '').length + (q.o || []).join('').length;
+    return String(u[0].q.p || '').length + u.reduce((n, x) => n + t(x.q), 0);
+  }
+
+  // 字少（short）＝比較短的那一半，字多（long）＝比較長的那一半；分界用這一科自己的題目算，不寫死字數
+  function lengthOk(units, len) {
+    if (len !== 'short' && len !== 'long') return () => true;
+    const ns = units.map(unitLength).sort((a, b) => a - b);
+    return len === 'short' ? u => unitLength(u) <= ns[Math.floor((ns.length - 1) / 2)] : u => unitLength(u) >= ns[Math.floor(ns.length / 2)];
+  }
+  function byLength(all, len) { const us = toUnits(all); return us.filter(lengthOk(us, len)).flat(); }
+
+  // 難度比例（基礎、進階、挑戰）；沒選就是接近會考的 4：4：2
+  const MIX = { '': [0.4, 0.4, 0.2], easy: [1, 0, 0], hard: [0, 0.5, 0.5] };
+
+  // 模擬考抽題：基礎、進階各約 4 成，其餘挑戰；不夠的從剩下的補。題組整組算一個單位（難度看第一小題），
+  // 放得下才放、整組連在一起照題號，總數不超過 n。shuffle 是打亂函式（回傳新陣列）。沒看過的先出（題組看最常看到的那一小題）
+  // opts.again：錯題本今天該複習的題目代號，固定留 AGAIN_SHARE 的題數重考（至少 1 題），其他一律先出沒看過的。
+  // opts.diff：''／'easy'／'hard'；opts.len：''／'short'／'long'。
+  // 不夠時放寬的順序：沒看過的先放寬長短、再換成差一級的難度；都沒有了才出看過最少次的；差兩級的難度最後才用。
+  const AGAIN_SHARE = 0.2;
+  function mockPick(all, n, shuffle, seen, opts = {}) {
+    const units = toUnits(all), mix = MIX[opts.diff] || MIX[''], ok = lengthOk(units, opts.len);
+    const dOf = u => u[0].q.d || 1;
+    const want = { 1: Math.round(n * mix[0]), 2: Math.round(n * mix[1]) };
+    want[3] = n - want[1] - want[2];
+    const used = u => Math.max(...u.map(x => timesSeen(seen, x.q)));
+    const far = u => Math.min(...[1, 2, 3].filter(d => mix[d - 1] > 0).map(d => Math.abs(d - dOf(u))));
+    const out = [];
+    let total = 0;
+    const take = (pool, cap) => {
+      let c = 0;
+      for (const u of shuffle(pool)) {
+        if (!out.includes(u) && c + u.length <= cap && total + u.length <= n) { out.push(u); c += u.length; total += u.length; }
+      }
+    };
+    const again = new Set(opts.again || []);
+    if (again.size) take(units.filter(u => far(u) < 2 && u.some(x => again.has(x.q.id))), Math.max(1, Math.round(n * AGAIN_SHARE)));
+    const have = d => out.filter(u => dOf(u) === d).reduce((a, u) => a + u.length, 0);
+    for (const lv of [...new Set(units.map(used))].sort((a, b) => a - b)) {
+      if (total >= n) break;
+      const us = units.filter(u => used(u) === lv);
+      for (const d of [1, 2, 3]) take(us.filter(u => ok(u) && dOf(u) === d), want[d] - have(d));
+      for (const k of [0, 1]) for (const inLen of [true, false]) take(us.filter(u => far(u) === k && ok(u) === inLen), n - total);
+    }
+    take(units, n - total);
+    return shuffle(out).flat();
+  }
+
+  // 最划算的題目：這次沒答對，但全國過半數考生都答對的，從最多人會的開始補，最快拿到分數
+  function easyWins(items, max) {
+    return items.filter(x => x.pick !== x.q.a && x.q.rate > 0.5).sort((a, b) => b.q.rate - a.q.rate).slice(0, max);
+  }
+
+  // 弱點衝刺的題目：答錯過、正確率最低的 max 個觀念或單元（keyOf 決定一題算哪一個）。完全沒做過或全對的不算弱點
+  function weakPool(all, mastery, max, keyOf) {
+    const score = c => mastery[c].r / (mastery[c].r + mastery[c].w);
+    const cids = [...new Set(all.map(keyOf))].filter(c => mastery[c] && mastery[c].w > 0).sort((a, b) => score(a) - score(b)).slice(0, max);
+    return all.filter(x => cids.includes(keyOf(x)));
+  }
+
+  // 程度診斷用的歷屆題：一個觀念一題，所以只收有標觀念、不是題組的題目
+  function diagSource(pastRaw, sid) {
+    return pastRaw.filter(b => b.sid === sid && b.c && !b.grp).map(fromPast);
+  }
+
+  // 作答後的試題分析：全國答對率、待加強組最常誤選的選項（陷阱），以及學生是不是剛好選了它。
+  // pick 是學生選的選項索引。沒有選項分析就回傳 null。
+  function statNote(q, pick) {
+    const s = q && q.stat;
+    if (!s || !Array.isArray(s.all) || !Array.isArray(s.low) || !Array.isArray(q.o)) return null;
+    let trap = null;
+    s.low.forEach((v, i) => { if (i !== q.a && (!trap || v > trap.low)) trap = { i, low: v }; });
+    return { rate: s.all[q.a], trap, mine: !!trap && pick !== q.a && pick === trap.i };
+  }
+
+  // 隨機練一題：先挑難度和學生程度相近的題目（最多差一級），看過的寧可換成差一級的新題，
+  // again 是錯題本今天該複習的題目代號，約五分之一的機會從裡面挑。
+  // 再讓拉分題被抽到的機會是其他題的 PULL_WEIGHT 倍。items 每個要有 q.d、q.pull；rnd 是 0～1 的亂數函式。
+  const PULL_WEIGHT = 3;
+  function pickPractice(items, want, rnd, seen, again = []) {
+    const back = items.filter(x => again.includes(x.q.id));
+    if (back.length && rnd() < AGAIN_SHARE) return back[Math.floor(rnd() * back.length)];
+    const gap = x => Math.abs(x.q.d - want) + SEEN_GAP * timesSeen(seen, x.q), near = items.filter(x => Math.abs(x.q.d - want) <= 1);
+    const cand = near.length ? near : items, best = Math.min(...cand.map(gap)), pool = cand.filter(x => gap(x) === best); // 最多差一級，不會跳到挑戰題
+    const w = pool.map(x => (x.q.pull ? PULL_WEIGHT : 1));
+    let r = rnd() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+
+  // 錯題本今天要複習的題目：拉分題排前面，其他照原本順序
+  function pullFirst(list, isPull) {
+    return [...list.filter(x => isPull(x)), ...list.filter(x => !isPull(x))];
+  }
+
+  // 微課程「馬上練習」的題池：內建題＋標了這個觀念（c）的歷屆原題
+  function conceptPool(builtin, pastRaw, cid) {
+    return [...builtin, ...pastRaw.filter(b => b.c === cid).map(fromPast)];
+  }
+
+  // 下一題：挑和目標難度最接近的（沒標難度當基礎題），一樣接近的隨機挑一題；沒有題目回傳 null。
+  // 每看過一次算「差 1.5 級」：看過的題目寧可換成差一級的新題，但不會一下跳兩級
+  const SEEN_GAP = 1.5;
+  function conceptNext(left, want, rnd, seen) {
+    if (!left.length) return null;
+    const gap = q => Math.abs((q.d || 1) - want) + SEEN_GAP * timesSeen(seen, q), best = Math.min(...left.map(gap));
+    const cand = left.filter(q => gap(q) === best);
+    return cand[Math.min(cand.length - 1, Math.floor(rnd() * cand.length))];
+  }
+
+  // 逐題檢查頁的順序：掃描判定嚴重的 → 可能有問題的 → 其他；同一群裡新年份、正式會考、科目（opt.subjects 的順序）、題號
+  // opt.sid：只看這一科；opt.todo：只看 marks 裡還沒有紀錄的。回傳題號（id）清單
+  function reviewOrder(raw, scan, marks, opt) {
+    const subjects = opt.subjects || [];
+    const level = id => { const rs = scan[id] || []; return rs.some(r => r.lv === 'high') ? 0 : rs.length ? 1 : 2; };
+    const key = b => [level(b.id), -b.year, b.ref ? 1 : 0, subjects.indexOf(b.sid), b.no];
+    const cmp = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+    return raw.filter(b => (!opt.sid || b.sid === opt.sid) && (!opt.todo || !marks[b.id]))
+      .map(b => ({ id: b.id, k: key(b) })).sort((x, y) => cmp(x.k, y.k)).map(x => x.id);
+  }
+
+  // 作答結果要記到哪個觀念：有標觀念的記到該觀念的熟練度；沒標的歸到該科的「歷屆試題」
+  function cidOf(b) {
+    return b.c ? String(b.c) : 'past-' + b.sid;
+  }
+
+  // 選項的出現順序：有原卷圖的題目照 (A)(B)(C)(D)；其他題目用傳進來的打亂函式
+  function optionOrder(q, shuffle) {
+    const idx = q.o.map((_, i) => i);
+    return q.fixed ? idx : shuffle(idx);
+  }
+
+  // 講解時怎麼稱呼某個選項：原卷題順序固定，用 (A)(B)；一般題會打亂，字母沒意義，用選項文字
+  function optName(q, i) {
+    if (!q.fixed) return q.o[i];
+    const L = '(' + 'ABCD'[i] + ')';
+    return q.o[i] && q.o[i] !== NO_TEXT ? L + ' ' + q.o[i] : L;
+  }
+
+  // 錯題本列表的標題：原卷題的題目文字常是整段原卷文字，用出處比較好認
+  function listTitle(q) {
+    return (q.pics || []).length && q.src ? String(q.src).replace(/^出處：/, '') : String(q.q);
+  }
+
+  // 歷屆整份考卷：key 是年度，參考試題本另外算一份（'111ref'）。papers 列出這一科有哪些、各幾題，新的在前面
+  const paperKey = b => b.year + (b.ref ? 'ref' : '');
+  function papers(past, sid) {
+    const by = {};
+    for (const b of past) if (b.sid === sid) (by[paperKey(b)] = by[paperKey(b)] || { key: paperKey(b), year: b.year, ref: !!b.ref, n: 0 }).n++;
+    return Object.values(by).sort((a, b) => b.year - a.year || a.ref - b.ref);
+  }
+  const paperOf = (past, sid, key) => past.filter(b => b.sid === sid && paperKey(b) === key).sort((a, b) => a.no - b.no);
+
+  const api = { papers, paperOf, fromPast, markSeen, freshest, groupOf, groupSpan, mockPick, sameQ, settleWrong, guessWrong, byLength, easyWins, weakPool, diagSource, statNote, pickPractice, pullFirst, conceptPool, conceptNext, reviewOrder, optionOrder, optName, listTitle, cidOf, NO_TEXT };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else globalThis.PastCore = api;
+})();
+
+/* 會考搶分教練：冒險模式的規則（畫面在 index.html 的 VIEWS.game）
+ * 設計原則：獎勵跟著「真的學會」走。錯題答對拿最多，重複做看過的題目拿很少；輸了不扣任何東西。
+ * 金幣不在這裡算（coin.js），過關不送金幣。
+ * 網頁用全域 GameCore；測試用 require('../game.js')。 */
+(function (root) {
+  'use strict';
+  const OPEN = ['math'];          // 目前開放試玩的科目；其他科做好後加進來
+  const BOSS_NEED = 0.5;          // 打贏幾成的關卡，魔王就會開
+  const WRONG_MAX = 5;            // 錯題怪一次最多幾題
+  const CRIT_EVERY = 3;           // 每連續答對幾題爆擊一次
+  const HP = { stage: 5, boss: 8 };
+  const HEARTS = 5, BOSS_EXTRA = 3; // 調到答對一半的學生過半機會能贏、亂猜很難贏（tests/game.test.js 會算）
+  const LV_HEARTS = [5, 10];      // 到這些等級各多一顆愛心
+
+  // 裝扮：slot 是穿在哪裡，同一個位置只能穿一件；樣子畫在 gameart.js 的 hero
+  const ITEMS = [
+    { id: 'band', slot: 'hat', name: '必勝頭帶', price: 20 },
+    { id: 'cap', slot: 'hat', name: '棒球帽', price: 40 },
+    { id: 'wizard', slot: 'hat', name: '魔法帽', price: 90 },
+    { id: 'crown', slot: 'hat', name: '皇冠', price: 180 },
+    { id: 'redcape', slot: 'cape', name: '紅披風', price: 30 },
+    { id: 'starcape', slot: 'cape', name: '星空披風', price: 120 },
+    { id: 'ruler', slot: 'arm', name: '長尺劍', price: 50 },
+    { id: 'gold', slot: 'arm', name: '黃金鉛筆', price: 150 },
+  ];
+
+  const fresh = () => ({ xp: 0, stars: {}, own: [], wear: {} });
+  const bossKey = sid => 'boss-' + sid;
+
+  // 從第 n 級升到下一級要 50×n 經驗值
+  function levelOf(xp) {
+    let lv = 1, into = xp;
+    while (into >= 50 * lv) { into -= 50 * lv; lv++; }
+    return { lv, into, need: 50 * lv };
+  }
+  const heartsAt = lv => HEARTS + LV_HEARTS.filter(x => lv >= x).length;
+
+  // 這題算哪一種：back 今天該複習的錯題、new 沒看過的新題、again 看過的
+  const howOf = (q, seen, dueIds) => (dueIds.includes(q.id) ? 'back' : seen[q.id] ? 'again' : 'new');
+  function reward(how, d, ok) {
+    if (!ok) return { xp: 0 };
+    if (how === 'back') return { xp: 40 };
+    if (how === 'new') return { xp: 10 * (d || 1) };
+    return { xp: 5 };
+  }
+
+  // 一場戰鬥。kind：stage 一般關卡、boss 魔王、wrong 錯題怪（n 是有幾題）
+  function start({ kind, sid, cid, lv, n }) {
+    const max = kind === 'wrong' ? Math.min(n, WRONG_MAX) : HP[kind];
+    const hearts = kind === 'wrong' ? max : heartsAt(lv) + (kind === 'boss' ? BOSS_EXTRA : 0);
+    return { kind, sid, cid, hp: max, max, hearts, maxHearts: hearts, combo: 0, r: 0, w: 0, xp: 0, k: 0, over: '' };
+  }
+  // 答一題。over：'' 還沒結束、win 打贏、lose 愛心用完、end 錯題怪問完了但有逃走的
+  // lucky：這題運氣好爆擊（機率由老師設定，網頁抽好傳進來）；和連續答對的爆擊不疊加
+  function hit(b, ok, lucky) {
+    if (b.over) return { dmg: 0, crit: false };
+    let dmg = 0, crit = false;
+    if (ok) {
+      b.r++; b.combo++;
+      crit = b.kind !== 'wrong' && (!!lucky || b.combo % CRIT_EVERY === 0);
+      dmg = crit ? 2 : 1;
+      b.hp = Math.max(0, b.hp - dmg);
+    } else { b.w++; b.combo = 0; b.hearts--; }
+    if (b.hp === 0) b.over = 'win';
+    else if (b.hearts <= 0) b.over = 'lose';
+    else if (b.kind === 'wrong' && b.r + b.w >= b.max) b.over = 'end';
+    return { dmg, crit };
+  }
+  const starsOf = b => (b.over === 'win' ? Math.max(1, 3 - b.w) : 0);
+
+  // 結算：星星留最好的一次。錯題怪沒有星星（獎勵在每一題的經驗值）
+  function finish(g, b) {
+    const stars = starsOf(b);
+    if (b.kind === 'wrong') return { stars, newStars: 0 };
+    const k = b.kind === 'boss' ? bossKey(b.sid) : b.cid, newStars = Math.max(0, stars - (g.stars[k] || 0));
+    if (newStars) g.stars[k] = stars;
+    return { stars, newStars };
+  }
+
+  const bossNeed = cids => Math.ceil(cids.length * BOSS_NEED);
+  const cleared = (stars, cids) => cids.filter(c => stars[c]).length;
+  const bossOpen = (stars, cids) => cleared(stars, cids) >= bossNeed(cids);
+
+  // pay(金額, 名稱)：扣金幣，扣成功才回傳 true
+  function buy(g, id, pay) {
+    const it = ITEMS.find(x => x.id === id);
+    if (!it || g.own.includes(id) || !pay(it.price, it.name)) return false;
+    g.own.push(id); g.wear[it.slot] = id;
+    return true;
+  }
+  function wear(g, id) {
+    const it = ITEMS.find(x => x.id === id);
+    if (!it || !g.own.includes(id)) return;
+    if (g.wear[it.slot] === id) delete g.wear[it.slot]; else g.wear[it.slot] = id;
+  }
+
+  const GameCore = { OPEN, WRONG_MAX, CRIT_EVERY, LV_HEARTS, ITEMS, fresh, bossKey, levelOf, heartsAt, howOf, reward, start, hit, starsOf, finish, bossNeed, cleared, bossOpen, buy, wear };
+  if (typeof module !== 'undefined' && module.exports) module.exports = GameCore;
+  else root.GameCore = GameCore;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* 全班金幣：在老師的 Google 試算表裡執行的程式（網站不會載入這個檔案）。
+ * tools/build_class.js 把 coin.js、past.js、game.js 和這個檔案合成 class-sheet.txt，老師整份貼到 Apps Script。
+ * 原則：網站只送「做了哪一題、選了哪個答案」，對答案、錯題規則、金幣全部在這裡算；網站上的數字只是顯示。 */
+/* global SpreadsheetApp, LockService, CacheService, PropertiesService, UrlFetchApp, Utilities, ContentService, CoinCore, PastCore, GameCore */
+const SITE = '__SITE__';                 // 網站網址，在網站按「複製程式」時自動填入；用來下載題目答案
+const TZ = 'Asia/Taipei';                // 會考只在台灣考，換日用台灣時間
+const SEATS = 40;                        // 第一次建立表格時先準備幾個座號；之後老師可以自己增減
+const S_STU = '學生', S_PAY = '換獎品', S_SET = '設定', S_DATA = '資料（請勿更改）';
+const MAX_EV = 200, MAX_DEV = 20, BAD_MAX = 10, BAD_SEC = 600, CHUNK = 45000; // 一格最多 50000 字，長資料切成幾格
+const FAST = 3;                          // 幾秒以內作答算太快（老師可以在「設定」改）
+
+const RULE_TEXT = {
+  per: '每學會一題給幾個金幣', min: '當天至少要做幾題', p0: '答對率至少幾 % 才有金幣', p1: '加成一：答對率滿幾 %', b1: '加成一：多給幾個',
+  p2: '加成二：答對率滿幾 %', b2: '加成二：再多給幾個', cap: '每天最多幾個', crit: '冒險模式隨機爆擊：機率 %', gp: '隨機禮物：出現機率 %', gx: '隨機禮物：最多幾個金幣',
+};
+const sheet = n => SpreadsheetApp.getActive().getSheetByName(n);
+const rowsOf = (sh, w) => (sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, w).getValues());
+const seatOf = v => { const s = String(v === null || v === undefined ? '' : v).trim(); return s !== '' && isFinite(s) ? String(Number(s)) : s; };
+const dayOf = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
+const addDays = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
+
+/* ---- 老師用：第一次執行 setup 建立表格；已經有的表格不會動 ---- */
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+  ss.setSpreadsheetTimeZone(TZ);
+  const make = (name, head, rows) => {
+    if (ss.getSheetByName(name)) return;
+    const sh = ss.insertSheet(name), all = [head, ...rows];
+    sh.getRange(1, 1, all.length, head.length).setValues(all);
+    sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#ffe58a');
+    sh.setFrozenRows(1);
+  };
+  make(S_STU, ['座號', '名字（可不填）', '密碼', '可用金幣', '累計拿到', '買裝扮花掉', '最近一天做幾題', '那天答對率', '那天太快作答幾題', '最近做題日'],
+    Array.from({ length: SEATS }, (_, i) => [i + 1, '', 100000 + Math.floor(Math.random() * 900000), 0, 0, 0, '', '', '', '']));
+  make(S_PAY, ['日期（可不填）', '座號', '換什麼獎品', '扣幾個金幣（填負數就是加）'], []);
+  make(S_SET, ['說明', '數字', '代號（請勿更改）'],
+    [...Object.keys(CoinCore.RULE).map(k => [RULE_TEXT[k], CoinCore.RULE[k], k]), ['幾秒以內作答算太快', FAST, 'fast'], ['檢查結果', '正常', 'check']]);
+  make(S_DATA, ['座號', '內容'], []);
+  sheet(S_DATA).hideSheet();
+  const st = sheet(S_STU);
+  st.getRange(2, 8, Math.max(1, st.getLastRow() - 1), 1).setNumberFormat('0%');
+  rowsOf(st, 1).forEach((r, i) => { if (seatOf(r[0])) st.getRange(i + 2, 4).setFormula(leftFormula(i + 2)); });
+}
+const leftFormula = r => '=E' + r + '-F' + r + "-SUMIF('" + S_PAY + "'!B:B,A" + r + ",'" + S_PAY + "'!D:D)";
+function onOpen() { SpreadsheetApp.getUi().createMenu('全班金幣').addItem('更新全班金幣', 'refreshAll').addToUi(); }
+
+/* ---- 讀老師的設定；填錯就用預設值，並寫在「檢查結果」 ---- */
+function readRule() {
+  const sh = sheet(S_SET), rs = rowsOf(sh, 3), v = {}, tmp = { rule: null };
+  for (const [, x, k] of rs) v[k] = x;
+  const err = CoinCore.setRule(tmp, Object.fromEntries(Object.keys(CoinCore.RULE).map(k => [k, v[k]])));
+  const say = err ? '有問題，先用預設值：' + err : '正常', at = rs.findIndex(r => r[2] === 'check');
+  if (at >= 0 && rs[at][1] !== say) sh.getRange(at + 2, 2).setValue(say);
+  return { rule: err ? Object.assign({}, CoinCore.RULE) : tmp.rule, fast: typeof v.fast === 'number' ? v.fast : FAST };
+}
+/* 老師扣掉的（換獎品）：{座號: [{d, n, t}]} */
+function readPay() {
+  const by = {};
+  for (const [d, seat, what, n] of rowsOf(sheet(S_PAY), 4)) {
+    if (typeof n !== 'number' || !isFinite(n) || !n || seatOf(seat) === '') continue;
+    const date = Object.prototype.toString.call(d) === '[object Date]' ? dayOf(d) : String(d);
+    (by[seatOf(seat)] = by[seatOf(seat)] || []).push({ d: date, n, t: String(what) || '換獎品' });
+  }
+  return by;
+}
+
+/* ---- 每個學生的紀錄：存在「資料」表，一人一列，太長就切成幾格（每格前面加 #，避免被當成數字或公式） ---- */
+const blankStu = seat => ({ coin: CoinCore.fresh('class-' + seat), wrong: [], dev: {}, own: [], fast: { d: '', n: 0 } });
+function pack(s) {
+  const c = s.coin;
+  return JSON.stringify({ e: c.earned, s: c.spent, l: c.log, p: Object.keys(c.paid).join(' '), d: c.days, w: s.wrong.map(x => [x.q.id, x.box, x.due]), v: s.dev, o: s.own, f: s.fast });
+}
+function unpack(seat, text) {
+  const s = blankStu(seat);
+  if (!text) return s;
+  const x = JSON.parse(text);
+  Object.assign(s.coin, { earned: x.e, spent: x.s, log: x.l, days: x.d, paid: Object.fromEntries(x.p.split(' ').filter(Boolean).map(k => [k, 1])) });
+  return Object.assign(s, { wrong: x.w.map(([id, box, due]) => ({ q: { id }, box, due })), dev: x.v, own: x.o, fast: x.f });
+}
+function loadStu(seat) {
+  const sh = sheet(S_DATA), i = rowsOf(sh, 1).findIndex(r => seatOf(r[0]) === seat);
+  if (i < 0) return { row: 0, s: blankStu(seat) };
+  const cells = sh.getRange(i + 2, 2, 1, Math.max(1, sh.getLastColumn() - 1)).getValues()[0];
+  return { row: i + 2, s: unpack(seat, cells.map(x => String(x).slice(1)).join('')) };
+}
+function saveStu(seat, row, s) {
+  const sh = sheet(S_DATA), t = pack(s), cells = [];
+  for (let i = 0; i < t.length; i += CHUNK) cells.push('#' + t.slice(i, i + CHUNK));
+  while (cells.length < sh.getLastColumn() - 1) cells.push('');
+  sh.getRange(row || sh.getLastRow() + 1, 1, 1, cells.length + 1).setValues([[seat, ...cells]]);
+  showStu(seat, s);
+}
+/* 更新「學生」表上老師看的數字 */
+function showStu(seat, s) {
+  const sh = sheet(S_STU), i = rowsOf(sh, 1).findIndex(r => seatOf(r[0]) === seat);
+  if (i < 0) return;
+  const day = Object.keys(s.coin.days).sort().pop(), d = s.coin.days[day];
+  sh.getRange(i + 2, 4).setFormula(leftFormula(i + 2));
+  sh.getRange(i + 2, 5, 1, 6).setValues([[s.coin.earned, s.coin.spent, d ? d.n : '', d ? d.r / d.n : '', d ? (s.fast.d === day ? s.fast.n : 0) : '', day || '']]);
+}
+/* 全班結算到昨天。每天第一個學生上線時自動做一次，老師也可以從選單按 */
+function refreshAll() {
+  const today = dayOf(new Date()), { rule } = readRule();
+  for (const [x] of rowsOf(sheet(S_DATA), 1)) {
+    const seat = seatOf(x), { row, s } = loadStu(seat);
+    s.coin.rule = rule;
+    if (CoinCore.settle(s.coin, today)) saveStu(seat, row, s); else showStu(seat, s);
+  }
+  PropertiesService.getScriptProperties().setProperty('settled', today);
+}
+
+/* ---- 題目答案：從網站下載，存一小時 ---- */
+function answers() {
+  const box = CacheService.getScriptCache(), had = box.get('ans');
+  if (had) return JSON.parse(had);
+  const t = UrlFetchApp.fetch(SITE + 'data/answers.json').getContentText(), a = JSON.parse(t);
+  box.put('ans', t, 3600);
+  return a;
+}
+
+/* 算一題。順序和網站的 settleW 一樣：先看答題前在不在錯題本，再更新錯題本，最後算金幣 */
+function applyOne(s, e, right, today, fast) {
+  const ok = !e.g && e.p === right, item = { sid: '', cid: '', q: { id: e.i } }, find = () => s.wrong.find(x => x.q.id === e.i);
+  const was = find(), due = !!was && was.due <= today, n = (s.coin.days[today] || { n: 0 }).n;
+  PastCore.settleWrong(s.wrong, item, ok, today, addDays);
+  CoinCore.answer(s.coin, { id: e.i, ok, blank: !!e.g || e.p === null, was: !!was, due, still: !!find() }, today);
+  if ((s.coin.days[today] || { n: 0 }).n > n && typeof e.t === 'number' && e.t < fast) { if (s.fast.d !== today) s.fast = { d: today, n: 0 }; s.fast.n++; }
+}
+
+function login(seat, pw) {
+  if (seat === '' || pw === '') return 'login';
+  const box = CacheService.getScriptCache(), key = 'bad-' + seat.slice(0, 20), bad = Number(box.get(key)) || 0;
+  if (bad >= BAD_MAX) return 'wait';
+  const me = rowsOf(sheet(S_STU), 3).find(r => seatOf(r[0]) === seat);
+  if (me && String(me[2]).trim() === pw) return '';
+  box.put(key, String(bad + 1), BAD_SEC);
+  return 'login';
+}
+
+function handle(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { ok: false, err: 'bad' };
+  if (!sheet(S_STU) || !sheet(S_DATA)) return { ok: false, err: 'setup' };
+  const seat = ['string', 'number'].includes(typeof b.seat) ? seatOf(b.seat) : '', no = login(seat, typeof b.pw === 'string' ? b.pw.trim() : '');
+  if (no) return { ok: false, err: no };
+  const dev = String(b.dev || '').slice(0, 40);
+  const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, MAX_EV).filter(e => e && Number.isInteger(e.s) && typeof e.i === 'string').sort((x, y) => x.s - y.s);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, err: 'busy' };
+  try {
+    const ans = ev.length ? answers() : {}, today = dayOf(new Date());
+    if (PropertiesService.getScriptProperties().getProperty('settled') !== today) refreshAll();
+    const { row, s } = loadStu(seat), { rule, fast } = readRule(), pay = readPay()[seat] || [], before = pack(s);
+    s.coin.rule = rule;
+    CoinCore.settle(s.coin, today);
+    let last = s.dev[dev] || 0;
+    for (const e of ev) {
+      if (e.s <= last) continue;                                   // 重送的，算過了
+      last = e.s;
+      if (Object.prototype.hasOwnProperty.call(ans, e.i)) applyOne(s, e, ans[e.i], today, fast);
+    }
+    if (ev.length) {
+      delete s.dev[dev]; s.dev[dev] = last;                        // 最近用的排最後，太多台就丟掉最舊的
+      for (const k of Object.keys(s.dev).slice(0, -MAX_DEV)) delete s.dev[k];
+    }
+    const paid = pay.reduce((a, x) => a + x.n, 0), left = () => s.coin.earned - s.coin.spent - paid;
+    let bought = false;
+    const it = GameCore.ITEMS.find(x => x.id === b.buy);
+    if (it && !s.own.includes(it.id) && left() >= it.price) {
+      bought = true; s.own.push(it.id); s.coin.spent += it.price;
+      s.coin.log = [{ d: today, n: it.price, t: '裝扮：' + it.name }, ...s.coin.log].slice(0, 50);
+    }
+    if (pack(s) !== before) saveStu(seat, row, s);
+    const c = s.coin, log = [...pay, ...c.log].sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0)).slice(0, 50);
+    return { ok: true, ack: s.dev[dev] || 0, bought, own: s.own, coin: { id: c.id, earned: c.earned, spent: c.spent + paid, paid: Object.keys(c.paid), days: c.days, rule, lock: '', log } };
+  } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+}
+
+/* ---- 網站連進來的地方 ---- */
+const reply = x => ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON);
+function doGet() { return reply(sheet(S_STU) ? { ok: true, app: 'cap-coach-class', n: rowsOf(sheet(S_STU), 1).filter(r => seatOf(r[0])).length } : { ok: false, err: 'setup' }); }
+function doPost(e) {
+  let b = null;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return reply({ ok: false, err: 'bad' }); }
+  try { return reply(handle(b)); } catch (x) { console.error(x); return reply({ ok: false, err: 'busy' }); } // 網站會保留作答，等一下再送
+}

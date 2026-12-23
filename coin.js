@@ -35,7 +35,7 @@
   /* 答完一題。a：id 題號、ok 對不對、blank 沒作答、was／due 答之前在不在錯題本／是不是該複習了、still 答完還在不在錯題本。
      剛看過答案（在錯題本裡、還沒到複習日）和算過的題目都不計。回傳這題有沒有換到金幣 */
   function answer(c, a, today) {
-    if (a.blank || !a.id || String(a.id).startsWith('bank-') || c.paid[a.id] || (a.was && !a.due)) return false;
+    if (a.blank || !a.id || /^(bank|ai)-/.test(a.id) || c.paid[a.id] || (a.was && !a.due)) return false;
     const d = c.days[today] || (c.days[today] = { n: 0, r: 0, k: 0 }), win = a.ok && !a.still;
     d.n++;
     if (a.ok) d.r++;
