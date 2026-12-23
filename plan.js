@@ -92,7 +92,22 @@
     return cs.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? score(a.id) - score(b.id) : 0) || n(b) - n(a));
   }
 
-  const PlanCore = { RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 今天的 20 分鐘：一共 RUN_N 題。先贏回錯題，再學主要的一課，最後換一科。
+   * due 是今天該複習的錯題數；lesson 是這個階段要不要學新課（考前 30 天錯題多排一點） */
+  const RUN_N = 10;
+  function runParts(due, lesson) {
+    const wrong = Math.min(due, lesson ? 3 : 6), rest = RUN_N - wrong, main = Math.ceil(rest * 0.6);
+    return { wrong, main, mix: rest - main };
+  }
+  /* 熱身：這個觀念還沒答對 WARM_N 題之前，先出自編題（有基礎題就先出基礎題）；歷屆原題（fixed）留到後面 */
+  const WARM_N = 2;
+  function warmUp(left, right) {
+    if (right >= WARM_N) return left;
+    const own = left.filter(q => !q.fixed), easy = own.filter(q => (q.d || 1) === 1);
+    return easy.length ? easy : own.length ? own : left;
+  }
+
+  const PlanCore = { RUN_N, runParts, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

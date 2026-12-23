@@ -36,42 +36,26 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </head>
 <body>
 <style>
+/* 頁首：一條就好，畫面留給題目 */
 #hero{position:relative;color:#141414;background:radial-gradient(circle at 7px 7px,transparent 4.5px,#1414141c 5px 6px,transparent 6.5px) 0 0/26px 22px,linear-gradient(115deg,#ffe04a,#ffd000 55%,#ffb700)}
-#hero::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#ffdb2e 34%,#ffd80000 78%)}#hero .wrap{position:relative}/* 右邊淡淡的圈圈是答案卡 */
-#hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;padding-block:28px 34px;align-items:center}
-#hero h1{font-size:clamp(34px,6vw,52px);font-weight:900;letter-spacing:.02em}
-.count{display:flex;align-items:baseline;gap:10px;margin-top:10px}
-.count b{font-size:clamp(56px,11vw,96px);font-weight:900;line-height:1}
-.count span{font-weight:700}
-.streak{display:inline-block;margin-top:10px;padding:5px 14px;background:#141414;color:#ffe04a;border-radius:99px;font-weight:700;font-size:14px}
-#plan{position:relative;background:#fff;color:#141414;border-radius:20px;padding:30px 22px 14px;overflow:hidden;box-shadow:0 2px 4px #6b480018,0 22px 44px -18px #6b480080}
-#plan::before{content:"";position:absolute;left:22px;right:22px;top:0;height:14px;background:repeating-linear-gradient(90deg,#141414 0 8px,transparent 8px 20px)}/* 答案卡上緣的黑色記號 */
-#plan h3{margin-bottom:10px}
-.task{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid #ece7d8;padding:12px 2px;cursor:pointer;color:#141414;min-height:44px}
-.task:first-of-type{border-top:0}
-.bub{flex:none;width:36px;height:24px;border:2.5px solid #141414;border-radius:99px;transition:background .2s}.task:hover .bub{background:#1414142e}
-.task.done .bub{background:#141414}
-.task small{display:block;color:#555;font-size:14px}
-@media(max-width:760px){#hero .wrap{grid-template-columns:minmax(0,1fr)}}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
-nav a{flex:none;padding:10px 14px;border-radius:12px;transition:background .15s;text-decoration:none;color:var(--ink);font-weight:700;min-height:44px}
-nav a:not([aria-current]):hover{background:var(--soft)}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+#hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
+#hero h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.02em;white-space:nowrap}#hero h1 a{color:inherit;text-decoration:none}
+.hchips{display:flex;gap:6px;font-size:14px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}.hchips span{padding:4px 11px;border-radius:99px;background:#141414;color:#ffe04a}.hchips span+span{background:#ffffffb8;color:#141414}
+nav{z-index:20;background:var(--card)}nav:empty,nav:has(#nav:empty){display:none}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px;padding-block:6px;gap:6px}
+#nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 6px;border-radius:16px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:700;line-height:1.25}
+#nav .gart{width:34px;height:35px;background:none;transition:transform .25s cubic-bezier(.3,1.7,.6,1);filter:saturate(.55)}
+#nav a[aria-current]{background:color-mix(in srgb,var(--y) 34%,transparent);color:var(--ink)}#nav a[aria-current] .gart{filter:none;transform:translateY(-3px) scale(1.12)}#nav a:hover .gart{transform:translateY(-3px)}
+#nav i{position:absolute;left:calc(50% + 10px);top:2px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#d6262e;color:#fff;font:900 12px/21px inherit;font-family:inherit;font-style:normal;text-align:center}
+@media(min-width:761px){nav{position:sticky;top:0;border-bottom:1px solid var(--line)}#nav a{flex-direction:row;justify-content:center;font-size:16px;gap:6px}#nav i{position:static}}
+@media(max-width:760px){nav{position:fixed;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 26px -12px #0006;padding-bottom:env(safe-area-inset-bottom)}body{padding-bottom:84px}.gscene{top:6px!important}}
+body:not([data-r=more]) footer{display:none}body[data-r=run] nav{position:fixed;left:0;right:0;visibility:hidden}/* 不能用 display:none：角色的漸層顏色會跟著不見 */
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </style>
-<header id="hero">
- <div class="wrap">
-  <div>
-   <h1>會考搶分教練</h1>
-   <p style="margin:0;font-weight:700">不用全部都會，先把最容易拿的分拿到。</p>
-   <div class="count"><span>距離會考還有</span><b id="days">—</b><span>天</span></div>
-   <span class="streak" id="streak">今天還沒開始</span>
-  </div>
-  <div id="plan"><h3>今天的任務<span id="tmin"></span></h3><div id="tasks"></div></div>
- </div>
-</header>
-<nav><div class="wrap" id="nav"></div></nav>
+<header id="hero"><div class="wrap"><h1><a href="#home">會考搶分教練</a></h1><div class="hchips" id="hchips"></div></div></header>
+<nav aria-label="主選單"><div class="wrap" id="nav"></div></nav>
 <style>
-main{padding-block:26px 60px;min-height:88vh}
+main{padding-block:18px 60px;min-height:88vh}
 main h2{width:fit-content;background:linear-gradient(transparent 64%,color-mix(in srgb,var(--y) 62%,transparent) 0 92%,transparent 0)}/* 螢光筆畫線 */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
@@ -165,6 +149,44 @@ textarea{width:100%;line-height:1.8}
 .gpop{border:0;border-radius:26px;padding:28px;width:min(92vw,400px);text-align:center;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px #000c;overflow:hidden}.gpop[open]{animation:gin .4s cubic-bezier(.3,1.4,.6,1)}.gpop::backdrop{background:#1b1030b0}.gpop .gme{margin:0 auto 6px}.gpop h2{margin:0 auto 10px}.gpop ul{list-style:none;margin:0 0 18px;padding:0}.gpop li{margin:6px 0;padding:6px 12px;border-radius:12px;background:var(--soft);font-weight:700}
 main .gres h2{margin-inline:auto}
 .gsec{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:14px}.gsec>.gart{width:104px;height:106px}
+/* 今天：開場畫面 */
+.hhome{position:relative;overflow:hidden;border-radius:28px;color:#24163a;box-shadow:0 0 0 3px #33204a,0 18px 36px -18px #1b1030aa;isolation:isolate}.hhome .gart{background:none}
+.hhome>.gbg{z-index:-1;height:330px;inset:0 0 auto}
+.hcount{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:16px 16px 0;font-weight:700}.hcount b{font-size:46px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.hact{display:flex;align-items:flex-end;justify-content:center;gap:26px;height:214px;padding:0 16px 12px}.hact .gme{animation:gidle 2.4s ease-in-out infinite;transform-origin:50% 100%;cursor:pointer;border:0;padding:0;background:none}
+.hact .gme.hop{animation:hop .6s cubic-bezier(.3,1.5,.6,1)}
+.hsay{position:relative;align-self:center;max-width:230px;margin:0;padding:12px 16px;border-radius:20px;background:#fff;font-weight:700;line-height:1.45;box-shadow:0 10px 24px -12px #1b1030aa}.hsay::before{content:"";position:absolute;left:-9px;bottom:20px;width:20px;height:20px;background:#fff;transform:rotate(45deg);border-radius:4px}
+.hbox{position:relative;padding:18px 18px 22px;background:#fffdf5;border-top:3px solid #33204a}
+.hpath{list-style:none;display:flex;justify-content:space-between;margin:0 0 18px;padding:0;position:relative}.hpath::before{content:"";position:absolute;left:11%;right:11%;top:25px;border-top:5px dotted #d9b56b}
+.hpath li{position:relative;flex:1;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;font-weight:700;line-height:1.35;text-align:center;padding:0 3px}.hpath small{font-size:13px;font-weight:400;color:#5f5c55}
+.hpath .dot{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #33204a,0 6px 0 #33204a}.hpath .dot .gart{width:42px;height:43px}.hpath .dot{margin-bottom:9px}.hpath .ok .dot{background:#ffd400}
+.cta{display:block;width:100%;min-height:68px;padding:10px 18px;border:3px solid #33204a;border-radius:22px;background:linear-gradient(#ffe45c,#ffc400);color:#24163a;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #33204a;transition:transform .08s,box-shadow .08s}
+.cta small{display:block;font-size:14px;font-weight:700}.cta:active{transform:translateY(6px);box-shadow:0 1px 0 #33204a}.cta:disabled{opacity:.6}.cta.go{animation:ctab 2.6s ease-in-out infinite}.cta.go:active{animation:none}
+@keyframes ctab{0%,86%,100%{transform:none}90%{transform:translateY(-5px) rotate(-.8deg)}94%{transform:translateY(0) rotate(.8deg)}}
+@keyframes hop{40%{transform:translateY(-34px) scale(.96,1.06)}75%{transform:translateY(0) scale(1.1,.88)}}
+/* 今天的 20 分鐘 */
+.run{max-width:760px;margin:0 auto;padding-bottom:110px}
+.rstage{position:sticky;top:6px;z-index:6;height:122px;overflow:hidden;border-radius:22px;box-shadow:0 0 0 3px #33204a,0 14px 26px -16px #1b1030aa;color:#24163a}.rstage .gart{background:none}
+.rline{position:absolute;left:44px;right:58px;bottom:17px;height:9px;border-radius:99px;background:#ffffffb0;box-shadow:0 0 0 2.5px #33204a}.rline i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe45c,#ff9d00);transition:width .7s cubic-bezier(.3,1.3,.6,1)}
+.rme{position:absolute;bottom:20px;width:70px;height:72px;margin-left:-35px;transition:left .7s cubic-bezier(.3,1.3,.6,1)}.rme .gme{width:70px!important;height:72px!important}
+.rme.hop .gme{animation:hop .6s cubic-bezier(.3,1.5,.6,1)}.rme.ghit .gme{animation:ghit .5s}
+.rbox{position:absolute;right:8px;bottom:10px;width:52px;height:54px}.rbox.near{animation:gshake .8s 2}
+.rtop{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:900}.rtop span,.rtop button{padding:4px 12px;border-radius:99px;background:#fffffff0;color:#24163a}.rtop button{border:0;min-height:34px;font-weight:700;font-size:14px;cursor:pointer}
+.rcombo{position:absolute;left:0;right:0;top:36px;text-align:center;font-size:25px;font-weight:900;color:#e0364f;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 5px #fff;animation:gfloat 1.2s forwards;pointer-events:none}
+.rcard{display:flex;gap:16px;align-items:center}.rcard .gart{flex:none;width:96px;height:98px;background:none;animation:gidle 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.rsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -14px 34px -16px #0008;animation:rup .32s cubic-bezier(.3,1.4,.6,1)}.rsheet>div{max-width:724px;margin:0 auto;display:flex;align-items:center;gap:14px}.rsheet p{flex:1;margin:0;line-height:1.35}.rsheet p b{font-size:19px;font-weight:900}.rsheet p span{display:block;font-size:14px;color:var(--mute)}
+.rsheet .cta{width:auto;min-width:128px;min-height:54px;font-size:19px;border-radius:18px;box-shadow:0 5px 0 #33204a}.rsheet.good{border-color:#2f9e55;background:light-dark(#e9fbef,#17301f)}.rsheet.bad{border-color:#ff8a5c;background:light-dark(#fff1ea,#36211a)}
+.toast{padding:9px 18px;border-radius:99px;background:#24163a;color:#ffe58a;font-size:15px;font-weight:700;box-shadow:0 10px 24px -10px #000a;animation:gin .35s cubic-bezier(.3,1.5,.6,1)}
+@keyframes rup{from{transform:translateY(100%)}}
+.rgain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.rgain div{padding:12px 4px;border-radius:18px;background:var(--soft);font-size:14px;animation:gin .5s backwards}.rgain div:nth-child(2){animation-delay:.15s}.rgain div:nth-child(3){animation-delay:.3s}.rgain b{display:block;font-size:28px;font-weight:900;line-height:1.2}
+.opt.right{animation:optok .45s}.opt.wrong{animation:optno .4s}@keyframes optok{40%{transform:scale(1.035)}}@keyframes optno{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.run .rcard h2{font-size:23px;background:none}
+/* 更多 */
+.mtips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:26px}.mtips .card{display:grid;gap:2px;padding:14px 18px;text-align:left;color:inherit;cursor:pointer;border-left:8px solid var(--y)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px}.mt{display:grid;justify-items:center;gap:2px;padding:16px 8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);color:inherit;text-align:center;font-weight:900;font-size:17px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.mt:hover{transform:translateY(-4px)}.mt .gart{width:66px;height:68px}.mt small{font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
+@media(max-width:400px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hact{gap:20px;height:190px}.hact .gme{width:128px!important;height:132px!important}.hsay{font-size:15px;padding:10px 13px}.rsheet .cta{min-width:112px}}
+@media(max-height:520px){.rstage{position:static}}
 /* 小遊戲 */
 .gmini{display:flex;flex-direction:column;align-items:flex-start}.gmini .gart{width:86px;height:88px}.gmini h3{margin:8px 0 4px}.gmini p{margin:0 0 8px}.gmini .btn{margin-top:auto}
 .gplay{max-width:720px;margin:0 auto}.gask{margin:12px 0;padding:16px;border-radius:18px;background:var(--y);color:#141414;font-size:19px;text-align:center}.gask.big{font-size:38px;font-variant-numeric:tabular-nums}
@@ -200,11 +222,11 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=0f6d4de2"></script>
+<script src="plan.js?v=deeb00b7"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
-<script src="gameart.js?v=39e8ad5a"></script>
+<script src="gameart.js?v=9fafeed5"></script>
 <script src="sync.js?v=c16f23a2"></script>
 <script>
 {
@@ -761,7 +783,7 @@ const findC=cid=>{for(const s of SUBJ)for(const c of s.c)if(c.id===cid)return{s,
 function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(v==null||v===false)continue;if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x==='class')e.className=v;else e.setAttribute(x,v===true?'':v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:String(c))}return e}
 
 /* ===== 經驗值：每一種付出都有收穫（規則在 game.js）。金幣另外算，只看對過答案的題目 ===== */
-function gainXp(kind,key,xp){const n=GameCore.earn(st.got,today(),kind,key,xp);if(!n)return 0;st.game.xp+=n;ups.push(...GameCore.levelUp(st.game));if(ups.length&&!battle)setTimeout(levelPop,900);return n}
+function gainXp(kind,key,xp){const n=GameCore.earn(st.got,today(),kind,key,xp);if(!n)return 0;st.game.xp+=n;ups.push(...GameCore.levelUp(st.game));if(ups.length&&!battle&&!running())setTimeout(levelPop,900);return n}
 function effort(kind,key){const n=gainXp(kind,key);if(n){save();header();toast(GameCore.EFFORT[kind].name+'，經驗值 +'+n)}return n}
 /* 經驗值結束 */
 function activity(){const t=today();if(st.last!==t){st.streak=st.last===addDays(t,-1)?st.streak+1:1;st.last=t}st.done[t]=(st.done[t]||0)+1;if(window.BadgeCore&&BadgeCore.goalStatus(st.done[t],st.dailyGoal).reached)effort('goal','goal')}
@@ -853,7 +875,10 @@ function askPaid(i){if(paidOK)return true;
  paidOK=confirm((i.reasons.length?'前面的 AI 現在不能用（'+i.reasons.map(r=>r.name+'：'+r.reason).join('、')+'）。':'你目前設定的 AI 都是要付費的。')
   +'\n\n接下來會用要付費的 '+i.name+'，'+(i.price&&hi?'這次最多大約 '+fmtUSD(AICore.costOf(i.price,0,hi)):'這次的金額查不到，請看該家網站的價格')+'。\n\n要使用嗎？按「取消」就不會花錢。');
  return paidOK}
-function aiBtn(label,fn){const c=costOf(label);const full=c?label+'（約 '+fmtK(c.lo)+'～'+fmtK(c.hi)+' token）':label;
+/* 沒設定 AI（或今天額度用完）：可有可無的按鈕不顯示，一定要 AI 的功能改成帶去設定 */
+const aiOff=()=>!!aiCore&&!aiCore.status().available;
+function aiBtn(label,fn){const c=costOf(label),full=label;
+ if(aiOff())return c&&['simple','explain','gen'].includes(c.k)?h('span',{hidden:true}):h('button',{class:'btn',onclick:()=>go('ai')},'這個功能要用 AI，先去設定');
  const draw=()=>b.replaceChildren(full,...(aiCore?[h('small',{class:'aileft'},aiLeftText())]:[]));
  const b=h('button',{class:'btn',title:aiCore?'會使用 AI，扣你自己設定的 AI 額度':'會使用 AI，扣你自己的 Claude 額度',onclick:async()=>{if(!aiReady())return;b.disabled=true;b.textContent='思考中…';curFeature=c?c.k:'';curLabel='';paidOK=false;
   try{await fn();if(c){const t=today(),u=st.aiUse||(st.aiUse={});const d=u[t]||(u[t]={});d[c.k]=(d[c.k]||0)+1;save()}}finally{paidOK=false;b.disabled=!aiReady();draw();refreshAiLeft()}}});draw();b.disabled=!aiReady();b.dataset.ai='1';return b}
@@ -873,7 +898,7 @@ function quiz(q,onDone){
  const t0=Date.now(),order=PastCore.optionOrder(q,shuffle),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set();let done=false;
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;lastPick={p:oi,t:Math.round((Date.now()-t0)/1000)};
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
-  fb.append(h('b',{},ok?'答對了！':'這題錯了，已放進錯題本。'),' ',q.e||'');
+  fb.append(h('b',{},ok?'答對了！':'差一點！已放進錯題本，之後再贏回來。'),' ',q.e||'');
   if(!ok){const cs=order.filter(i=>cut.has(i));fb.append((ElimCore.answerNotes(q,oi,cs)?null:elimBox(q,cs,oi))||'',explainBox(q,oi,cs))}
   fb.append(hearBox(q)||'',anaBox(q,oi)||'');
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
@@ -972,7 +997,7 @@ function explainBox(q,pick,cut){
  const f=lessonOf(q,q.cid);wrap.append(lessonBox(q,q.cid)||'');
  const w=findWrong(q),pre=q.id&&EXPL[q.id];let saved=w&&w.explain;
  if(!saved&&pre&&Array.isArray(pre.steps)&&pre.steps.length){const why=pre.why&&pick!=null?pre.why[String(pick)]:'';saved={why:String(why||''),steps:pre.steps.map(String),tip:String(pre.tip||'')};
-  wrap.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'預先準備好的講解（不扣 token）：'));showExplain(body,saved);if(w){w.explain=saved;save()}}
+  wrap.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'一步一步想：'));showExplain(body,saved);if(w){w.explain=saved;save()}}
  else if(saved){wrap.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'上次的講解：'));showExplain(body,saved)}
  const btn=aiBtn(saved?'還是不懂，換一種講法':'看不懂？用最簡單的方法教我',async()=>{curLabel=(f?f.s.name+'・'+f.c.t+'・':'')+String(q.q||'').slice(0,20);
   try{const x=await makeExplain(q,pick,saved||null);showExplain(body,x);
@@ -997,6 +1022,8 @@ function reportBtn(q){const wrap=h('span',{});const b=h('button',{class:'btn',st
  wrap.replaceChildren(ta,send,msg)}},'這題有問題？');wrap.append(b);return wrap}
 
 /* ===== 頁首：倒數與今日任務 ===== */
+/* 這個觀念還沒答對過幾題的學生，先出自編的簡單題，會考原題等一下再來（規則在 plan.js） */
+const warm=(left,cid)=>PlanCore.warmUp(left,(st.mastery[cid]||{r:0}).r);
 const nextLessons=s=>PlanCore.lessonOrder(s.c,cScore,PlanCore.lessonCount(past));
 /* 今日任務：排什麼要和考前階段的提示一致（規則在 plan.js 的 PHASES）；考完或日期沒填對時，照第一階段排 */
 function planTasks(){const t=today(),out=[],ph=PlanCore.phase(dayDiff(t,st.examDate))||PlanCore.phase(Infinity);
@@ -1018,25 +1045,24 @@ function planTasks(){const t=today(),out=[],ph=PlanCore.phase(dayDiff(t,st.examD
  if(!lastEssay||dayDiff(lastEssay.d,t)>=2)out.push({t:'作文：練一段開頭',s:'10 分鐘，照著架構寫就好',go:()=>{cur.etab='write';go('essay')}});
  return out.slice(0,5)}
 function header(){
- const d=dayDiff(today(),st.examDate);document.getElementById('days').textContent=d>=0?d:'0';
- document.getElementById('plan').hidden=!canUse();
- if(!canUse()){document.getElementById('streak').textContent='請先登入班級';return}
- const n=st.done[today()]||0;
- document.getElementById('streak').textContent=(st.last===today()?'連續 '+st.streak+' 天｜今天做了 '+n+(window.BadgeCore?' / '+BadgeCore.goalStatus(n,st.dailyGoal).goal:'')+' 題':(st.streak&&st.last===addDays(today(),-1)?'已連續 '+st.streak+' 天，今天別斷掉':'今天還沒開始'))+'｜等級 '+gLv()+'｜金幣 '+CoinCore.balance(st.coin);
- const box=document.getElementById('tasks'),ts=planTasks();
- document.getElementById('tmin').textContent=ts.some(x=>x.long)?'（考卷找有空的那天寫，其他約 20 分鐘）':'（約 20 分鐘）';
- box.replaceChildren(...ts.map(x=>h('button',{class:'task',onclick:x.go},h('span',{class:'bub'}),h('span',{},x.t,h('small',{},x.s)))));
- checkBadges()}
+ const d=Math.max(0,dayDiff(today(),st.examDate)),on=canUse();
+ document.getElementById('hchips').replaceChildren(...(on?[h('span',{},'等級 '+gLv()),h('span',{},'金幣 '+CoinCore.balance(st.coin))]:[h('span',{},'會考倒數 '+d+' 天')]));
+ if(!on)return;navBadges();checkBadges()}
+/* 選單上的紅色數字：今天該複習幾題、有幾個寶箱沒開 */
+function navBadges(){const n={review:st.wrong.filter(w=>w.due<=today()).length,game:boxCount()};
+ document.querySelectorAll('#nav a').forEach(a=>{const x=n[a.dataset.k],o=a.querySelector('i');if(o)o.remove();if(x)a.append(h('i',{'aria-label':x+(a.dataset.k==='game'?' 個寶箱':' 題要複習')},x>99?'99+':String(x)))})}
 
 /* ===== 路由 ===== */
-const ROUTES=[['home','總覽'],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['coin','金幣',1],['class','登入班級',1],['teacher','班級設定',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
+const ROUTES=[['home','今天'],['run','今天的 20 分鐘',1],['more','更多',1],['goals','目標與等級',1],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['coin','金幣',1],['class','登入班級',1],['teacher','班級設定',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
 const cur={sid:'chi',cid:null,diag:null,etab:'goal',tsid:'math'};
-function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:document.querySelector('#hero').offsetHeight})}
+function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:0})}
+const MAIN=[['home','今天',()=>GameArt.hero(st.game.wear)],['game','冒險',()=>GameArt.monster('chi1',0,'找主旨')],['review','錯題本',()=>GameArt.wrong()],['more','更多',()=>GameArt.icon('more')]];
 /* 結算前幾天的金幣 */
 function render(){classLink();const r=(location.hash||'#home').slice(1),R=gate(ROUTES.some(x=>x[0]===r)?r:'home');
- document.getElementById('nav').replaceChildren(...ROUTES.filter(x=>!x[2]&&canUse()).map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===R?'page':null},n)));
+ const tab=MAIN.some(x=>x[0]===R)?R:R==='run'?'home':R==='coin'?'game':'more';document.body.dataset.r=R;
+ document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null},art(f()),h('span',{},n))));
  const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());header()}
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
 /* 同時開兩個分頁（或從背景切回來）：先換成最新的紀錄，才不會用舊紀錄蓋掉另一頁剛做的題。
    只有總覽、學習報告、金幣和冒險地圖會重畫；正在作答的頁面不動，免得題目跑掉 */
 let shownDay=today();
@@ -1079,7 +1105,7 @@ VIEWS.plan=()=>{const msg=h('p',{class:'small',role:'status',style:'margin:8px 0
   h('div',{class:'grid',style:'margin-top:16px'},[1,2,3,4,5,6,0].map(i=>{const xs=PlanCore.dayPlan(st.plan,i);
    return h('div',{class:'card',style:i===new Date().getDay()?'outline:3px solid var(--y)':''},h('h3',{},'星期'+WD[i]+(i===new Date().getDay()?'（今天）':'')),
     ...(xs.length?xs.map(x=>h('div',{class:'row',style:'margin-top:8px;justify-content:space-between'},h('span',{},h('b',{},x.t),'　'+kindName(x.k)+'　'+x.m+' 分'),h('button',{class:'btn',style:'min-height:36px;padding:4px 12px;font-size:14px','aria-label':'刪除星期'+WD[i]+' '+x.t+' '+kindName(x.k),onclick:()=>{st.plan=st.plan.filter(y=>y.id!==x.id);save();render()}},'刪除'))):[h('p',{class:'small mute'},'沒有排')]))})),
-  h('button',{class:'btn',style:'margin-top:16px',onclick:()=>go('home')},'回總覽'))};
+  h('button',{class:'btn',style:'margin-top:16px',onclick:()=>go('home')},'回今天'))};
 /* 今天的收穫：做了什麼、拿到多少 */
 function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?st.got.by:{},sum=Object.values(by).reduce((a,x)=>a+x.xp,0),row=(a,b)=>h('p',{class:'small',style:'margin:4px 0;display:flex;justify-content:space-between;gap:12px'},h('span',{},a),h('b',{style:'white-space:nowrap'},b));
  return h('div',{class:'card',style:'margin-bottom:18px'},h('h3',{},'今天的收穫'),
@@ -1093,16 +1119,90 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
    row('答對新題（基礎／進階／挑戰）',[1,2,3].map(d=>'+'+GameCore.reward('new',d,true).xp).join('／')),row('答對今天該複習的錯題','+'+GameCore.reward('back',1,true).xp),row('答對以前看過的題目','+'+GameCore.reward('again',1,true).xp),row('答錯，但有練到','+'+GameCore.reward('new',1,false).xp),
    h('p',{class:'small',style:'margin:10px 0 4px'},h('b',{},'其他努力：'),'有經驗值，同一件事每天算一次。'),...Object.values(GameCore.EFFORT).map(x=>row(x.name+'（每天最多 '+x.max+' 次）','+'+x.xp)),
    h('p',{class:'small mute',style:'margin:10px 0 0'},'金幣能換獎品，所以只給對過答案的題目。經驗值會讓你升級、拿寶箱。',h('a',{href:'#game',onclick:()=>{gv.v='guide'}},'看完整玩法'))))}
-/* 總覽 */
-VIEWS.home=()=>{
+/* 今天：一個角色、一條路、一個大按鈕 */
+const gapSubs=()=>{const gap=s=>target(s)-(estLevel(s)??-1);return SUBJ.slice().sort((a,b)=>gap(b)-gap(a))};
+const dueAll=()=>SUBJ.flatMap(s=>dueWrong(s.id)).sort((a,b)=>a.due<b.due?-1:1);
+const runDone=()=>PlanCore.isDone(st.planDone,today(),'run');
+/* 今天要練哪兩課：學新課的階段，挑離目標最遠的兩科；最後衝刺挑練過但最不熟的 */
+function runLessons(){const ph=PlanCore.phase(dayDiff(today(),st.examDate))||PlanCore.phase(Infinity);
+ if(!ph.lesson){const old=SUBJ.flatMap(s=>s.c.filter(c=>cScore(c.id)!=null).map(c=>({s,c}))).sort((a,b)=>cScore(a.c.id)-cScore(b.c.id)).slice(0,2);if(old.length===2)return{lesson:false,xs:old}}
+ return{lesson:!!ph.lesson,xs:gapSubs().slice(0,2).map(s=>({s,c:nextLessons(s)[0]}))}}
+const monsterOf=f=>GameArt.monster(f.c.id,f.s.c.findIndex(c=>c.id===f.c.id),f.c.t);
+VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),mid=dayRun&&!dayRun.over&&dayRun.d===today(),sv=savedExam();
+ const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0,g=window.BadgeCore?BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal):null;
+ const line=over?'今天的份做完了，你比昨天的自己更強！':mid?'路走到一半，寶箱還在等我們！':P.wrong?'有 '+P.wrong+' 題錯題跑出來了，先去贏回來！':alive>1?'已經連續 '+alive+' 天了，今天也一起出發！':'不用全部都會。先把最容易拿的分拿到！';
+ const fun=['嘿，別戳我，快出發！','今天只要 10 題，做得到的。','答錯也沒關係，會有經驗值。','我們的目標：那個寶箱！'];let k=0;
+ const say=h('p',{class:'hsay',role:'status'},line),me=meArt(156),bg=art(GameArt.scene(over?1:0));bg.className='gbg';me.setAttribute('role','button');me.setAttribute('tabindex','0');me.setAttribute('aria-label','和角色打招呼');
+ const poke=()=>{me.classList.remove('hop');void me.offsetWidth;me.classList.add('hop');gSound('tap');say.textContent=fun[k++%fun.length]};me.addEventListener('click',poke);me.addEventListener('keydown',e=>{if(e.key==='Enter')poke()});me.addEventListener('animationend',()=>me.classList.remove('hop'));
+ const stop=(svg,t,n)=>h('li',{class:over?'ok':''},h('span',{class:'dot'},art(svg)),h('span',{},t),h('small',{},n));
+ const btn=h('button',{class:'cta'+(over?'':' go'),onclick:async()=>{if(over){gv.v=boxCount()?'box':'map';return go('game')}
+  if(!mid){btn.disabled=true;btn.textContent='題目準備中…';await bankReady;runStart()}gSound('tap');go('run')}},over?(boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'):mid?'接著走':'開始今天的 20 分鐘',over?null:h('small',{},mid?'還剩 '+(dayRun.total-dayRun.n)+' 題':PlanCore.RUN_N+' 題，做完開寶箱'));
+ return h('div',{style:'max-width:760px;margin:0 auto'},
+  h('section',{class:'hhome','aria-label':'今天'},bg,h('div',{class:'hcount'},'距離會考還有',h('b',{},String(d)),'天'),h('div',{class:'hact'},me,say),
+   h('div',{class:'hbox'},over&&!(dayRun&&dayRun.over)?null:h('ol',{class:'hpath'},P.wrong&&!over?stop(GameArt.wrong(),'贏回錯題',P.wrong+' 題'):null,...(over&&dayRun?dayRun.fs:L.xs).map((f,i)=>stop(monsterOf(f),f.c.t,f.s.name+' '+(i?P.mix:P.main)+' 題')),stop(GameArt.box('wood',over),over?'完成！':'終點','拿獎勵')),
+    btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async()=>{await bankReady;runStart();go('run')}},'還想練？再走一輪'):null)),
+  sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+paperName(sv.key)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
+  h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
+   g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'}))):null,dayTrack()),
+  st.plan.length?h('div',{style:'margin-top:16px'},planCard()):null,
+  window.BackupCore&&!inClass()&&BackupCore.needBackup(st,today())?h('p',{class:'small mute',style:'margin-top:16px'},'好久沒備份紀錄了，花 10 秒',h('a',{href:'#report'},'去備份一下'),'。'):null)};
+
+/* ===== 今天的 20 分鐘：一次一件事，答完馬上講解，角色一步一步走到寶箱 ===== */
+let dayRun=null;/* 進行中的路線；離開再回來可以接著走 */
+const running=()=>clsNow('run')&&!!dayRun&&!dayRun.over;
+function runStart(){const L=runLessons(),due=dueAll(),P=PlanCore.runParts(due.length,L.lesson),steps=due.slice(0,P.wrong).map(w=>({w}));
+ L.xs.forEach((f,i)=>{steps.push({f,read:true});for(let k=0;k<(i?P.mix:P.main);k++)steps.push({f})});
+ dayRun={d:today(),steps,i:0,n:0,total:PlanCore.RUN_N,right:0,combo:0,best:0,xp:0,k:0,want:{},used:new Set(),fs:L.xs,was:L.xs.map(f=>cScore(f.c.id))}}
+/* 出題：和微課程同一套規則，但不出要讀長文的題組 */
+function runPick(R,x){if(x.q)return x.q;
+ if(x.w)return x.q=Object.assign({},anaOf(x.w.q),{cid:x.w.q.cid||x.w.cid});
+ const id=x.f.c.id,all=PastCore.conceptPool(x.f.c.q,past,id).filter(q=>!q.grp),left=all.filter(q=>!R.used.has(q.id)),sc=cScore(id);
+ R.want[id]=R.want[id]||(sc==null||sc<.5?1:sc<.8?2:3);
+ const q=PastCore.conceptNext(warm(left.length?left:all,id),R.want[id],Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
+VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:'card'},h('p',{},'今天的路線還沒開始。'),h('button',{class:'cta',onclick:()=>go('home')},'回今天')));
+ if(R.over)return runEnd(R);
+ const wrap=h('div',{class:'run'}),area=h('div',{}),fill=h('i',{}),me=h('div',{class:'rme'},meArt(70)),box=art(GameArt.box('wood')),cnt=h('span',{}),bg=art(GameArt.scene(0));bg.className='gbg';box.classList.add('rbox');
+ const quit=h('button',{onclick:()=>{go('home');levelPop()}},'先休息'),stage=h('div',{class:'rstage'},bg,h('div',{class:'rline'},fill),box,me,h('div',{class:'rtop'},cnt,quit));
+ const move=()=>{const p=R.n/R.total;fill.style.width=p*100+'%';me.style.left='calc(44px + (100% - 102px) * '+p*.94+')';cnt.textContent='第 '+Math.min(R.n+1,R.total)+' / '+R.total+' 題';box.classList.toggle('near',R.total-R.n===1)};
+ const act=c=>{me.classList.remove('hop','ghit');void me.offsetWidth;me.classList.add(c)};
+ const top=()=>window.scrollTo({top:0});
+ const next=()=>{R.i++;if(R.i>=R.steps.length){R.over=true;render();top();return}step();top()};
+ const step=()=>{const x=R.steps[R.i];if(x.ans)return next();move();const k=x.f?R.fs.indexOf(x.f):3;if(bg.dataset.k!==String(k)){bg.dataset.k=k;bg.innerHTML=GameArt.scene(k)}/* 換一課就換一個地方 */
+  if(x.read){const f=x.f,t0=Date.now(),b=h('button',{class:'cta',onclick:()=>{if(Date.now()-t0>=GameCore.READ_SEC*1000)effort('read',f.c.id);gSound('tap');next()}},'看懂了，來打題目！');
+   const simp=h('div',{});
+   area.replaceChildren(h('div',{class:'q'},h('div',{class:'rcard'},art(monsterOf(f)),h('div',{},h('span',{class:'gtag'},f.s.name),h('h2',{style:'margin:8px 0 4px'},f.c.t),h('p',{class:'small mute',style:'margin:0'},GameArt.nameOf(f.c.id,f.c.t)+'擋在路上。先看招式，再打敗牠！'))),
+    h('div',{class:'lesson',style:'margin:18px 0'},f.c.l),aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=f.s.name+'・'+f.c.t;
+     const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+f.s.name+'：'+f.c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+f.c.l,{modelTier:'quick'}).catch(e=>errMsg(e));simp.replaceChildren(h('div',{class:'ai'},t))}),simp,h('div',{style:'margin-top:16px'},b)));return}
+  const q=runPick(R,x),sid=x.w?x.w.sid:x.f.s.id,cid=x.w?x.w.cid:x.f.c.id,orig=x.w?x.w.q:q;
+  area.replaceChildren(h('p',{class:'small',style:'margin:14px 2px -4px;font-weight:700'},x.w?'以前輸給它的錯題，這次贏回來！':subj(sid).name+'・'+x.f.c.t),quiz(q,ok=>{
+   record(sid,cid,orig,ok);x.ans=true;R.n++;R.xp+=lastRec.xp||0;if(lastRec.coin)R.k++;if(!x.w)R.want[cid]=Math.max(1,Math.min(3,R.want[cid]+(ok?1:-1)));
+   if(ok){R.right++;R.combo++;R.best=Math.max(R.best,R.combo)}else R.combo=0;
+   if(!ok)setTimeout(()=>{const f=area.querySelector('.fb');if(f)window.scrollTo({top:f.getBoundingClientRect().top+scrollY-300,behavior:'smooth'})},450);
+   move();cnt.textContent='完成 '+R.n+' / '+R.total+' 題';act(ok?'hop':'ghit');gSound(ok?(R.combo>2?'crit':'hit'):'hurt');
+   if(R.combo>1){const c=h('div',{class:'rcombo','aria-hidden':'true'},'連對 '+R.combo+' 題！');stage.append(c);setTimeout(()=>c.remove(),1250)}if(R.combo===3||R.combo===6||R.combo===10){const c=confetti();stage.append(c);setTimeout(()=>c.remove(),2600)}
+   const say=ok?['答對了！','漂亮！','太強了！','就是這樣！'][R.n%4]:['差一點！','沒關係！','看懂就會了！'][R.n%3];
+   area.append(h('div',{class:'rsheet '+(ok?'good':'bad'),role:'status'},h('div',{},h('p',{},h('b',{},say),h('span',{},(lastRec.xp?'經驗值 +'+lastRec.xp+'。':'')+(ok?'':'往下看為什麼，下次就會了。'))),h('button',{class:'cta',onclick:next},R.i+1<R.steps.length?'下一題':'開寶箱'))))}))};
+ wrap.append(stage,area);step();return wrap};
+function runEnd(R){if(!R.paid){R.paid=true;if(!runDone()){st.planDone=PlanCore.toggleDone(st.planDone,today(),'run');gainXp('plan','run')}save();gSound('win');setTimeout(levelPop,1600)}
+ const pc=v=>v==null?0:Math.round(v*100);
+ return h('div',{class:'run',style:'padding-bottom:20px'},h('div',{class:'q gres'},confetti(),h('div',{style:'display:grid;place-items:center'},meArt(140)),h('h2',{},'今天的 20 分鐘，完成！'),
+  h('p',{style:'margin:0'},R.right>=8?'超強！這幾個觀念你已經抓到了。':R.right>=5?'很穩！答錯的題目明天再贏回來。':'願意做完就很厲害。答錯的都放進錯題本了，明天會更順。'),
+  h('div',{class:'rgain'},h('div',{},h('b',{},R.right+' / '+R.total),'答對'),h('div',{},h('b',{},'+'+R.xp),'經驗值'),h('div',{},h('b',{},String(R.best)),'最多連對')),
+  h('div',{style:'text-align:left'},h('h3',{},'今天練了什麼'),...R.fs.map((f,i)=>{const a=pc(R.was[i]),b=pc(cScore(f.c.id));return h('div',{style:'margin:12px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},f.c.t),h('span',{class:'small mute'},'熟練度 '+b+'%'+(b>a?'（進步 '+(b-a)+'）':''))),h('div',{class:'bar'},h('i',{style:'width:'+b+'%'})))})),
+  dayTrack(),h('button',{class:'cta',style:'margin-top:18px',onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'),
+  h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:()=>go('home')},'今天到這裡，回首頁')))}
+
+/* 更多：其他功能都在這裡 */
+VIEWS.more=()=>{const I=GameArt.icon,t=(k,svg,n,d,f)=>h('button',{class:'mt',onclick:f||(()=>go(k))},art(svg),h('span',{},n),h('small',{},d)),sec=(n,...xs)=>[h('h2',{},n),h('div',{class:'mgrid'},...xs)],off=aiOff();
+ const tips=planTasks().slice(0,3);
+ return h('div',{},h('h2',{},'教練建議'),h('div',{class:'mtips'},tips.map(x=>h('button',{class:'card',onclick:x.go},h('b',{},x.t),h('span',{class:'small mute'},x.s)))),...sec('想多練一點',t('learn',I('book'),'微課程','自己挑一課來學'),t('cards',I('cards'),'學習卡','單字、成語、公式'),t('mock',GameArt.boss('math'),'模擬考','小考卷、整份考古題'),t('essay',I('pen'),'作文','選級分，照著寫'),t('diag',I('find'),'程度診斷','8 題找出哪裡卡住')),
+  ...sec('看看自己',t('report',I('chart'),'學習報告','進步多少、哪裡要補'),t('goals',I('flag'),'目標與等級','每科想考幾級、徽章'),t('plan',I('plan'),'讀書計畫','排好一週的進度'),t('coin',I('coin'),'金幣','換獎品的紀錄、登出')),
+  ...sec('幫手',off?t('ai',I('talk'),'AI 家教','要先設定才能用'):t('tutor',I('talk'),'AI 家教','卡住就問，一步步提示'),off?null:t('ai',I('calc'),'AI 設定','金鑰和用量')))};
+VIEWS.goals=()=>{
  const date=h('input',{type:'date',value:st.examDate,onchange:e=>{if(e.target.value){st.examDate=e.target.value;save();header()}}});
- return h('div',{},
-  aiCore&&!aiCore.status().available?h('div',{class:'card',style:'margin-bottom:18px'},h('p',{},'AI 功能目前不能用（還沒填金鑰，或今天的額度都用完了）。不用 AI 的功能照常可以用。'),h('button',{class:'btn',onclick:()=>go('ai')},'去 AI 設定')):null,
-  window.BackupCore&&BackupCore.needBackup(st,today())?h('div',{class:'card',style:'margin-bottom:18px'},h('p',{},st.backupAt?'距離上次備份超過兩週了，花 10 秒備份一下，紀錄才不會不見。':'你已經累積不少紀錄了，花 10 秒備份一下，換裝置或清除瀏覽資料也不怕。'),h('button',{class:'btn',onclick:()=>{go('report');setTimeout(()=>{const b=document.getElementById('backup');if(b)b.scrollIntoView()},100)}},'去備份')):null,
-  gainCard(),
-  goalCard(),
+ return h('div',{},h('h2',{},'目標與等級'),
   phaseCard(),
-  planCard(),
+  gainCard(),
   h('h2',{},'每一科：現在在哪、想到哪'),
   h('p',{class:'mute'},'先選每一科的目標。程度不好也沒關係，從 C 拉到 B 就是最值得的一步。目前等級是依照你在這裡做題的結果粗估的，不是會考正式的換算，做越多越準。'),
   h('div',{class:'grid'},SUBJ.map(s=>{const e=estLevel(s),t=target(s);
@@ -1114,9 +1214,9 @@ VIEWS.home=()=>{
     h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{cur.diag=s.id;go('diag')}},'診斷'),h('button',{class:'btn',onclick:()=>{cur.sid=s.id;cur.cid=null;go('learn')}},'去學')))})),
   h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'作文目標'),h('p',{},'目前目標：'+ESSAY_GOAL[st.essayTarget].name),h('button',{class:'btn',onclick:()=>{cur.etab='goal';go('essay')}},'調整作文目標')),
   badgeCard(),
-  aiUsageCard(),
   h('div',{class:'card',style:'margin-top:18px'},h('h3',{},'會考日期'),h('p',{class:'small mute'},'116 年會考是 2027 年 5 月 15 日（六）、16 日（日）。其他重要日子：3 月 4～6 日報名、4 月 9 日寄准考證、6 月 4 日寄成績單並開放網路查詢。資料來源：教育部公布的 116 學年度重要日程表，詳細以各區簡章為準。不是今年要考的同學，可以在這裡改日期。'),date));
 };
+
 function aiUsageCard(){
  const days=[...Array(7)].map((_,i)=>addDays(today(),-i)),u=st.aiUse||{};let lo=0,hi=0,n=0;
  for(const d of days)for(const k in u[d]||{}){const c=AICOST.find(x=>x.k===k);if(!c)continue;n+=u[d][k];lo+=c.lo*u[d][k];hi+=c.hi*u[d][k]}
@@ -1165,13 +1265,13 @@ VIEWS.learn=()=>{
  const area=h('div',{});wrap.append(h('h3',{style:'margin-top:22px'},'馬上練習'),area);
  const sc=cScore(c.id);let want=sc==null?(target(s)>=3?2:1):sc<.5?1:sc<.8?2:3;const used=new Set(),qs=PastCore.conceptPool(c.q,past,c.id);/* 內建題＋這個觀念的歷屆原題 */
  area.append(h('p',{class:'small mute'},'題目會依你的表現調整：答對就往上一級，答錯就回到簡單一點的。'));
- const next=()=>{const q=PastCore.conceptNext(qs.filter(x=>!used.has(x.id)),want,Math.random,seenDue(s.id));if(!q)return more();used.add(q.id);/* 難度最接近、看過次數少的題目裡隨機挑 */
+ const next=()=>{const q=PastCore.conceptNext(warm(qs.filter(x=>!used.has(x.id)),c.id),want,Math.random,seenDue(s.id));if(!q)return more();used.add(q.id);/* 難度最接近、看過次數少的題目裡隨機挑 */
   const nextBtn=()=>area.append(h('button',{class:'btn pri',onclick:e=>{e.target.remove();next()}},qs.some(x=>!used.has(x.id))?'下一題':'繼續'));
   if(q.grp){const g=PastCore.groupOf(past,q);saw(g);g.forEach(x=>used.add(x.id));/* 題組整組一起練；同組其他小題記到它們自己的觀念 */
    area.append(groupQuiz(g,(x,ok)=>{const mine=x.id===q.id;record(s.id,mine?c.id:(x.cid||('past-'+s.id)),x,ok);if(mine)want=Math.max(1,Math.min(3,want+(ok?1:-1)))},nextBtn));return}
   saw([q]);area.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)));nextBtn()}))};
  const more=()=>{const holder=h('div',{});
-  area.append(h('div',{class:'card',style:'margin-top:14px'},h('p',{},'內建題目做完了！要再多練，可以讓 AI 依照你的目標出新題目。'),aiBtn('AI 再出一題',async()=>{curLabel=s.name+'・'+c.t;
+  area.append(h('div',{class:'card',style:'margin-top:14px'},h('p',{},'這一課的題目都練過一輪了，很厲害！'+(aiOff()?'換一課，或去冒險模式打這隻怪。':'還想練，可以讓 AI 出新題目。')),aiBtn('AI 再出一題',async()=>{curLabel=s.name+'・'+c.t;
    try{const q=await genQ(s,c,want);holder.append(quiz(q,ok=>{record(s.id,c.id,q,ok);want=Math.max(1,Math.min(3,want+(ok?1:-1)))}))}catch(e){holder.append(h('p',{class:'mute'},errMsg(e)))}}),holder))};
  next();return wrap};
 async function makeQ(s,c,d){d=d||1;const t=LV[target(s)],lis=s.id==='lis',n=lis?3:4;
@@ -1564,7 +1664,7 @@ VIEWS.review=()=>{
  if(!due.length){area.append(h('p',{style:'margin-top:16px'},st.wrong.length?'今天的複習做完了，明天再來！':'目前沒有錯題。去做診斷或微課程吧。'));
   wrap.append(wrongList(t));
   return wrap}
- let i=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('p',{style:'margin-top:16px;font-weight:700'},'今天的錯題複習完成！'),h('button',{class:'btn pri',onclick:()=>go('home')},'回總覽'));return}
+ let i=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('p',{style:'margin-top:16px;font-weight:700'},'今天的錯題複習完成！'),h('button',{class:'btn pri',onclick:()=>go('home')},'回今天'));return}
   const w=due[i];
   const hint=w.explain?h('details',{class:'card',style:'margin-top:10px'},h('summary',{},'先看提示：上次的講解'),(()=>{const b=h('div',{});showExplain(b,w.explain);return b})()):null;
   area.replaceChildren(h('p',{class:'mute',style:'margin-top:16px'},(i+1)+' / '+due.length+'｜'+wrongName(w)),hint||'',quiz(Object.assign({},anaOf(w.q),{cid:w.q.cid||w.cid}),ok=>{
@@ -1763,6 +1863,7 @@ function gStart(kind,cid){const s=subj(gv.sid),due=dueWrong(s.id);
 function gNext(b){if(b.cur)return b.cur;
  if(b.list){const w=b.list[b.r+b.w];return b.cur={q:Object.assign({},anaOf(w.q),{cid:w.q.cid||w.cid}),orig:w.q,cid:w.cid,how:'back'}}
  let left=gPool(b).filter(q=>!b.used.includes(q.id));if(!left.length){b.used=[];left=gPool(b)}
+ if(b.kind==='stage')left=warm(left,b.cid);
  const q=PastCore.conceptNext(left,b.want,Math.random,seenDue(b.sid));b.used.push(q.id);
  const cur={q,orig:q,cid:b.kind==='boss'?(q.cid||'past-'+b.sid):b.cid,how:GameCore.howOf(q,st.seen,dueIds(b.sid))};saw([q]);return b.cur=cur}
 function gFoe(b){const s=subj(b.sid);if(b.kind==='boss')return{name:GameArt.bossName(b.sid),svg:GameArt.boss(b.sid)};if(b.kind==='wrong')return{name:'錯題怪',svg:GameArt.wrong()};
@@ -2065,8 +2166,8 @@ ESSAY.sent=()=>{
 const AI_DEFAULT_ORDER=['gemini','groq','openrouter','deepseek','openai','claude'];/* 有免費方案的排前面 */
 function aiStore(){return{get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}}}
 function toast(text){/* 多則提示由上往下排，不會疊在一起 */
- let box=document.getElementById('toasts');if(!box){box=h('div',{id:'toasts',style:'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:grid;gap:8px;z-index:99;max-width:90vw'});document.body.append(box)}
- const t=h('div',{role:'status',style:'background:#141414;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px'},text);box.append(t);setTimeout(()=>t.remove(),5000)}
+ let box=document.getElementById('toasts');if(!box){box=h('div',{id:'toasts',style:'position:fixed;left:50%;top:7px;transform:translateX(-50%);display:grid;gap:6px;z-index:99;width:max-content;max-width:92vw;justify-items:center;pointer-events:none'});document.body.append(box)}
+ const t=h('div',{role:'status',class:'toast'},text);box.append(t);setTimeout(()=>t.remove(),Math.max(3200,text.length*160))}
 function initAI(){if(!window.AICore)return;
  aiCore=AICore.createAI({store:aiStore(),fetch:(u,i)=>fetch(u,i),onNotice:toast,onPaid:askPaid});
  sample=(p,o)=>aiCore.sample(p,o);aiImages=aiCore.supportsImages()}
@@ -2126,6 +2227,7 @@ VIEWS.ai=()=>{
    h('div',{class:'row',style:'margin-top:8px'},h('label',{},askBox,' 要用到付費 AI 之前，先跳視窗問我')),
    h('p',{class:'small mute'},'每按一次按鈕問一次。按「取消」就不會用付費的 AI，也不會花錢。')),
   h('div',{class:'row',style:'margin-top:14px'},saveBtn,clearBtn,msg));
+ wrap.append(aiUsageCard());
  wrap.insertBefore(h('p',{},h('a',{href:'#usage',class:'btn'},'看 AI 用量與剩餘額度')),wrap.children[1]);
  return wrap};
 
@@ -2235,7 +2337,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun={d,ids,i:0,flip:false,known:0,rated:{}};render()}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);
+loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);bankReady.then(()=>{if(clsNow('home')||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
