@@ -68,7 +68,20 @@
     return { sid: s.sid, key: s.key, i: s.i, left: s.left, items };
   }
 
-  const PlanCore = { phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, packRun, unpackRun };
+  /* 每一課近五年會考考幾題（past 是歷屆題庫，c 是對應到的課） */
+  const RECENT = 5;
+  function lessonCount(past) {
+    const ys = [...new Set(past.map(q => +q.year))].sort((a, b) => b - a).slice(0, RECENT), out = {};
+    for (const q of past) if (q.c && ys.includes(+q.year)) out[q.c] = (out[q.c] || 0) + 1;
+    return out;
+  }
+  /* 建議先學哪一課：練過但還不熟的 → 沒練過的 → 已經比較熟的；前兩種都是常考的優先 */
+  function lessonOrder(cs, score, count) {
+    const n = c => count[c.id] || 0, rank = c => { const s = score(c.id); return s == null ? 1 : s <= 0.5 ? 0 : 2; };
+    return cs.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? score(a.id) - score(b.id) : 0) || n(b) - n(a));
+  }
+
+  const PlanCore = { RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
