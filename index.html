@@ -196,7 +196,7 @@ main .gres h2{margin-inline:auto}
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
 <script src="gameart.js?v=2d9a70f4"></script>
-<script src="sync.js?v=3a42e4d1"></script>
+<script src="sync.js?v=c16f23a2"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -647,10 +647,12 @@ function showExplain(box,x){box.replaceChildren(
  x.why?h('p',{style:'margin:6px 0'},h('b',{},'可能是這裡想錯了：'),x.why):'',
  h('b',{},'正確的想法：'),h('div',{class:'steps',style:'margin:8px 0'},(x.steps||[]).map(t=>h('div',{},h('p',{style:'margin:8px 0'},t)))),
  x.tip?h('p',{style:'margin:6px 0;padding:10px;border-radius:10px;background:var(--y);color:#141414'},h('b',{},'記住這句：'),x.tip):'')}
+/* 已核對過的解析。原卷 PDF 抽出來的分數、根號常常亂掉，AI 要照這個講才不會教錯 */
+const explainFacts=q=>{q=anaOf(q);const w=(q.w||[]).map((t,i)=>i+'. '+t).join('\n');return(q.e||w?'以下是已經核對過的解析。題目文字裡的分數、根號可能抽取時亂掉了，以解析為準，不可以和它矛盾：\n'+(q.e?q.e+'\n':'')+(w?'各選項：\n'+w+'\n':''):'')};
 async function makeExplain(q,pick,prev){
  const f=q.cid?findC(q.cid):null;
  const r=await askJSON('你是很有耐心的國中家教，學生程度比較弱、容易沒信心。學生剛剛答錯一題，請用國中生一看就懂的白話，教他正確的想法。不要責備，不要堆專有名詞，每句話短一點。正確答案以我給的為準，不可以改。\n'+
-  (f?'這題的觀念：'+f.s.name+'「'+f.c.t+'」\n觀念說明：'+f.c.l+'\n':'')+(q.p?'短文：'+q.p+'\n':'')+(q.say?'聽力內容：'+q.say+'\n':'')+'題目：'+q.q+'\n選項：\n'+q.o.map((o,i)=>i+'. '+o).join('\n')+'\n正確答案：'+q.a+'. '+q.o[q.a]+'\n學生選的：'+(pick==null?'沒作答':pick+'. '+q.o[pick])+'\n'+
+  (f?'這題的觀念：'+f.s.name+'「'+f.c.t+'」\n觀念說明：'+f.c.l+'\n':'')+(q.p?'短文：'+q.p+'\n':'')+(q.say?'聽力內容：'+q.say+'\n':'')+'題目：'+q.q+'\n選項：\n'+q.o.map((o,i)=>i+'. '+o).join('\n')+'\n正確答案：'+q.a+'. '+q.o[q.a]+'\n學生選的：'+(pick==null?'沒作答':pick+'. '+q.o[pick])+'\n'+explainFacts(q)+
   (prev?'上次已經這樣講過，學生還是不懂，這次請換一個完全不同的角度或生活例子：\n'+JSON.stringify(prev)+'\n':'')+
   '回傳 JSON：{"why":"猜學生為什麼會選這個錯的答案，一兩句","steps":["正確想法，一步一句，2 到 4 步"],"tip":"一句好記的口訣或生活比喻","check":{"q":"一題和原題很像、但數字或情境不同的小題","o":['+(q.o.length===3?'"選項","選項","選項"':'"選項","選項","選項","選項"')+'],"a":正確選項索引數字,"e":"一句解析"}}',{modelTier:'default'});
  return{why:String(r.why||''),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).slice(0,5),tip:String(r.tip||''),check:r.check}}
@@ -727,12 +729,12 @@ function render(){classLink();const r=(location.hash||'#home').slice(1),R=gate(R
  const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());header()}
 window.addEventListener('hashchange',render);
 /* 同時開兩個分頁（或從背景切回來）：先換成最新的紀錄，才不會用舊紀錄蓋掉另一頁剛做的題。
-   只有總覽和學習報告會重畫；正在作答的頁面不動，免得題目跑掉 */
+   只有總覽、學習報告、金幣和冒險地圖會重畫；正在作答的頁面不動，免得題目跑掉 */
 let shownDay=today();
 function syncState(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  const newer=!!s&&(s.savedAt||0)>(st.savedAt||0),newDay=shownDay!==today();if(!newer&&!newDay)return;
  if(newer)useState(s);shownDay=today();
- if(['home','report','coin'].includes((location.hash||'#home').slice(1)))render();else header()}
+ if(['home','report','coin'].includes((location.hash||'#home').slice(1))||newer&&clsNow('game')&&!battle&&!mini)render();else header()}/* 冒險模式的按鈕抓著舊紀錄，換了就要重畫 */
 window.addEventListener('storage',e=>{if(e.key===KEY)syncState()});
 window.addEventListener('pageshow',syncState);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncState()});
@@ -892,10 +894,10 @@ async function loadBank(){if(!dbRoot)return;try{const snap=await dbRoot.collecti
 const srcOf=b=>'出處：臺師大心測中心 '+b.year+' 年國中教育會考'+(subj(b.sid)||{name:''}).name+'科 第 '+b.no+' 題';
 function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)?b.o:[]).map(String),a:+b.a,e:String(b.e||''),src:srcOf(b),img:b.img?String(b.img):'',d:[1,2,3].includes(+b.d)?+b.d:2,id:'bank-'+b.id,cid:b.cid?String(b.cid):''}}
 /* 歷屆試題來源：網站內建的會考原題（data/past.json）＋ 題庫管理頁自己放的（雲端 bank） */
-let past=[],pastState='loading';
+let past=[],pastState='loading',practiceOk=false;
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
-function loadPractice(){fetch('data/practice.json?v=10af1033').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){fetch('data/past.json?v=8063ef40').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
+function loadPractice(){return fetch('data/practice.json?v=10af1033').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPast(){return fetch('data/past.json?v=0c58b1a0').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1313,7 +1315,10 @@ function classLater(ms){const at=Date.now()+ms+Math.random()*3000;if(clsT&&clsAt
 /* ===== 學習紀錄跨裝置：整份存在老師的試算表，換裝置登入就接著用。合併規則在 sync.js =====
    每個座號在這台裝置記一份 rec：{v 試算表上的版本, base 上次兩邊一樣的樣子, by 各裝置的記號, sent 送出去還沒收到回覆的那份} */
 const SAVE_GAP=180000;/* 最多每 3 分鐘存一次，全班同時用才不會塞車；離開網頁和登出時會馬上存 */
-let savedT=0,syncWait=false;
+let savedT=0,syncWait=false,bankReady=null;/* 題庫載入完才能把題號補成完整的題目 */
+/* 用題號找題目：先用這台錯題本裡的，沒有才到題庫找 */
+function bankFinder(){const m=new Map();for(const s of SUBJ)for(const c of s.c)for(const q of c.q)m.set(q.id,q);for(const b of past){const q=PastCore.fromPast(b);m.set(q.id,q)}
+ for(const w of [...st.wrongDone,...st.wrong])if(w.q.id)m.set(w.q.id,w.q);return id=>m.get(id)}
 const syncKey=c=>KEY+'-sync-'+seatName(c);
 const syncGet=c=>{try{return JSON.parse(localStorage.getItem(syncKey(c))||'null')||{v:0}}catch(e){return{v:0}}};
 const syncPut=(c,rec)=>{try{localStorage.setItem(syncKey(c),JSON.stringify(rec));return true}catch(e){return false}};
@@ -1335,9 +1340,10 @@ async function syncIn(c,r,force){const rec=syncGet(c),sent=rec.sent;if(r.sv===un
  if(r.save===undefined){if(sent){delete rec.sent;syncPut(c,rec)}return false}/* 版本一樣 */
  if(r.save===''){syncPut(c,{v:0});savedT=0;return false}/* 試算表上沒有，下一次整份存上去 */
  if(!force&&!canSwap()){syncWait=true;return false}
+ await bankReady;if(pastState!=='ok'||!practiceOk){syncWait=true;return false}/* 題庫沒載入成功：先不接，也不存，免得錯題不見 */
  const x=await SyncCore.unpack(r.save,def());if(!x||!force&&!canSwap()){syncWait=!!x;return false}
  const mine=SyncCore.pick(st),all=SyncCore.merge(SyncCore.baseOf(rec,x,c.dev),mine,x.s,def()),had=SyncCore.text(all)!==SyncCore.text(mine);
- useState(Object.assign({},st,all));syncWait=false;savedT=0;save();syncPut(c,{v:r.sv,base:SyncCore.text(x.s),by:x.by});render();return had}
+ useState(Object.assign({},st,SyncCore.fill(all,bankFinder())));syncWait=false;savedT=0;save();syncPut(c,{v:r.sv,base:SyncCore.text(x.s),by:x.by});render();return had}
 /* 送出並更新。一次只跑一個；失敗就留著，等一下再送（試算表看流水號，重送不會重複算） */
 function classSync(more,force){return clsRun=clsRun.then(async()=>{const c=cls();if(!c||!c.seat)return{ok:false,err:'login'};
   const r=await classPost(c,Object.assign({ev:(c.q||[]).slice(0,200)},await syncOut(c,force),more)),n=cls();if(!n||n.seat!==c.seat||n.id!==c.id)return r;
@@ -1636,7 +1642,7 @@ VIEWS.essay=()=>{
 const ESSAY={};
 /* 作文猜題（需求 39）：歷屆題目＋原創猜題與寫法教學，存在 data/essay.json */
 let ESSAYG=null;
-function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=bdf8ffe7').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()))render()})}
+function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=7a99b5a2').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()))render()})}
 const essayGuesses=()=>ESSAYG&&Array.isArray(ESSAYG.guesses)?ESSAYG.guesses:[];
 ESSAY.guess=()=>{loadEssay();
  if(!ESSAYG||ESSAYG==='loading')return h('p',{class:'mute'},ESSAYG===false?'猜題資料載入失敗，請檢查網路後重新整理。':'載入中……');
@@ -1665,20 +1671,21 @@ ESSAY.sample=()=>{loadEssay();
  if(!all.length)return h('p',{class:'mute'},'目前沒有樣卷資料。');
  const years=[...new Set(all.map(x=>x.year))].sort((a,b)=>b-a);
  if(!years.includes(cur.sYear))cur.sYear=years[0];
- const of=lv=>all.find(x=>x.year===cur.sYear&&x.level===lv);
+ const at=lv=>all.filter(x=>x.year===cur.sYear&&x.level===lv),of=lv=>at(lv)[0];
  if(!of(cur.sLv))cur.sLv=of(st.essayTarget)?st.essayTarget:6;
- const x=of(cur.sLv),topic=(ESSAYG.past||[]).find(p=>p.year===cur.sYear),up=of(cur.sLv+1);
+ const xs=at(cur.sLv),x=xs.find(e=>e.no===cur.sNo)||xs[0],topic=(ESSAYG.past||[]).find(p=>p.year===cur.sYear),up=of(cur.sLv+1);
  const notes=n=>(n||[]).map(t=>h('p',{style:'margin:4px 0'},t));
  return h('div',{},
-  h('p',{class:'mute'},'同一年的題目，看真實考生寫到幾級分長什麼樣子，再看心測中心的評語說它好在哪、差在哪。先看你的目標級分，再看高一級的，比一比差在哪。'),
-  h('div',{class:'tabs'},years.map(y=>h('button',{'aria-pressed':String(y===cur.sYear),onclick:()=>{cur.sYear=y;render()}},y+' 年'))),
+  h('p',{class:'mute'},'同一年的題目，看真實考生寫到幾級分長什麼樣子，再看心測中心的評語說它好在哪、差在哪。先看你的目標級分，再看高一級的，比一比差在哪。同一個級分有好幾篇，寫法都不一樣。'),
+  h('div',{class:'tabs'},years.map(y=>h('button',{'aria-pressed':String(y===cur.sYear),onclick:()=>{cur.sYear=y;cur.sNo=1;render()}},y+' 年'))),
   topic?h('p',{},h('b',{},cur.sYear+' 年題目：'),topic.title+'（'+topic.material+'）'):null,
-  h('div',{class:'tabs'},[6,5,4,3,2,1].filter(of).map(lv=>h('button',{'aria-pressed':String(lv===cur.sLv),onclick:()=>{cur.sLv=lv;render()}},lv+' 級分'+(lv===st.essayTarget?'（你的目標）':'')))),
+  h('div',{class:'tabs'},[6,5,4,3,2,1].filter(of).map(lv=>h('button',{'aria-pressed':String(lv===cur.sLv),onclick:()=>{cur.sLv=lv;cur.sNo=1;render()}},lv+' 級分'+(lv===st.essayTarget?'（你的目標）':'')))),
+  xs.length>1?h('div',{class:'tabs'},xs.map(e=>h('button',{'aria-pressed':String(e===x),onclick:()=>{cur.sNo=e.no;render()}},'第 '+e.no+' 篇'))):null,
   h('div',{class:'card',style:'margin-top:12px'},
-   h('h3',{},cur.sLv+' 級分的官方評語'+(cur.sLv===st.essayTarget?'（你的目標）':'')),...notes(x.note),
+   h('h3',{},cur.sLv+' 級分'+(xs.length>1?'第 '+x.no+' 篇':'')+'的官方評語'+(cur.sLv===st.essayTarget?'（你的目標）':'')),...notes(x.note),
    up?h('details',{style:'margin-top:8px'},h('summary',{},'看 '+up.level+' 級分的評語，比一比差在哪'),...notes(up.note)):null),
   h('div',{class:'card',style:'margin-top:12px'},h('h3',{},'考生原稿'),h('p',{class:'small mute'},'稿紙是直書：從右邊第一行往左讀。點圖片可以放大。'),
-   ...x.img.map((src,i)=>h('a',{href:src,target:'_blank',rel:'noopener'},h('img',{src,alt:cur.sYear+' 年 '+cur.sLv+' 級分樣卷'+(i?'反面':'正面'),loading:'lazy',style:'width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px'})))),
+   ...x.img.map((src,i)=>h('a',{href:src,target:'_blank',rel:'noopener'},h('img',{src,alt:cur.sYear+' 年 '+cur.sLv+' 級分樣卷第 '+x.no+' 篇'+(i?'反面':'正面'),loading:'lazy',style:'width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px'})))),
   h('p',{class:'small mute',style:'margin-top:12px'},'出處：'+x.src+'。僅供練習參考。'))};
 ESSAY.goal=()=>{const g=st.essayTarget;
  const all=[];for(let k=3;k<=g;k++)all.push(...ESSAY_GOAL[k].d.map(d=>({k,d})));
@@ -1917,7 +1924,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun={d,ids,i:0,flip:false,known:0,rated:{}};render()}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadCards();loadPractice();loadPast();
+loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;

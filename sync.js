@@ -68,7 +68,16 @@
   };
   const FIELDS = Object.keys(RULES);
 
-  const pickState = st => Object.fromEntries(FIELDS.filter(k => st[k] !== undefined).map(k => [k, copy(st[k])]));
+  // 網站題庫裡的題目（歷屆題、微課程題）只存題號，接回來時再補完整；整題都存的話，錯題 60 題就有 9 萬字，關掉網頁時送不出去
+  const BANK = /^past-|^[a-z]+\d+-(\d+|h|p\d+(-h)?)$/, WITH_Q = ['wrong', 'wrongDone'];
+  const onlyId = list => list.map(w => (w.q && BANK.test(w.q.id || '') ? Object.assign({}, w, { q: { id: w.q.id } }) : w));
+  const pickState = st => Object.fromEntries(FIELDS.filter(k => st[k] !== undefined).map(k => [k, copy(WITH_Q.includes(k) ? onlyId(st[k]) : st[k])]));
+  // 補回完整的題目：find(題號) 回傳題目。題庫已經拿掉的題目就略過
+  function fill(s, find) {
+    const out = Object.assign({}, s);
+    for (const k of WITH_Q) out[k] = s[k].map(w => (BANK.test(w.q.id || '') ? Object.assign({}, w, { q: find(w.q.id) }) : w)).filter(w => w.q);
+    return out;
+  }
 
   // 連續天數：兩台合起來才是真的天數，所以照每天的做題紀錄往回數
   function streakOf(done, last) {
@@ -100,18 +109,18 @@
       const x = JSON.parse(new TextDecoder().decode(await through(Uint8Array.from(atob(z), ch => ch.charCodeAt(0)), new DecompressionStream('gzip'))));
       const s = {};
       for (const k of FIELDS) s[k] = kind(x.s[k]) === kind(def[k]) ? x.s[k] : copy(def[k]);
-      return { by: kind(x.by) === 'object' ? x.by : {}, s };
+      return { by: kind(x.by) === 'object' ? x.by : {}, s: pickState(s) };
     } catch (e) { return null; }
   }
 
   /* 共同起點：通常是上次存好的樣子（rec.base）。如果上次送出後沒收到回覆（rec.sent 還在），
    * 看那份紀錄有沒有我的記號（by[這台裝置]），有就代表其實送到了，要從送出的那份算起，才不會重複加 */
   function baseOf(rec, theirs, dev) {
-    if (rec.sent && theirs.by[dev] === rec.sent.n) return JSON.parse(rec.sent.t);
-    return rec.base ? JSON.parse(rec.base) : null;
+    if (rec.sent && theirs.by[dev] === rec.sent.n) return pickState(JSON.parse(rec.sent.t));
+    return rec.base ? pickState(JSON.parse(rec.base)) : null;
   }
 
-  const SyncCore = { FIELDS, LOCAL, pick: pickState, text, merge, canPack, pack, unpack, baseOf };
+  const SyncCore = { FIELDS, LOCAL, pick: pickState, fill, text, merge, canPack, pack, unpack, baseOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = SyncCore;
   else root.SyncCore = SyncCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
