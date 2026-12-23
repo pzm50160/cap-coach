@@ -40,7 +40,12 @@
     { id: 'idea', name: '觀念不會', tip: '先回微課程把那個觀念看懂，再做題。一直刷題不會變會。' },
     { id: 'slip', name: '算錯或漏寫', tip: '你其實會！做題時把每一步寫在計算紙上，寫完用答案代回去檢查一次。' },
     { id: 'read', name: '看錯題目', tip: '圈出題目問什麼，特別是「不」「最」「何者正確」，選答案前再看一次題目。' },
+    { id: 'hear', name: '沒聽清楚', tip: '打開「看聽力原文」，找出沒聽懂的那一句，再重聽兩次。' },
+    { id: 'word', name: '有字看不懂', tip: '把看不懂的字圈起來，查一次意思。英文單字可以到「更多」的學習卡複習。' },
   ];
+  /* 錯因的選項照題目給三個以內：hear 聽力、calc 要計算、text 其他。had＝以前標過的，要留著才能改 */
+  const WHY_FOR = { hear: ['idea', 'hear', 'word'], calc: ['idea', 'slip', 'read'], text: ['idea', 'read', 'word'] };
+  const whysFor = (kind, had) => WHYS.filter(y => WHY_FOR[kind].includes(y.id) || y.id === had);
   const whyStats = list => WHYS.map(y => Object.assign({ n: list.filter(w => w.why === y.id).length }, y)).filter(x => x.n).sort((a, b) => b.n - a.n);
 
   /* 限時闖關：只出不用看圖、不用聽、不用讀長文的短題 */
@@ -145,7 +150,7 @@
     return low < 3 || !open ? keys.find(k => n(k) === low) : boss;
   }
 
-  const PlanCore = { nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

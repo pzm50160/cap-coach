@@ -74,7 +74,13 @@
       .replace(/\b([ckm]?m)([23])(?!\d)/g, (_, a, n) => a + UP[n])
       .replace(/(?<=[A-Za-z])\d+(?![\d.])/g, n => n.replace(/\d/g, d => LOW[d]));
   }
-  const QText = { bigText, cleanText, askNot, gapLine, sciText };
+  // 聽力原題：選項已經放在按鈕上，原卷的圖常常只剩題號。pic＝要不要放圖；ask＝告訴學生這一題要做什麼
+  function lisAsk(q) {
+    if (!q || !q.audio) return null;
+    if (q.q !== '（聽音檔作答）') return { pic: true, ask: '聽錄音，選出對的圖。' };
+    return { pic: false, ask: q.u === '基本問答' ? '聽一句話，選出最適合的回答。' : '聽錄音，最後會問一個問題，選出答案。' };
+  }
+  const QText = { bigText, cleanText, askNot, gapLine, sciText, lisAsk };
   if (typeof module !== 'undefined' && module.exports) module.exports = QText;
   else root.QText = QText;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
