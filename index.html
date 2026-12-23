@@ -1966,9 +1966,10 @@ function gotLoot(r){if(r.box)loot[r.box]=(loot[r.box]||0)+1;if(r.tix)loot.tix=(l
  if((r.box||r.tix)&&!lootT)lootT=setTimeout(()=>{toast('得到'+Object.entries(loot).map(([k,n])=>(k==='tix'?'遊戲券':GameCore.BOX[k].name)+' '+n+(k==='tix'?' 張':' 個')).join('、')+'！');loot={};lootT=0},0)}
 /* 升級：跳出來慶祝，列出拿到什麼。戰鬥中先記著，打完才跳 */
 let ups=[];
+const upList=xs=>{const n={};for(const x of xs)n[x.box]=(n[x.box]||0)+1;return[...Object.keys(n).map(k=>GameCore.BOX[k].name+' '+n[k]+' 個'),...xs.flatMap(x=>[x.title?'新稱號「'+x.title+'」':'',x.gear?'等級裝扮「'+x.gear+'」':'',x.heart?'愛心多 1 顆':'']).filter(Boolean)]};
 function levelPop(){if(!ups.length||document.querySelector('dialog.gpop'))return;const xs=ups;ups=[];
  const d=h('dialog',{class:'gpop','aria-label':'升級了'}),close=f=>()=>{d.close();f&&f()};d.addEventListener('close',()=>d.remove());
- d.append(confetti(),meArt(130),h('h2',{},'升到等級 '+xs[xs.length-1].lv+'！'),h('ul',{},xs.flatMap(x=>[GameCore.BOX[x.box].name+' 1 個',x.title?'新稱號「'+x.title+'」':'',x.gear?'等級裝扮「'+x.gear+'」':'',x.heart?'愛心多 1 顆':'']).filter(Boolean).map(t=>h('li',{},t))),
+ d.append(confetti(),meArt(130),h('h2',{},'升到等級 '+xs[xs.length-1].lv+'！'),h('ul',{},upList(xs).map(t=>h('li',{},t))),
   h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn pri',onclick:close(()=>{if(battle&&battle.over)battle=null;gv.v='box';go('game');render()})},'去開寶箱'),h('button',{class:'btn',onclick:close()},'繼續')));
  document.body.append(d);d.showModal();gSound('up')}
 const confetti=()=>h('div',{class:'gconfs','aria-hidden':'true'},Array.from({length:26},(_,i)=>h('i',{class:'gconf',style:'left:'+(i*37%100)+'%;background:'+['#ffd400','#ff7466','#5cb4ff','#74d168','#b184ff'][i%5]+';animation-delay:'+(i%7)*.13+'s'})));
