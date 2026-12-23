@@ -105,6 +105,26 @@ textarea{width:100%;line-height:1.8}
 .steps>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
 .steps>div::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--y);color:#141414;font-weight:900;display:grid;place-items:center}
 .big{font-size:56px;font-weight:900;line-height:1}
+/* 冒險模式 */
+.gart{background:light-dark(transparent,#dfe6d6);border-radius:16px}/* 圖的線條是黑色，深色模式要墊淺底才看得到 */
+.ghero,.gwrong{display:flex;gap:16px;align-items:center}.gwrong{margin-top:14px;border:3px solid var(--red)}
+.gmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;max-width:760px;margin:18px auto 0;padding:22px 16px;border-radius:18px;background:light-dark(#cfeec0,#22351f)}
+.gnode{position:relative;display:grid;align-content:start;justify-items:stretch;text-align:center;padding:10px 6px;border:3px solid light-dark(#141414,#8a8a82);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.35}
+.gnode:disabled{cursor:default}.gnode:not(:disabled):hover{outline:3px solid var(--y)}
+.gboss{background:light-dark(#fff3b8,#3a3210)}
+.gright::after,.gleft::after,.gdown::after{content:"";position:absolute;border:0 dashed light-dark(#6b8f5a,#7fa56c)}
+.gright::after{left:calc(100% + 5px);top:50%;width:19px;border-top-width:5px}.gleft::after{right:calc(100% + 5px);top:50%;width:19px;border-top-width:5px}.gdown::after{top:calc(100% + 5px);left:50%;height:19px;border-left-width:5px}
+.gstar2{color:light-dark(#a86f00,#ffd400);letter-spacing:2px}.gstar{font-size:44px;line-height:1.2;color:light-dark(#c78500,#ffd400)}
+.gres{text-align:center}.gup{display:inline-block;background:var(--y);color:#141414;font-weight:900;padding:6px 16px;border-radius:99px}
+.gscene{position:sticky;top:60px;z-index:4;display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:8px;align-items:center;padding:8px 12px;border:3px solid #141414;border-radius:16px;background:linear-gradient(#bfe6ff 68%,#9ed488 68%);color:#141414}
+.gchar{width:84px;height:84px;margin:0 auto}.gside{text-align:center}.gsay{margin:0;padding:6px 10px;border-radius:10px;background:#ffffffd9;text-align:center;font-weight:700;font-size:15px}
+.ghp{min-height:24px;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}.ghp>span{font-size:16px}.gbar{height:10px;border:2px solid #141414;border-radius:99px;background:#fff;overflow:hidden}.gbar i{display:block;height:100%;background:#e5342b;transition:width .4s}
+.ghit{animation:ghit .5s}.gatk{animation:gatk .45s}.gatk2{animation:gatk2 .45s}
+@keyframes ghit{20%{transform:translateX(-9px) rotate(-7deg);opacity:.45}50%{transform:translateX(9px) rotate(7deg)}80%{transform:translateX(-5px);opacity:.7}}
+@keyframes gatk{45%{transform:translateX(34px) rotate(12deg)}}
+@keyframes gatk2{45%{transform:translateX(-34px) rotate(-12deg)}}
+@media(max-width:480px){.gmap{gap:20px;padding:14px 8px}.gright::after,.gleft::after{width:13px}.gdown::after{height:13px}.gscene{grid-template-columns:84px minmax(0,1fr) 84px;padding:6px}.gchar{width:66px;height:66px}.gsay{font-size:13px;padding:4px 6px}.gnode{font-size:14px}.gnode .small{font-size:12px}}
+@media(max-height:520px){.gscene{position:static}}
 </style>
 <main><div class="wrap" id="view"></div></main>
 <footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a></footer>
@@ -118,6 +138,8 @@ textarea{width:100%;line-height:1.8}
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=c87c0093"></script>
 <script src="past.js?v=c64b977d"></script>
+<script src="game.js?v=de8bb151"></script>
+<script src="gameart.js?v=a06a5f01"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -366,7 +388,7 @@ const SKELETON=[
 
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},savedAt:0});
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),savedAt:0});
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(def(),s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -613,7 +635,7 @@ function header(){
  checkBadges()}
 
 /* ===== 路由 ===== */
-const ROUTES=[['home','總覽'],['diag','程度診斷'],['learn','微課程'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
+const ROUTES=[['home','總覽'],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
 const cur={sid:'chi',cid:null,diag:null,etab:'goal',tsid:'math'};
 function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:document.querySelector('nav').offsetTop})}
 function render(){const r=(location.hash||'#home').slice(1),R=ROUTES.some(x=>x[0]===r)?r:'home';
@@ -774,7 +796,7 @@ function toQ(b){return{p:String(b.p||''),q:String(b.q||''),o:(Array.isArray(b.o)
 let past=[],pastState='loading';
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){fetch('data/practice.json?v=10af1033').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){fetch('data/past.json?v=8063ef40').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint)render()})}
+function loadPast(){fetch('data/past.json?v=8063ef40').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];pastState='ok'}).catch(()=>{pastState='err'}).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1135,6 +1157,85 @@ VIEWS.review=()=>{
    activity();save();header();
    area.append(h('p',{class:'small'},ok?(w.box>=3?'連續答對 3 次，這題畢業了！':'下次複習：'+w.due):'沒關係，明天再試一次。'),h('button',{class:'btn pri',onclick:()=>{i++;step()}},'下一題'))}))};
  step();wrap.append(wrongList(t));return wrap};
+/* ===== 冒險模式：題目變成打怪（規則在 game.js，圖在 gameart.js）。作答一樣走 record，熟練度、錯題本、學習報告都會算 ===== */
+let battle=null;/* 進行中的戰鬥；離開這一頁再回來可以接著打 */
+const gv={v:'map',cid:null,sid:GameCore.OPEN[0]};
+const art=(s,css)=>{const e=h('div',{class:'gart',style:css||''});e.innerHTML=s;return e};
+const gLv=()=>GameCore.levelOf(st.game.xp).lv;
+const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const gShow=(v,cid)=>{gv.v=v;gv.cid=cid||null;render();window.scrollTo({top:document.querySelector('nav').offsetTop})};
+/* 這場戰鬥可以出的題目；題組要讀長文，不放進遊戲 */
+function gPool(b){const s=subj(b.sid);return(b.kind==='boss'?past.filter(x=>x.sid===b.sid).map(PastCore.fromPast):PastCore.conceptPool(s.c.find(c=>c.id===b.cid).q,past,b.cid)).filter(q=>!q.grp)}
+function gStart(kind,cid){const s=subj(gv.sid),due=dueWrong(s.id);
+ battle=GameCore.start({kind,sid:s.id,cid,lv:gLv(),n:due.length});battle.lv0=gLv();battle.used=[];battle.cur=null;battle.list=kind==='wrong'?due.slice(0,battle.max):null;
+ const sc=cid?cScore(cid):null,lv=estLevel(s);battle.want=kind==='boss'?(lv==null||lv<=1?1:lv<=3?2:3):sc==null||sc<.5?1:sc<.8?2:3;gShow('map')}
+function gNext(b){if(b.cur)return b.cur;
+ if(b.list){const w=b.list[b.r+b.w];return b.cur={q:Object.assign({},anaOf(w.q),{cid:w.q.cid||w.cid}),orig:w.q,cid:w.cid,how:'back'}}
+ let left=gPool(b).filter(q=>!b.used.includes(q.id));if(!left.length){b.used=[];left=gPool(b)}
+ const q=PastCore.conceptNext(left,b.want,Math.random,seenDue(b.sid));b.used.push(q.id);
+ const cur={q,orig:q,cid:b.kind==='boss'?(q.cid||'past-'+b.sid):b.cid,how:GameCore.howOf(q,st.seen,dueIds(b.sid))};saw([q]);return b.cur=cur}
+function gFoe(b){const s=subj(b.sid);if(b.kind==='boss')return{name:'考卷魔王',svg:GameArt.boss()};if(b.kind==='wrong')return{name:'錯題怪',svg:GameArt.wrong()};
+ const i=s.c.findIndex(c=>c.id===b.cid);return{name:GameArt.nameOf(b.cid,s.c[i].t),svg:GameArt.monster(b.cid,i,s.c[i].t)}}
+function gameBattle(wrap){const b=battle,foe=gFoe(b);
+ const me=art(GameArt.hero(st.game.wear),''),mo=art(foe.svg,''),hearts=h('div',{class:'ghp'}),hp=h('div',{class:'ghp'}),say=h('p',{class:'gsay',role:'status'},'答對就能打中'+foe.name+'！'),area=h('div',{});
+ me.className='gchar';mo.className='gchar';
+ const show=()=>{hearts.replaceChildren(h('span',{style:'color:#c4231b','aria-label':'你的愛心剩 '+b.hearts+' 顆'},'♥'.repeat(b.hearts)),h('span',{style:'opacity:.3','aria-hidden':'true'},'♥'.repeat(b.maxHearts-b.hearts)));
+  hp.replaceChildren(h('div',{class:'gbar','aria-label':foe.name+'的血量剩 '+b.hp+' / '+b.max},h('i',{style:'width:'+b.hp/b.max*100+'%'})),h('span',{},b.hp+' / '+b.max))};
+ const act=(el,c)=>{el.classList.remove('ghit','gatk','gatk2');void el.offsetWidth;el.classList.add(c)};
+ const step=()=>{const cur=gNext(b);
+  area.replaceChildren(cur.how==='back'&&b.kind!=='wrong'?h('p',{class:'small',style:'margin:10px 0 0;font-weight:700'},'這是你以前答錯的題目，答對經驗值最多！'):'',quiz(cur.q,ok=>{
+   const g=GameCore.reward(cur.how,cur.q.d,ok),r=GameCore.hit(b,ok);
+   st.game.xp+=g.xp;st.game.coins+=g.coins;b.xp+=g.xp;b.coins+=g.coins;b.cur=null;b.want=Math.max(1,Math.min(3,b.want+(ok?1:-1)));
+   if(b.over){b.res=GameCore.finish(st.game,b);b.coins+=b.res.coins}
+   record(b.sid,cur.cid,cur.orig,ok);
+   act(me,ok?'gatk':'ghit');act(mo,ok?'ghit':'gatk2');show();
+   say.textContent=ok?(r.crit?'連續答對，爆擊！':'打中了！')+'怪物血量 −'+r.dmg+'｜經驗值 +'+g.xp+(g.coins?'｜金幣 +'+g.coins:''):'被打到了，愛心 −1。看懂解析，下次就換你贏。';
+   area.append(h('button',{class:'btn pri',onclick:()=>{if(b.over){gShow('map');return}step();window.scrollTo({top:document.querySelector('nav').offsetTop})}},b.over?'看結果':'下一回合'))}));};
+ wrap.append(h('div',{class:'gscene'},h('div',{class:'gside'},me,hearts),say,h('div',{class:'gside'},mo,hp)),area,
+  h('button',{class:'btn',style:'margin-top:14px',onclick:()=>{battle=null;gShow('map')}},'先撤退（已拿到的經驗值會留著）'));
+ show();step();return wrap}
+function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',up=gLv()>b.lv0,c=b.cid&&subj(b.sid).c.find(x=>x.id===b.cid);
+ const end=f=>()=>{battle=null;f()};
+ wrap.append(h('div',{class:'card gres'},art(win?GameArt.hero(st.game.wear):foe.svg,'width:130px;height:130px;margin:0 auto'),
+  h('h2',{},win?'打敗'+foe.name+'了！':b.over==='end'?'趕走了 '+b.r+' 隻，還有 '+b.w+' 隻逃走了':foe.name+'還站著，再試一次！'),
+  win&&b.kind!=='wrong'?h('div',{class:'gstar','aria-label':'拿到 '+b.res.stars+' 顆星'},starText(b.res.stars)):null,
+  h('p',{},'答對 '+b.r+' 題、答錯 '+b.w+' 題｜經驗值 +'+b.xp+'｜金幣 +'+b.coins),
+  up?h('p',{class:'gup'},'升級了！現在是等級 '+gLv()+(GameCore.heartsAt(gLv())>GameCore.heartsAt(b.lv0)?'，愛心多一顆':'')):null,
+  b.w?h('p',{class:'small mute'},'答錯的 '+b.w+' 題會變成錯題怪，明天再來找你。打敗牠們，經驗值最多。'):null,
+  b.over!=='lose'?null:h('p',{class:'small mute'},'輸了不會扣任何東西，剛剛拿到的經驗值都留著。'),
+  h('div',{class:'row',style:'justify-content:center;margin-top:12px'},
+   !win&&c?h('button',{class:'btn pri',onclick:end(()=>gShow('pre',c.id))},'先看祕笈再挑戰'):null,
+   h('button',{class:win||!c?'btn pri':'btn',onclick:end(()=>gShow('map'))},'回地圖'),
+   b.kind==='wrong'?null:h('button',{class:'btn',onclick:end(()=>gStart(b.kind,b.cid))},'再打一次'))));return wrap}
+function gamePre(wrap){const s=subj(gv.sid),boss=gv.cid===GameCore.bossKey(s.id),i=s.c.findIndex(c=>c.id===gv.cid),c=s.c[i];
+ const foe=gFoe({kind:boss?'boss':'stage',sid:s.id,cid:gv.cid}),ready=!boss||past.length>0,hs=GameCore.start({kind:boss?'boss':'stage',sid:s.id,lv:gLv()});
+ wrap.append(h('button',{class:'btn',onclick:()=>gShow('map')},'← 回地圖'),
+  h('div',{class:'card gres',style:'margin-top:14px'},art(foe.svg,'width:140px;height:140px;margin:0 auto'),h('h2',{},foe.name),
+   h('p',{},boss?'出的都是會考歷屆原題，考'+s.name+'全部範圍。':'考的是「'+c.t+'」。'),
+   h('p',{class:'small mute'},'怪物血量 '+hs.max+'｜你有 '+hs.hearts+' 顆愛心｜每連續答對 3 題會爆擊'),
+   h('button',{class:'btn pri',disabled:!ready,onclick:()=>gStart(boss?'boss':'stage',boss?undefined:c.id)},ready?'開始戰鬥':'題目載入中…')),
+  c?h('details',{class:'card',style:'margin-top:14px',open:cScore(c.id)==null},h('summary',{style:'cursor:pointer'},h('b',{},'祕笈：打之前先看這個')),h('div',{class:'lesson',style:'margin-top:10px'},c.l)):'');return wrap}
+const SLOT={hat:'頭上',cape:'披風',arm:'武器'};
+function gameShop(wrap){const g=st.game;
+ wrap.append(h('button',{class:'btn',onclick:()=>gShow('map')},'← 回地圖'),h('div',{class:'row',style:'margin:14px 0;align-items:center'},art(GameArt.hero(g.wear),'width:130px;height:130px'),h('div',{},h('h2',{},'換裝扮'),h('p',{style:'margin:0;font-weight:700'},'你有 '+g.coins+' 個金幣'),h('p',{class:'small mute',style:'margin:4px 0 0'},'裝扮只是好看，不會讓題目變簡單。'))),
+  h('div',{class:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},GameCore.ITEMS.map(x=>{const own=g.own.includes(x.id),on=g.wear[x.slot]===x.id;
+   return h('div',{class:'card',style:'text-align:center'},art(GameArt.hero({[x.slot]:x.id}),'width:96px;height:96px;margin:0 auto'),h('b',{},x.name),h('p',{class:'small mute',style:'margin:2px 0 8px'},SLOT[x.slot]+(own?'｜已擁有':'｜'+x.price+' 金幣')),
+    h('button',{class:on||own?'btn':'btn pri',disabled:!own&&g.coins<x.price,onclick:()=>{own?GameCore.wear(g,x.id):GameCore.buy(g,x.id);save();render()}},on?'脫掉':own?'穿上':g.coins<x.price?'還差 '+(x.price-g.coins):'買下來'))})));return wrap}
+VIEWS.game=()=>{const wrap=h('div',{class:'game'}),s=subj(gv.sid),g=st.game;
+ if(battle)return battle.over&&!battle.cur?gameResult(wrap):gameBattle(wrap);
+ if(gv.v==='pre'&&gv.cid)return gamePre(wrap);
+ if(gv.v==='shop')return gameShop(wrap);
+ const L=GameCore.levelOf(g.xp),cids=s.c.filter(c=>!c.auto).map(c=>c.id),n=GameCore.cleared(g.stars,cids),need=GameCore.bossNeed(cids),open=GameCore.bossOpen(g.stars,cids),due=dueWrong(s.id).length,wait=st.wrong.filter(w=>w.sid===s.id).length-due,bk=GameCore.bossKey(s.id);
+ const nh=GameCore.LV_HEARTS.find(x=>x>L.lv);
+ wrap.append(h('h2',{},'冒險模式'),h('p',{class:'mute'},'答對就攻擊怪物，答錯會扣愛心。題目和微課程一樣，做過的都會算進學習報告。目前先開放'+GameCore.OPEN.map(x=>subj(x).name).join('、')+'試玩。'),
+  h('div',{class:'card ghero'},art(GameArt.hero(g.wear),'width:110px;height:110px;flex:none'),h('div',{style:'flex:1'},h('div',{class:'lvl'},h('b',{},'等級 '+L.lv),h('span',{style:'font-weight:700'},g.coins+' 金幣')),
+    h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),h('p',{class:'small mute',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級'+(nh?'｜等級 '+nh+' 會多一顆愛心':'')),
+    h('button',{class:'btn',onclick:()=>gShow('shop')},'換裝扮'))),
+  due?h('div',{class:'card gwrong'},art(GameArt.wrong(),'width:84px;height:84px;flex:none'),h('div',{style:'flex:1'},h('b',{},'錯題怪出現了 '+due+' 隻！'),h('p',{class:'small',style:'margin:4px 0 8px'},'都是你以前答錯的題目，打敗牠們經驗值最多。'),h('button',{class:'btn pri',onclick:()=>gStart('wrong')},'去打錯題怪')))
+   :wait>0?h('p',{class:'small mute',style:'margin:14px 0 0'},'還有 '+wait+' 隻錯題怪躲起來了，過幾天會再出現。'):'',
+  h('div',{class:'gmap'},[...s.c.filter(c=>!c.auto).map((c,i)=>({k:c.id,name:GameArt.nameOf(c.id,c.t),sub:c.t,svg:GameArt.monster(c.id,i,c.t),open:true})),{k:bk,name:'考卷魔王',sub:open?'會考歷屆原題':'再打贏 '+(need-n)+' 關就會開',svg:GameArt.boss(),open,boss:true}].map((x,i,all)=>{const row=Math.floor(i/3),col=row%2?2-i%3:i%3,last=i===all.length-1;
+   return h('button',{class:'gnode'+(x.boss?' gboss':'')+(last?'':i%3===2?' gdown':row%2?' gleft':' gright'),style:'grid-row:'+(row+1)+';grid-column:'+(col+1),disabled:!x.open,onclick:()=>gShow('pre',x.k)},art(x.svg,'width:min(84px,100%);aspect-ratio:1;margin:0 auto'+(x.open?'':';filter:grayscale(1);opacity:.5')),h('b',{},x.name),h('span',{class:'small'},x.sub),h('span',{class:'gstar2','aria-label':(g.stars[x.k]||0)+' 顆星'},starText(g.stars[x.k]||0)))})));
+ return wrap};
 /* AI 家教 */
 const chats={};
 VIEWS.tutor=()=>{
