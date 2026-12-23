@@ -38,10 +38,42 @@
   // 這題算哪一種：back 今天該複習的錯題、new 沒看過的新題、again 看過的
   const howOf = (q, seen, dueIds) => (dueIds.includes(q.id) ? 'back' : seen[q.id] ? 'again' : 'new');
   function reward(how, d, ok) {
-    if (!ok) return { xp: 0 };
+    if (!ok) return { xp: 2 };    // 答錯也算有練到，但比答對看過的題目還少，亂猜不划算
     if (how === 'back') return { xp: 40 };
     if (how === 'new') return { xp: 10 * (d || 1) };
     return { xp: 5 };
+  }
+
+  // 做題以外的付出（需求 61）：每天每件事算一次，max 是一天最多幾次。這些沒辦法對答案，所以只給經驗值，不給金幣
+  const READ_SEC = 20;            // 微課程看幾秒才算看完一個觀念
+  const EFFORT = {
+    read: { name: '看完一個觀念', xp: 10, max: 10 },
+    card: { name: '複習一張學習卡', xp: 3, max: 60 },
+    diag: { name: '做完一科診斷', xp: 30, max: 6 },
+    mock: { name: '寫完一份模擬考', xp: 30, max: 5 },
+    goal: { name: '達成每日目標', xp: 30, max: 1 },
+    plan: { name: '完成讀書計畫', xp: 10, max: 5 },
+    essay: { name: '寫作文給 AI 批改', xp: 50, max: 3 },
+    mat: { name: '整理作文素材卡', xp: 10, max: 5 },
+    topic: { name: '拆解作文題目', xp: 10, max: 5 },
+    sent: { name: '升級一個句子', xp: 5, max: 5 },
+    open: { name: '寫非選擇題過程', xp: 20, max: 5 },
+    tutor: { name: '問 AI 家教', xp: 5, max: 5 },
+  };
+  // 記下一次付出，回傳拿到多少經驗值。got 只留今天的：{ d 日期, by: {種類: {n, xp}}, keys: {種類: [做過的事]} }
+  // 做題目（kind 是 q）直接給 xp，沒有上限；其他照 EFFORT
+  function earn(got, today, kind, key, xp) {
+    if (got.d !== today) { got.d = today; got.by = {}; got.keys = {}; }
+    const e = EFFORT[kind];
+    if (e) {
+      const had = got.keys[kind] || (got.keys[kind] = []);
+      if (had.includes(key) || had.length >= e.max) return 0;
+      had.push(key); xp = e.xp;
+    }
+    if (!xp) return 0;
+    const b = got.by[kind] || (got.by[kind] = { n: 0, xp: 0 });
+    b.n++; b.xp += xp;
+    return xp;
   }
 
   // 一場戰鬥。kind：stage 一般關卡、boss 魔王、wrong 錯題怪（n 是有幾題）
@@ -94,7 +126,7 @@
     if (g.wear[it.slot] === id) delete g.wear[it.slot]; else g.wear[it.slot] = id;
   }
 
-  const GameCore = { OPEN, WRONG_MAX, CRIT_EVERY, LV_HEARTS, ITEMS, fresh, bossKey, levelOf, heartsAt, howOf, reward, start, hit, starsOf, finish, bossNeed, cleared, bossOpen, buy, wear };
+  const GameCore = { OPEN, WRONG_MAX, CRIT_EVERY, LV_HEARTS, ITEMS, fresh, bossKey, levelOf, heartsAt, howOf, reward, READ_SEC, EFFORT, earn, start, hit, starsOf, finish, bossNeed, cleared, bossOpen, buy, wear };
   if (typeof module !== 'undefined' && module.exports) module.exports = GameCore;
   else root.GameCore = GameCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
