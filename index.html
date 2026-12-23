@@ -190,6 +190,9 @@ main .gres h2{margin-inline:auto}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px}.mt{display:grid;justify-items:center;gap:2px;padding:16px 8px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);color:inherit;text-align:center;font-weight:900;font-size:17px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.mt:hover{transform:translateY(-4px)}.mt .gart{width:66px;height:68px}.mt small{font-weight:400;font-size:14px;color:var(--mute);line-height:1.4}
 .lt{position:relative;align-content:start}.lt .bar{width:86%;margin:6px 0 2px}.lt.hot{border-color:var(--y);border-width:3px}.lt em{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:var(--y);color:#17161a;font-size:12px;font-style:normal}
 .empty{display:grid;justify-items:center;gap:6px;margin-top:16px;padding:26px 18px;text-align:center}.empty .gart{width:110px;height:112px}.empty p{margin:0 0 10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{padding:6px 4px}.seg small{display:block;font-weight:400}
+.self label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.self input{width:22px;height:22px;flex:none;margin:2px 0 0}
+.other{margin-top:12px}.other summary{cursor:pointer;padding:6px 0;color:var(--mute)}
 .mopt{margin-bottom:14px;padding:14px 18px}.mopt summary{cursor:pointer}.mopt summary span{display:block;margin:2px 0 0 18px}
 @media(max-width:400px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.hact{gap:20px;height:190px}.hact .gme{width:128px!important;height:132px!important}.hsay{font-size:15px;padding:10px 13px}.rsheet .cta{min-width:112px}}
@@ -251,7 +254,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
 <script src="gameart.js?v=9fafeed5"></script>
-<script src="sync.js?v=c16f23a2"></script>
+<script src="sync.js?v=f1c86ba4"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -778,7 +781,7 @@ const SKELETON=[
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},coin:CoinCore.fresh(uid()),savedAt:0});
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],drafts:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},coin:CoinCore.fresh(uid()),savedAt:0});
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)useState(s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -808,7 +811,8 @@ function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){con
 
 /* ===== 經驗值：每一種付出都有收穫（規則在 game.js）。金幣另外算，只看對過答案的題目 ===== */
 function gainXp(kind,key,xp){const n=GameCore.earn(st.got,today(),kind,key,xp);if(!n)return 0;st.game.xp+=n;ups.push(...GameCore.levelUp(st.game));if(ups.length&&!battle&&!running())setTimeout(levelPop,900);return n}
-function effort(kind,key){const n=gainXp(kind,key);if(n){save();header();toast(GameCore.EFFORT[kind].name+'，經驗值 +'+n)}return n}
+const effName=k=>k==='essay'?'寫作文':GameCore.EFFORT[k].name;/* 沒有 AI 也能自己檢查，不只「給 AI 批改」 */
+function effort(kind,key){const n=gainXp(kind,key);if(n){save();header();toast(effName(kind)+'，經驗值 +'+n)}return n}
 /* 經驗值結束 */
 function activity(){const t=today();if(st.last!==t){st.streak=st.last===addDays(t,-1)?st.streak+1:1;st.last=t}st.done[t]=(st.done[t]||0)+1;if(window.BadgeCore&&BadgeCore.goalStatus(st.done[t],st.dailyGoal).reached)effort('goal','goal')}
 /* 熟練度記在觀念上；歷屆題沒標觀念的，另外記在單元上（'u:科目:單元'），才知道是哪個單元弱 */
@@ -1152,13 +1156,13 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
  return h('div',{class:'card',style:'margin-bottom:18px'},h('h3',{},'今天的收穫'),
   h('div',{style:'display:flex;gap:30px;align-items:center'},meArt(110),h('div',{style:'flex:1;min-width:0'},h('div',{class:'lvl'},h('span',{class:'gtag'},GameCore.titleOf(L.lv)),h('b',{},'等級 '+L.lv),h('span',{},'今天經驗值 +'+sum)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),h('p',{class:'small mute',style:'margin:0'},'再 '+(L.need-L.into)+' 經驗值升級'))),
   dayTrack(),h('div',{class:'row',style:'margin:10px 0'},h('button',{class:'btn'+(boxCount()?' pri':''),onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'開寶箱（'+boxCount()+' 個）':'去冒險')),
-  ...Object.entries(by).map(([k,x])=>row(k==='q'?'做題 '+x.n+' 題':GameCore.EFFORT[k].name+' × '+x.n,'+'+x.xp)),
+  ...Object.entries(by).map(([k,x])=>row(k==='q'?'做題 '+x.n+' 題':effName(k)+' × '+x.n,'+'+x.xp)),
   sum?null:h('p',{class:'small mute'},'今天還沒開始。不管做哪一個功能，都會有收穫。'),
   h('div',{style:'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'},h('b',{},'今天的金幣'),coinToday()),
   h('details',{style:'margin-top:10px'},h('summary',{class:'small',style:'cursor:pointer'},'做什麼有什麼收穫？'),
    h('p',{class:'small',style:'margin:8px 0 4px'},h('b',{},'做題目：'),'經驗值和金幣都有。每一科、每一種練習都算，不是只有冒險模式。'),
    row('答對新題（基礎／進階／挑戰）',[1,2,3].map(d=>'+'+GameCore.reward('new',d,true).xp).join('／')),row('答對今天該複習的錯題','+'+GameCore.reward('back',1,true).xp),row('答對以前看過的題目','+'+GameCore.reward('again',1,true).xp),row('答錯，但有練到','+'+GameCore.reward('new',1,false).xp),
-   h('p',{class:'small',style:'margin:10px 0 4px'},h('b',{},'其他努力：'),'有經驗值，同一件事每天算一次。'),...Object.values(GameCore.EFFORT).map(x=>row(x.name+'（每天最多 '+x.max+' 次）','+'+x.xp)),
+   h('p',{class:'small',style:'margin:10px 0 4px'},h('b',{},'其他努力：'),'有經驗值，同一件事每天算一次。'),...Object.entries(GameCore.EFFORT).map(([k,x])=>row(effName(k)+'（每天最多 '+x.max+' 次）','+'+x.xp)),
    h('p',{class:'small mute',style:'margin:10px 0 0'},'金幣能換獎品，所以只給對過答案的題目。經驗值會讓你升級、拿寶箱。',h('a',{href:'#game',onclick:()=>{gv.v='guide'}},'看完整玩法'))))}
 /* 今天：一個角色、一條路、一個大按鈕 */
 const gapSubs=()=>{const gap=s=>target(s)-(estLevel(s)??-1);return SUBJ.slice().sort((a,b)=>gap(b)-gap(a))};
@@ -1539,7 +1543,7 @@ function sprintView(wrap){const x=sprint,s=subj(x.sid);
 let mockOptOpen=false;
 VIEWS.mock=()=>{
  const wrap=h('div',{});clearInterval(mockTimer);
- if(!mockRun&&!sprint)wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'縮小版的會考，寫完才對答案。挑一科，按「開始」。'));/* 考試中只留題目 */
+ if(!mockRun&&!sprint)wrap.append(h('h2',{},'模擬考'),h('p',{class:'mute'},'像會考一樣，全部寫完才對答案。挑一科開始。'));/* 考試中只留題目 */
  loadGuess();
  if(sprint&&!mockRun)return sprintView(wrap);
  if(!mockRun){
@@ -1551,10 +1555,11 @@ VIEWS.mock=()=>{
   wrap.append(h('div',{class:'grid'},SUBJ.map(s=>{const last=st.mocks.find(m=>m.sid===s.id);
    return h('div',{class:'card'},h('h3',{},s.name),h('p',{class:'small mute'},mockN(s.id)+' 題｜'+mockMin(s.id,mockN(s.id))+' 分鐘'),
     last?h('p',{class:'small'},'上次：'+last.d+'，答對 '+last.r+'/'+last.n+lvText(last.lv)):h('p',{class:'small mute'},'還沒考過'),
-    h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>{startMock(s);render()}},'開始'),
+    h('button',{class:'btn pri',onclick:()=>{startMock(s);render()}},'開始'),
+    h('details',{class:'other'},h('summary',{class:'small'},'其他考法'),h('div',{class:'row',style:'margin-top:8px'},
      hasWeak(s)?h('button',{class:'btn',onclick:()=>{startWeak(s);render()}},'弱點衝刺 '+WEAK_N+' 題'):null,
      ...guessSets(s.id).map(k=>h('button',{class:'btn',onclick:()=>{mockRun={sid:s.id,items:guessPaper(s.id,k),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false,g:k};render()}},'猜題卷 '+k))),
-    trendAI(s))})),
+     trendAI(s)))})),
    h('p',{class:'small mute',style:'margin-top:10px'},'猜題卷：依 111～115 年會考各單元的出題比例配題、全部原創，依趨勢推測，不保證會考。'),
    paperCard(),sprintCard(),
    st.mocks.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的模擬考'),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:4px 0'},m.d+'｜'+subj(m.sid).name+(m.g?' 猜題卷 '+m.g:'')+(m.k?'（'+m.k+'）':'')+'｜'+m.r+'/'+m.n+lvText(m.lv)))):'');
@@ -1667,7 +1672,7 @@ VIEWS.report=()=>{
   '近 7 天做題：'+cnt.reduce((a,b)=>a+b,0)+' 題'+(wk7.n?'，有記對錯的 '+wk7.n+' 題中答對 '+wk7.r+' 題'+pctText(wk7.r,wk7.n):''),
   ...SUBJ.map(s=>{const e=estLevel(s);return s.name+'：目前粗估 '+(e==null?'還不能估':LV[e])+'（'+estNote(s)+'），目標 '+LV[target(s)]}),
   weak.length?'最需要加強：'+weak.slice(0,3).map(w=>w.s.name+'「'+w.c.t+'」').join('、'):'',
-  st.essays.length?'最近作文：'+st.essays.slice(0,3).map(e=>e.level+' 級分').join('、')+'（目標 '+st.essayTarget+' 級分）':'',
+  st.essays.length?'最近作文：'+st.essays.slice(0,3).map(e=>e.level?e.level+' 級分':'自己檢查').join('、')+'（目標 '+st.essayTarget+' 級分）':'',
   '錯題本待複習：'+st.wrong.filter(w=>w.due<=t).length+' 題',
   whys.length?'最常錯的原因：'+whys.map(x=>x.name+' '+x.n+' 題').join('、'):''].filter(Boolean);
  const copyMsg=h('span',{class:'small mute'});
@@ -1677,7 +1682,7 @@ VIEWS.report=()=>{
     days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
    h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))})),
    h('div',{class:'card'},h('h3',{},'最需要加強的觀念'),weak.length?weak.slice(0,5).map(w=>h('button',{class:'task',style:'color:inherit',onclick:()=>{if(w.unit){startWeak(w.s,w.unit);go('mock');return}cur.sid=w.s.id;cur.cid=w.c.id;go('learn')}},h('span',{},w.s.name+'：'+w.c.t,h('small',{style:'color:var(--mute)'},'熟練度 '+Math.round(w.sc*100)+'%')))):h('p',{class:'mute'},'目前沒有要特別加強的。同一個觀念做過 2 題以上而且最近答錯過，才會列在這裡。')),
-   h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.length?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
+   h('div',{class:'card'},h('h3',{},'作文級分變化'),st.essays.some(e=>e.level)?h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.filter(e=>e.level).slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))):h('p',{class:'mute'},'還沒有批改過的作文。'),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
   h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'你最常錯在哪裡'),...(whys.length?[...whys.map(x=>h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},x.name),h('b',{},x.n+' 題')),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(x.n/whyMax*100)+'%'})))),h('p',{},h('b',{},'先改這個：'),whys[0].tip)]:[h('p',{class:'mute'},'答錯時，在解析下面標「觀念不會、算錯或漏寫、看錯題目」，這裡就會統計出來。')])),
   dayLogCard(),
   backupCard(),
@@ -2110,16 +2115,19 @@ VIEWS.tutor=()=>{
  wrap.append(list,ta,h('div',{class:'row',style:'margin-top:8px'},send,aiImages?h('button',{class:'btn',onclick:()=>file.click()},'附上題目照片'):null,file,imgLabel,h('button',{class:'btn',onclick:()=>{log.length=0;draw()}},'清除對話')));
  return wrap};
 /* 作文 */
-const ETABS=[['goal','目標與架構'],['guess','會考猜題'],['sample','級分樣卷'],['mat','我的素材庫'],['topic','題目拆解'],['write','寫作與批改'],['sent','句子升級']];
+/* 第三個數字是第幾步（ESTEPS）：七個分頁一次排開太多，先選步驟再選分頁 */
+const ESTEPS=['學怎麼寫','看別人寫','自己寫'];
+const ETABS=[['goal','目標與架構',0],['guess','會考猜題',1],['sample','級分樣卷',1],['write','寫作與批改',2],['mat','我的素材庫',2],['topic','題目拆解',2],['sent','句子升級',2]];
 VIEWS.essay=()=>{
- const wrap=h('div',{});
- wrap.append(h('h2',{},'作文：選你想拿的級分'),h('p',{class:'mute'},'寫作測驗分 1～6 級分（4 級分是一般水準），看四個面向：立意取材、結構組織、遣詞造句、錯別字與標點。先求穩，再求好。'),
-  h('div',{class:'tabs'},ETABS.map(([k,n])=>h('button',{'aria-pressed':String(cur.etab===k),onclick:()=>{cur.etab=k;render()}},n))));
+ const wrap=h('div',{}),step=ETABS.find(t=>t[0]===cur.etab)[2],subs=ETABS.filter(t=>t[2]===step);
+ wrap.append(h('h2',{},'作文：選你想拿的級分'),h('p',{class:'mute'},'最高 6 級分，4 級分是一般水準。先求穩，再求好。'),
+  h('div',{class:'tabs seg'},ESTEPS.map((n,g)=>h('button',{'aria-pressed':String(step===g),onclick:()=>{cur.etab=ETABS.find(t=>t[2]===g)[0];render()}},n))),
+  subs.length>1?h('div',{class:'tabs'},subs.map(([k,n])=>h('button',{'aria-pressed':String(cur.etab===k),onclick:()=>{cur.etab=k;render()}},n))):'');
  loadEssay();wrap.append(ESSAY[cur.etab]());return wrap};
 const ESSAY={};
 /* 作文猜題（需求 39）：歷屆題目＋原創猜題與寫法教學，存在 data/essay.json */
 let ESSAYG=null;
-function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=7a99b5a2').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()))render()})}
+function loadEssay(){if(ESSAYG!==null)return;ESSAYG='loading';fetch('data/essay.json?v=7a99b5a2').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ESSAYG=d}).catch(()=>{ESSAYG=false}).then(()=>{const ta=document.querySelector('main textarea');if((location.hash||'').slice(1)==='essay'&&!(ta&&ta.value.trim()&&(!ta.dataset.draft||ta===document.activeElement)))render()})}
 const essayGuesses=()=>ESSAYG&&Array.isArray(ESSAYG.guesses)?ESSAYG.guesses:[];
 ESSAY.guess=()=>{loadEssay();
  if(!ESSAYG||ESSAYG==='loading')return h('p',{class:'mute'},ESSAYG===false?'猜題資料載入失敗，請檢查網路後重新整理。':'載入中……');
@@ -2167,7 +2175,7 @@ ESSAY.sample=()=>{loadEssay();
 ESSAY.goal=()=>{const g=st.essayTarget;
  const all=[];for(let k=3;k<=g;k++)all.push(...ESSAY_GOAL[k].d.map(d=>({k,d})));
  return h('div',{},
-  h('div',{class:'tabs'},[3,4,5,6].map(k=>h('button',{'aria-pressed':String(k===g),onclick:()=>{st.essayTarget=k;save();render()}},ESSAY_GOAL[k].name))),
+  h('h3',{},'我想拿幾級分？'),h('div',{class:'tabs seg'},[3,4,5,6].map(k=>h('button',{'aria-pressed':String(k===g),onclick:()=>{st.essayTarget=k;save();render()}},...ESSAY_GOAL[k].name.split('：').map((t,i)=>i?h('small',{},t):t)))),
   h('div',{class:'grid'},
    h('div',{class:'card'},h('h3',{},'要拿 '+g+' 級分，你只要做到這些'),...all.map(x=>h('p',{style:'margin:6px 0'},h('span',{class:'tag'},x.k+' 級'),' '+x.d))),
    h('div',{class:'card'},h('h3',{},'萬用四段架構'),h('div',{class:'steps'},SKELETON.map(p=>h('div',{},h('div',{},h('b',{},p.t),h('p',{style:'margin:2px 0'},p.d),h('p',{class:'small mute',style:'margin:0'},'可以這樣開始：'+p.s))))))),
@@ -2194,19 +2202,38 @@ ESSAY.topic=()=>{
     effort('topic',topic);out.replaceChildren(h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'「'+topic+'」'),h('p',{},h('b',{},'關鍵字：'),String(r.key||'')),h('p',{},h('b',{},'小心離題：'),String(r.trap||'')),
      h('div',{class:'steps'},(Array.isArray(r.plan)?r.plan:[]).map(p=>h('div',{},h('p',{style:'margin:8px 0'},String(p))))),h('p',{},h('b',{},'可以用的素材：'),String(r.use||''))))}
    catch(e){out.replaceChildren(h('p',{class:'mute'},errMsg(e)))}})),out)};
+/* 作文草稿：每個題目各存一份，最近寫的在最前面，只存在這台裝置 */
+const putDraft=(list,t,x)=>{const r=list.filter(d=>d.t!==t);if(x.trim())r.unshift({t,x});return r.slice(0,10)};
+/* 自己檢查的門檻：100 字以上，而且至少 40 個不同的字（亂打或一直複製貼上不算） */
+const essayDone=x=>{const c=x.replace(/[\s\p{P}\p{S}]/gu,'');return c.length>=100&&new Set(c).size>=40};
+/* 50 分鐘計時：存結束的時間，切到別頁再回來也接著走 */
+const ESSAY_SEC=3000;let essayT={left:ESSAY_SEC,end:0},essayTick=0,draftSave=0;
 ESSAY.write=()=>{loadEssay();
  const gs=essayGuesses(),gOf=v=>gs.find(g=>'g:'+g.id===v);
  const sel=h('select',{},...gs.map(g=>h('option',{value:'g:'+g.id},'猜題：'+g.title)),...TOPICS.map(t=>h('option',{},t))),gbox=h('div',{});
  const showG=()=>{const g=gOf(sel.value);gbox.replaceChildren(...(g?[h('div',{class:'ai',style:'margin-top:10px'},g.info),h('p',{},h('b',{},'題目要求：'),g.ask)]:[]))};
- if(cur.essayGuess&&gOf('g:'+cur.essayGuess))sel.value='g:'+cur.essayGuess;else if(gs.length)sel.value=TOPICS[0];sel.addEventListener('change',()=>{const g=gOf(sel.value);cur.essayGuess=g?g.id:null;showG()});showG();
+ if(cur.essayGuess&&gOf('g:'+cur.essayGuess))sel.value='g:'+cur.essayGuess;else{const d=st.drafts[0];sel.value=d&&[...sel.options].some(o=>o.value===d.t)?d.t:TOPICS[0]}
+ sel.addEventListener('change',()=>{const g=gOf(sel.value),had=ta.value.trim();cur.essayGuess=g?g.id:null;showG();load();if(had)note.textContent='剛才那篇存好了，選回原本的題目就會出現。'});showG();
  const label=()=>{const g=gOf(sel.value);return g?'猜題：'+g.title:sel.value},topicText=()=>{const g=gOf(sel.value);return g?g.title+'（不必訂題）\n題目資料：\n'+g.info+'\n寫作要求：'+g.ask:sel.value};
- const ta=h('textarea',{rows:14,placeholder:'照著四段架構寫。只想練開頭也可以，寫一段就送出。'}),cnt=h('span',{class:'small mute'},'0 字'),out=h('div',{}),tm=h('b',{},'50:00');
- let timer=0,left=3000;
- ta.addEventListener('input',()=>{cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'});
- const tbtn=h('button',{class:'btn',onclick:()=>{if(timer){clearInterval(timer);timer=0;tbtn.textContent='繼續計時';return}
-  timer=setInterval(()=>{left--;tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(timer);timer=0;tm.textContent='時間到'}},1000);tbtn.textContent='暫停'}},'開始 50 分鐘計時');
+ const ta=h('textarea',{rows:14,placeholder:'照著四段架構寫。只想練開頭也可以，寫一段就送出。','data-draft':'1'}),cnt=h('span',{class:'small mute'}),note=h('span',{class:'small mute'}),out=h('div',{}),tm=h('b',{});
+ const count=()=>{cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'},load=()=>{const d=st.drafts.find(d=>d.t===sel.value);ta.value=d?d.x:'';count();note.textContent=d?'這是你上次寫的草稿，接著寫就好。':'會自動存草稿，離開再回來也不會不見。'};load();
+ ta.addEventListener('input',()=>{count();st.drafts=putDraft(st.drafts,sel.value,ta.value);note.textContent='草稿存好了';clearTimeout(draftSave);draftSave=setTimeout(save,600)});
+ const secs=()=>essayT.end?Math.max(0,Math.round((essayT.end-Date.now())/1000)):essayT.left;
+ const show=()=>{const s=secs();if(essayT.end&&!s){essayT={left:0,end:0};clearInterval(essayTick)}tm.textContent=s?String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'時間到';tbtn.textContent=essayT.end?'暫停':!s?'重新計時':s<ESSAY_SEC?'繼續計時':'開始 50 分鐘計時'};
+ const run=()=>{clearInterval(essayTick);essayTick=setInterval(()=>tm.isConnected?show():clearInterval(essayTick),1000)};
+ const tbtn=h('button',{class:'btn',onclick:()=>{if(essayT.end){essayT={left:secs(),end:0};clearInterval(essayTick)}else{essayT={left:0,end:Date.now()+(essayT.left||ESSAY_SEC)*1000};run()}show()}});show();if(essayT.end)run();
+ /* 沒有 AI 也能完成一篇：對照目標級分的條件，自己打勾 */
+ const selfCheck=()=>{const text=ta.value;
+  if(!essayDone(text)){out.replaceChildren(h('p',{class:'mute'},'先寫一段 100 字以上的內容，再來檢查。只寫開頭那一段也可以。'));return}
+  const all=[3,4,5,6].filter(k=>k<=st.essayTarget).flatMap(k=>ESSAY_GOAL[k].d),boxes=all.map(d=>[d,h('input',{type:'checkbox'})]),end=h('div',{});
+  out.replaceChildren(h('div',{class:'card self',style:'margin-top:14px'},h('h3',{},'從頭讀一次，做到的打勾'),h('p',{class:'small mute'},'這是 '+st.essayTarget+' 級分要做到的事。沒做到的不用怕，回去改一句就好。'),
+   ...boxes.map(([d,b])=>h('label',{},b,h('span',{},d))),
+   h('button',{class:'btn pri',style:'margin-top:12px',onclick:()=>{const miss=boxes.filter(([,b])=>!b.checked).map(([d])=>d),n=gainXp('essay',label());
+    if(n){st.essays.unshift({d:today(),topic:label(),level:0,len:text.trim().length});st.essays=st.essays.slice(0,20);activity();save();header();toast('寫完一篇作文，經驗值 +'+n)}
+    end.replaceChildren(h('p',{style:'margin:12px 0 0'},h('b',{},miss.length?'這次先改這一件：':'全部做到了，很棒！'),miss[0]||''),h('p',{class:'small mute'},'改好以後，去「看別人寫」找同樣級分的樣卷比一比。'))}},'檢查好了'),end));
+  out.scrollIntoView({block:'start',behavior:'smooth'})};
  const hist=st.essays.slice(0,6);
- return h('div',{},h('div',{class:'row'},sel,tbtn,tm),gbox,h('div',{style:'margin-top:10px'},ta),h('div',{class:'row',style:'margin-top:8px'},cnt,
+ return h('div',{},h('div',{class:'row'},sel,tbtn,tm),gbox,h('div',{style:'margin-top:10px'},ta),h('p',{class:'small',style:'margin:6px 0 0'},cnt,'｜',note),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn pri',onclick:selfCheck},'寫好了，自己檢查'),
   aiBtn('請 AI 依我的目標批改',async()=>{curLabel='作文批改：'+label();const text=ta.value.trim();if(text.length<20){out.replaceChildren(h('p',{class:'mute'},'至少寫一段（20 字以上）再送出。'));return}
    const g=st.essayTarget;
    try{const r=await askJSON('你是台灣國中教育會考寫作測驗的閱卷老師。評分 1～6 級分，看四個面向：立意取材、結構組織、遣詞造句、錯別字格式標點。如果學生只寫了一段，請依那一段的表現給「這段的水準」並說明是片段。\n學生的目標是 '+g+' 級分。批改原則：先具體稱讚；只給「達到目標最需要改的 1～2 件事」，不要一次挑很多毛病；建議要具體可以馬上做。若已達目標，就給往上一級的建議。\n題目：「'+topicText()+'」\n作文：\n'+text+'\n\n用繁體中文回傳 JSON：{"level":級分數字,"why":"一句話說明為什麼是這個級分","good":["做得好的地方，最多 2 點"],"fix":["最需要改的地方，最多 2 點"],"typo":["發現的錯別字，例如 在→再，沒有就空陣列"],"example":"挑文中一句，示範改寫：原句 → 改寫"}',{modelTier:'complex'});
@@ -2220,7 +2247,7 @@ ESSAY.write=()=>{loadEssay();
      r.example?h('div',{class:'ai'},'示範改寫：\n'+String(r.example)):null,
      h('p',{class:'small mute'},'AI 給的級分只是參考，實際閱卷可能有落差。')))}
    catch(e){out.replaceChildren(h('p',{class:'mute'},errMsg(e)))}})),out,
-  hist.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的作文'),...hist.map(e=>h('p',{class:'small',style:'margin:4px 0'},e.d+'｜'+e.topic+'｜'+e.level+' 級分｜'+e.len+' 字'))):null)};
+  hist.length?h('div',{style:'margin-top:20px'},h('h3',{},'最近的作文'),...hist.map(e=>h('p',{class:'small',style:'margin:4px 0'},e.d+'｜'+e.topic+'｜'+(e.level?e.level+' 級分':'自己檢查')+'｜'+e.len+' 字'))):null)};
 ESSAY.sent=()=>{
  const inp=h('textarea',{rows:3,placeholder:'例如：我很難過，因為比賽輸了。'}),out=h('div',{});
  return h('div',{},h('p',{},'貼上一句你寫的普通句子，AI 會依你的目標級分示範怎麼改得更具體、更生動。'),inp,h('div',{class:'row',style:'margin-top:8px'},aiBtn('幫我升級這句',async()=>{if(!inp.value.trim())return;
