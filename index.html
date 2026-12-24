@@ -915,8 +915,10 @@ function askPaid(i){if(paidOK)return true;
  return paidOK}
 /* 沒設定 AI（或今天額度用完）：可有可無的按鈕不顯示，一定要 AI 的功能改成帶去設定 */
 const aiOff=()=>!!aiCore&&!aiCore.status().available;
+/* 一家都沒設定；aiOff 是「現在不能用」，額度用完也算 */
+const noAi=()=>!!aiCore&&!aiCore.status().providers.some(p=>p.hasKey);
 function aiBtn(label,fn){const c=costOf(label),full=label;
- if(aiOff())return c&&['simple','explain','gen'].includes(c.k)?h('span',{hidden:true}):h('button',{class:'btn',onclick:()=>go('ai')},'這個功能要用 AI，先去設定');
+ if(aiOff())return c&&['simple','explain','gen'].includes(c.k)?h('span',{hidden:true}):h('button',{class:'btn',onclick:()=>go('ai')},full+(noAi()?'（要先設定 AI）':'（AI 現在不能用，看原因）'));
  const draw=()=>b.replaceChildren(full,...(aiCore?[h('small',{class:'aileft'},aiLeftText())]:[]));
  const b=h('button',{class:'btn',title:aiCore?'會使用 AI，扣你自己設定的 AI 額度':'會使用 AI，扣你自己的 Claude 額度',onclick:async()=>{if(!aiReady())return;b.disabled=true;b.textContent='思考中…';curFeature=c?c.k:'';curLabel='';paidOK=false;
   try{await fn();if(c){const t=today(),u=st.aiUse||(st.aiUse={});const d=u[t]||(u[t]={});d[c.k]=(d[c.k]||0)+1;save()}}finally{paidOK=false;b.disabled=!aiReady();draw();refreshAiLeft()}}});draw();b.disabled=!aiReady();b.dataset.ai='1';return b}
@@ -2195,8 +2197,10 @@ VIEWS.tutor=()=>{
 /* 第三個數字是第幾步（ESTEPS）：七個分頁一次排開太多，先選步驟再選分頁 */
 const ESTEPS=['學怎麼寫','看別人寫','自己寫'];
 const ETABS=[['goal','目標與架構',0],['guess','會考猜題',1],['sample','級分樣卷',1],['write','寫作與批改',2],['mat','我的素材庫',2],['topic','題目拆解',2],['sent','句子升級',2]];
+const ETAB_AI=['topic','sent'];/* 一定要 AI 才能用的分頁；沒設定 AI 就不顯示，免得點進去什麼都不能做 */
 VIEWS.essay=()=>{
- const wrap=h('div',{}),step=ETABS.find(t=>t[0]===cur.etab)[2],subs=ETABS.filter(t=>t[2]===step);
+ const off=noAi();if(off&&ETAB_AI.includes(cur.etab))cur.etab='write';
+ const wrap=h('div',{}),step=ETABS.find(t=>t[0]===cur.etab)[2],subs=ETABS.filter(t=>t[2]===step&&!(off&&ETAB_AI.includes(t[0])));
  wrap.append(h('h2',{},'作文：選你想拿的級分'),h('p',{class:'mute'},'最高 6 級分，4 級分是一般水準。先求穩，再求好。'),
   h('div',{class:'tabs seg'},ESTEPS.map((n,g)=>h('button',{'aria-pressed':String(step===g),onclick:()=>{cur.etab=ETABS.find(t=>t[2]===g)[0];render()}},n))),
   subs.length>1?h('div',{class:'tabs'},subs.map(([k,n])=>h('button',{'aria-pressed':String(cur.etab===k),onclick:()=>{cur.etab=k;render()}},n))):'');
@@ -2257,18 +2261,23 @@ ESSAY.goal=()=>{const g=st.essayTarget;
    h('div',{class:'card'},h('h3',{},'要拿 '+g+' 級分，你只要做到這些'),...all.map(x=>h('p',{style:'margin:6px 0'},h('span',{class:'tag'},x.k+' 級'),' '+x.d))),
    h('div',{class:'card'},h('h3',{},'萬用四段架構'),h('div',{class:'steps'},SKELETON.map(p=>h('div',{},h('div',{},h('b',{},p.t),h('p',{style:'margin:2px 0'},p.d),h('p',{class:'small mute',style:'margin:0'},'可以這樣開始：'+p.s))))))),
   h('p',{class:'small mute',style:'margin-top:12px'},'小提醒：50 分鐘的考試，建議 5 分鐘想、40 分鐘寫、5 分鐘檢查錯字。'))};
+/* 不用 AI 也能存素材：自己寫的那段話就是一張卡，至少 15 個字考試才用得上 */
+const matCard=a=>{const x=a.trim();return x.length<15?null:{title:x.slice(0,10)+'…',story:x,fits:[]}};
 ESSAY.mat=()=>{
  const box=h('div',{}),ans=MAT_Q.map(()=>h('textarea',{rows:2,placeholder:'隨便說，用口語也可以'}));
- const out=h('div',{class:'grid',style:'margin-top:14px'});
- const draw=()=>out.replaceChildren(...st.materials.map((m,i)=>h('div',{class:'card'},h('h3',{},m.title),h('p',{},m.story),h('div',{},(m.fits||[]).map(f=>h('span',{class:'tag'},f))),h('button',{class:'btn',style:'margin-top:8px',onclick:()=>{st.materials.splice(i,1);save();draw()}},'刪除'))));
- box.append(h('p',{},'作文最怕「沒東西寫」。回答下面幾個問題，AI 會把你自己的故事整理成可以直接用的素材卡。考試時，不管什麼題目，從這幾張卡挑一張改一改就能用。'),
+ const out=h('div',{class:'grid',style:'margin-top:14px'}),say=h('span',{}),num=h('span',{});
+ const draw=()=>num.replaceChildren('我的素材卡（'+st.materials.length+'）')||out.replaceChildren(...st.materials.map((m,i)=>h('div',{class:'card'},h('h3',{},m.title),h('p',{},m.story),h('div',{},(m.fits||[]).map(f=>h('span',{class:'tag'},f))),h('button',{class:'btn',style:'margin-top:8px',onclick:()=>{st.materials.splice(i,1);save();draw()}},'刪除'))));
+ box.append(h('p',{},'作文最怕「沒東西寫」。先回答下面的問題，把自己的故事存成素材卡。考試時，不管什麼題目，挑一張改一改就能用。不用全部寫，一題也可以。'),
   ...MAT_Q.map((q,i)=>h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+q),ans[i])),
-  aiBtn('幫我整理成素材卡',async()=>{const pairs=MAT_Q.map((q,i)=>ans[i].value.trim()?'問：'+q+'\n答：'+ans[i].value.trim():'').filter(Boolean);
+  h('p',{class:'small mute'},say),h('button',{class:'btn pri',onclick:()=>{const xs=ans.filter(t=>matCard(t.value));
+   if(!xs.length){say.textContent='每一則至少寫 15 個字。寫出那時候發生什麼事、你有什麼感覺。';return}
+   xs.forEach(t=>{const m=matCard(t.value);st.materials.push(m);t.value='';effort('mat',m.title)});save();draw();say.textContent='存好了 '+xs.length+' 張。寫作文第二段的時候，可以直接拿來用。'}},'存成我的素材卡'),
+  noAi()?'':aiBtn('幫我整理成素材卡',async()=>{const pairs=MAT_Q.map((q,i)=>ans[i].value.trim()?'問：'+q+'\n答：'+ans[i].value.trim():'').filter(Boolean);
    if(!pairs.length){out.prepend(h('p',{class:'mute'},'至少回答一題喔。'));return}
    try{const r=await askJSON('你是國中作文老師。下面是學生回答的生活經驗。請把每一則整理成一張作文素材卡。不要編造學生沒說的事情，可以把描寫寫得更具體、通順。\n回傳 JSON 陣列：[{"title":"素材名稱，10 字內","story":"用第一人稱寫成約 80 字、可以直接放進作文的段落","fits":["適合的題目類型，例如：堅持、感謝、成長、改變"]}]\n\n'+pairs.join('\n\n'),{modelTier:'default'});
     if(Array.isArray(r)){r.forEach(m=>st.materials.push({title:String(m.title||'素材'),story:String(m.story||''),fits:Array.isArray(m.fits)?m.fits.map(String).slice(0,5):[]}));r.forEach(m=>effort('mat',String(m.title)));save();draw()}}
    catch(e){out.prepend(h('p',{class:'mute'},errMsg(e)))}}),
-  h('h3',{style:'margin-top:20px'},'我的素材卡（'+st.materials.length+'）'),out);
+  h('h3',{style:'margin-top:20px'},num),out);
  draw();return box};
 ESSAY.topic=()=>{
  const sel=h('select',{},TOPICS.map(t=>h('option',{},t))),own=h('input',{type:'text',placeholder:'或輸入老師出的題目'}),out=h('div',{});
@@ -2300,7 +2309,8 @@ ESSAY.write=()=>{loadEssay();
  const guide=()=>{const i=essayStep(ta.value),g=gOf(sel.value),p=SKELETON[i],empty=!ta.value.trim()||/\n\s*$/.test(ta.value);
   if(!p){tip.replaceChildren(h('b',{},'四段都寫完了！'),h('p',{style:'margin:2px 0 0'},'從頭讀一次，再按下面的「寫好了，自己檢查」。'));return}
   tip.replaceChildren(h('b',{},'第 '+(i+1)+' 段／共 4 段　'+(g?g.teach.plan[i].t.replace(/^第.段：/,''):p.t)),h('p',{style:'margin:2px 0 8px'},g?g.teach.plan[i].d:p.d),
-   empty?h('button',{class:'btn',onclick:()=>put(g?GUESS_OPEN[i]:p.s.split('……')[0].replace('（題目關鍵字）',sel.value))},'不會開頭？幫我起個頭'):i<3?h('button',{class:'btn',onclick:()=>put('\n\n')},'這段寫好了，寫下一段'):h('span',{class:'small mute'},'寫完就按下面的「寫好了，自己檢查」。'))};
+   empty?h('button',{class:'btn',onclick:()=>put(g?GUESS_OPEN[i]:p.s.split('……')[0].replace('（題目關鍵字）',sel.value))},'不會開頭？幫我起個頭'):i<3?h('button',{class:'btn',onclick:()=>put('\n\n')},'這段寫好了，寫下一段'):h('span',{class:'small mute'},'寫完就按下面的「寫好了，自己檢查」。'),
+   i===1&&empty?h('div',{class:'row',style:'margin-top:8px'},st.materials.length?st.materials.slice(-3).map(m=>h('button',{class:'btn',onclick:()=>put(m.story)},'用素材：'+m.title)):h('button',{class:'btn',onclick:()=>{cur.etab='mat';render()}},'想不到事情？去素材庫找')):'')};
  const count=()=>{guide();cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'},load=()=>{const d=st.drafts.find(d=>d.t===sel.value);ta.value=d?d.x:'';count();note.textContent=d?'這是你上次寫的草稿，接著寫就好。':'會自動存草稿，離開再回來也不會不見。'};load();
  ta.addEventListener('input',()=>{count();st.drafts=putDraft(st.drafts,sel.value,ta.value);note.textContent='草稿存好了';clearTimeout(draftSave);draftSave=setTimeout(save,600)});
  const secs=()=>essayT.end?Math.max(0,Math.round((essayT.end-Date.now())/1000)):essayT.left;
