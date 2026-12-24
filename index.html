@@ -955,8 +955,9 @@ function quiz(q,onDone){
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;lastPick={p:oi,t:Math.round((Date.now()-t0)/1000)};
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});cuts.forEach(x=>x.hidden=true);if(pad&&pad.querySelector('canvas').hidden)pad.hidden=true;if(!ok)b.classList.add('wrong');
   fb.append(h('b',{},ok?'答對了！':'差一點！已放進錯題本，之後再贏回來。'),' ',q.e||'');
+  fb.append(hearBox(q)||'',transBox(q)||'');/* 最直接的幫助放前面 */
   if(!ok){const cs=order.filter(i=>cut.has(i));fb.append((ElimCore.answerNotes(q,oi,cs)?null:elimBox(q,cs,oi))||'',explainBox(q,oi,cs))}
-  fb.append(hearBox(q)||'',transBox(q)||'',anaBox(q,oi)||'');
+  fb.append(anaBox(q,oi)||'');
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;onDone&&onDone(ok);const rec=lastRec;
   const got=(document.querySelector('.rsheet')?'':xpText(rec))+(rec&&rec.coin?'這題可以換金幣，明天結算。':'');/* 有下方結果列時，經驗值寫在那裡，不說兩次 */
@@ -985,7 +986,7 @@ function scratchPad(){const wrap=h('div',{style:'margin-top:10px'}),cv=h('canvas
  const fit=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1,old=ready?cv.toDataURL():null;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);ctx.setTransform(k,0,0,k,0,0);ready=true;
   if(old){const im=new Image();im.onload=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(im,0,0);ctx.restore()};im.src=old}};
  const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
- cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);last=pt(e);e.preventDefault()});
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(Math.round(cv.getBoundingClientRect().width*(window.devicePixelRatio||1))!==cv.width)fit();/* 收在別題時轉過螢幕，回來要重新對齊 */last=pt(e);e.preventDefault()});
  cv.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);ctx.globalCompositeOperation=erase?'destination-out':'source-over';ctx.strokeStyle='#1a1a1a';ctx.lineWidth=erase?22:2.5;ctx.lineCap=ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()});
  for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,()=>{last=null});
@@ -995,6 +996,9 @@ function scratchPad(){const wrap=h('div',{style:'margin-top:10px'}),cv=h('canvas
   open=h('button',{class:'btn',onclick:()=>{const on=cv.hidden;cv.hidden=!on;tools.hidden=!on;open.textContent=on?'收起計算紙':'打開計算紙';if(on)fit()}},'打開計算紙');
  cv.hidden=true;const onR=()=>{if(!wrap.isConnected)return window.removeEventListener('resize',onR);if(!cv.hidden)fit()};window.addEventListener('resize',onR);/* 題目離開畫面就拿掉監聽 */
  wrap.append(open,tools,cv);return wrap}
+/* 考卷每點一次選項就整頁重畫，同一題要沿用同一張計算紙；另外記，不混進考卷存檔 */
+const pads=new WeakMap();
+const examPad=it=>{if(!needPad(it.q))return null;if(!pads.has(it))pads.set(it,scratchPad());return pads.get(it)};
 /* 這題考的是哪一課：答錯時直接看重點，不用自己去找。舊的錯題當時還沒有課，用題號到題庫找最新的 */
 const lessonOf=(q,cid)=>findC(anaOf(q).cid)||findC(q.cid)||findC(cid);
 /* 從這幾頁過去學一課，左上角的按鈕要回得來：加到主畫面的 iPhone 沒有上一頁 */
@@ -1112,6 +1116,8 @@ function answerList(q,pick,cut){const r=ElimCore.answerNotes(q,pick,cut);if(!r)r
   r.mine?h('p',{style:'margin:0 0 6px'},h('b',{},'✕ 你選的「'+nm(r.mine.i)+'」為什麼錯：'),r.mine.text):null,
   h('p',{style:'margin:0 0 6px'},h('b',{},'✓ 正確答案「'+nm(r.right.i)+'」為什麼對：'),r.right.text,r.right.cut?h('b',{style:'color:var(--red)'},tag(r.right)):''),
   r.others.length?h('details',{style:'margin-top:8px'},h('summary',{},'其他選項錯在哪'),...r.others.map(x=>h('p',{style:'margin:6px 0 0'},'✕「'+nm(x.i)+'」：'+x.text+tag(x)))):null)}
+/* 考完對答案的選項：照考試時看到的順序，對的綠色、選錯的紅色 */
+function answerOpts(q,pick,order){return h('div',{class:'opts'},order.map((oi,k)=>h('div',{class:'opt'+(oi===q.a?' right':oi===pick?' wrong':'')},'('+'ABCD'[k]+') ',optBody(q,oi),h('b',{},oi===q.a?(oi===pick?'　← 你選對了':'　← 正確答案'):oi===pick?'　← 你選的':''))))}
 function explainBox(q,pick,cut){
  const wrap=h('div',{style:'margin-top:12px;border-top:2px dashed var(--line);padding-top:12px'}),body=h('div',{}),chk=h('div',{}),notes=answerList(q,pick,cut);
  wrap.append(notes&&pick!=null?'':h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':optSay(q,pick))+'」，正確答案是「'+optSay(q,q.a)+'」。'),notes||'');
@@ -1689,7 +1695,7 @@ VIEWS.mock=()=>{
  for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
   box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...(grp?pastMedia(Object.assign({},x,{hideP:true}),true):media.slice(np)));
   box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi)))),
-   h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的'),read?readBack(x,box):null));
+   h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的'),read?readBack(x,box):null),examPad(it)||'');
   if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
  const blank=run.items.map((x,i)=>x.pick==null?i:-1).filter(i=>i>=0),left=blank.length,jump=i=>{turn(i);const e=document.getElementById('eq'+i);if(e)e.scrollIntoView()};const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
  const last=gb>=run.items.length-1,submit=h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷');
@@ -1737,9 +1743,9 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
  /* 對答案：一次只看一題，全部攤開會有二十幾個手機畫面長 */
  const sheet=h('div',{}),wrongs=run.items.map((it,i)=>it.pick===it.q.a?-1:i).filter(i=>i>=0),isOk=it=>it.pick===it.q.a;
  const nums=run.items.map((it,i)=>h('button',{class:'ansn'+(isOk(it)?' ok':' no'),'aria-label':'第 '+(i+1)+' 題，'+(isOk(it)?it.guess?'猜對':'答對':'答錯'),onclick:()=>showAns(i)},String(i+1),h('span',{'aria-hidden':'true'},isOk(it)?it.guess?'？':'✓':'✗')));
- function showAns(i,stay){const it=run.items[i],q=it.q,ok=isOk(it),nx=wrongs.find(k=>k>i);nums.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-  sheet.replaceChildren(h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?it.guess?'猜對　':'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
-   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':optSay(q,it.pick))+'｜正確答案：'+optSay(q,q.a)),h('p',{class:'small mute'},q.e||''),hearBox(q),transBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick)),
+ function showAns(i,stay){const it=run.items[i],q=it.q,ok=isOk(it),t=PastCore.listTitle(q),own=t===q.q,nx=wrongs.find(k=>k>i);nums.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+  sheet.replaceChildren(h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?it.guess?'猜對　':'答對　':it.pick==null?'沒作答　':'答錯　')+(own?'':t)),q.p&&!(q.pimg||[]).length?h('div',{class:'passage'},q.p):null,...pastMedia(q,true),own?h('p',{class:'qt'},notMarks(q.q)):null,q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
+   answerOpts(q,it.pick,it.order),h('p',{class:'small mute'},q.e||''),hearBox(q),transBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick)),
    nx==null?'':h('button',{class:'btn pri',style:'margin-top:12px',onclick:()=>showAns(nx)},'下一題錯的（第 '+(nx+1)+' 題）'));
   if(!stay)sheet.scrollIntoView({behavior:'smooth'})}
  wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),h('p',{class:'small mute',style:'margin:0 0 8px'},'點題號看解析。✓ 答對、✗ 答錯'+(lucky.length?'、？ 猜對':'')+'。'),h('div',{class:'ansns'},...nums),sheet);
