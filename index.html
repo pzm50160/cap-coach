@@ -1562,8 +1562,9 @@ function startWeak(s,only){const pool=PastCore.weakPool(mockPool(s,true).filter(
  mockRun={sid:s.id,items,i:0,end:Date.now()+mockMin(s.id,items.length)*60000,done:false,weak:true}}
 /* ===== 歷屆整份考卷：用正式考試的時間寫一整份，中途可以存起來，下次接著寫 ===== */
 const EXAM_KEY=KEY+'-exam';
-const savedExam=()=>{try{return JSON.parse(localStorage.getItem(EXAM_KEY)||'null')}catch(e){return null}};
-function keepExam(run){if(!run.key)return;run.left=Math.max(0,Math.round((run.end-Date.now())/1000));try{localStorage.setItem(EXAM_KEY,JSON.stringify(PlanCore.packRun(run)))}catch(e){}}
+/* 一題都沒寫的考卷不算寫到一半，不存也不提醒 */
+const savedExam=()=>{try{const x=JSON.parse(localStorage.getItem(EXAM_KEY)||'null');return x&&x.items.some(i=>i.pick!=null)?x:null}catch(e){return null}};
+function keepExam(run){if(!run.key||!run.items.some(i=>i.pick!=null))return;run.left=Math.max(0,Math.round((run.end-Date.now())/1000));try{localStorage.setItem(EXAM_KEY,JSON.stringify(PlanCore.packRun(run)))}catch(e){}}
 const dropExam=()=>{try{localStorage.removeItem(EXAM_KEY)}catch(e){}};
 const paperName=key=>key.endsWith('ref')?key.slice(0,-3)+' 年參考試題本':key+' 年考卷';
 const pastItem=b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)});
@@ -1574,7 +1575,7 @@ function resumePaper(){const r=PlanCore.unpackRun(savedExam(),id=>{const b=past.
  if(!r){dropExam();toast('這份考卷的題目更新過，沒辦法接著寫，請重新開始。');render();return}
  mockRun=Object.assign(r,{k:paperName(r.key)+'整份',end:Date.now()+r.left*1000,done:false});render()}
 /* 寫到一半的考卷：放在模擬考頁最上面 */
-function resumeCard(){const sv=savedExam();return sv&&past.length?h('div',{class:'card',style:'margin-bottom:14px'},h('h3',{},'還沒寫完：'+subj(sv.sid).name+' '+paperName(sv.key)),h('p',{},'已寫 '+sv.items.filter(x=>x.pick!=null).length+' / '+sv.items.length+' 題，還剩 '+Math.ceil(sv.left/60)+' 分鐘'),h('button',{class:'btn pri',onclick:resumePaper},'接著寫')):''}
+function resumeCard(){const sv=savedExam();return sv&&past.length?h('div',{class:'card',style:'margin-bottom:14px'},h('h3',{},'還沒寫完：'+subj(sv.sid).name+' '+paperName(sv.key)),h('p',{},'已寫 '+sv.items.filter(x=>x.pick!=null).length+' / '+sv.items.length+' 題，還剩 '+Math.ceil(sv.left/60)+' 分鐘'),h('div',{class:'row'},h('button',{class:'btn pri',onclick:resumePaper},'接著寫'),h('button',{class:'btn',onclick:()=>{if(confirm('不寫了的話，這份考卷的作答會清掉，確定嗎？')){dropExam();render()}}},'不寫了'))):''}
 function paperCard(s){const sv=savedExam(),ps=PastCore.papers(past,s.id);
  return h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'整份考古題'),h('p',{class:'small mute'},'真的會考考卷，照正式時間寫 '+PlanCore.PAPER_MIN[s.id]+' 分鐘。寫到一半可以先存起來。'),
   ps.length?h('div',{class:'papers'},ps.map(p=>{const last=st.mocks.find(m=>m.sid===s.id&&m.k===paperName(p.key)+'整份');
@@ -1643,8 +1644,8 @@ VIEWS.mock=()=>{
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
   h('div',{class:'exnav'},h('button',{class:'btn',disabled:ga===0,onclick:()=>turn(ga-1)},'上一題'),last?submit:h('button',{class:'btn pri',onclick:()=>turn(gb+1)},'下一題')),
   h('div',{class:'row',style:'margin-top:14px'},last?null:submit,
-   h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key)dropExam();mockRun=null;render()}},'放棄'),
-   run.key?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
+   h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key&&any)dropExam();mockRun=null;render()}},any?'放棄':'先不寫'),
+   run.key&&any?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},h('b',{},'還有 '+left+' 題沒作答，點題號回去寫：')),examNums(run.items,blank,ga,gb,jump),h('p',{},(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn',onclick:finishMock},'不寫了，確定交卷'));
  wrap.append(confirmBox,h('details',{class:'card',style:'margin-top:14px',open:cardOpen,ontoggle:e=>{cardOpen=e.target.open}},h('summary',{style:'cursor:pointer'},h('b',{},'答案卡'),h('span',{class:'small mute'},left?'　還有 '+left+' 題沒寫':'　全部寫完了')),h('p',{class:'small mute'},'不會的先跳過，寫完會的再點題號回來。'),examNums(run.items,run.items.map((x,i)=>i),ga,gb,jump)));
  return wrap};
