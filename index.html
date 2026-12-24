@@ -328,7 +328,7 @@ const SUBJ=[
  {id:'s1',t:'經度與時差',l:'地球轉一圈 360 度要 24 小時，所以：\n\n．經度每差 15 度，時間差 1 小時。\n．越東邊的地方越早天亮，時間比較「快」。例如台灣比倫敦快 8 小時。\n．台灣是 UTC＋8，英國倫敦冬天是 UTC＋0，差 8 小時。',q:[
   {q:'台灣（UTC＋8）中午 12 點時，倫敦（UTC＋0，不考慮夏令時間）是幾點？',o:['清晨 4 點','晚上 8 點','中午 12 點','下午 4 點'],a:0,e:'倫敦比台灣慢 8 小時：12−8=4，清晨 4 點。',w:["對：倫敦比台灣慢 8 小時，12−8＝4，清晨 4 點。", "晚上 8 點是 12＋8，把「慢 8 小時」算成「快 8 小時」了。", "兩地經度不同，時間就不一樣，不會同樣是中午。", "下午 4 點是 12＋4，時差的數字和方向都算錯了。"]},
   {q:'兩地經度相差 45 度，時間相差幾小時？',o:['3 小時','4 小時','45 小時','1 小時'],a:0,e:'地球 24 小時轉 360 度，1 小時轉 15 度。所以 45÷15＝3 小時。',w:["對：每差 15 度差 1 小時，45÷15＝3。", "4 小時要差 60 度（4×15）。", "經度差的度數不等於小時數，要除以 15。", "1 小時只差 15 度。"]}]},
- {id:'s2',t:'中央政府五院',l:'用「做什麼事」來記：\n\n．行政院：執行政策、管國家大小事\n．立法院：制定法律、審查預算\n．司法院：審判\n．考試院：國家考試、選拔公務員\n．監察院：彈劾、糾正失職官員',q:[
+ {id:'s2',t:'中央政府五院',l:'用「做什麼事」來記：\n\n．行政院：執行政策、管國家大小事\n．立法院：制定法律、審查預算\n．司法院：審判\n．考試院：國家考試、選拔公務員\n．監察院：監督官員，彈劾失職的官員',q:[
   {q:'負責制定法律、審查國家預算的是？',o:['立法院','行政院','司法院','監察院'],a:0,e:'「立法」就是制定法律，預算也是立法院審。',w:["對：立法院負責制定法律，也審查行政院提出的預算。", "行政院負責執行和「編」預算，但「審查」預算的是立法院。", "司法院負責審判和解釋憲法，不制定法律。", "監察院負責彈劾、糾舉和審計，不制定法律。"]},
   {q:'舉辦國家考試、選拔公務人員的是？',o:['考試院','行政院','立法院','司法院'],a:0,e:'題目說「國家考試」，名字直接告訴你：考試院。它也管公務人員的選拔。',w:["對：考試院負責國家考試，選拔公務人員。", "行政院負責執行政策、管理各部會，不辦國家考試。", "立法院負責制定法律、審查預算，不辦考試。", "司法院負責審判，不辦考試。"]}]},
  {id:'s3',t:'臺灣史順序',l:'口訣：「荷西 → 鄭 → 清 → 日 → 戰後」\n\n．荷蘭、西班牙：17 世紀初來臺\n．鄭氏：鄭成功趕走荷蘭人\n．清朝：統治約 200 年\n．日治：1895 年馬關條約後\n．戰後：1945 年起',q:[
@@ -343,7 +343,7 @@ const SUBJ=[
   {q:'光合作用的產物是？',o:['葡萄糖和氧氣','二氧化碳和水','氧氣和水','葡萄糖和二氧化碳'],a:0,e:'產物是葡萄糖和氧氣，二氧化碳和水是原料。',w:["對：光合作用把二氧化碳和水變成葡萄糖和氧氣。", "二氧化碳和水是「原料」，不是產物。", "水是原料不是產物；另一個產物是葡萄糖。", "二氧化碳是原料，會被植物吸收，不是產物。"]},
   {q:'光合作用主要在哪一個構造進行？',o:['葉綠體','粒線體','細胞核','液胞'],a:0,e:'葉綠體有葉綠素，能吸收光。粒線體是做呼吸作用的。',w:["對：葉綠體有葉綠素，能吸收光來進行光合作用。", "粒線體是進行呼吸作用、產生能量的地方。", "細胞核裡有遺傳物質，負責控制細胞，不做光合作用。", "液胞主要儲存水分和物質，不做光合作用。"]}]},
  {id:'n2',t:'速度計算',l:'速度 ＝ 距離 ÷ 時間\n距離 ＝ 速度 × 時間\n時間 ＝ 距離 ÷ 速度\n\n注意單位要一致：公尺配秒，公里配小時。',q:[
-  {q:'小明 20 秒跑了 120 公尺，平均速度是多少？',o:['6 公尺/秒','2400 公尺/秒','100 公尺/秒','0.6 公尺/秒'],a:0,e:'速度就是「1 秒走多遠」：距離÷時間＝120÷20＝6 公尺/秒。',w:["對：速度＝距離÷時間＝120÷20＝6 公尺/秒。", "2400 是 120×20；求速度要用除的，不是乘。", "100 是 120−20；距離和時間不能相減。", "小數點錯了：120÷20＝6，不是 0.6。"]},
+  {q:'小明 20 秒跑了 120 公尺，平均速率是多少？',o:['6 公尺/秒','2400 公尺/秒','100 公尺/秒','0.6 公尺/秒'],a:0,e:'速度就是「1 秒走多遠」：距離÷時間＝120÷20＝6 公尺/秒。',w:["對：速度＝距離÷時間＝120÷20＝6 公尺/秒。", "2400 是 120×20；求速度要用除的，不是乘。", "100 是 120−20；距離和時間不能相減。", "小數點錯了：120÷20＝6，不是 0.6。"]},
   {q:'汽車以時速 60 公里開了 3 小時，共開了多遠？',o:['180 公里','20 公里','63 公里','120 公里'],a:0,e:'時速 60 公里就是 1 小時開 60 公里，3 小時就是 60×3＝180 公里。',w:["對：距離＝速度×時間＝60×3＝180 公里。", "20 是 60÷3；求距離要用乘的。", "63 是 60＋3；速度和時間不能相加。", "120 是只算了 2 小時（60×2），題目是 3 小時。"]}]},
  {id:'n3',t:'酸鹼性',l:'．pH 小於 7：酸性（醋、檸檬汁）\n．pH 等於 7：中性（純水）\n．pH 大於 7：鹼性（肥皂水、小蘇打水）\n\n酸性會讓藍色石蕊試紙變紅；鹼性會讓紅色石蕊試紙變藍。',q:[
   {q:'pH＝3 的溶液是哪一種？',o:['酸性','中性','鹼性','無法判斷'],a:0,e:'拿 7 來比：小於 7 是酸性，等於 7 是中性，大於 7 是鹼性。3 小於 7，所以是酸性。',w:["對：pH 小於 7 是酸性，3 小於 7。", "中性是 pH 剛好等於 7。", "鹼性是 pH 大於 7。", "知道 pH 值就能判斷，小於 7 就是酸性。"]},
@@ -392,7 +392,7 @@ eng:[
   {q:'____ your sister like music?',o:['Do','Does','Is','Are'],a:1,e:'your sister 是「她」，用 Does。',w:["your sister 是「她」（第三人稱單數），不能用 Do。", "對：your sister 是「她」，一般動詞的問句用 Does。", "句子有一般動詞 like，問句要用 Does，不用 Is。", "句子有一般動詞 like，而且主詞是單數，不能用 Are。"]},
   {q:'____ you go to school yesterday?',o:['Do','Does','Did','Are'],a:2,e:'yesterday 是過去，用 Did。',w:["yesterday 是過去，要用過去式 Did，不用 Do。", "yesterday 是過去，而且主詞是 you，不能用 Does。", "對：yesterday 是過去，用 Did。", "句子有一般動詞 go，問句要用 Did，不用 Are。"]}]},
  {id:'eng7',t:'可數與不可數',l:'．可以一個一個數的（books、friends）→ many、a few\n．不能一個一個數的（milk、water、money）→ much、a little\n．a lot of 兩種都可以用，但一定要有 of',q:[
-  {q:'There is ____ milk in the bottle.',o:['a little','a few','many','few of'],a:0,e:'milk 不能一瓶一滴地數，用 a little。',w:["對：milk 不可數，用 a little（一些）。", "a few 只能接可數名詞，milk 不可數。", "many 只能接可數名詞，milk 不可數。", "few 只接可數名詞，而且 few of 後面還要接 the 之類的字。"]},
+  {q:'There is ____ milk in the bottle.',o:['a little','a few','many','few of'],a:0,e:'milk（牛奶）不能一個一個數，用 a little。',w:["對：milk 不可數，用 a little（一些）。", "a few 只能接可數名詞，milk 不可數。", "many 只能接可數名詞，milk 不可數。", "few 只接可數名詞，而且 few of 後面還要接 the 之類的字。"]},
   {q:'I have ____ friends in this city.',o:['a few','a little','much','a lot'],a:0,e:'friends 可以數，用 a few。a lot 後面少了 of。',w:["對：friends 可以數，用 a few（幾個）。", "a little 只能接不可數名詞，friends 可以數。", "much 只能接不可數名詞，friends 可以數。", "a lot 後面要加 of 才能接名詞：a lot of friends。"]}]},
  {id:'eng8',t:'看懂告示和廣告',l:'告示題不用每個字都懂，先找：\n\n．數字（價錢、時間、50% off）\n．No（禁止）、only（只有）\n．must（一定要）\n\n50% off＝打五折。',q:[
   {p:'SALE! All T-shirts 50% off. This weekend only. Open 10 a.m. to 8 p.m.',q:'根據這個廣告，下列何者正確？',o:['T 恤打五折','T 恤平日也有特價','店家早上 8 點開門','店裡所有商品都打五折'],a:0,e:'All T-shirts 50% off＝所有 T 恤打五折，而且只有這個週末。',w:["對：All T-shirts 50% off＝所有 T 恤打五折。", "This weekend only＝只有這個週末，平日沒有特價。", "Open 10 a.m.＝早上 10 點開門；8 p.m. 是晚上 8 點關門。", "廣告只說 T 恤打五折，沒有說所有商品。"]},
@@ -660,7 +660,7 @@ eng4:{d:2,q:'Of all the students, Mary runs ____.',o:['the fastest','faster','fa
 eng5:{d:2,p:'Tom and his sister cleaned the house. Their mother was happy and gave them some cookies.',q:'them 指的是誰？',o:['Tom 和他的姊妹','媽媽','房子','餅乾'],a:0,e:'媽媽把餅乾給「他們」，是打掃房子的 Tom 和他的姊妹。',w:["對：媽媽把餅乾給「他們」，就是打掃房子的 Tom 和他的姊妹。", "媽媽是「給」餅乾的人，them 是收到的人。", "房子是被打掃的地方，不會收到餅乾。", "餅乾是被送出的東西，them 是收到的人。"]},
 eng6:{d:2,q:'Ben doesn\'t ____ coffee.',o:['drink','drinks','drank','drinking'],a:0,e:'doesn\'t 後面動詞用原形 drink。',w:["對：doesn't 後面的動詞用原形 drink。", "doesn't 已經表示第三人稱單數，後面動詞不能再加 s。", "drank 是過去式，doesn't 後面要用原形。", "drinking 是 ing 形，doesn't 後面要用原形。"]},
 eng7:{d:2,q:'How ____ water do you drink every day?',o:['much','many','few','a few'],a:0,e:'water 不可數，問多少用 How much。',w:["對：water 不可數，問「多少」用 How much。", "many 只能接可數名詞，water 不可數。", "How few 不是問「多少」的說法，few 也只接可數名詞。", "a few 只能接可數名詞，也不能放在 How 後面。"]},
-eng8:{d:3,p:'Swimming Pool. Open Tuesday to Sunday, 9 a.m. to 6 p.m. Closed on Mondays. Children under 10 must swim with an adult.',q:'根據這個告示，下列何者正確？',o:['8 歲的小孩要有大人陪','星期一有開放','晚上 8 點才關門','10 歲以下不能進來'],a:0,e:'Children under 10 must swim with an adult：10 歲以下要有大人陪。',w:["對：Children under 10 must swim with an adult，8 歲要有大人陪。", "Closed on Mondays＝星期一休息。", "to 6 p.m.＝晚上 6 點就關門了。", "10 歲以下可以進來，只是要有大人陪著游。"]},
+eng8:{d:3,p:'Swimming Pool. Open Tuesday to Sunday, 9 a.m. to 6 p.m. Closed on Mondays. Children under 10 must swim with an adult.',q:'根據這個告示，下列何者正確？',o:['8 歲的小孩要有大人陪','星期一有開放','晚上 8 點才關門','未滿 10 歲不能進來'],a:0,e:'Children under 10 must swim with an adult：未滿 10 歲要有大人陪。',w:["對：Children under 10 must swim with an adult，8 歲要有大人陪。", "Closed on Mondays＝星期一休息。", "to 6 p.m.＝晚上 6 點就關門了。", "未滿 10 歲可以進來，只是要有大人陪著游。"]},
 lis1:{d:2,say:'The train leaves at half past nine.',q:'火車幾點開？',o:['9:30','9:15','8:30'],a:0,e:'half past nine＝9 點 30 分。',w:["對：half past nine＝9 點過一半＝9:30。", "9:15 是 a quarter past nine；half 是一半（30 分）。", "8:30 是 half past eight，這裡說的是 nine。"]},
 lis2:{d:2,say:'When is your English test?',q:'最適合的回答是？',o:['On Friday.','In the classroom.','It is easy.'],a:0,e:'When 問時間，回答 On Friday（星期五）。',w:["對：When 問時間，回答 On Friday（星期五）。", "In the classroom 是回答 Where（在哪裡）的。", "It is easy 是回答 How is…（怎麼樣）的。"]},
 lis3:{d:3,say:'Boy: Let\'s meet at the library at two. Girl: I have piano class until two thirty. How about three? Boy: OK, see you then.',q:'他們最後約幾點見面？',o:['3:00','2:00','2:30'],a:0,e:'女孩上鋼琴課到 2:30，提議 three，男孩說 OK。',w:["對：女孩提議 three，男孩說 OK。", "2:00 是男孩一開始說的，但女孩要上鋼琴課。", "2:30 是鋼琴課結束的時間，不是見面時間。"]},
@@ -670,7 +670,7 @@ lis6:{d:2,say:'It was hot yesterday, but today it is cool and cloudy.',q:'今天
 lis7:{d:3,say:'A ticket is one hundred dollars for adults and half price for children. We are two adults and one child.',q:'他們總共要付多少錢？',o:['250 元','300 元','150 元'],a:0,e:'大人 100×2＝200，小孩半價 50，共 250 元。',w:["對：大人 100×2＝200，小孩半價 50，共 250 元。", "300 是把小孩也算成全票 100 元了。", "150 是只算了一個大人（100＋50）。"]},
 lis8:{d:2,say:'The bookstore is across from the bank, behind the bus stop.',q:'書店在銀行的哪裡？',o:['對面','旁邊','裡面'],a:0,e:'across from the bank＝銀行對面。',w:["對：across from the bank＝銀行對面。", "旁邊是 next to，這裡說的是 across from。", "裡面是 in，這裡說的是 across from。"]},
 m1:{d:2,q:'(−2)³ ＋ 4 × (−3) ＝？',o:['−20','4','−4','20'],a:0,e:'(−2)³＝−8，4×(−3)＝−12，−8＋(−12)＝−20。',w:["對：(−2)³＝−8，4×(−3)＝−12，−8＋(−12)＝−20。", "把 4×(−3) 算成 ＋12 了：−8＋12＝4。正乘負是負的。", "把 (−2)³ 算成 ＋8 了：8−12＝−4。負數的 3 次方還是負的。", "正負號全弄反了：兩項都是負的，答案是 −20。"]},
-m2:{d:3,q:'3(x − 2) ＝ 2x ＋ 1，x ＝？',o:['7','5','−7','3'],a:0,e:'3x−6＝2x＋1，3x−2x＝1＋6，x＝7。',w:["對：3x−6＝2x＋1，x＝1＋6＝7。", "移項沒有變號：−6 移到右邊要變 ＋6，x＝1＋6＝7。", "正負號弄反了：x＝1＋6＝7 是正的。", "把 3(x−2) 展開成 3x−2 了：3 也要乘 2，是 3x−6。"]},
+m2:{d:3,q:'3(x − 2) ＝ 2x ＋ 1，x ＝？',o:['7','5','−7','3'],a:0,e:'3x−6＝2x＋1，3x−2x＝1＋6，x＝7。',w:["對：3x−6＝2x＋1，x＝1＋6＝7。", "代回去檢查：左邊 3×(5−2)＝9，右邊 2×5＋1＝11，不一樣。", "正負號弄反了：x＝1＋6＝7 是正的。", "把 3(x−2) 展開成 3x−2 了：3 也要乘 2，是 3x−6。"]},
 m3:{d:2,q:'一件商品原價 1000 元，先漲價 20%，再打 8 折，最後賣多少元？',o:['960','1000','1040','800'],a:0,e:'1000×1.2＝1200，1200×0.8＝960。漲 20% 再打 8 折不會回到原價。',w:["對：1000×1.2＝1200，再乘 0.8＝960。", "漲 20% 再打 8 折不會回到原價：打折是用 1200 來算。", "1040 是只減了 160 元；打 8 折要減 1200×0.2＝240 元。", "800 是直接拿原價打 8 折，忘了先漲價。"]},
 m4:{d:3,q:'長方形的長是 12、寬是 5，對角線長是多少？',o:['13','17','√119','60'],a:0,e:'對角線把長方形分成直角三角形：12²＋5²＝169，√169＝13。',w:["對：12²＋5²＝144＋25＝169，√169＝13。", "17 是 12＋5 直接相加；要先平方再相加，最後開根號。", "√119 是 144−25；對角線是斜邊，要相加不是相減。", "60 是 12×5，那是長方形的面積。"]},
 m5:{d:3,q:'雞和兔子共 10 隻，腳共有 28 隻，兔子有幾隻？',o:['4','6','7','3'],a:0,e:'設雞 x、兔 y：x＋y＝10，2x＋4y＝28。第二式除以 2 減第一式：y＝4。',w:["對：兔子 4 隻、雞 6 隻，腳 4×4＋2×6＝28。", "6 是雞的數量，題目問的是兔子。", "7 隻兔子就有 28 隻腳，再加 3 隻雞就超過 28 了。", "代回去檢查：3 隻兔子、7 隻雞，腳 12＋14＝26，不是 28。"]},
@@ -678,7 +678,7 @@ m6:{d:2,q:'2、10、4、6 這四個數的中位數是多少？',o:['5','5.5','6'
 m7:{d:3,q:'同時擲兩枚公正的硬幣，出現「一正一反」的機率是多少？',o:['1/2','1/4','1/3','3/4'],a:0,e:'全部情形：正正、正反、反正、反反共 4 種，一正一反有 2 種：2/4＝1/2。',w:["對：共 4 種情形，一正一反有「正反、反正」2 種，2/4＝1/2。", "1/4 只算了「正反」一種；「反正」也是一正一反。", "1/3 是把情形算成 3 種了；正反和反正是不同的兩種。", "3/4 是「至少一個正面」的機率，不是一正一反。"]},
 m8:{d:3,q:'一次函數的圖形通過 (0, 1) 和 (2, 5)，當 x＝3 時，y＝？',o:['7','6','9','5'],a:0,e:'x 增加 2、y 增加 4，斜率是 2，式子是 y＝2x＋1，x＝3 時 y＝7。',w:["對：斜率 4÷2＝2，y＝2x＋1，x＝3 時 y＝7。", "6 只算了 2×3，忘了加上 (0, 1) 的 1。", "9 是從 (2, 5) 再加 4；但 x 只多 1，y 只會多 2。", "5 是 x＝2 時的 y 值，題目問的是 x＝3。"]},
 s1:{d:3,q:'臺北（UTC＋8）星期一晚上 10 點時，紐約（UTC−5，不考慮夏令時間）是什麼時候？',o:['星期一上午 9 點','星期二上午 11 點','星期一晚上 9 點','星期日晚上 9 點'],a:0,e:'兩地差 8−(−5)＝13 小時，紐約比較慢：22−13＝9，同一天上午 9 點。',w:["對：兩地差 13 小時，紐約比較慢：22−13＝9，星期一上午 9 點。", "這是 22＋13，把「比較慢」算成「比較快」了。", "時差是 13 小時，不是 1 小時。", "22−13＝9 還在同一天，不用退回星期日。"]},
-s2:{d:2,q:'官員違法失職時，可以對他提出彈劾的是哪一院？',o:['監察院','考試院','立法院','行政院'],a:0,e:'監察院負責彈劾、糾正失職的官員。',w:["對：監察院負責彈劾、糾舉失職的官員。", "考試院負責國家考試，不負責彈劾官員。", "立法院負責制定法律、審查預算；彈劾一般官員是監察院。", "行政院負責執行政策，不負責彈劾官員。"]},
+s2:{d:2,q:'官員違法失職時，可以對他提出彈劾的是哪一院？',o:['監察院','考試院','立法院','行政院'],a:0,e:'監察院負責監督官員，官員失職就可以彈劾。',w:["對：監察院負責彈劾、糾舉失職的官員。", "考試院負責國家考試，不負責彈劾官員。", "立法院負責制定法律、審查預算；彈劾一般官員是監察院。", "行政院負責執行政策，不負責彈劾官員。"]},
 s3:{d:2,q:'臺灣從 1895 年到 1945 年由日本統治，大約是多少年？',o:['50 年','20 年','100 年','8 年'],a:0,e:'1945−1895＝50 年。',w:["對：1945−1895＝50 年。", "20 年太少了，1945−1895＝50。", "100 年太多了，1945−1895＝50。", "8 年太少了，1945−1895＝50。"]},
 s4:{d:3,q:'某年沒有颱風，香蕉大豐收，但大家想買香蕉的量沒有改變。香蕉價格通常會？',o:['下跌','上漲','不變','先漲後跌'],a:0,e:'香蕉變多（供給增加），需求不變，價格下跌。',w:["對：香蕉變多（供給增加），想買的量沒變，價格下跌。", "上漲是東西變少、或想買的人變多時才會發生。", "香蕉大豐收、供給增加，價格不會維持不變。", "供給一增加價格就往下，沒有理由先漲。"]},
 s5:{d:2,q:'基隆有「雨港」之稱，主要是哪個季節特別多雨？',o:['冬季','夏季','春季','沒有特定季節'],a:0,e:'冬季東北季風帶來水氣，基隆冬天特別多雨。',w:["對：冬天東北季風帶來水氣，基隆迎風，特別多雨。", "基隆是冬天特別多雨，和南部的「夏雨」不同。", "基隆雨最多的是冬季，不是春季。", "基隆的雨主要集中在冬天吹東北季風的時候。"]},
@@ -1417,7 +1417,7 @@ let past=[],pastState='loading',practiceOk=false;
 /* 網路不穩時隔 1 秒、3 秒再抓一次 */
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
-function loadPractice(){return retry(()=>fetch('data/practice.json?v=aeabc34c')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
 function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=34398750')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=e0ac0b80')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=ac806aac')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
@@ -1530,7 +1530,7 @@ const MOCK={chi:[20,35],eng:[20,30],lis:[10,12],math:[12,40],soc:[20,35],sci:[20
 let mockRun=null,mockTimer=0;
 /* 猜題卷（需求 38）：Claude 先出好的 data/guess.json，依 111～115 年各單元的出題比例配題 */
 let GUESS=null;
-function loadGuess(){if(GUESS!==null)return;GUESS='loading';fetch('data/guess.json?v=869d4665').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GUESS=d}).catch(()=>{GUESS=false}).then(()=>{if((location.hash||'').slice(1)==='mock'&&!mockRun)render()})}
+function loadGuess(){if(GUESS!==null)return;GUESS='loading';fetch('data/guess.json?v=b535aa94').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GUESS=d}).catch(()=>{GUESS=false}).then(()=>{if((location.hash||'').slice(1)==='mock'&&!mockRun)render()})}
 function pastStats(sid){const mine=past.filter(b=>b.sid===sid&&b.u);if(!mine.length)return null;return TrendCore.unitStats(past,sid,[...new Set(mine.map(b=>b.u))])}
 function guessSets(sid){return GUESS&&GUESS!=='loading'?[...new Set(GUESS.items.filter(x=>x.sid===sid).map(x=>x.set))].sort((a,b)=>a-b):[]}
 function guessPaper(sid,set){const stats=pastStats(sid);
@@ -2491,7 +2491,7 @@ VIEWS.usage=()=>{
 /* ===== 學習卡（成語、易錯字、英文單字、數學公式、英聽對話） ===== */
 const NEW_PER_SESSION=10;/* 每一輪最多幾張新卡，避免一次塞太多 */
 let CARDS=null,cardRun=null,listenRate=0.85;
-function loadCards(){retry(()=>fetch('data/cards.json?v=7a0a411b')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
+function loadCards(){retry(()=>fetch('data/cards.json?v=cab7d36d')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
 function listenPlayer(c){
  const note=h('span',{class:'small mute'});
  const play=()=>{try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
