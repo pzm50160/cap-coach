@@ -3228,9 +3228,9 @@
 "q": "After shopping at the gift shop of the Main House, Lizzy walks out and sees the Family\nLibrary in front of her. She wants to visit the Rose Garden. How can she get there?",
 "o": [
 "Turn left and walk past the Main House, then go straight and turn right at the corner.",
-"\u0007Turn left and walk past Sir Archie’s House, then turn right and walk past the Main House.",
-"\u0007Turn right and go straight to the Farmyard, then turn right and go straight, then turn left at the corner.",
-"\u0007Turn right and walk through the Butterfly Garden, then walk past the Rabbit’s Temple and the café."
+"Turn left and walk past Sir Archie’s House, then turn right and walk past the Main House.",
+"Turn right and go straight to the Farmyard, then turn right and go straight, then turn left at the corner.",
+"Turn right and walk through the Butterfly Garden, then walk past the Rabbit’s Temple and the café."
 ],
 "a": 2,
 "img": [
@@ -14442,7 +14442,7 @@
 "Dennis never changes his mind except when his wife tells him to.",
 "Melisa tells Tom she’ll go to the party but tells her mom she’ll stay home.",
 "Jeff tells everyone he’ll move abroad when Ivy is still telling them about her baby.",
-"\u0007Alisa says she doesn’t care what we have for lunch but also doesn’t like the restaurant we chose."
+"Alisa says she doesn’t care what we have for lunch but also doesn’t like the restaurant we chose."
 ],
 "a": 2,
 "img": [
@@ -21417,7 +21417,7 @@
 "水力；因雨量豐沛且山高水深，水力動能大",
 "太陽能；因位處太陽直射範圍，輻射強度大",
 "風力；因位於盛行西風帶，風力強勁且穩定",
-"海洋能；因北大西洋暖流流經，洋流動能大 & \u0007 海洋能：利用波浪、潮汐、洋流等海水運動過 程產生的能源。"
+"海洋能；因北大西洋暖流流經，洋流動能大"
 ],
 "a": 1,
 "img": [
@@ -23261,7 +23261,7 @@
 },
 "e": "農夫辛苦種田，糧食卻都繳了稅，只能撿橡實吃；商人的狗卻天天吃肉。",
 "w": [
-"律詩是八句，這首有十句以上，不是律詩。",
+"一共八句沒錯，但中間沒有對仗，還換了韻，是古體詩，不是律詩。",
 "內容在說農民很苦，不是悠閒。",
 "對：「苗疏稅多不得食」就是稅太重、沒飯吃。",
 "對比是凸顯貧富不公平，不是人情可貴。"
@@ -28438,7 +28438,7 @@
 "−4 乘進去要變 −20x ＋ 8，不是加。",
 "漏掉一個 (5x − 2)，第二項是平方。",
 "對：(5x − 2)(5x − 20x ＋ 8) ＝ (5x − 2)(−15x ＋ 8)。",
-"忘了把前面的 5x 一起加進來。"
+"前面的 5x 沒有加進來，而且 −4 × (−2) 是 8，不是 4。"
 ],
 "u": "式與方程式",
 "c": "m14"
@@ -31693,7 +31693,7 @@
 "e": "圖上第五名是阿拉伯語，主要在西亞、北非使用。",
 "w": [
 "對：西亞、北非是伊斯蘭世界，說阿拉伯語。",
-"東亞說華語，南亞說印度語。",
+"東亞主要說華語，南亞主要說圖上的印度語（也叫印地語）。",
 "南歐、南美洲說西班牙語等。",
 "北美洲、大洋洲主要說英語。"
 ],
@@ -32910,7 +32910,7 @@
 "對北美十三州宣布獨立表示反對",
 "對德意志帝國擴建海軍備感威脅",
 "對義大利統一建國運動提出異議",
-"對法國大革命向外蔓延感到不安 & 無套褲漢：指中下階級平民。"
+"對法國大革命向外蔓延感到不安"
 ],
 "a": 3,
 "img": [
@@ -34653,7 +34653,7 @@
 23.08
 ]
 },
-"e": "茲鄭坐在車上唱歌，大家就來幫忙推車。「有術以致人」就是有方法讓人來幫忙。",
+"e": "茲鄭靠著車轅唱歌，前面的人停下來，後面的人趕上來，大家就幫忙把車拉上去。「有術以致人」就是有方法讓人來幫忙。",
 "w": [
 "重點是他用方法找人來，不是團結。",
 "對：自己沒花很大力氣，靠方法把車拉上去。",
@@ -43243,7 +43243,7 @@
 "甲、丁",
 "甲、乙、丁",
 "甲、乙、丁、戊",
-"甲、乙、丙、丁、戊 & 大氣層：圍繞地球周圍的空氣。"
+"甲、乙、丙、丁、戊"
 ],
 "a": 2,
 "img": [
@@ -48836,7 +48836,7 @@
 "The way workers show they are hard-working.",
 "Restaurants and coffee shops open until very late at night.",
 "Workers do not go home when they walk out of the office.",
-"\u0007The number of workers who get paid more and rise higher in the company."
+"The number of workers who get paid more and rise higher in the company."
 ],
 "a": 0,
 "img": [
@@ -48886,8 +48886,8 @@
 "o": [
 "Long working hours killed more women than men in 2014.",
 "Long working hours kills more and more workers every year.",
-"\u0007Men usually have a bigger chance to get paid more and rise higher when they work the same hours as women.",
-"\u0007Men and women have almost the same chance to get paid more and rise higher when they work 2,200 hours."
+"Men usually have a bigger chance to get paid more and rise higher when they work the same hours as women.",
+"Men and women have almost the same chance to get paid more and rise higher when they work 2,200 hours."
 ],
 "a": 3,
 "img": [
@@ -51371,7 +51371,7 @@
 "e": "八樓到一樓有 7 層：7 × 3 ＝ 21。再加落地架 1.6，減掉上面 0.4、下面 0.5。",
 "w": [
 "對：21 ＋ 1.6 − 0.4 − 0.5 ＝ 21.7。",
-"0.4 和 0.5 要減掉，不是加上去。",
+"只算 21 ＋ 1.6，忘了減掉 0.4 和 0.5。",
 "八樓到一樓是 7 層，不是 8 層。",
 "八樓到一樓是 7 層，不是 8 層。"
 ],
@@ -54401,7 +54401,7 @@
 "配合科舉選拔人才，促進社會的流動",
 "掌握人力作為徵集賦稅和勞役的依據",
 "推行封建制度並保障貴族世襲的權力",
-"根據儒家思想，實施以仁為政的措施 & 建初十二年：西元416 年。"
+"根據儒家思想，實施以仁為政的措施"
 ],
 "a": 1,
 "img": [
@@ -69795,7 +69795,7 @@
 "old": true,
 "disc": 0.56,
 "pull": true,
-"e": "看圖：7～9 月最多，冬天沒有。是颱風。",
+"e": "看圖：7～9 月最多，冬天幾乎沒有。是颱風。",
 "w": [
 "地震一整年都會發生，也不能先預警。",
 "對：颱風是從熱的海上來的低氣壓。",
@@ -70948,10 +70948,10 @@
 "old": true,
 "oText": false,
 "disc": 0.38,
-"e": "上學看到「地方行政」：縣長①或鄉長③。放學看到「民意代表」：縣議員②或鄉民代表④。",
+"e": "上學看到「地方行政」的 28 歲新人：縣長①要滿 30 歲，所以是鄉長③。放學看到「民意代表」：縣議員②或鄉民代表④。",
 "w": [
 "上學經過④，是民意代表，不對。",
-"放學經過④沒錯，但上學的路有問題。",
+"上學經過①縣長，可是 28 歲還不能選縣長（要滿 30 歲）。",
 "對：上學經過③鄉長，放學經過②縣議員。",
 "上學經過②，是民意代表，不對。"
 ],
@@ -71322,7 +71322,7 @@
 "黑人奴隸獲得解放，投入工業生產",
 "政府施行福利政策，保障勞工生活",
 "國家投入大戰，青年至海外作戰",
-"銀行與工廠倒閉，社會經濟衰退 & 非農業就業人口數：指從事農業以外的 就業人口數，主要指製造業及服務業。"
+"銀行與工廠倒閉，社會經濟衰退"
 ],
 "a": 3,
 "img": [
@@ -74856,7 +74856,7 @@
 "src": "105 年國中教育會考 社會 第 41 題（心測中心）",
 "old": true,
 "disc": 0.41,
-"e": "看圖：西元 32 年從巴勒斯坦開始，慢慢傳到整個歐洲。",
+"e": "看圖：西元 32 年從巴勒斯坦開始，慢慢傳到地中海四周和歐洲。",
 "w": [
 "對：基督教從耶路撒冷開始，傳到羅馬帝國。",
 "日耳曼人是從北歐來的。",
@@ -77937,7 +77937,7 @@
 "w": [
 "前面是叫聲一直變，後面是山路一直彎。",
 "前面是和他作對，後面是不知道怎麼辦。",
-"前面是樣子，後面是道士的房子。",
+"前面是樣子、景象，後面是宮殿裡高大的樓臺。",
 "對：兩個「爾」都是「你」。"
 ],
 "u": "字詞與成語",
@@ -84279,7 +84279,7 @@
 "src": "103 年國中教育會考 社會 第 19 題（心測中心）",
 "old": true,
 "disc": 0.39,
-"e": "看圖：高度從 900 多降到 300，離河口還有 3000 多公里，水很多。",
+"e": "看圖：高度從 900 多降到 300，離河口還有大約 3000 公里，水很多。",
 "w": [
 "甲在東北，地勢平。",
 "乙在黃河，水比較少。",
