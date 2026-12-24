@@ -1471,8 +1471,10 @@ function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
  const box=h('div',{class:'card',style:'margin-top:22px'},h('h3',{},'歷屆試題'),
   h('p',{class:'mute small'},items.length?'目前有 '+items.length+' 題'+(yrs.length?'（含 '+yrs[0]+'～'+yrs[yrs.length-1]+' 年會考原題）':'')+'。做真的考古題，最能知道會考怎麼考。':pastState==='loading'?'載入中…':pastState==='err'?'目前無法讀取歷屆試題，請檢查網路後重新整理。':'這一科還沒有放入歷屆試題。'));
- if(items.length)box.append(h('button',{class:'btn pri',onclick:()=>{const lv=estLevel(s),want=lv==null?(target(s)>=3?2:1):lv<=1?1:lv<=3?2:3,it=PastCore.pickPractice(items,want,Math.random,st.seen,dueIds(s.id)),g=it.q.grp?PastCore.groupOf(past,it.q):null;saw(g||[it.q]);/* 難度相近的題目裡，沒看過的先出，拉分題比較常抽到 */
-  area.replaceChildren(g?groupQuiz(g,(q,ok)=>record(s.id,q.cid||('past-'+s.id),q,ok)):quiz(it.q,ok=>record(s.id,it.cid,it.q,ok)))}},'隨機練一題'),area);
+ let n=0;const next=()=>{const lv=estLevel(s),want=lv==null?(target(s)>=3?2:1):lv<=1?1:lv<=3?2:3,it=PastCore.pickPractice(items,want,Math.random,st.seen,dueIds(s.id)),g=it.q.grp?PastCore.groupOf(past,it.q):null;saw(g||[it.q]);/* 難度相近的題目裡，沒看過的先出，拉分題比較常抽到 */
+  const done=ok=>{n++;if(!ok)toWhy(area);area.append(sheet(ok,g?'整組做完了！':cheer(ok,n),ok?'繼續，再來一題！':'往下看為什麼，下次就會了。','下一題',next))};
+  area.replaceChildren(g?groupQuiz(g,(q,ok)=>record(s.id,q.cid||('past-'+s.id),q,ok),done):quiz(it.q,ok=>{record(s.id,it.cid,it.q,ok);done(ok)}));window.scrollTo(0,area.getBoundingClientRect().top+scrollY-70)};
+ if(items.length)box.append(h('button',{class:'btn pri',onclick:next},'隨機練一題'),area);
  return box}
 /* 逐題檢查（擁有者用）：一題一題看原卷圖、按鈕上的選項、答案，標「沒問題／有問題」。
    程式掃描（tools/scan_past.py → data/past_scan.json）抓到的可疑題目排前面；紀錄存在 st.check，可下載給開發者修 */
