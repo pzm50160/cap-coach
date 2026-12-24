@@ -266,7 +266,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=01659607"></script>
+<script src="plan.js?v=25af4ca7"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=54bda14d"></script>
@@ -864,7 +864,7 @@ function settleW(sid,cid,q,ok,blank,a=lastPick){a=Object.assign({f:typeof a.t===
  const how=due?'back':(st.seen[q.id]||0)>1?'again':'new';const none=a.p==null||lastRec.rush;lastRec.xp=none?0:gainXp('q','',GameCore.reward(how,q.d,ok).xp);if(!none)gotLoot(GameCore.answered(st.game,today(),ok,how));/* 出題時已經記過一次 seen，所以第 2 次以上才算看過 */
  if(g){st.graduated=(st.graduated||0)+1;st.wrongDone=[Object.assign({},g,{doneDate:today()}),...(st.wrongDone||[])].slice(0,WRONG_DONE_MAX)}}
 /* 這一科錯題本裡今天該複習的題目 */
-const dueWrong=sid=>st.wrong.filter(w=>w.sid===sid&&w.due<=today()&&w.q.id);
+const dueSort=l=>PlanCore.reviewOrder(l,anaOf),dueWrong=sid=>dueSort(st.wrong.filter(w=>w.sid===sid&&w.due<=today()&&w.q.id));
 const dueIds=sid=>dueWrong(sid).map(w=>w.q.id);
 /* 微課程用：到期的錯題當成沒看過，才會再出來 */
 const seenDue=sid=>{const m=Object.assign({},st.seen);for(const id of dueIds(sid))delete m[id];return m};
@@ -1299,7 +1299,7 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
    h('p',{class:'small mute',style:'margin:10px 0 0'},(solo()?'金幣可以買裝扮，只給對過答案的題目。':'金幣能換獎品，所以只給對過答案的題目。')+'經驗值會讓你升級、拿寶箱。',h('a',{href:'#game',onclick:()=>{gv.v='guide'}},'看完整玩法'))))}
 /* 今天：一個角色、一條路、一個大按鈕 */
 const gapSubs=()=>{const gap=s=>target(s)-(estLevel(s)??-1);return SUBJ.slice().sort((a,b)=>gap(b)-gap(a))};
-const dueAll=()=>SUBJ.flatMap(s=>dueWrong(s.id)).sort((a,b)=>a.due<b.due?-1:1);
+const dueAll=()=>dueSort(st.wrong.filter(w=>w.due<=today()&&w.q.id));
 const runDone=()=>PlanCore.isDone(st.planDone,today(),'run');
 /* 今天要練哪兩課：學新課的階段，挑離目標最遠的兩科；最後衝刺挑練過但最不熟的 */
 function runLessons(){const ph=PlanCore.phase(dayDiff(today(),st.examDate))||PlanCore.phase(Infinity);
@@ -1921,7 +1921,7 @@ function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrong
  if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),pageList(done,w=>wrongItem(w,t,true))));
  return box}
 VIEWS.review=()=>{
- const t=today(),all=PastCore.pullFirst(st.wrong.filter(w=>w.due<=t),w=>!!anaOf(w.q).pull),due=all.slice(0,WRONG_SET),rest=all.length-due.length,wrap=h('div',{});/* 拉分題先複習 */
+ const t=today(),all=dueSort(st.wrong.filter(w=>w.due<=t)),due=all.slice(0,WRONG_SET),rest=all.length-due.length,wrap=h('div',{});
  wrap.append(h('h2',{},'錯題本'),h('p',{style:'margin:0'},rest?'先複習 ':'今天要複習 ',h('b',{class:'rnum'},String(due.length)),rest?' 題就好':' 題，全部 ',rest?null:h('b',{class:'rnum'},String(st.wrong.length)),rest?null:' 題'),
   h('p',{class:'mute small',style:'margin:4px 0 0'},(rest?'後面還有 '+rest+' 題在排隊，每天做一點就會變少。':'')+'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'));
  const area=h('div',{});wrap.append(area);

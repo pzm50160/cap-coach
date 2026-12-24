@@ -98,10 +98,11 @@
   }
 
   /* 今天的 20 分鐘：一共 RUN_N 題。先贏回錯題，再學主要的一課，最後換一科。
-   * due 是今天該複習的錯題數；lesson 是這個階段要不要學新課（考前 30 天錯題多排一點） */
-  const RUN_N = 10;
+   * due 是今天該複習的錯題數；lesson 是這個階段要不要學新課（考前 30 天錯題多排一點）。
+   * 錯題積到超過 BACK_N 題就多清 2 題：每天只清 3 題的話，程度弱的學生會越積越多 */
+  const RUN_N = 10, BACK_N = 15;
   function runParts(due, lesson) {
-    const wrong = Math.min(due, lesson ? 3 : 6), rest = RUN_N - wrong, main = Math.ceil(rest * 0.6);
+    const wrong = Math.min(due, !lesson ? 6 : due > BACK_N ? 5 : 3), rest = RUN_N - wrong, main = Math.ceil(rest * 0.6);
     return { wrong, main, mix: rest - main };
   }
   /* 熱身：這個觀念還沒答對 WARM_N 題之前，先出自編題（有基礎題就先出基礎題）；歷屆原題（fixed）留到後面 */
@@ -159,6 +160,12 @@
   const wrongAt = w => +String(w.id || '').slice(0, 10) || 0;
   const wrongOrder = list => list.slice().sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : wrongAt(b) - wrongAt(a));
 
+  /* 今天要複習的先做哪些：挑戰題排最後（先拿得到分的），再來拉分題、快畢業的、等最久的。fresh(q) 拿題目最新的難度和鑑別度 */
+  function reviewOrder(list, fresh) {
+    const key = w => { const q = fresh(w.q); return [q.d === 3 ? 1 : 0, q.pull ? 0 : 1, -(w.box || 0), w.due]; };
+    return list.map(w => [key(w), w]).sort(([a], [b]) => { const i = a.findIndex((x, k) => x !== b[k]); return i < 0 ? 0 : a[i] < b[i] ? -1 : 1; }).map(x => x[1]);
+  }
+
   /* 答錯要學會才能往下：read 看解析（倒數）→ ready 可以再選 → pick 再選一次 → done。
    * 又選錯就再看一次，第 LEARN_TRY 次還是錯先放行（won 是 false），明天錯題本會再考 */
   const LEARN_MIN = 5, LEARN_MAX = 12, LEARN_TRY = 2, READ_CPS = 12; // 一秒看 12 個字：只看重點就夠
@@ -182,7 +189,7 @@
   const dayAt = ms => new Date(ms + TW).toISOString().slice(0, 10);
   function clockOff(header, now) { const d = Date.parse(header || '') - now; return Math.abs(d) > CLOCK_GAP ? d : 0; }
 
-  const PlanCore = { lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
