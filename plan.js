@@ -76,12 +76,12 @@
   }
 
   /* 沒寫完的整份考卷：只存題號、選項順序和作答，題目內容回題庫拿 */
-  const packRun = r => ({ sid: r.sid, key: r.key, i: r.i, left: r.left, items: r.items.map(x => ({ id: x.q.id, order: x.order, pick: x.pick, guess: !!x.guess })) });
+  const packRun = r => ({ sid: r.sid, key: r.key, k: r.k, diff: r.diff, weak: r.weak, g: r.g, i: r.i, left: r.left, items: r.items.map(x => ({ id: x.q.id, order: x.order, pick: x.pick, guess: !!x.guess, again: !!x.again })) });
   function unpackRun(s, find) {
     if (!s || !Array.isArray(s.items) || !s.items.length) return null;
     const items = [];
-    for (const x of s.items) { const f = find(x.id); if (!f) return null; items.push(Object.assign({}, f, { order: x.order, pick: x.pick, guess: x.guess })); }
-    return { sid: s.sid, key: s.key, i: s.i, left: s.left, items };
+    for (const x of s.items) { const f = find(x.id); if (!f) return null; items.push(Object.assign({}, f, { order: x.order, pick: x.pick, guess: x.guess, again: x.again })); }
+    return { sid: s.sid, key: s.key, k: s.k, diff: s.diff, weak: s.weak, g: s.g, i: s.i, left: s.left, items };
   }
 
   /* 每一課近五年會考考幾題（past 是歷屆題庫，c 是對應到的課） */

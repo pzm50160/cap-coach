@@ -259,7 +259,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=3fc80c6f"></script>
+<script src="plan.js?v=eca1a1de"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
@@ -1130,7 +1130,7 @@ const warm=(left,cid,want)=>PlanCore.warmUp(left,(st.mastery[cid]||{r:0}).r,want
 const nextLessons=s=>PlanCore.lessonOrder(s.c,cScore,PlanCore.lessonCount(past));
 /* 今日任務：排什麼要和考前階段的提示一致（規則在 plan.js 的 PHASES）；考完或日期沒填對時，照第一階段排 */
 function planTasks(){const t=today(),out=[],ph=PlanCore.phase(dayDiff(t,st.examDate))||PlanCore.phase(Infinity);
- const sv=savedExam();if(sv)out.push({long:true,t:'接著寫：'+subj(sv.sid).name+' '+paperName(sv.key),s:'上次還沒寫完，時間也幫你留著',go:()=>go('mock')});
+ const sv=savedExam();if(sv)out.push({long:true,t:'接著寫：'+subj(sv.sid).name+' '+examName(sv),s:'上次還沒寫完，時間也幫你留著',go:()=>go('mock')});
  const due=st.wrong.filter(w=>w.due<=t).length;
  if(due)out.push({t:'複習錯題 '+Math.min(due,WRONG_SET)+' 題',s:'錯過的題目，再答對才算真的會',go:()=>go('review')});
  const cdue=CARDS&&window.CardCore?CardCore.dueCount(CARDS.decks,st.cards,t):0;
@@ -1249,7 +1249,7 @@ VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesso
   h('section',{class:'hhome'+(night?' night':''),'aria-label':'今天'},bg,h('div',{class:'hcount'},'距離會考還有',h('b',{},String(d)),'天'),h('div',{class:'hact'},me,say),
    h('div',{class:'hbox'},over&&!now?null:h('ol',{class:'hpath'+(bankOk||now?'':' wait')},...PlanCore.routeStops(now||runPlan()).map(x=>{const s=homeStop(x,bankOk||!!now);return stop(!x.f?GameArt.wrong():s.n?monsterOf(x.f):WAIT_DOTS,s.t,s.n,x.ok)}),stop(GameArt.box('wood',!!now&&!!now.over),now&&now.over?'完成！':'終點','拿獎勵',!!now&&!!now.over)),
     btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?'接著走，還剩 '+(now.total-now.n)+' 題':'還想練？再走一輪'):null)),
-  sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+paperName(sv.key)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
+  sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+examName(sv)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
   h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
    g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'}))):null,dayTrack()),
   st.plan.length?h('div',{style:'margin-top:16px'},planCard()):null,
@@ -1562,32 +1562,43 @@ const lvText=lv=>lv==null?'':'｜粗估 '+LV[lv];
 function mockPool(s,extra){const all=[...s.c.flatMap(c=>c.q.filter(q=>extra||!q.extra).map(q=>({q,cid:c.id}))),...pastPool(s.id)],ids=new Set(all.map(x=>x.q.id));
  return[...all,...dueWrong(s.id).filter(w=>!ids.has(w.q.id)).map(w=>({q:w.q,cid:w.cid}))]}
 const mockItems=(got,sid)=>{const due=new Set(dueIds(sid));saw(got.map(x=>x.q));return got.map(x=>Object.assign({},x,{order:PastCore.optionOrder(x.q,shuffle),pick:null,again:due.has(x.q.id)}))};
-function startMock(s){const o={diff:st.mockOpt.diff,len:mockLen(s.id),again:dueIds(s.id)},items=mockItems(PastCore.mockPick(mockPool(s),mockN(s.id),shuffle,st.seen,o),s.id);
+function startMock(s){if(!okNew())return;const o={diff:st.mockOpt.diff,len:mockLen(s.id),again:dueIds(s.id)},items=mockItems(PastCore.mockPick(mockPool(s),mockN(s.id),shuffle,st.seen,o),s.id);
  const k=MOCK_OPT.slice(1).map(([key,,vs])=>o[key]?vs.find(v=>v[0]===o[key])[1]:'').filter(Boolean).join('・');
  mockRun={sid:s.id,items,i:0,end:Date.now()+mockMin(s.id,items.length)*60000,done:false,k,diff:o.diff}}
+function startGuess(s,g){if(!okNew())return;mockRun={sid:s.id,items:guessPaper(s.id,g),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false,g}}
 /* 弱點衝刺：從正確率最低的 3 個觀念或單元出 5 題，基礎題優先。時間短、題數少，每天都做得完 */
 const WEAK_N=5,WEAK_C=3;
 const hasWeak=s=>[...s.c.map(c=>c.id),...triedUnits(s.id)].some(k=>nowOf(k).w>0&&cScore(k)<.8);
 /* only：只練指定的那一個（學習報告點進來時） */
-function startWeak(s,only){const pool=PastCore.weakPool(mockPool(s,true).filter(x=>only?weakKey(s.id,x.cid,x.q)===only:findC(x.cid)||x.q.u),nowAll(),WEAK_C,x=>weakKey(s.id,x.cid,x.q)),items=mockItems(PastCore.mockPick(pool,WEAK_N,shuffle,st.seen,{diff:'easy',again:dueIds(s.id)}),s.id);
+function startWeak(s,only){if(!okNew())return;const pool=PastCore.weakPool(mockPool(s,true).filter(x=>only?weakKey(s.id,x.cid,x.q)===only:findC(x.cid)||x.q.u),nowAll(),WEAK_C,x=>weakKey(s.id,x.cid,x.q)),items=mockItems(PastCore.mockPick(pool,WEAK_N,shuffle,st.seen,{diff:'easy',again:dueIds(s.id)}),s.id);
  mockRun={sid:s.id,items,i:0,end:Date.now()+mockMin(s.id,items.length)*60000,done:false,weak:true}}
 /* ===== 歷屆整份考卷：用正式考試的時間寫一整份，中途可以存起來，下次接著寫 ===== */
-const EXAM_KEY=KEY+'-exam';
+const EXAM_KEY=KEY+'-exam',SMALL_KEY=EXAM_KEY+'-small';/* 整份考古題一格；小考卷、弱點衝刺、猜題卷共用另一格，不會互相蓋掉 */
+const examKey=run=>run.key?EXAM_KEY:SMALL_KEY;
 /* 一題都沒寫的考卷不算寫到一半，不存也不提醒 */
-const savedExam=()=>{try{const x=JSON.parse(localStorage.getItem(EXAM_KEY)||'null');return x&&x.items.some(i=>i.pick!=null)?x:null}catch(e){return null}};
-function keepExam(run){if(!run.key||!run.items.some(i=>i.pick!=null))return;run.left=Math.max(0,Math.round((run.end-Date.now())/1000));try{localStorage.setItem(EXAM_KEY,JSON.stringify(PlanCore.packRun(run)))}catch(e){}}
-const dropExam=()=>{try{localStorage.removeItem(EXAM_KEY)}catch(e){}};
+const readExam=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'null');return x&&x.items.some(i=>i.pick!=null)?x:null}catch(e){return null}};
+const savedExams=()=>[EXAM_KEY,SMALL_KEY].map(readExam).filter(Boolean);
+const savedExam=()=>savedExams()[0]||null;
+function keepExam(run){if(!run.items.some(i=>i.pick!=null))return;run.left=Math.max(0,Math.round((run.end-Date.now())/1000));try{localStorage.setItem(examKey(run),JSON.stringify(PlanCore.packRun(run)))}catch(e){}}
+const dropExam=run=>{try{localStorage.removeItem(examKey(run))}catch(e){}};
+/* 開始新的小考卷會蓋掉寫到一半的那份，先問一聲 */
+const okNew=()=>!readExam(SMALL_KEY)||confirm('還有一份'+examName(readExam(SMALL_KEY))+'沒寫完，開始新的會蓋掉它，要繼續嗎？');
+const examName=x=>x.key?paperName(x.key):x.weak?'弱點衝刺':x.g?'猜題卷 '+x.g:'小考卷';
 const paperName=key=>key.endsWith('ref')?key.slice(0,-3)+' 年參考試題本':key+' 年考卷';
 const pastItem=b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)});
 let paperSid='';/* 模擬考選哪一科：還沒選就用上次考的那一科 */
 const mockSid=()=>paperSid||(st.mocks[0]||SUBJ[0]).sid||SUBJ[0].id;
 function startPaper(sid,key){const run={sid,key,k:paperName(key)+'整份',items:mockItems(PastCore.paperOf(past,sid,key).map(pastItem),sid),i:0,end:Date.now()+PlanCore.PAPER_MIN[sid]*60000,done:false};mockRun=run;keepExam(run)}
-function resumePaper(){const r=PlanCore.unpackRun(savedExam(),id=>{const b=past.find(x=>'past-'+x.id===id);return b&&pastItem(b)});
- if(!r){dropExam();toast('這份考卷的題目更新過，沒辦法接著寫，請重新開始。');render();return}
- mockRun=Object.assign(r,{k:paperName(r.key)+'整份',end:Date.now()+r.left*1000,done:false});render()}
+/* 存檔只記題號，題目要回題庫拿：題庫還沒載完，先不顯示「接著寫」 */
+const examReady=sv=>past.length&&(sv.key||practiceOk&&(!sv.g||GUESS&&GUESS!=='loading'));
+function examFind(sv){if(sv.key)return id=>{const b=past.find(x=>'past-'+x.id===id);return b&&pastItem(b)};
+ const m=new Map();for(const x of sv.g?guessPaper(sv.sid,sv.g):[...mockPool(subj(sv.sid),true),...[...st.wrong,...(st.wrongDone||[])].filter(w=>w.q.o)])if(!m.has(x.q.id))m.set(x.q.id,{q:x.q,cid:x.cid});return id=>m.get(id)}
+function resumePaper(sv){const r=PlanCore.unpackRun(sv,examFind(sv));
+ if(!r){dropExam(sv);toast('這份考卷的題目更新過，沒辦法接著寫，請重新開始。');render();return}
+ mockRun=Object.assign(r,{k:r.key?paperName(r.key)+'整份':r.k,end:Date.now()+r.left*1000,done:false});render()}
 /* 寫到一半的考卷：放在模擬考頁最上面 */
-function resumeCard(){const sv=savedExam();return sv&&past.length?h('div',{class:'card',style:'margin-bottom:14px'},h('h3',{},'還沒寫完：'+subj(sv.sid).name+' '+paperName(sv.key)),h('p',{},'已寫 '+sv.items.filter(x=>x.pick!=null).length+' / '+sv.items.length+' 題，還剩 '+Math.ceil(sv.left/60)+' 分鐘'),h('div',{class:'row'},h('button',{class:'btn pri',onclick:resumePaper},'接著寫'),h('button',{class:'btn',onclick:()=>{if(confirm('不寫了的話，這份考卷的作答會清掉，確定嗎？')){dropExam();render()}}},'不寫了'))):''}
-function paperCard(s){const sv=savedExam(),ps=PastCore.papers(past,s.id);
+function resumeCard(){return h('div',{},savedExams().filter(examReady).map(sv=>h('div',{class:'card',style:'margin-bottom:14px'},h('h3',{},'還沒寫完：'+subj(sv.sid).name+' '+examName(sv)),h('p',{},'已寫 '+sv.items.filter(x=>x.pick!=null).length+' / '+sv.items.length+' 題，還剩 '+Math.ceil(sv.left/60)+' 分鐘'),h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>resumePaper(sv)},'接著寫'),h('button',{class:'btn',onclick:()=>{if(confirm('不寫了的話，這份考卷的作答會清掉，確定嗎？')){dropExam(sv);render()}}},'不寫了')))))}
+function paperCard(s){const sv=readExam(EXAM_KEY),ps=PastCore.papers(past,s.id);
  return h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'整份考古題'),h('p',{class:'small mute'},'真的會考考卷，照正式時間寫 '+PlanCore.PAPER_MIN[s.id]+' 分鐘。寫到一半可以先存起來。'),
   ps.length?h('div',{class:'papers'},ps.map(p=>{const last=st.mocks.find(m=>m.sid===s.id&&m.k===paperName(p.key)+'整份');
    return h('button',{class:'btn',onclick:()=>{if(sv&&!confirm('還有一份考卷沒寫完，開始新的會蓋掉它，要繼續嗎？'))return;startPaper(s.id,p.key);render()}},h('b',{},paperName(p.key)),h('span',{class:'small mute'},last?'上次答對 '+last.r+'/'+last.n:p.n+' 題'))})):h('p',{class:'mute'},pastState==='loading'?'載入中…':'目前讀不到歷屆試題。'),
@@ -1630,7 +1641,7 @@ VIEWS.mock=()=>{
    h('p',{class:'small mute',style:'margin-top:10px'},'選好會記住，下次一樣。先出沒看過的題目，也會混進幾題該複習的錯題。題組不拆開，所以可能少 1～2 題。')),
     h('details',{class:'other'},h('summary',{class:'small'},'其他考法'),h('div',{class:'row',style:'margin-top:8px'},
      hasWeak(s)?h('button',{class:'btn',onclick:()=>{startWeak(s);render()}},'弱點衝刺 '+WEAK_N+' 題'):null,
-     ...guessSets(s.id).map(k=>h('button',{class:'btn',onclick:()=>{mockRun={sid:s.id,items:guessPaper(s.id,k),i:0,end:Date.now()+MOCK[s.id][1]*60000,done:false,g:k};render()}},'猜題卷 '+k))),
+     ...guessSets(s.id).map(k=>h('button',{class:'btn',onclick:()=>{startGuess(s,k);render()}},'猜題卷 '+k))),
      h('p',{class:'small mute',style:'margin:8px 0 0'},'猜題卷：依 111～115 年會考各單元的出題比例配題、全部原創，依趨勢推測，不保證會考。'),trendAI(s))),
    paperCard(s),sprintCard(s),
    st.mocks.length?h('details',{class:'card',style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'最近的模擬考')),...st.mocks.slice(0,10).map(m=>h('p',{class:'small',style:'margin:6px 0 0'},m.d+'｜'+subj(m.sid).name+(m.g?' 猜題卷 '+m.g:'')+(m.k?'（'+m.k+'）':'')+'｜'+m.r+'/'+m.n+lvText(m.lv)))):'');
@@ -1638,7 +1649,7 @@ VIEWS.mock=()=>{
  const run=mockRun,s=subj(run.sid);
  if(run.done)return mockResult(wrap,run,s);
  const tm=h('b',{}),bar=h('div',{class:'bar'},h('i',{style:'width:'+Math.round(run.i/run.items.length*100)+'%'}));
- const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(run.key&&left%5===0)keepExam(run);if(!left){clearInterval(mockTimer);finishMock()}};tick();keepExam(run);mockTimer=setInterval(tick,1000);
+ const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left%5===0)keepExam(run);if(!left){clearInterval(mockTimer);finishMock()}};tick();keepExam(run);mockTimer=setInterval(tick,1000);
  const [ga,gb]=PastCore.groupSpan(run.items,run.i),grp=gb>ga,q=run.items[ga].q;/* 題組一頁放整組：文章只出現一次，下面依序是各小題 */
  const box=h('div',{class:'q'});
  if(q.p&&!(q.pimg||[]).length)box.append(h('div',{class:'passage'},q.p));
@@ -1655,8 +1666,8 @@ VIEWS.mock=()=>{
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
   h('div',{class:'exnav'},h('button',{class:'btn',disabled:ga===0,onclick:()=>turn(ga-1)},'上一題'),last?submit:h('button',{class:'btn pri',onclick:()=>turn(gb+1)},'下一題')),
   h('div',{class:'row',style:'margin-top:14px'},last?null:submit,
-   h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(run.key&&any)dropExam();mockRun=null;render()}},any?'放棄':'先不寫'),
-   run.key&&any?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
+   h('button',{class:'btn',onclick:()=>{if(any&&!confirm('放棄後，這份考卷的作答會清掉，確定嗎？'))return;clearInterval(mockTimer);if(any)dropExam(run);mockRun=null;render()}},any?'放棄':'先不寫'),
+   any?h('button',{class:'btn',onclick:()=>{clearInterval(mockTimer);keepExam(run);mockRun=null;render()}},'先存起來，下次再寫'):null));
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},h('b',{},'還有 '+left+' 題沒作答，點題號回去寫：')),examNums(run.items,blank,ga,gb,jump),h('p',{},(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn',onclick:finishMock},'不寫了，確定交卷'));
  wrap.append(confirmBox,h('details',{class:'card',style:'margin-top:14px',open:cardOpen,ontoggle:e=>{cardOpen=e.target.open}},h('summary',{style:'cursor:pointer'},h('b',{},'答案卡'),h('span',{class:'small mute'},left?'　還有 '+left+' 題沒寫':'　全部寫完了')),h('p',{class:'small mute'},'不會的先跳過，寫完會的再點題號回來。'),examNums(run.items,run.items.map((x,i)=>i),ga,gb,jump)));
  return wrap};
@@ -1667,7 +1678,7 @@ function trendAI(s){const holder=h('div',{});
   curLabel=s.name+'・猜題：'+u;const cid='past-'+s.id;
   try{const q=await genQ(s,{id:cid,t:u},2);q.src='AI 依趨勢出題｜依據：'+TrendCore.basisText(stats,u);holder.replaceChildren(quiz(q,ok=>record(s.id,cid,q,ok)))}
   catch(e){holder.replaceChildren(h('p',{class:'mute'},errMsg(e)))}}),holder)}
-function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(mockTimer);run.done=true;if(run.key)dropExam();
+function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(mockTimer);run.done=true;dropExam(run);
  run.xp=run.coin=run.gift=0;
  let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
   addMastery(run.sid,it.cid,it.q,ok,it.pick==null,it.guess);
@@ -1856,8 +1867,8 @@ const gate=r=>canUse()||NO_LOGIN.includes(r)?r:'class';
 /* 同一台裝置換人登入：每個座號的學習紀錄分開放。第一次登入的人，接續這台原本的紀錄 */
 const OWNER_KEY=KEY+'-owner',seatName=c=>c.id+'/'+c.seat;
 function switchSeat(me){const old=localStorage.getItem(OWNER_KEY),keep=k=>KEY+'-seat-'+k;if(old===me)return;
- if(old){localStorage.setItem(keep(old),JSON.stringify({st,exam:localStorage.getItem(EXAM_KEY),run:localStorage.getItem(RUN_KEY)}));/* 存不進去會丟出錯誤，就不換人 */
-  const s=JSON.parse(localStorage.getItem(keep(me))||'null');useState(s?s.st:{});s&&s.exam?localStorage.setItem(EXAM_KEY,s.exam):dropExam();s&&s.run?localStorage.setItem(RUN_KEY,s.run):localStorage.removeItem(RUN_KEY);dayRun=loadRun();localStorage.removeItem(PREV);
+ if(old){localStorage.setItem(keep(old),JSON.stringify({st,exam:localStorage.getItem(EXAM_KEY),small:localStorage.getItem(SMALL_KEY),run:localStorage.getItem(RUN_KEY)}));/* 存不進去會丟出錯誤，就不換人 */
+  const s=JSON.parse(localStorage.getItem(keep(me))||'null');useState(s?s.st:{});s&&s.exam?localStorage.setItem(EXAM_KEY,s.exam):localStorage.removeItem(EXAM_KEY);s&&s.small?localStorage.setItem(SMALL_KEY,s.small):localStorage.removeItem(SMALL_KEY);s&&s.run?localStorage.setItem(RUN_KEY,s.run):localStorage.removeItem(RUN_KEY);dayRun=loadRun();localStorage.removeItem(PREV);
   clearInterval(mockTimer);mockRun=sprint=battle=cardRun=mini=null;gv.v='map';gv.sid=null;ups=[];for(const k in chats)delete chats[k]}
  localStorage.setItem(OWNER_KEY,me)}
 const clsNow=k=>location.hash==='#'+k;
@@ -2556,7 +2567,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun=newCards(d,ids);render();window.scrollTo(0,0)}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
+loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
