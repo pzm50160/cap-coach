@@ -940,7 +940,7 @@ function quiz(q,onDone){
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});cuts.forEach(x=>x.hidden=true);if(pad&&pad.querySelector('canvas').hidden)pad.hidden=true;if(!ok)b.classList.add('wrong');
   fb.append(h('b',{},ok?'答對了！':'差一點！已放進錯題本，之後再贏回來。'),' ',q.e||'');
   if(!ok){const cs=order.filter(i=>cut.has(i));fb.append((ElimCore.answerNotes(q,oi,cs)?null:elimBox(q,cs,oi))||'',explainBox(q,oi,cs))}
-  fb.append(hearBox(q)||'',anaBox(q,oi)||'');
+  fb.append(hearBox(q)||'',transBox(q)||'',anaBox(q,oi)||'');
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;onDone&&onDone(ok);const rec=lastRec;
   if(rec&&(rec.xp||rec.coin))fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},(rec.xp?'經驗值 +'+rec.xp+'。':'')+(rec.coin?'這題可以換金幣，明天結算。':ok?'':'看懂解析，下次就會了。')));
@@ -1060,6 +1060,9 @@ function hearBox(q){const b=hearOf(q);if(!b)return null;
  return h('details',{class:'elim'},h('summary',{},h('b',{},b.gist?'看聽力原文和中文大意':'看聽力原文')),h('p',{class:'small mute',style:'margin:6px 0'},'先看一遍，找出剛才沒聽懂的那一句，再按播放重聽一次。'),
   b.words?h('p',{style:'margin:6px 0'},h('b',{},'先認識這幾個字：'),...b.words.map(([w,z])=>h('span',{class:'tag'},w+'　'+z))):null,
   ...b.hear.split('\n').map(t=>h('p',{lang:'en',style:'margin:4px 0'},t)),b.gist?h('p',{style:'margin:8px 0 0'},h('b',{},'中文大意：'),b.gist):null,h('p',{class:'small mute',style:'margin:6px 0 0'},b.hearBy==='官方錄音稿'?'原文來源：心測中心公布的試題分析':'這一年官方沒有公布原文，由'+b.hearBy+'，以錄音為準。'))}
+/* 文言文、詩詞的白話翻譯（data/past_plain.json）：作答後才給看 */
+function transBox(q){const b=past.find(x=>'past-'+x.id===q.id);if(!b||!b.tr)return null;
+ return h('details',{class:'elim'},h('summary',{},h('b',{},'看白話翻譯')),h('p',{class:'small mute',style:'margin:6px 0'},'先自己把原文說一遍，再對照哪一句看錯了。'),...b.tr.split('\n').map(t=>h('p',{style:'margin:6px 0'},t)))}
 /* 刪去法：答錯時說明刪掉的選項（規則在 elim.js） */
 function elimBox(q,cut,pick){const r=ElimCore.elimNotes(q,cut,pick);if(!r)return null;
  const box=h('div',{class:'elim'}),nt=t=>t===ElimCore.NO_NOTE&&!q.e?'這題沒有逐項說明，可以按下面的「用最簡單的方法教我」請 AI 講解。':t;
@@ -1420,7 +1423,7 @@ let past=[],pastState='loading',practiceOk=false;
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=6b24e6d9')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
+function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=b82fa700')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1689,7 +1692,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
  const nums=run.items.map((it,i)=>h('button',{class:'ansn'+(isOk(it)?' ok':' no'),'aria-label':'第 '+(i+1)+' 題，'+(isOk(it)?it.guess?'猜對':'答對':'答錯'),onclick:()=>showAns(i)},String(i+1),h('span',{'aria-hidden':'true'},isOk(it)?it.guess?'？':'✓':'✗')));
  function showAns(i,stay){const it=run.items[i],q=it.q,ok=isOk(it),nx=wrongs.find(k=>k>i);nums.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
   sheet.replaceChildren(h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?it.guess?'猜對　':'答對　':'答錯　')+PastCore.listTitle(q)),...pastMedia(q),q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
-   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':optSay(q,it.pick))+'｜正確答案：'+optSay(q,q.a)),h('p',{class:'small mute'},q.e||''),hearBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick)),
+   h('p',{class:'small'},'你的答案：'+(it.pick==null?'沒作答':optSay(q,it.pick))+'｜正確答案：'+optSay(q,q.a)),h('p',{class:'small mute'},q.e||''),hearBox(q),transBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick)),
    nx==null?'':h('button',{class:'btn pri',style:'margin-top:12px',onclick:()=>showAns(nx)},'下一題錯的（第 '+(nx+1)+' 題）'));
   if(!stay)sheet.scrollIntoView({behavior:'smooth'})}
  wrap.append(h('h3',{style:'margin-top:20px'},'對答案'),h('p',{class:'small mute',style:'margin:0 0 8px'},'點題號看解析。✓ 答對、✗ 答錯'+(lucky.length?'、？ 猜對':'')+'。'),h('div',{class:'ansns'},...nums),sheet);
@@ -1770,7 +1773,7 @@ function wrongDetail(w){const q=anaOf(w.q),b=/* 用題庫裡最新的解析，�
  b.append(...pastMedia(q,true));
  b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') ',optBody(q,i),(i===q.a?'　← 正確答案':''),(q.w||[])[i]?h('div',{class:'small',style:'margin-top:4px;font-weight:400'},String(q.w[i]).replace(/^對：/,'對，')):null))));
  if(q.e)b.append(h('p',{},h('b',{},'解析：'),q.e));
- b.append(lessonBox(q,w.cid)||'',hearBox(q)||'',anaBox(q,null)||'');
+ b.append(lessonBox(q,w.cid)||'',hearBox(q)||'',transBox(q)||'',anaBox(q,null)||'');
  if(w.explain){const x=h('div',{});showExplain(x,w.explain);b.append(h('p',{class:'small mute',style:'margin:10px 0 0'},'之前的白話講解：'),x)}
  b.append(whyRow(q,()=>w));
  return b}
