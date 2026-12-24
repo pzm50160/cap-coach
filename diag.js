@@ -21,7 +21,17 @@
     return cand[Math.min(cand.length - 1, Math.floor((rnd || Math.random)() * cand.length))];
   }
 
-  const api = { N, choose, pool, pick };
+  /* 一次診斷的進度 n：q 是這次的觀念和題號 [[觀念, 題號]]，r 是做過的 {觀念: 對不對} */
+  const at = n => { const i = n.q.findIndex(([id]) => !(id in n.r)); return i < 0 ? n.q.length : i; };
+  /* 結果：good 診斷就答對；up 診斷答錯、後來練起來了；weak 還要補。score 是熟練度，錯 1 題後再答對 3 題是 4/6 */
+  const UP = 0.65;
+  function result(n, cs, score) {
+    const done = n.q.filter(([id]) => id in n.r).map(([id]) => cs.find(c => c.id === id)).filter(Boolean)
+      .map(c => ({ c, g: n.r[c.id] ? 'good' : (score(c.id) ?? 0) >= UP ? 'up' : 'weak' })), of = g => done.filter(x => x.g === g).map(x => x.c);
+    return { good: of('good'), up: of('up'), weak: of('weak') };
+  }
+
+  const api = { N, choose, pool, pick, at, result };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.DiagCore = api;
 })();
