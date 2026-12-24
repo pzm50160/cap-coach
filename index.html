@@ -1451,7 +1451,7 @@ let past=[],pastState='loading',practiceOk=false;
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=a526f5d7')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
+function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=6ed460d4')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1864,16 +1864,21 @@ const coinEx=rule=>coinTable(['當天做幾題','答對幾題','拿到金幣'],C
 function coinToday(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0,r:0,k:0},p=d.n?Math.round(d.r/d.n*100):0;
  const why=d.n<R.min?'再做 '+(R.min-d.n)+' 題就達到今天的最低題數。':d.r/d.n*100<R.p0?'答對率要滿 '+R.p0+'% 才有金幣。慢慢想，不要用猜的。':'照現在的成績，明天會拿到 '+CoinCore.pending(st.coin,today())+' 個金幣。';
  return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')+(d.g?'，禮物有 '+d.g+' 個金幣':'')),h('p',{class:'small',style:'margin:4px 0 0'},why))}
+function coinBrief(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding-left:20px'},[
+  '一天做滿 '+R.min+' 題，答對率滿 '+R.p0+'%，就有金幣。',
+  '每學會一題 '+R.per+' 個，答對率越高，加越多。',
+  '隔天結算。答錯不會倒扣。'].map(x=>h('li',{style:'margin:4px 0'},x)))}
 function coinRules(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding-left:20px'},[
   '當天做滿 '+R.min+' 題，而且答對率滿 '+R.p0+'%，才有金幣。用猜的很難拿到。','每學會一題 '+R.per+' 個金幣，每一題只算一次。',
   '答對率滿 '+R.p1+'% 多 '+R.b1+' 個，滿 '+R.p2+'% 再多 '+R.b2+' 個。每天最多 '+R.cap+' 個。','答錯不會倒扣。答錯的題目要在錯題本連續答對 3 次、真的學會，才會算金幣。',
   R.gp?'每學會一題，有 '+R.gp+'% 的機會出現禮物，裡面有 '+(R.gx>1?'1～'+R.gx:'1')+' 個金幣。當天達到標準才拿得到，也算在每天上限內。':'','隔天才結算，用一整天的答對率算。','已經算過的題目、剛看過答案的錯題、AI 臨時出的題目，不算題數也不算金幣。'].filter(Boolean).map(x=>h('li',{style:'margin:4px 0'},x)))}
-VIEWS.coin=()=>{const c=st.coin,ds=Object.keys(c.days).filter(k=>c.days[k].s!==undefined).sort().reverse().slice(0,14);
- return h('div',{},h('h2',{},'金幣'),classCard(),h('div',{class:'grid'},h('div',{class:'card'},h('div',{class:'big'},String(CoinCore.balance(c))),h('p',{},'現在有的金幣'),h('button',{class:'btn',onclick:()=>{gv.v='shop';go('game')}},'去換裝扮')),h('div',{class:'card'},coinToday())),
-  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'怎麼拿金幣'),coinRules(),h('div',{style:'margin-top:12px'},coinEx(c.rule))),
+VIEWS.coin=()=>{const c=st.coin,ds=Object.keys(c.days).filter(k=>c.days[k].s!==undefined).sort().reverse().slice(0,14),bad=inClass()&&!!cls().err;/* 連線出錯時，提醒放最上面 */
+ return h('div',{},h('h2',{},'金幣'),bad?classCard():null,h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('div',{},h('div',{class:'big'},String(CoinCore.balance(c))),h('p',{style:'margin:0'},'現在有的金幣')),h('button',{class:'btn',onclick:()=>{gv.v='shop';go('game')}},'去換裝扮')),h('div',{style:'margin-top:12px;padding-top:12px;border-top:1px solid var(--line)'},coinToday())),
+  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'怎麼拿金幣'),coinBrief(),h('details',{style:'margin-top:10px'},h('summary',{style:'cursor:pointer'},'看完整規則'),coinRules(),h('div',{style:'margin-top:12px'},coinEx(c.rule)))),
   h('p',{class:'small mute',style:'margin:14px 0 0'},solo()?'這裡的金幣用來買裝扮。登入老師的班級，才能找老師換獎品。':'規則和換獎品由老師在試算表設定。想換獎品，請找老師。'),
   h('div',{class:'card',style:'margin-top:14px'},h('h3',{},'最近拿到的金幣'),ds.length?coinTable(['日期','做幾題','答對','拿到'],ds.map(k=>{const d=c.days[k];return[k,d.n,d.r+'（'+Math.round(d.r/Math.max(1,d.n)*100)+'%）',h('b',{},String(d.s))]})):h('p',{class:'small mute'},'還沒有結算過。今天做題，明天就會看到。')),
-  h('div',{class:'card',style:'margin-top:14px'},h('h3',{},solo()?'買裝扮':'換獎品和買裝扮'),c.log.length?coinTable(['日期','換了什麼','金幣'],c.log.slice(0,20).map(x=>[x.d,x.t,x.n<0?'+'+-x.n:'−'+x.n])):h('p',{class:'small mute'},'還沒有花過。')))};
+  c.log.length?h('div',{class:'card',style:'margin-top:14px'},h('h3',{},solo()?'買裝扮':'換獎品和買裝扮'),coinTable(['日期','換了什麼','金幣'],c.log.slice(0,20).map(x=>[x.d,x.t,x.n<0?'+'+-x.n:'−'+x.n]))):null,
+  bad?null:h('div',{style:'margin-top:14px'},classCard()))};
 /* ===== 全班金幣：連到老師的 Google 試算表。這裡只送「做了哪一題、選了什麼」，金幣由試算表算（class-server.js），網站只顯示 ===== */
 const CLS_KEY=KEY+'-class';/* {id 班級代號, seat, pw, dev 這台裝置, seq 流水號, q 還沒送出的作答, at 上次更新, err}；不放進備份檔 */
 const CLS_BATCH=10,CLS_WAIT=60000,CLS_RETRY=20000;/* 集滿 10 題或過 1 分鐘才送，全班同時用才不會塞車 */
@@ -1972,7 +1977,7 @@ VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{class:'login'},loginOk()?h('h2'
   n.at=Date.now();n.old=r.sv===undefined&&SyncCore.canPack();clsSet(n);classApply(r);syncWait=false;savedT=0;const had=await syncIn(n,r,true);toast(had?'登入成功！已接上你之前的紀錄。':'登入成功！做什麼都會有收穫。');go('home');classLater(0)};
  btn.addEventListener('click',enter);pw.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
  wrap.append(h('div',{class:'card'},loginOk()?h('p',{},'現在登入的是座號 '+c.seat+'。'):'',field('座號',seat),field('密碼',pw),btn,msg,h('p',{class:'small mute',style:'margin:14px 0 0'},'登入一次就會記住。忘記密碼，請問老師。'),h('details',{class:'small',style:'margin-top:8px'},h('summary',{},'老師看得到什麼？'),h('p',{class:'mute',style:'margin:6px 0 0'},'做的題目、選的答案、答題時間，還有等級、寵物、錯題本這些學習紀錄，會存到老師的試算表，換裝置登入就能接著用。作文和素材不會傳，只存在這台裝置。金幣從登入後開始算。'))),c.back?h('button',{class:'btn',style:'margin-top:14px',onclick:()=>{localStorage.removeItem(CLS_KEY);go('home')}},'先不登入，回去自己用'):'',loginOk()?'':teach);return wrap};
-/* 金幣頁最上面的班級狀態 */
+/* 金幣頁的班級狀態：平常放最下面，連線出錯才放最上面 */
 function classCard(){const c=cls();if(!c||!c.seat)return h('div',{class:'card',style:'margin-bottom:14px'},h('b',{},'紀錄存在這台裝置'),h('p',{class:'small',style:'margin:4px 0 8px'},'你的紀錄和金幣只存在這個瀏覽器。清除瀏覽資料會不見，換裝置也看不到，記得常常備份。'),h('p',{class:'small mute',style:'margin:0 0 8px'},'有老師給的班級連結嗎？登入後，等級和錯題本會留著，金幣改由老師那裡重新算。'),
   h('div',{class:'row'},h('button',{class:'btn',onclick:saveBackup},'備份成檔案'),h('button',{class:'btn',onclick:()=>go('class')},'登入班級')));const n=(c.q||[]).length;
  const out=async()=>{for(let i=0;i<3&&(!i||syncDirty()&&!cls().err);i++)await classSync(null,true);/* 別台有新紀錄時要先合併再存一次 */const k=(cls().q||[]).length;if(!confirm(k?'還有 '+k+' 題沒傳給老師，現在登出就不會算金幣。確定要登出嗎？':syncDirty()?'最新的學習紀錄還沒存到老師那裡，換裝置會看不到。確定要登出嗎？':'確定要登出嗎？金幣都在老師那裡，下次登入還在。'))return;
