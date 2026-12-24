@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 #hero{position:relative;color:#141414;background:radial-gradient(circle at 7px 7px,transparent 4.5px,#1414141c 5px 6px,transparent 6.5px) 0 0/26px 22px,linear-gradient(115deg,#ffe04a,#ffd000 55%,#ffb700)}
 #hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
 #hero h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.02em;white-space:nowrap}#hero h1 a{color:inherit;text-decoration:none}
-.hchips{display:flex;gap:6px;font-size:14px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}.hchips span{padding:4px 11px;border-radius:99px;background:#141414;color:#ffe04a}.hchips span+span{background:#ffffffb8;color:#141414}
+.hchips{display:flex;gap:6px;font-size:14px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}.hchips span,.hchips a{padding:4px 11px;border-radius:99px;background:#141414;color:#ffe04a;text-decoration:none}.hchips a{position:relative}.hchips a::after{content:'';position:absolute;inset:-9px -3px}.hchips a+a{background:#ffffffb8;color:#141414}
 nav{z-index:20;background:var(--card)}nav:empty,nav:has(#nav:empty){display:none}
 #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px;padding-block:6px;gap:6px}
 #nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 6px;border-radius:16px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:700;line-height:1.25}
@@ -134,7 +134,7 @@ textarea{width:100%;line-height:1.8}
 /* 角色和寵物 */
 .gme{position:relative;flex:none}.gme>.gart:first-child{width:100%;height:100%}.gme>.gart+.gart,.gchar>.gpet{position:absolute;right:-20%;bottom:-3%;width:52%;height:52%;background:none}.gchar>.gpet{right:auto;left:-13%}
 .game{max-width:940px;margin:0 auto}
-.gchip{display:inline-flex;align-items:center;gap:6px;padding:3px 13px 3px 6px;border-radius:99px;background:light-dark(#fff,#2b2e36);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:900;font-variant-numeric:tabular-nums}.gchip .gart{width:26px;height:27px;background:none}
+.gchip{display:inline-flex;align-items:center;gap:6px;padding:3px 13px 3px 6px;border-radius:99px;background:light-dark(#fff,#2b2e36);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:900;font-variant-numeric:tabular-nums}.gchip .gart{width:26px;height:27px;background:none}.gchip small{font-size:13px;font-weight:700}.gbag{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 10px 12px;--line:#e6e1d3;color:#141414}.gbag .gchip{background:#fff;padding-right:10px;gap:4px}
 .gtag{display:inline-block;padding:3px 12px;border-radius:99px;background:linear-gradient(#5a3a8a,#33204a);color:#ffe58a;font-size:14px;font-weight:700}
 .ghub{position:relative;overflow:hidden;border-radius:26px;box-shadow:var(--sh);color:#24163a}.ghub .gart{background:none}
 .ghin{position:relative;display:flex;align-items:center;gap:38px;padding:22px 24px 14px}.ginfo{flex:1;padding:14px 18px;border-radius:18px;background:#ffffffe0;backdrop-filter:blur(6px);--line:#e6e1d3;--blue:#2343ff}.ginfo .gchip{background:#fff}.ginfo .lvl b{font-size:26px}
@@ -1131,7 +1131,7 @@ function planTasks(){const t=today(),out=[],ph=PlanCore.phase(dayDiff(t,st.examD
  return out.slice(0,5)}
 function header(){
  const d=Math.max(0,dayDiff(today(),st.examDate)),on=canUse();
- document.getElementById('hchips').replaceChildren(...(on?[h('span',{},'等級 '+gLv()),h('span',{},'金幣 '+CoinCore.balance(st.coin))]:[h('span',{},'會考倒數 '+d+' 天')]));
+ document.getElementById('hchips').replaceChildren(...(on?[h('a',{href:'#game',onclick:e=>{e.preventDefault();gv.v='map';go('game')}},'等級 '+gLv()),h('a',{href:'#coin'},'金幣 '+CoinCore.balance(st.coin))]:[h('span',{},'會考倒數 '+d+' 天')]));
  if(!on)return;navBadges();checkBadges()}
 /* 選單上的紅色數字：今天該複習幾題、有幾個寶箱沒開 */
 function navBadges(){const n={review:st.wrong.filter(w=>w.due<=today()).length,game:boxCount()};
@@ -1961,7 +1961,8 @@ const boxCount=()=>Object.values(st.game.box).reduce((a,n)=>a+n,0);
 const petArt=(id,css)=>art(GameArt.pet(id,st.game.shiny.includes(id)),css);
 /* 角色和跟在旁邊的寵物；size 是角色的大小 */
 const meArt=size=>h('div',{class:'gme',style:'width:'+size+'px;height:'+size+'px'},art(GameArt.hero(st.game.wear)),st.game.pet?petArt(st.game.pet):null);
-const chip=(k,n)=>h('span',{class:'gchip'},art(GameArt.icon(k)),String(n));
+const CHIP={coin:'金幣',dust:'星塵',tix:'遊戲券'};
+const chip=(k,n)=>h('span',{class:'gchip'},art(GameArt.icon(k)),h('small',{},CHIP[k]),String(n));
 const backMap=()=>h('button',{class:'btn',onclick:()=>gShow('map')},'← 回地圖');
 
 /* 拿到寶箱、遊戲券：合成一則提示，交卷時一次算很多題才不會洗版 */
@@ -2148,7 +2149,8 @@ function gMap(sid,xs,next){const road=art(GameArt.road(xs.length)),L=LAND[sid];r
 function gHub(s){const g=st.game,L=GameCore.levelOf(g.xp),big=(Math.floor(L.lv/GameCore.BIG_LV)+1)*GameCore.BIG_LV,t=GameCore.TITLES.find(x=>x[0]===big),gear=GameCore.GEAR.find(x=>x.lv===big),bg=art(GameArt.scene(GameCore.OPEN.indexOf(s.id)));bg.className='gbg';
  const tile=(v,pic,name,n)=>h('button',{class:'gtile',onclick:()=>gShow(v)},art(pic),h('span',{},name),n?h('i',{'aria-label':n+' 個'},String(n)):null);
  return h('div',{class:'ghub'},bg,h('div',{class:'ghin'},meArt(132),h('div',{class:'ginfo'},h('div',{class:'lvl'},h('span',{class:'gtag'},GameCore.titleOf(L.lv)),h('b',{},'等級 '+L.lv)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),
-   h('p',{class:'small',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級。等級 '+big+' 送金寶箱'+(t?'、稱號「'+t[1]+'」':'')+(gear?'、'+gear.name:'')+'。'),h('div',{class:'row'},chip('coin',CoinCore.balance(st.coin)),chip('dust',g.dust),chip('tix',g.tix)))),
+   h('p',{class:'small',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級。等級 '+big+' 送金寶箱'+(t?'、稱號「'+t[1]+'」':'')+(gear?'、'+gear.name:'')+'。'))),
+  h('div',{class:'gbag'},chip('coin',CoinCore.balance(st.coin)),chip('dust',g.dust),chip('tix',g.tix)),
   h('div',{class:'gmenu'},tile('box',GameArt.box('gold'),'開寶箱',boxCount()),tile('pets',GameArt.pet(g.pet||'chick'),'寵物'),tile('shop',GameArt.hero({hat:'crown',cape:'redcape'}),'裝扮'),tile('mini',GameArt.pet('mole'),'小遊戲',g.tix),tile('guide',GameArt.icon('book'),'怎麼玩')))}
 /* 這一科有哪些關、打贏幾隻、下一隻打誰（地圖和打贏畫面共用） */
 function gStages(s){const g=st.game;
