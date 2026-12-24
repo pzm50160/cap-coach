@@ -1279,7 +1279,7 @@ VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesso
   h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
    g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'}))):null,dayTrack()),
   st.plan.length?h('div',{style:'margin-top:16px'},planCard()):null,
-  window.BackupCore&&!inClass()&&BackupCore.needBackup(st,today())?h('p',{class:'small mute',style:'margin-top:16px'},'好久沒備份紀錄了，花 10 秒',h('a',{href:'#report'},'去備份一下'),'。'):null,
+  window.BackupCore&&!inClass()&&BackupCore.needBackup(st,today())?h('p',{class:'small mute',style:'margin-top:16px'},(st.backupAt?'好久沒備份紀錄了':'你的紀錄還沒備份過')+'，換手機或清掉瀏覽資料就會不見。',h('a',{href:'#report',onclick:e=>{e.preventDefault();saveBackup()}},'現在備份')):null,
   solo()?h('p',{class:'small mute',style:'margin-top:16px'},'紀錄存在這個瀏覽器。有老師給的班級連結？',h('a',{href:'#class'},'登入班級')):null)};
 
 /* ===== 今天的 20 分鐘：一次一件事，答完馬上講解，角色一步一步走到寶箱 ===== */
@@ -1686,19 +1686,8 @@ VIEWS.mock=()=>{
  if(run.done)return mockResult(wrap,run,s);
  const tm=h('b',{}),bar=h('div',{class:'bar'},h('i',{style:'width:'+Math.round(run.i/run.items.length*100)+'%'}));
  const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left%5===0)keepExam(run);if(!left){clearInterval(mockTimer);finishMock()}};tick();keepExam(run);mockTimer=setInterval(tick,1000);
- const [ga,gb]=PastCore.groupSpan(run.items,run.i),grp=gb>ga,q=run.items[ga].q;/* 題組一頁放整組：文章只出現一次，下面依序是各小題 */
- const box=h('div',{class:'q jump'}),read=isRead(q),ask=h('div',{class:'jump'}),media=grp?pastMedia({pimg:q.pimg}):pastMedia(q,true),np=(q.pimg||[]).length;
- if(grp)box.append(h('p',{class:'small mute'},'題組：這篇文章有 '+(gb-ga+1)+' 題，第 '+(ga+1)+'～'+(gb+1)+' 題。'));
- if(read)box.append(readTip(q,ask));
- if(q.p&&!np)box.append(h('div',{class:'passage'},q.p));
- if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
- if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- box.append(...media.slice(0,np),ask);
- for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
-  box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...(grp?pastMedia(Object.assign({},x,{hideP:true}),true):media.slice(np)));
-  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi)))),
-   h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的'),read?readBack(x,box):null),examPad(it)||'');
-  if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
+ const [ga,gb]=PastCore.groupSpan(run.items,run.i),grp=gb>ga;/* 題組一頁放整組：文章只出現一次，下面依序是各小題 */
+ const box=examBox(run,ga,gb);
  const blank=run.items.map((x,i)=>x.pick==null?i:-1).filter(i=>i>=0),left=blank.length,jump=i=>{turn(i);const e=document.getElementById('eq'+i);if(e)e.scrollIntoView()};const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
  const last=gb>=run.items.length-1,submit=h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷');
  wrap.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name+'｜第 '+(grp?(ga+1)+'～'+(gb+1):ga+1)+' / '+run.items.length+' 題'),h('span',{},'剩下 ',tm)),bar,box,
@@ -1709,6 +1698,24 @@ VIEWS.mock=()=>{
  const confirmBox=h('div',{class:'card',hidden:true,style:'margin-top:10px'},h('p',{},h('b',{},'還有 '+left+' 題沒作答，點題號回去寫：')),examNums(run.items,blank,ga,gb,jump),h('p',{},(NO_PENALTY.includes(s.id)?'會考這一科答錯不倒扣，':'')+'不會的也要選一個，再按「這題我用猜的」，考完會幫你放進錯題本。'),h('button',{class:'btn',onclick:finishMock},'不寫了，確定交卷'));
  wrap.append(confirmBox,h('details',{class:'card',style:'margin-top:14px',open:cardOpen,ontoggle:e=>{cardOpen=e.target.open}},h('summary',{style:'cursor:pointer'},h('b',{},'答案卡'),h('span',{class:'small mute'},left?'　還有 '+left+' 題沒寫':'　全部寫完了')),h('p',{class:'small mute'},'不會的先跳過，寫完會的再點題號回來。'),examNums(run.items,run.items.map((x,i)=>i),ga,gb,jump)));
  return wrap};
+/* 考卷的題目區：同一頁只做一次，點選項只改顏色。重做的話圖片要重新載入、畫面會跳走，聽力播到一半也會停掉 */
+let exBox=null;
+function examBox(run,ga,gb){if(exBox&&exBox.run===run&&exBox.ga===ga){exBox.paint.forEach(f=>f());return exBox.box}
+ const grp=gb>ga,q=run.items[ga].q,paint=[];
+ const box=h('div',{class:'q jump'}),read=isRead(q),ask=h('div',{class:'jump'}),media=grp?pastMedia({pimg:q.pimg}):pastMedia(q,true),np=(q.pimg||[]).length;
+ if(grp)box.append(h('p',{class:'small mute'},'題組：這篇文章有 '+(gb-ga+1)+' 題，第 '+(ga+1)+'～'+(gb+1)+' 題。'));
+ if(read)box.append(readTip(q,ask));
+ if(q.p&&!np)box.append(h('div',{class:'passage'},q.p));
+ if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
+ if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
+ box.append(...media.slice(0,np),ask);
+ for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
+  box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...(grp?pastMedia(Object.assign({},x,{hideP:true}),true):media.slice(np)));
+  const g=h('button',{class:'btn',onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的');paint.push(()=>g.setAttribute('aria-pressed',String(!!it.guess)));
+  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi));paint.push(()=>{b.style.cssText=it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':''});return b})),
+   h('div',{class:'row',style:'margin-top:8px'},g,read?readBack(x,box):null),examPad(it)||'');
+  if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
+ exBox={run,ga,box,paint};paint.forEach(f=>f());return box}
 /* 兩種一起用：學生有 AI 時，依趨勢抽一個單元再出一題 */
 function trendAI(s){const holder=h('div',{});
  return h('div',{style:'margin-top:8px'},aiBtn('AI 依趨勢出一題',async()=>{const stats=pastStats(s.id),u=stats&&TrendCore.pickUnit(stats);
@@ -1760,7 +1767,7 @@ const sumText=i=>'做題 '+i.days+' 天、共 '+i.total+' 題、錯題本 '+i.wr
 async function saveBackup(){const name='會考搶分教練備份-'+today()+'.json',file=new File([BackupCore.makeBackup(Object.assign({},st,{backupAt:today()}),today(),def)],name,{type:'application/json'});
  if(navigator.maxTouchPoints>1&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;downloadFile(file)}}/* 平板、手機用分享選單存到「檔案」或傳到新裝置 */
  else downloadFile(file);
- st.backupAt=today();save();render()}
+ st.backupAt=today();save();render();toast('備份好了！換手機時，到「學習報告」最下面用這個檔案還原。')}
 function downloadFile(file){const a=h('a',{href:URL.createObjectURL(file),download:file.name});document.body.append(a);a.click();a.remove()}
 function backupCard(){if(!window.BackupCore)return null;const msg=h('p',{class:'small',style:'margin:8px 0 0'});
  const inp=h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
