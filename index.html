@@ -1003,7 +1003,7 @@ const examPad=it=>{if(!needPad(it.q))return null;if(!pads.has(it))pads.set(it,sc
 const lessonOf=(q,cid)=>findC(anaOf(q).cid)||findC(q.cid)||findC(cid);
 /* 從這幾頁過去學一課，左上角的按鈕要回得來：加到主畫面的 iPhone 沒有上一頁 */
 const BACK={diag:'診斷結果',mock:'模擬考',report:'學習報告',review:'錯題本',run:'今天的路線'};
-const goLesson=f=>{const r=location.hash.slice(1);cur.back=BACK[r]?r:'';cur.sid=f.s.id;cur.cid=f.c.id;go('learn')};
+const goLesson=f=>{const r=location.hash.slice(1);cur.back=BACK[r]?r:'';cur.y=0;cur.sid=f.s.id;cur.cid=f.c.id;go('learn')};
 function lessonBox(q,cid){const f=lessonOf(q,cid);if(!f)return null;
  const stay=battle&&clsNow('game')||clsNow('diag')||clsNow('learn')&&cur.cid===f.c.id;/* 打怪、診斷做到一半，或已經在這一課：不放會離開的按鈕 */
  return h('details',{},h('summary',{style:'cursor:pointer'},'回顧這個觀念：'+f.c.t),h('div',{class:'lesson',style:'margin-top:8px;font-size:16px'},f.c.l),
@@ -1206,7 +1206,7 @@ const SUBOFF={learn:()=>{cur.cid=null},mock:()=>{leaveMock();sprint=null},cards:
 function backMark(R){if(R!=='mock'&&mockRun&&!mockRun.done)leaveMock();
  const open=!!(SUB[R]&&SUB[R]());if(location.hash===backHash&&open&&!backOpen&&!isSub())history.pushState({sub:1},'');backHash=location.hash;backOpen=open;backSub=isSub()}
 window.addEventListener('popstate',()=>{const was=backSub;backSub=isSub();if(location.hash!==backHash||!was||backSub)return;/* 換到別頁的由 hashchange 處理 */
- const R=location.hash.slice(1);if(SUB[R]&&SUB[R]()){SUBOFF[R]();render();window.scrollTo(0,0)}else history.back()});
+ const R=location.hash.slice(1);if(SUB[R]&&SUB[R]()){SUBOFF[R]();render();window.scrollTo(0,R==='learn'&&cur.y||0)}else history.back()});
 /* 返回鍵結束 */
 /* 同時開兩個分頁（或從背景切回來）：先換成最新的紀錄，才不會用舊紀錄蓋掉另一頁剛做的題。
    只有總覽、學習報告、金幣和冒險地圖會重畫；正在作答的頁面不動，免得題目跑掉 */
@@ -1415,14 +1415,14 @@ VIEWS.learn=()=>{
  wrap.append(cur.cid?'':h('h2',{},'微課程'),cur.cid?'':h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.sid=x.id;cur.cid=null;render()}},x.name))));
  if(!cur.cid){const n5=PlanCore.lessonCount(past),first=nextLessons(s).slice(0,3);
   wrap.append(h('p',{class:'mute'},'一次只學一件事。「建議先學」的，是你答錯過或會考常考的。練會了，怪物下面的條就會變長（看最近 '+LevelCore.CONCEPT_N+' 題）。'),
-   h('div',{class:'mgrid'},[...first,...s.c.filter(c=>!first.includes(c))].map(c=>{const sc=cScore(c.id);return h('button',{class:'mt lt'+(first.includes(c)?' hot':''),onclick:()=>{cur.cid=c.id;render();window.scrollTo(0,0)}},
+   h('div',{class:'mgrid'},[...first,...s.c.filter(c=>!first.includes(c))].map(c=>{const sc=cScore(c.id);return h('button',{class:'mt lt'+(first.includes(c)?' hot':''),onclick:()=>{cur.y=scrollY;cur.cid=c.id;render();window.scrollTo(0,0)}},
     first.includes(c)?h('em',{},'建議先學'):null,art(monsterOf({s,c})),h('span',{},c.t),h('div',{class:'bar'},h('i',{style:'width:'+Math.round((sc??0)*100)+'%'})),h('small',{},(sc==null?'還沒練習':'熟練 '+Math.round(sc*100)+'%')+(c.auto?'｜新觀念':'')),n5[c.id]?h('small',{},'近五年考 '+n5[c.id]+' 題'):null)})));
   wrap.append(pastSection(s));
   if(s.id==='math')wrap.append(mathOpen());
   return wrap}
  const c=s.c.find(x=>x.id===cur.cid);
  const simp=h('div',{});
- wrap.append(h('button',{class:'btn',onclick:()=>{cur.cid=null;b?go(b):render()}},b?'← 回'+BACK[b]:'← 回 '+s.name+' 觀念列表'),
+ wrap.append(h('button',{class:'btn',onclick:()=>{cur.cid=null;if(b)go(b);else{render();window.scrollTo(0,cur.y||0)}}},b?'← 回'+BACK[b]:'← 回 '+s.name+' 觀念列表'),
   h('div',{class:'card',style:'margin-top:14px'},h('div',{class:'rcard'},art(monsterOf({s,c})),h('h3',{},c.t)),h('div',{class:'lesson',style:'margin-top:10px'},c.l),
    h('div',{class:'row',style:'margin-top:14px'},aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=s.name+'・'+c.t;
     const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+s.name+'：'+c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+c.l,{modelTier:'quick'}).catch(e=>errMsg(e));
@@ -2199,7 +2199,9 @@ const brief=c=>c.b.replace(/^[^：]{1,8}：/,'').split(/[，；。、]/)[0];/* �
 const MINI_DECK=[['vocab','英文單字'],['idiom','成語']],MEDAL=['','銅牌','銀牌','金牌'];
 const miniDeck=()=>CARDS&&CARDS.decks.find(d=>d.id===gv.deck);
 const miniCards=d=>[...shuffle(d.cards.filter(c=>st.cards[c.id])),...shuffle(d.cards.filter(c=>!st.cards[c.id]))];/* 先出學過的，多練幾次才記得住 */
-function gameMini(wrap){if(mini)return mini.over?miniResult(wrap):(wrap.append(mini.el||(mini.el=MINI_GO[mini.id](mini))),wrap);
+/* 玩到一半不想玩：配對沒有時間限制，不給離開就會卡住。沒拿獎勵所以還遊戲券；有時間的照現在的分數結算 */
+const miniQuit=m=>GameCore.MINI[m.id].secs?h('button',{class:'btn',style:'margin-top:14px',onclick:()=>miniDone(m)},'提早結束'):h('button',{class:'btn',style:'margin-top:14px',onclick:()=>{const g=st.game;g.tix=Math.min(GameCore.TIX_MAX,g.tix+1);mini=null;save();gShow('mini')}},'先不玩了（遊戲券還你）');
+function gameMini(wrap){if(mini)return mini.over?miniResult(wrap):(wrap.append(mini.el||(mini.el=MINI_GO[mini.id](mini)),miniQuit(mini)),wrap);
  const g=st.game,ready=!!miniDeck(),play=id=>()=>{if(!GameCore.miniStart(g,id))return;save();mini={id,s:0,n:0,miss:[]};gShow('mini')};
  const D={pair:'翻開兩張，把字和意思配成一對。沒有時間限制，翻越少次越好。',mole:'看意思，打中正確的那一隻。打錯會扣 1 分。',dash:'負數、平方、百分比快問快答。答錯會扣 1 分。'};
  wrap.append(backMap(),h('h2',{style:'margin-top:14px'},'小遊戲'),h('div',{class:'row',style:'margin-bottom:14px'},chip('tix',g.tix),h('span',{class:'small mute'},'每答對 '+GameCore.TIX_PER+' 題（重做看過的不算）拿一張，最多存 '+GameCore.TIX_MAX+' 張。玩一次用一張。')),
