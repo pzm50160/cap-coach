@@ -258,7 +258,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="diag.js?v=4ae1cffc"></script>
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=3fc80c6f"></script>
-<script src="qtext.js?v=4df6b973"></script>
+<script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
 <script src="game.js?v=c2b3f5d1"></script>
@@ -1015,7 +1015,7 @@ const marks=p=>p.split(/[{}]/).map((t,i)=>i%2?h('u',{class:/^\s*\d+\s*$/.test(t)
 /* 題組小題離文章很遠：克漏字直接附上空格前後的句子，其他的給一個回到文章的按鈕 */
 function nearPassage(q){const no=+String(q.id).split('-').pop(),line=/^文章裡的第 \d+ 格/.test(q.q)?QText.gapLine(passages[q.pimg[0]],no):'';
  return[line?h('p',{class:'passage bigp near'},...marks(line)):null,h('button',{class:'qpic',type:'button',onclick:e=>{const p=[...document.querySelectorAll('.bigp:not(.near),.zoom')].filter(x=>x.offsetParent&&x.compareDocumentPosition(e.target)&4&&!e.target.parentNode.contains(x)).pop();if(p)window.scrollTo(0,p.getBoundingClientRect().top+scrollY-70)}},'回去看文章')]}
-const bigPassage=f=>h('div',{class:'passage bigp'},...passages[f].map(p=>h('p',{class:p.startsWith('＊')?'small mute':null},...marks(p))),h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(f,'題組文章（會考原卷）')},'看原卷'));
+const bigPassage=f=>h('div',{class:'passage bigp'},...passages[f].map(p=>h('p',{class:p.startsWith('＊')?'small mute':null},...marks(p))),QText.needPic(passages[f])?h('div',{},...stems[f]?stems[f].c.map(c=>cutPic(f,c,stems[f].s)):[zoomable(f,'題組文章（會考原卷）')]):h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(f,'題組文章（會考原卷）')},'看原卷'));
 /* 歷屆試題：題組文章原卷圖、官方聽力音檔、題目原卷圖（轉換規則在 past.js） */
 const notMarks=t=>QText.askNot(t).map(x=>x.not?h('b',{class:'qnot'},x.t):x.t);/* 問「哪一個不對」時，把「不」標出來 */
 function pastMedia(q,btns){/* btns：選項會放在按鈕上，題目裡就不用再列一次 *//* q.hideP：題組的文章已經在上面出現過，這一小題不再放 */const out=[];
@@ -1405,7 +1405,7 @@ let past=[],pastState='loading',practiceOk=false;
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return retry(()=>fetch('data/practice.json?v=4a400df9')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){const big=retry(()=>fetch('data/passages.json?v=90ff1920')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=34398750')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=905937cf')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=ac806aac')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
+function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=34398750')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=e0ac0b80')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=ac806aac')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();

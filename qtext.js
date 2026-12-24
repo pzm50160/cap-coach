@@ -80,7 +80,9 @@
     if (q.q !== '（聽音檔作答）') return { pic: true, ask: '聽錄音，選出對的圖。' };
     return { pic: false, ask: q.u === '基本問答' ? '聽一句話，選出最適合的回答。' : '聽錄音，最後會問一個問題，選出答案。' };
   }
-  const QText = { bigText, cleanText, askNot, gapLine, sciText, lisAsk };
+  // 文章（一段一段的陣列）有沒有叫人看圖或看表：有的話，畫面上要附原卷的圖
+  const needPic = ps => ps.some(p => /[圖表]\s?[(（]|[右左上下]圖|[右左上下]邊的圖/.test(p));
+  const QText = { bigText, cleanText, askNot, gapLine, sciText, lisAsk, needPic };
   if (typeof module !== 'undefined' && module.exports) module.exports = QText;
   else root.QText = QText;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
