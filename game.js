@@ -33,6 +33,13 @@
     { id: 'rainbow', slot: 'cape', name: '彩虹披風', lv: 25 },
     { id: 'staff', slot: 'arm', name: '星光法杖', lv: 30 },
   ];
+  // 光環：只能用星塵換，只是好看。和 GEAR 一樣不放進 ITEMS
+  const AURAS = [
+    { id: 'a-star', slot: 'aura', name: '星星光環', dust: 25 },
+    { id: 'a-bubble', slot: 'aura', name: '泡泡光環', dust: 45 },
+    { id: 'a-flame', slot: 'aura', name: '烈焰光環', dust: 70 },
+    { id: 'a-rainbow', slot: 'aura', name: '彩虹光環', dust: 100 },
+  ];
   const TITLES = [[1, '見習生'], [5, '努力家'], [10, '解題好手'], [15, '破關達人'], [20, '會考勇者'], [25, '滿分獵人'], [30, '傳說學霸']];
   const BIG_LV = 5;               // 每幾級給一次金寶箱，其他等級給木寶箱
 
@@ -66,6 +73,9 @@
   const DUP = [3, 6, 12];         // 開到重複的寵物，換成幾個星塵（照稀有度）
   const COST = [20, 40, 80];      // 用星塵直接換一隻指定的寵物
   const SHINE = 30;               // 把寵物變成閃亮版（只有外型）
+  // 星塵的其他用處。遊戲券的價錢要比玩一次最多拿到的星塵多，不然可以一直換一直玩；愛心一場只能多一顆，亂猜還是很難贏
+  const HEART_DUST = 5, TIX_DUST = 10;
+  const PET_UP = [20, 40], PET_XP = [0, 5, 10]; // 寵物升到 2、3 級要幾個星塵；帶牠打贏掉寶箱時多拿幾點經驗值
   const DROP_MAX = 5;             // 打怪一天最多掉幾個寶箱
   const DAILY = [[5, 'wood'], [15, 'silver'], [30, 'gold']]; // 當天答對滿幾題送什麼寶箱
   const TIX_PER = 5, TIX_MAX = 9; // 每答對幾題一張遊戲券、最多存幾張
@@ -78,7 +88,7 @@
   };
   const MINI_DUST = [1, 2, 4, 6]; // 沒獎牌、銅、銀、金各拿幾個星塵
 
-  const fresh = () => ({ xp: 0, stars: {}, own: [], wear: {}, lvGot: 1, box: { wood: 0, silver: 0, gold: 0 }, dust: 0, tix: 1, pets: [], pet: '', shiny: [], best: {}, day: { d: '', r: 0, drop: [] } });
+  const fresh = () => ({ xp: 0, stars: {}, own: [], wear: {}, lvGot: 1, box: { wood: 0, silver: 0, gold: 0 }, dust: 0, tix: 1, pets: [], pet: '', shiny: [], plv: {}, best: {}, day: { d: '', r: 0, drop: [] } });
   // 以前存的紀錄少了後來新增的欄位，補上
   function adopt(g) { const f = fresh(); for (const k in f) if (g[k] === undefined) g[k] = f[k]; }
   const bossKey = sid => 'boss-' + sid;
@@ -120,6 +130,7 @@
     card: { name: '複習一張學習卡', xp: 3, max: 60 },
     diag: { name: '做完一科診斷', xp: 30, max: 6 },
     mock: { name: '寫完一份模擬考', xp: 30, max: 5 },
+    fix: { name: '弄懂考卷錯的題目', xp: 20, max: 5 },
     goal: { name: '達成每日目標', xp: 30, max: 1 },
     plan: { name: '完成讀書計畫', xp: 10, max: 5 },
     essay: { name: '寫作文給 AI 批改', xp: 50, max: 3 },
@@ -161,9 +172,9 @@
 
   const petOf = id => PETS.find(p => p.id === id);
   // 一場戰鬥。kind：stage 一般關卡、elite 菁英、boss 魔王、wrong 錯題怪（n 是有幾題）；pet 是帶去的寵物
-  function start({ kind, sid, cid, lv, n, pet }) {
+  function start({ kind, sid, cid, lv, n, pet, heart }) {
     const max = kind === 'wrong' ? Math.min(n, WRONG_MAX) : HP[kind];
-    const hearts = kind === 'wrong' ? max : heartsAt(lv) + (EXTRA[kind] || 0), can = kind !== 'wrong' && petOf(pet) ? petOf(pet).can : [];
+    const hearts = kind === 'wrong' ? max : heartsAt(lv) + (EXTRA[kind] || 0) + (heart ? 1 : 0), can = kind !== 'wrong' && petOf(pet) ? petOf(pet).can : [];
     return { kind, sid, cid, hp: max, max, hearts, maxHearts: hearts, combo: 0, r: 0, w: 0, xp: 0, k: 0, over: '', shield: can.includes('shield'), power: can.includes('power') };
   }
   // 答一題。over：'' 還沒結束、win 打贏、lose 愛心用完、end 錯題怪問完了但有逃走的
@@ -230,6 +241,25 @@
     return true;
   }
 
+  // 用星塵付錢，扣成功才回傳 true
+  const payDust = (g, n) => g.dust >= n && ((g.dust -= n), true);
+  const payHeart = g => payDust(g, HEART_DUST);
+  function buyTix(g) { if (g.tix >= TIX_MAX || !payDust(g, TIX_DUST)) return false; g.tix++; return true; }
+  const petLv = (g, id) => g.plv[id] || 1;
+  function petUp(g, id) {
+    const n = PET_UP[petLv(g, id) - 1];
+    if (!g.pets.includes(id) || !n || !payDust(g, n)) return false;
+    g.plv[id] = petLv(g, id) + 1;
+    return true;
+  }
+  const petXp = g => (g.pet ? PET_XP[petLv(g, g.pet) - 1] : 0);
+  function buyAura(g, id) {
+    const x = AURAS.find(a => a.id === id);
+    if (!x || g.own.includes(id) || !payDust(g, x.dust)) return false;
+    g.own.push(id); g.wear.aura = id;
+    return true;
+  }
+
   // 小遊戲：用一張遊戲券換一次；得分答對 +1、答錯 −1，亂按不划算
   function miniStart(g, id) { if (!MINI[id] || g.tix < 1) return false; g.tix--; return true; }
   const miniScore = (s, ok) => (ok ? s + 1 : Math.max(0, s - 1));
@@ -278,13 +308,13 @@
     return true;
   }
   function wear(g, id) {
-    const it = ITEMS.find(x => x.id === id && g.own.includes(id)) || GEAR.find(x => x.id === id && levelOf(g.xp).lv >= x.lv);
+    const it = [...ITEMS, ...AURAS].find(x => x.id === id && g.own.includes(id)) || GEAR.find(x => x.id === id && levelOf(g.xp).lv >= x.lv);
     if (!it) return;
     if (g.wear[it.slot] === id) delete g.wear[it.slot]; else g.wear[it.slot] = id;
   }
 
   const GameCore = {
-    OPEN, WRONG_MAX, CRIT_EVERY, LV_HEARTS, HP, BOSS_NEED, ITEMS, GEAR, TITLES, BIG_LV, RARE, CAN, PETS, BOX, DUP, COST, SHINE, DROP_MAX, DAILY, TIX_PER, TIX_MAX, MINI, MINI_DUST,
+    OPEN, WRONG_MAX, CRIT_EVERY, LV_HEARTS, HP, BOSS_NEED, ITEMS, GEAR, TITLES, BIG_LV, RARE, CAN, PETS, BOX, DUP, COST, SHINE, AURAS, HEART_DUST, TIX_DUST, PET_UP, PET_XP, payHeart, buyTix, petLv, petUp, petXp, buyAura, DROP_MAX, DAILY, TIX_PER, TIX_MAX, MINI, MINI_DUST,
     fresh, adopt, bossKey, eliteKey, eliteOpen, levelOf, titleOf, levelUp, heartsAt, dayOf, answered, petOf, drop, openBox, trade, shine, miniStart, miniScore, medalOf, miniEnd, dashQ,
     howOf, reward, READ_SEC, EFFORT, earn, start, hit, starsOf, finish, bossNeed, cleared, bossOpen, buy, wear,
   };

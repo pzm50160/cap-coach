@@ -62,7 +62,7 @@
     got: daily({ by: each(counts), keys: each(union) }),
     game: fields({
       xp: sum, dust: sum, box: counts, tix: (b, m, t, c) => Math.min(Game.TIX_MAX, sum(b, m, t, c)), lvGot: max,
-      stars: each(max), own: union, pets: union, shiny: union, wear: each(pick), day: daily({ r: sum, drop: union }),
+      stars: each(max), own: union, pets: union, shiny: union, plv: each(max), wear: each(pick), day: daily({ r: sum, drop: union }),
       best: (b, m, t) => { const out = Object.assign({}, m, t); for (const k in out) if (m && t && k in m && k in t) out[k] = less(k) ? Math.min(m[k], t[k]) : Math.max(m[k], t[k]); return out; },
     }),
   };

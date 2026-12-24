@@ -31,11 +31,17 @@
     ruler: arm('<rect x="88" y="32" width="14" height="58" rx="3" fill="url(#hmint)" ' + L + '/><path d="M102 42H96M102 51H93M102 60H96M102 69H93" stroke="' + K + '" stroke-width="2"/><path d="M91 37V84" stroke="#fff" stroke-width="2" opacity=".8"/>'),
     gold: arm('<path d="M88 46L95 28L102 46V90H88Z" fill="url(#hgold)" ' + L + '/><path d="M92.600 34L95 28L97.400 34Z" fill="' + K + '"/><path d="M95 48V86" stroke="#c98a00" stroke-width="2.500"/><path d="M91 50V84" stroke="#fff" stroke-width="2" opacity=".8"/>', '<path class="gtwink" d="M112 28l2 5.500 5.500 2-5.500 2-2 5.500-2-5.500-5.500-2 5.500-2z" fill="#fff3a0"/>'),
   };
+  /* 光環：畫在角色最後面 */
+  const ring = (n, f) => Array.from({ length: n }, (_, i) => '<g transform="rotate(' + i * 360 / n + ' 60 62)">' + f(i) + '</g>').join('');
+  WEAR['a-star'] = '<circle cx="60" cy="62" r="50" fill="#ffe66b" opacity=".22"/><circle cx="60" cy="62" r="50" fill="none" stroke="#ffd400" stroke-width="2.500" stroke-dasharray="3 7" stroke-linecap="round"/>' + ring(6, i => '<path class="gtwink" style="animation-delay:' + i * .25 + 's" d="M60 3l2.600 6.400 6.900.500-5.300 4.400 1.700 6.700L60 17.400l-5.900 3.600 1.700-6.700-5.300-4.400 6.900-.500z" fill="#ffd400" stroke="#c98a00" stroke-width="1.200"/>');
+  WEAR['a-bubble'] = '<circle cx="60" cy="62" r="50" fill="#8fdcff" opacity=".28"/>' + ring(9, i => '<circle cx="60" cy="' + (12 + i % 3 * 3) + '" r="' + [7, 4.500, 5.800][i % 3] + '" fill="#d8f4ff" stroke="#4aa8dd" stroke-width="1.600"/><circle cx="58" cy="' + (10 + i % 3 * 3) + '" r="1.600" fill="#fff"/>');
+  WEAR['a-flame'] = '<circle cx="60" cy="62" r="46" fill="#ff8a3c" opacity=".28"/>' + ring(12, i => '<path d="M52 20Q50 11 60 ' + (i % 2 ? 5 : 1) + 'Q59 9 66 12Q70 18 66 22Z" fill="' + (i % 2 ? '#ffb52e' : '#ff6b3d') + '" stroke="#c9401b" stroke-width="1.200" stroke-linejoin="round"/>');
+  WEAR['a-rainbow'] = ['#ff6b6b', '#ffb52e', '#ffe66b', '#74d168', '#5cb4ff', '#b184ff'].map((c, i) => '<circle cx="60" cy="62" r="' + (56 - i * 3.500) + '" fill="none" stroke="' + c + '" stroke-width="3.500"/>').join('') + '<circle cx="60" cy="62" r="37" fill="#fff" opacity=".45"/>' + ring(4, i => '<path class="gtwink" style="animation-delay:' + i * .3 + 's" d="M60 2l1.800 4.700 4.700 1.800-4.700 1.800-1.800 4.700-1.800-4.700-4.700-1.800 4.700-1.800z" fill="#fff" stroke="#b184ff" stroke-width=".800"/>');
   const PENCIL = arm('<path d="M90 48L95 34L100 48V90H90Z" fill="url(#hwood)" ' + L + '/><path d="M93.300 38.500L95 34L96.700 38.500Z" fill="' + K + '"/><path d="M90 84H100" ' + T + '/>');
   const eye = (x, y) => '<ellipse cx="' + x + '" cy="' + y + '" rx="4.200" ry="5.600" fill="' + K + '"/><circle cx="' + (x + 1.500) + '" cy="' + (y - 2) + '" r="1.700" fill="#fff"/>';
   function hero(wear) {
     const w = wear || {}, part = k => WEAR[w[k]] || '';
-    return svg('你的角色', HDEF + shadow(30) + part('cape')
+    return svg('你的角色', HDEF + part('aura') + shadow(30) + part('cape')
       + '<path d="M48 98V110M72 98V110" stroke="#2c2850" stroke-width="10" stroke-linecap="round"/><path d="M41 113Q41 106 48 106Q55 106 55 113ZM65 113Q65 106 72 106Q79 106 79 113Z" fill="#fff" ' + T + '/>'
       + '<path d="M41 80Q60 70 79 80L82 102Q60 108 38 102Z" fill="url(#hcoat)" ' + L + '/><path d="M53 76L60 86L67 76Z" fill="#fff"/><path d="M60 84L56 90L60 100L64 90Z" fill="url(#hred)" ' + T + '/><path d="M44 84Q43 93 43 99" stroke="#fff" stroke-width="2.500" opacity=".45" fill="none" stroke-linecap="round"/>'
       + (part('arm') || PENCIL) + '<path d="M42 83Q34 88 33 95M78 83Q86 85 90 89" stroke="#2a4fd0" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="33" cy="97" r="4.500" fill="url(#hskin)" ' + T + '/><circle cx="92" cy="90" r="5" fill="url(#hskin)" ' + T + '/>'

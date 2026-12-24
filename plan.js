@@ -159,7 +159,26 @@
   const wrongAt = w => +String(w.id || '').slice(0, 10) || 0;
   const wrongOrder = list => list.slice().sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : wrongAt(b) - wrongAt(a));
 
-  const PlanCore = { wrongOrder, nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 答錯要學會才能往下：read 看解析（倒數）→ ready 可以再選 → pick 再選一次 → done。
+   * 又選錯就再看一次，第 LEARN_TRY 次還是錯先放行（won 是 false），明天錯題本會再考 */
+  const LEARN_MIN = 5, LEARN_MAX = 12, LEARN_TRY = 2, READ_CPS = 12; // 一秒看 12 個字：只看重點就夠
+  const learnStart = (q, pick) => ({ st: 'read', miss: 0, won: false, left: Math.max(LEARN_MIN, Math.min(LEARN_MAX, Math.round([q.e, (q.w || [])[q.a], (q.w || [])[pick]].join('').length / READ_CPS))) });
+  const learnTick = L => { if (L.st === 'read' && --L.left <= 0) L.st = 'ready'; };
+  const learnTry = L => { if (L.st === 'ready') L.st = 'pick'; };
+  function learnPick(L, ok) {
+    if (L.st !== 'pick') return;
+    if (ok || ++L.miss >= LEARN_TRY) { L.st = 'done'; L.won = ok; } else { L.st = 'read'; L.left = LEARN_MIN; }
+  }
+  /* 考卷交卷後要先弄懂哪幾題（題目的位置）：全國多數人會、自己卻沒對的（wins）排前面，太多題會看不完 */
+  const FIX_N = 5;
+  const fixList = (items, wins) => [...new Set([...wins.map(x => items.indexOf(x)), ...items.map((x, i) => (x.pick === x.q.a ? -1 : i)).filter(i => i >= 0)])].slice(0, FIX_N);
+
+  /* 日期：會考只在台灣考，一律用台灣時間換日（和老師的試算表一樣）。手機的日期可以自己調，所以拿網站回應的時間來校正 */
+  const TW = 8 * 36e5, CLOCK_GAP = 15 * 60000; // 差 15 分鐘以內當作正常
+  const dayAt = ms => new Date(ms + TW).toISOString().slice(0, 10);
+  function clockOff(header, now) { const d = Date.parse(header || '') - now; return Math.abs(d) > CLOCK_GAP ? d : 0; }
+
+  const PlanCore = { LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
