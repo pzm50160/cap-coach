@@ -1193,8 +1193,21 @@ const answering=R=>R==='run'||R==='mock'&&(mockRun?!mockRun.done:sprint&&!sprint
 function render(){classLink();selfSettle();const r=(location.hash||'#home').slice(1),R=gate(ROUTES.some(x=>x[0]===r)?r:'home');
  const tab=MAIN.some(x=>x[0]===R)?R:R==='run'?'home':R==='coin'?'game':'more';document.body.dataset.r=R;
  document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null,onclick:k==='game'?e=>{e.preventDefault();navGame();go('game')}:null},art(f()),h('span',{},n))));
- const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());document.body.toggleAttribute('data-busy',!!answering(R));header()}
+ backMark(R);const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());document.body.toggleAttribute('data-busy',!!answering(R));header()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
+/* 手機返回鍵：一課、考卷、學習卡、冒險小頁都在同一個網址裡，打開時多記一筆瀏覽紀錄，按返回才會只退一層。
+   從別頁直接進來的（例如錯題本的「去練這一課」）不記，返回就回那一頁。打怪、小遊戲打到一半的留著，不關 */
+const SUB={learn:()=>cur.cid,mock:()=>mockRun||sprint,cards:()=>cardRun,game:()=>!(battle&&!battle.over||mini&&!mini.over)&&(gv.v!=='map'||battle||mini)};
+const isSub=()=>!!(history.state&&history.state.sub);
+let backHash=null,backOpen=false,backSub=isSub();
+/* 離開考卷：寫到一半的先存起來並停錶 */
+function leaveMock(){clearInterval(mockTimer);if(mockRun&&!mockRun.done){keepExam(mockRun);if(mockRun.items.some(i=>i.pick!=null))toast('考卷幫你存起來了，回模擬考按「接著寫」就能繼續。')}mockRun=null}
+const SUBOFF={learn:()=>{cur.cid=null},mock:()=>{leaveMock();sprint=null},cards:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null},game:()=>navGame()};
+function backMark(R){if(R!=='mock'&&mockRun&&!mockRun.done)leaveMock();
+ const open=!!(SUB[R]&&SUB[R]());if(location.hash===backHash&&open&&!backOpen&&!isSub())history.pushState({sub:1},'');backHash=location.hash;backOpen=open;backSub=isSub()}
+window.addEventListener('popstate',()=>{const was=backSub;backSub=isSub();if(location.hash!==backHash||!was||backSub)return;/* 換到別頁的由 hashchange 處理 */
+ const R=location.hash.slice(1);if(SUB[R]&&SUB[R]()){SUBOFF[R]();render();window.scrollTo(0,0)}else history.back()});
+/* 返回鍵結束 */
 /* 同時開兩個分頁（或從背景切回來）：先換成最新的紀錄，才不會用舊紀錄蓋掉另一頁剛做的題。
    只有總覽、學習報告、金幣和冒險地圖會重畫；正在作答的頁面不動，免得題目跑掉 */
 let shownDay=today();
