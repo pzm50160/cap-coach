@@ -1080,7 +1080,7 @@ function hearBox(q){const b=hearOf(q);if(!b)return null;
   b.words?h('p',{style:'margin:6px 0'},h('b',{},'先認識這幾個字：'),...b.words.map(([w,z])=>h('span',{class:'tag'},w+'　'+z))):null,
   ...b.hear.split('\n').map(t=>h('p',{lang:'en',style:'margin:4px 0'},t)),b.gist?h('p',{style:'margin:8px 0 0'},h('b',{},'中文大意：'),b.gist):null,h('p',{class:'small mute',style:'margin:6px 0 0'},b.hearBy==='官方錄音稿'?'原文來源：心測中心公布的試題分析':'這一年官方沒有公布原文，由'+b.hearBy+'，以錄音為準。'))}
 /* 文言文、詩詞的白話翻譯（data/past_plain.json）、英文題的中文意思（data/past_en.json）、數學題的步驟（data/past_steps.json）：作答後才給看 */
-function transBox(q){const b=past.find(x=>'past-'+x.id===q.id),en=b&&b.sid==='eng',math=!!(b&&b.steps);if(!b||!b.tr&&!math)return null;
+function transBox(q){const b=past.find(x=>'past-'+x.id===q.id)||(ownEn[q.id]?{sid:'eng',tr:ownEn[q.id]}:null),en=b&&b.sid==='eng',math=!!(b&&b.steps);if(!b||!b.tr&&!math)return null;
  return h('details',{class:math?'elim':'elim trans'},h('summary',{},h('b',{},math?'看一步一步怎麼算':en?'看中文意思':'看白話翻譯')),h('p',{class:'small mute',style:'margin:6px 0'},math?'一次看一步，看懂了就停下來，剩下的自己算完。':en?(b.tr.includes('【')?'【 】裡是空格要填的意思。':'')+'先自己猜意思，再對照哪裡看錯了。':'先自己把原文說一遍，再對照哪一句看錯了。'),...(math?[h('ol',{class:'calc'},...b.steps.split('\n').map(t=>h('li',{},t)))]:b.tr.split('\n').map(t=>h('p',{style:'margin:6px 0'},t))))}
 /* 刪去法：答錯時說明刪掉的選項（規則在 elim.js） */
 function elimBox(q,cut,pick){const r=ElimCore.elimNotes(q,cut,pick);if(!r)return null;
@@ -1451,6 +1451,9 @@ let past=[],pastState='loading',practiceOk=false;
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+/* 自編英文題的中文意思（用題號查，錯題本裡以前存的題目也看得到）；沒載到就不顯示 */
+let ownEn={};
+function loadOwnEn(){return retry(()=>fetch('data/own_en.json?v=dd18e4bc')).then(r=>r.ok?r.json():{}).then(d=>{ownEn=d}).catch(()=>{})}
 function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=6ed460d4')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
@@ -2596,7 +2599,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun=newCards(d,ids);render();window.scrollTo(0,0)}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
+loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);loadOwnEn();dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
