@@ -980,7 +980,7 @@ function groupQuiz(qs,onEach,onEnd){const box=h('div',{class:'jump hold'}),first
  step();return box}
 /* 國文、英文用不到計算紙，不放按鈕，畫面乾淨一點；認不出科目就照放 */
 const sidOf=q=>{const m=/^past-.+-([a-z]+)-\d+$/.exec(q.id||'');return m?m[1]:(SUBJ.find(s=>s.c.some(c=>q.cid?c.id===q.cid:q.id&&c.q.some(x=>x.id===q.id)))||{}).id};
-const needPad=q=>!['chi','eng','lis'].includes(sidOf(q));
+const needPad=q=>{const s=sidOf(q);if(s==='soc')return /[＝=×÷%％]|利潤|報酬|機會成本|匯率|幣換|時差|標準時間|經度|密度|比例尺|平均|性別比|比較利益|少做|總[量額和]|席次|過半|件數|\d ?件/.test([q.q,q.p,...(q.o||[]),q.e].join(' ').replace(/\s/g,''));/* 社會科只有要算的題目才放；原卷文字會斷行，先去掉空白（課程用語，不是客戶資料） */return !['chi','eng','lis'].includes(s)};
 /* 手寫計算紙：每題一張，手指、觸控筆、滑鼠都能寫；換題就是新的一張 */
 function scratchPad(){const wrap=h('div',{style:'margin-top:10px'}),cv=h('canvas',{class:'pad','aria-label':'計算紙，可以用手指或筆在上面寫'}),ctx=cv.getContext('2d');let erase=false,last=null,ready=false;
  const fit=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1,old=ready?cv.toDataURL():null;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);ctx.setTransform(k,0,0,k,0,0);ready=true;
