@@ -85,6 +85,8 @@ textarea{width:100%;line-height:1.8}
 .orow{display:flex;gap:6px}.orow .opt{flex:1}
 .cutb{flex:none;min-width:58px;border:1.5px dashed var(--edge);border-radius:14px;background:transparent;color:var(--mute);cursor:pointer;font-size:14px}
 .opt.cut{text-decoration:line-through;opacity:.45}.opt.cut.right{opacity:1}
+.rtip{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}.rtip p{margin:0}.rtip .btn{flex:none}
+.jump{scroll-margin-top:84px}.rback{margin-top:10px}.row>.rback{margin-top:0}
 .elim{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--line)}
 .fb{margin-top:12px;padding:16px;border-radius:14px;background:var(--soft)}
 .lesson{font-size:17px;white-space:pre-wrap;border-left:6px solid var(--y);padding:4px 0 4px 16px}
@@ -288,7 +290,7 @@ const SUBJ=[
  {id:'eng1',t:'時態看時間詞',l:'看到時間詞，就知道動詞要怎麼變：\n\n．yesterday、last week、ago → 過去式（played）\n．now、Look!、Listen! → 現在進行式（is playing）\n．every day、usually、always → 現在簡單式，主詞是「他、她、它」要加 s（plays）',q:[
   {q:'Tom ____ basketball every Sunday.',o:['play','plays','playing','played'],a:1,e:'every Sunday 是「每週日」，主詞 Tom 是「他」，所以要加 s：plays。',w:["主詞 Tom 是「他」（第三人稱單數），現在式動詞要加 s。", "對：every Sunday 是習慣，Tom 是「他」，用 plays。", "playing 前面要有 is 才能用，這句沒有。", "every Sunday 是每週的習慣，不是過去發生的事，不能用過去式。"]},
   {q:'Look! The kids ____ in the park.',o:['run','ran','are running','runs'],a:2,e:'Look! 表示「正在發生」，用現在進行式 are running。',w:["Look! 表示正在發生，要用「be 動詞＋ing」，不能用原形。", "ran 是過去式，但 Look! 表示現在正在發生。", "對：Look! 表示正在發生，用現在進行式 are running。", "runs 是講習慣的現在簡單式，而且 kids 是複數，不加 s。"]}]},
- {id:'eng2',t:'關鍵字找答案',l:'閱讀題不用整篇看懂！\n\n1. 先看題目，圈出人名、數字、時間。\n2. 回到文章找到一模一樣的字。\n3. 答案通常就在那個字的前後一兩句。',q:[
+ {id:'eng2',t:'關鍵字找答案',l:'閱讀題不用整篇看懂！\n\n1. 先看題目和選項，圈出人名、數字、時間。\n2. 回到文章找到一模一樣的字。\n3. 答案通常就在那個字的前後一兩句。',q:[
   {p:'Amy gets up at 6:30. She takes the bus to school at 7:15. School starts at 8:00.',q:'Amy 幾點搭公車？',o:['6:30','7:15','8:00','7:30'],a:1,e:'找關鍵字 bus，同一句寫著 7:15。',w:["6:30 是 Amy 起床（gets up）的時間，不是搭公車。", "對：有 bus 的那一句寫著 7:15。", "8:00 是學校開始上課（School starts）的時間。", "文章裡沒有出現 7:30，是拿來混淆的。"]},
   {p:'Ben has two pets, a dog and a cat. The dog is named Lucky. The cat is named Mimi. Ben likes Lucky more because it can play ball with him.',q:'Ben 比較喜歡哪隻寵物？為什麼？',o:['Mimi，因為很可愛','Lucky，因為會陪他玩球','Lucky，因為很安靜','Mimi，因為會抓老鼠'],a:1,e:'找關鍵字 more 和 because：喜歡 Lucky，因為可以陪他玩球。',w:["文章說他比較喜歡（likes more）的是 Lucky，不是 Mimi。", "對：likes Lucky more because it can play ball with him。", "狗選對了，但文章說的原因是會陪他玩球，沒有說安靜。", "他比較喜歡的不是 Mimi，文章也沒有提到抓老鼠。"]}]},
  {id:'eng3',t:'連接詞',l:'三個最常考的連接詞：\n\n．because＝因為（後面接「原因」）\n．so＝所以（後面接「結果」）\n．but＝但是（前後意思相反）\n\n技巧：把句子翻成中文，看前後是「因果」還是「相反」。',q:[
@@ -365,7 +367,7 @@ chi:[
  {id:'chi6',t:'句子哪裡不通順',l:'最常考的三種「病句」：\n\n．意思重複：「大約十點左右」（大約和左右重複了）\n．缺少主詞：「經過這次活動，使我學到很多。」（經過和使一起用，句子沒有主詞了。改成「這次活動使我學到很多」）\n．搭配不對：「提高生活品質」可以，「改善水準提高」就亂了',q:[
   {q:'下列哪一個句子沒有語病？',o:['他大約十點左右會到','這本書的作者是我的老師','我們要改善大家的生活水準提高','現場大約有一百多人'],a:1,e:'「大約…左右」「大約…多」都是意思重複，第三句兩種說法混在一起。',w:["「大約」和「左右」意思重複，留一個就好。", "對：句子完整，沒有重複，也沒有混用。", "「改善生活水準」和「生活水準提高」兩種說法混在一起了。", "「大約」和「多」意思重複，留一個就好。"]},
   {q:'「經過這次活動，使我學到很多。」這句話的問題是什麼？',o:['缺少主詞','有錯別字','用詞太誇張','沒有問題'],a:0,e:'「經過」和「使」一起用，句子就沒有主詞了。去掉其中一個就通順。',w:["對：「經過…使我」讓句子沒有主詞，去掉「經過」或「使」就通順。", "這句的字都寫對了，問題在句子結構。", "「學到很多」是平常的說法，沒有誇張。", "這句有語病：「經過」和「使」一起用就沒有主詞。"]}]},
- {id:'chi7',t:'找證據、小心絕對字',l:'閱讀題的正確選項，一定能在文章裡找到證據。\n\n．選項有「只、一定、全部、從不」這類絕對的字，常常是錯的。\n．問心情時，看轉折詞：「雖然……但……」，「但」後面才是重點。',q:[
+ {id:'chi7',t:'找證據、小心絕對字',l:'閱讀題的正確選項，一定能在文章裡找到證據。\n\n．順序：先看題目和選項，再回文章找答案。不用先把整篇讀完。\n．選項有「只、一定、全部、從不」這類絕對的字，常常是錯的。\n．問心情時，看轉折詞：「雖然……但……」，「但」後面才是重點。',q:[
   {p:'臺灣黑熊胸前有白色的 V 字形斑紋，主要住在中、高海拔的山區。牠是雜食性動物，食物以植物為主。',q:'根據這段文字，下列敘述何者正確？',o:['臺灣黑熊只吃肉','臺灣黑熊胸前有 V 字形斑紋','臺灣黑熊主要住在平地','臺灣黑熊是草食動物'],a:1,e:'文章寫「胸前有白色的 V 字形斑紋」。「只吃肉」用了絕對字，而且文章說以植物為主。',w:["「只」是絕對字，而且文章說牠是雜食、以植物為主。", "對：文章寫「胸前有白色的 V 字形斑紋」。", "文章說牠主要住在中、高海拔的山區，不是平地。", "文章說牠是「雜食性」，不是草食性。"]},
   {p:'小美說：「這次比賽我們雖然輸了，但大家都盡力了，我覺得很值得。」',q:'小美的心情最可能是？',o:['非常生氣','雖然遺憾，但覺得滿足','十分得意','完全不在乎'],a:1,e:'「雖然輸了」有遺憾，「但……很值得」是重點，所以是滿足。',w:["她說「很值得」，語氣平和，沒有生氣。", "對：「雖然輸了」有遺憾，「但很值得」是滿足。", "他們輸了，沒有值得得意的地方。", "她說「大家都盡力了」，表示很在乎；「完全」是絕對字。"]}]},
  {id:'chi8',t:'文言文：古今意思不同',l:'有些字在古文裡的意思跟現在不一樣，常考：\n\n．走＝跑、逃跑\n．去＝離開\n．妻子＝妻子和兒女（例：〈桃花源記〉「率妻子邑人來此絕境」）\n\n看到這些字，先想古代的意思。',q:[
@@ -930,12 +932,21 @@ function speak(text){
 function fallbackSpeak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
 /* ===== 題目元件 ===== */
+/* 閱讀題的解題技巧：先看題目和選項，再回文章找答案。手機上題目在文章最下面，給按鈕直接跳過去、再跳回來。
+   文章不到 READ_MIN 個字，一眼就看得到題目，不提醒。克漏字（第幾格）要先把整段讀一次，提醒的內容不同 */
+const READ_MIN=120;
+const isGap=q=>/^文章裡的第 \d+ 格/.test(q.q||'');
+const isRead=q=>(q.pimg||[]).length>0||(q.p||'').length>=READ_MIN;
+const jumpTo=e=>()=>e.scrollIntoView();
+const readTip=(q,ask)=>h('div',{class:'rtip'},h('p',{},h('b',{},'解題技巧：'),isGap(q)?'先把整段讀一次，再看空格前後的句子。':'先看題目和選項，再回文章找答案。'),isGap(q)?null:h('button',{class:'btn',type:'button',onclick:jumpTo(ask)},'先看題目 ↓'));
+const readBack=(q,top)=>h('button',{class:'btn rback',type:'button',onclick:jumpTo(top)},isGap(q)?'回文章看前後句 ↑':'回文章找答案 ↑');
 function quiz(q,onDone){
- const box=h('div',{class:'q'});
+ const box=h('div',{class:'q'}),read=!q.hideP&&isRead(q),ask=h('div',{class:'jump'}),media=pastMedia(q,true),np=q.hideP?0:(q.pimg||[]).length;
+ if(read)box.append(readTip(q,ask));
  if(q.p&&!(q.pimg||[]).length&&!q.hideP)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'mute small'},'可以重複播放')));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- box.append(...pastMedia(q,true));
+ box.append(...media.slice(0,np),ask,...media.slice(np));
  box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,...(q.pics||[]).length?[]:notMarks(q.q)));
  const t0=Date.now(),order=PastCore.optionOrder(q,shuffle),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set(),pad=needPad(q)?scratchPad():null;let done=false;
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;lastPick={p:oi,t:Math.round((Date.now()-t0)/1000)};
@@ -951,14 +962,15 @@ function quiz(q,onDone){
   if(ok&&rec){const g=h('button',{class:'btn',onclick:()=>{markGuess(rec);g.replaceWith(h('p',{class:'small',style:'margin:8px 0 0'},'已放進錯題本，明天再練一次。知道自己哪裡不確定，進步最快。'))}},'其實我是猜的');fb.append(h('div',{style:'margin-top:8px'},g))}}},'('+'ABCD'[k]+') ',optBody(q,oi));
   const x=h('button',{class:'cutb','aria-label':'刪去選項 '+'ABCD'[k],onclick:()=>{if(done)return;const on=!cut.has(oi);on?cut.add(oi):cut.delete(oi);b.classList.toggle('cut',on);b.disabled=on;x.textContent=on?'復原':'刪去'}},'刪去');
   btns.push(b);cuts.push(x);list.append(h('div',{class:'orow'},b,x))});
- box.append(list,pad||'',fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));return box}
+ const top=q.goText||(read?box:null);/* 題組的文章在外面那一層 */
+ box.append(list,top?readBack(q,top):'',pad||'',fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));return box}
 /* 題組（閱讀測驗等）：文章只出現一次，下面依序作答同組每一小題（答完一題才出下一題），最後說這組答對幾題。
    onEach(原本的題目,ok) 每答一題呼叫（記錄用原本的題目，錯題本才看得到文章）；onEnd 整組做完呼叫 */
-function groupQuiz(qs,onEach,onEnd){const box=h('div',{}),first=qs[0];let k=0,right=0;
- box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，'+qs.length+' 題都要作答。'));
+function groupQuiz(qs,onEach,onEnd){const box=h('div',{class:'jump'}),first=qs[0],read=isRead(first),ask=h('div',{class:'jump'});let k=0,right=0;
+ box.append(h('p',{class:'small mute'},'題組：這篇文章有 '+qs.length+' 題。'),read?readTip(first,ask):'');
  if(first.p&&!(first.pimg||[]).length)box.append(h('div',{class:'passage'},first.p));
- box.append(...pastMedia({pimg:first.pimg}));
- const step=()=>{const q=qs[k];box.append(quiz(Object.assign({},q,{hideP:true}),ok=>{if(ok)right++;onEach(q,ok);k++;
+ box.append(...pastMedia({pimg:first.pimg}),ask);
+ const step=()=>{const q=qs[k];box.append(quiz(Object.assign({},q,{hideP:true,goText:read?box:null}),ok=>{if(ok)right++;onEach(q,ok);k++;
   if(k<qs.length)step();else{box.append(h('p',{class:'fb'},h('b',{},'這組 '+qs.length+' 題答對 '+right+' 題。')));onEnd&&onEnd(right===qs.length)}}))};
  step();return box}
 /* 國文、英文用不到計算紙，不放按鈕，畫面乾淨一點；認不出科目就照放 */
@@ -1032,7 +1044,7 @@ function bigStem(q,s){const src=q.pics[0];
 const marks=p=>p.split(/[{}]/).map((t,i)=>i%2?h('u',{class:/^\s*\d+\s*$/.test(t)?'gap':null},t):t);
 /* 題組小題離文章很遠：克漏字直接附上空格前後的句子，其他的給一個回到文章的按鈕 */
 function nearPassage(q){const no=+String(q.id).split('-').pop(),line=/^文章裡的第 \d+ 格/.test(q.q)?QText.gapLine(passages[q.pimg[0]],no):'';
- return[line?h('p',{class:'passage bigp near'},...marks(line)):null,h('button',{class:'qpic',type:'button',onclick:e=>{const p=[...document.querySelectorAll('.bigp:not(.near),.zoom')].filter(x=>x.offsetParent&&x.compareDocumentPosition(e.target)&4&&!e.target.parentNode.contains(x)).pop();if(p)window.scrollTo(0,p.getBoundingClientRect().top+scrollY-70)}},'回去看文章')]}
+ return line?h('p',{class:'passage bigp near'},...marks(line)):''}
 const bigPassage=f=>h('div',{class:'passage bigp'},...passages[f].map(p=>h('p',{class:p.startsWith('＊')?'small mute':null},...marks(p))),QText.needPic(passages[f])?h('div',{},...stems[f]?stems[f].c.map(c=>cutPic(f,c,stems[f].s)):[zoomable(f,'題組文章（會考原卷）')]):h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(f,'題組文章（會考原卷）')},'看原卷'));
 /* 歷屆試題：題組文章原卷圖、官方聽力音檔、題目原卷圖（轉換規則在 past.js） */
 const notMarks=t=>QText.askNot(t).map(x=>x.not?h('b',{class:'qnot'},x.t):x.t);/* 問「哪一個不對」時，把「不」標出來 */
@@ -1046,7 +1058,7 @@ function pastMedia(q,btns){/* btns：選項會放在按鈕上，題目裡就不�
  else if(!q.raw&&stemOf(q)&&(q.pics||[]).length)out.push(...bigStem(q,stemOf(q)));
  else if(flowOf(q)&&(q.pics||[]).length)out.push(...flowStem(q,flowOf(q),!btns));
  else for(const f of q.pics||[])out.push(zoomable(f,'題目（會考原卷）'));
- if(q.hideP&&(q.pimg||[]).length)out.push(...nearPassage(q).filter(Boolean));
+ if(q.hideP&&(q.pimg||[]).length)out.push(nearPassage(q));
  return out}
 /* 心測中心試題分析：這題在考什麼、全國答對率、待加強的考生最常掉進哪個陷阱（判斷規則在 past.js 的 statNote） */
 function anaOf(q){if(!String(q.id||'').startsWith('past-'))return q;/* 錯題本存的是當時的題目：到題庫用題號取最新的分析與鑑別度 */
@@ -1659,15 +1671,17 @@ VIEWS.mock=()=>{
  const tm=h('b',{}),bar=h('div',{class:'bar'},h('i',{style:'width:'+Math.round(run.i/run.items.length*100)+'%'}));
  const tick=()=>{const left=Math.max(0,Math.round((run.end-Date.now())/1000));tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left%5===0)keepExam(run);if(!left){clearInterval(mockTimer);finishMock()}};tick();keepExam(run);mockTimer=setInterval(tick,1000);
  const [ga,gb]=PastCore.groupSpan(run.items,run.i),grp=gb>ga,q=run.items[ga].q;/* 題組一頁放整組：文章只出現一次，下面依序是各小題 */
- const box=h('div',{class:'q'});
- if(q.p&&!(q.pimg||[]).length)box.append(h('div',{class:'passage'},q.p));
+ const box=h('div',{class:'q jump'}),read=isRead(q),ask=h('div',{class:'jump'}),media=grp?pastMedia({pimg:q.pimg}):pastMedia(q,true),np=(q.pimg||[]).length;
+ if(grp)box.append(h('p',{class:'small mute'},'題組：這篇文章有 '+(gb-ga+1)+' 題，第 '+(ga+1)+'～'+(gb+1)+' 題。'));
+ if(read)box.append(readTip(q,ask));
+ if(q.p&&!np)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
- if(grp)box.append(h('p',{class:'small mute'},'題組：讀完下面的文章，第 '+(ga+1)+'～'+(gb+1)+' 題都要作答。'),...pastMedia({pimg:q.pimg}));
+ box.append(...media.slice(0,np),ask);
  for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
-  box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...pastMedia(grp?Object.assign({},x,{hideP:true}):x,true));
+  box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...(grp?pastMedia(Object.assign({},x,{hideP:true}),true):media.slice(np)));
   box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>h('button',{class:'opt',style:it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':'',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi)))),
-   h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的')));
+   h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn','aria-pressed':String(!!it.guess),onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的'),read?readBack(x,box):null));
   if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
  const blank=run.items.map((x,i)=>x.pick==null?i:-1).filter(i=>i>=0),left=blank.length,jump=i=>{turn(i);const e=document.getElementById('eq'+i);if(e)e.scrollIntoView()};const any=run.items.some(x=>x.pick!=null),turn=i=>{run.i=i;render();window.scrollTo(0,0)};
  const last=gb>=run.items.length-1,submit=h('button',{class:'btn'+(gb<run.items.length-1?'':' pri'),onclick:()=>{if(left&&confirmBox.hidden){confirmBox.hidden=false;confirmBox.scrollIntoView({block:'center'});return}finishMock()}},'交卷');
