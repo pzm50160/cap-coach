@@ -786,6 +786,7 @@ const SKELETON=[
  {t:'中間二：轉折或第二個例子',d:'寫出想法的改變，或補一個相關例子。',s:'原本我以為……，直到……我才發現……'},
  {t:'結尾：回扣題目',d:'再寫一次題目關鍵字，說出你的收穫或決定。',s:'現在我明白了，……'}
 ];
+const GUESS_OPEN=['看完上面的資料，我發現','我自己也有過這樣的經驗。','後來我才想通，','所以，現在的我覺得'];/* 猜題四段的起頭句：回應資料、我的經驗、轉折、結論 */
 
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
@@ -2280,6 +2281,8 @@ ESSAY.topic=()=>{
 const putDraft=(list,t,x)=>{const r=list.filter(d=>d.t!==t);if(x.trim())r.unshift({t,x});return r.slice(0,10)};
 /* 自己檢查的門檻：100 字以上，而且至少 40 個不同的字（亂打或一直複製貼上不算） */
 const essayDone=x=>{const c=x.replace(/[\s\p{P}\p{S}]/gu,'');return c.length>=100&&new Set(c).size>=40};
+/* 現在該寫第幾段（0～3；4＝四段都寫完了）：寫了幾段就看有幾段文字，最後有換行表示要開始下一段 */
+const essayStep=x=>{const n=x.split('\n').filter(p=>p.trim()).length;return!n?0:/\n\s*$/.test(x)?Math.min(4,n):Math.min(3,n-1)};
 /* 50 分鐘計時：存結束的時間，切到別頁再回來也接著走 */
 const ESSAY_SEC=3000;let essayT={left:ESSAY_SEC,end:0},essayTick=0,draftSave=0;
 ESSAY.write=()=>{loadEssay();
@@ -2289,8 +2292,14 @@ ESSAY.write=()=>{loadEssay();
  if(cur.essayGuess&&gOf('g:'+cur.essayGuess))sel.value='g:'+cur.essayGuess;else{const d=st.drafts[0];sel.value=d&&[...sel.options].some(o=>o.value===d.t)?d.t:TOPICS[0]}
  sel.addEventListener('change',()=>{const g=gOf(sel.value),had=ta.value.trim();cur.essayGuess=g?g.id:null;showG();load();if(had)note.textContent='剛才那篇存好了，選回原本的題目就會出現。'});showG();
  const label=()=>{const g=gOf(sel.value);return g?'猜題：'+g.title:sel.value},topicText=()=>{const g=gOf(sel.value);return g?g.title+'（不必訂題）\n題目資料：\n'+g.info+'\n寫作要求：'+g.ask:sel.value};
- const ta=h('textarea',{rows:14,placeholder:'照著四段架構寫。只想練開頭也可以，寫一段就送出。','data-draft':'1'}),cnt=h('span',{class:'small mute'}),note=h('span',{class:'small mute'}),out=h('div',{}),tm=h('b',{});
- const count=()=>{cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'},load=()=>{const d=st.drafts.find(d=>d.t===sel.value);ta.value=d?d.x:'';count();note.textContent=d?'這是你上次寫的草稿，接著寫就好。':'會自動存草稿，離開再回來也不會不見。'};load();
+ const ta=h('textarea',{rows:14,placeholder:'從這裡開始寫。只想練開頭那一段也可以。','data-draft':'1'}),tip=h('div',{class:'ai',style:'white-space:normal'}),cnt=h('span',{class:'small mute'}),note=h('span',{class:'small mute'}),out=h('div',{}),tm=h('b',{});
+ /* 一次只提示一段：這一段還沒寫就給起頭句，寫了就給「寫下一段」 */
+ const put=x=>{ta.value+=x;ta.dispatchEvent(new Event('input'));ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)};
+ const guide=()=>{const i=essayStep(ta.value),g=gOf(sel.value),p=SKELETON[i],empty=!ta.value.trim()||/\n\s*$/.test(ta.value);
+  if(!p){tip.replaceChildren(h('b',{},'四段都寫完了！'),h('p',{style:'margin:2px 0 0'},'從頭讀一次，再按下面的「寫好了，自己檢查」。'));return}
+  tip.replaceChildren(h('b',{},'第 '+(i+1)+' 段／共 4 段　'+(g?g.teach.plan[i].t.replace(/^第.段：/,''):p.t)),h('p',{style:'margin:2px 0 8px'},g?g.teach.plan[i].d:p.d),
+   empty?h('button',{class:'btn',onclick:()=>put(g?GUESS_OPEN[i]:p.s.split('……')[0].replace('（題目關鍵字）',sel.value))},'不會開頭？幫我起個頭'):i<3?h('button',{class:'btn',onclick:()=>put('\n\n')},'這段寫好了，寫下一段'):h('span',{class:'small mute'},'寫完就按下面的「寫好了，自己檢查」。'))};
+ const count=()=>{guide();cnt.textContent=ta.value.replace(/\s/g,'').length+' 字'},load=()=>{const d=st.drafts.find(d=>d.t===sel.value);ta.value=d?d.x:'';count();note.textContent=d?'這是你上次寫的草稿，接著寫就好。':'會自動存草稿，離開再回來也不會不見。'};load();
  ta.addEventListener('input',()=>{count();st.drafts=putDraft(st.drafts,sel.value,ta.value);note.textContent='草稿存好了';clearTimeout(draftSave);draftSave=setTimeout(save,600)});
  const secs=()=>essayT.end?Math.max(0,Math.round((essayT.end-Date.now())/1000)):essayT.left;
  const show=()=>{const s=secs();if(essayT.end&&!s){essayT={left:0,end:0};clearInterval(essayTick)}tm.textContent=s?String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'時間到';tbtn.textContent=essayT.end?'暫停':!s?'重新計時':s<ESSAY_SEC?'繼續計時':'開始 50 分鐘計時'};
@@ -2307,7 +2316,7 @@ ESSAY.write=()=>{loadEssay();
     end.replaceChildren(h('p',{style:'margin:12px 0 0'},h('b',{},miss.length?'這次先改這一件：':'全部做到了，很棒！'),miss[0]||''),h('p',{class:'small mute'},'改好以後，去「看別人寫」找同樣級分的樣卷比一比。'))}},'檢查好了'),end));
   out.scrollIntoView({block:'start',behavior:'smooth'})};
  const hist=st.essays.slice(0,6);
- return h('div',{},h('div',{class:'row'},sel,tbtn,tm),gbox,h('div',{style:'margin-top:10px'},ta),h('p',{class:'small',style:'margin:6px 0 0'},cnt,'｜',note),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn pri',onclick:selfCheck},'寫好了，自己檢查'),
+ return h('div',{},h('div',{class:'row'},sel,tbtn,tm),gbox,tip,h('div',{style:'margin-top:10px'},ta),h('p',{class:'small',style:'margin:6px 0 0'},cnt,'｜',note),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn pri',onclick:selfCheck},'寫好了，自己檢查'),
   aiBtn('請 AI 依我的目標批改',async()=>{curLabel='作文批改：'+label();const text=ta.value.trim();if(text.length<20){out.replaceChildren(h('p',{class:'mute'},'至少寫一段（20 字以上）再送出。'));return}
    const g=st.essayTarget;
    try{const r=await askJSON('你是台灣國中教育會考寫作測驗的閱卷老師。評分 1～6 級分，看四個面向：立意取材、結構組織、遣詞造句、錯別字格式標點。如果學生只寫了一段，請依那一段的表現給「這段的水準」並說明是片段。\n學生的目標是 '+g+' 級分。批改原則：先具體稱讚；只給「達到目標最需要改的 1～2 件事」，不要一次挑很多毛病；建議要具體可以馬上做。若已達目標，就給往上一級的建議。\n題目：「'+topicText()+'」\n作文：\n'+text+'\n\n用繁體中文回傳 JSON：{"level":級分數字,"why":"一句話說明為什麼是這個級分","good":["做得好的地方，最多 2 點"],"fix":["最需要改的地方，最多 2 點"],"typo":["發現的錯別字，例如 在→再，沒有就空陣列"],"example":"挑文中一句，示範改寫：原句 → 改寫"}',{modelTier:'complex'});
