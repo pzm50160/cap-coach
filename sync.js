@@ -4,7 +4,7 @@
 (function (root) {
   const Game = typeof require === 'function' ? require('./game.js') : root.GameCore;
   // 只留在這台裝置：作文和素材是私人的內容，不傳給老師；金幣由試算表自己算；其他是這台裝置自己的狀態
-  const LOCAL = ['essays', 'drafts', 'materials', 'coin', 'aiUse', 'backupAt', 'savedAt', 'diagNow'];
+  const LOCAL = ['essays', 'drafts', 'materials', 'coin', 'aiUse', 'backupAt', 'savedAt', 'diagNow', 'learnAt'];
   const MOCKS_MAX = 30, DONE_MAX = 200;   // 和 index.html 存檔時留的筆數一樣
 
   const canon = v => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v);

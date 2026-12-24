@@ -173,12 +173,16 @@
   const FIX_N = 5;
   const fixList = (items, wins) => [...new Set([...wins.map(x => items.indexOf(x)), ...items.map((x, i) => (x.pick === x.q.a ? -1 : i)).filter(i => i >= 0)])].slice(0, FIX_N);
 
+  /* 難度（1 基礎、2 進階、3 挑戰）：連對 2 題升一級，答錯降一級；.5 是「這一級已經答對一題」，出題用 lvOf */
+  const lvStep = (w, ok, min) => (ok ? Math.min(3, w + .5) : Math.max(min || 1, Math.ceil(w) - 1));
+  const lvOf = w => Math.floor(w);
+
   /* 日期：會考只在台灣考，一律用台灣時間換日（和老師的試算表一樣）。手機的日期可以自己調，所以拿網站回應的時間來校正 */
   const TW = 8 * 36e5, CLOCK_GAP = 15 * 60000; // 差 15 分鐘以內當作正常
   const dayAt = ms => new Date(ms + TW).toISOString().slice(0, 10);
   function clockOff(header, now) { const d = Date.parse(header || '') - now; return Math.abs(d) > CLOCK_GAP ? d : 0; }
 
-  const PlanCore = { LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
