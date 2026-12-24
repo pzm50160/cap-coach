@@ -221,6 +221,18 @@
     gift: [[784, 0, .08, 'triangle'], [988, .08, .08, 'triangle'], [1319, .16, .3, 'triangle']],
     win: [[523, 0, .12, 'triangle'], [659, .12, .12, 'triangle'], [784, .24, .12, 'triangle'], [1047, .36, .34, 'triangle']], lose: [[392, 0, .18, 'triangle'], [330, .18, .18, 'triangle'], [262, .36, .34, 'triangle']], buy: [[988, 0, .07, 'square'], [1319, .07, .22, 'square']],
   };
+  /* 黑板老師：貓頭鷹。嘴巴（tjaw）、眼皮（tlid）、拿粉筆的翅膀（twing）由 index.html 的樣式控制動作 */
+  const teacher = () => svg('貓頭鷹老師', '<defs>' + lin('tbody', '#a9764a', '#6b4326') + lin('tbelly', '#fff1d6', '#f0cf9a') + lin('tcap', '#4a4a7c', '#25254a') + '</defs>' + shadow(30) +
+    '<path d="M27 56Q12 70 18 96Q28 100 34 86Z" fill="#7d5030" ' + L + '/>' +
+    '<path d="M24 62Q22 24 38 26Q48 30 60 30Q72 30 82 26Q98 24 96 62V84Q96 112 60 112Q24 112 24 84Z" fill="url(#tbody)" ' + L + '/>' +
+    '<path d="M38 84Q38 74 60 74Q82 74 82 84Q82 106 60 106Q38 106 38 84Z" fill="url(#tbelly)" ' + T + '/><path d="M48 86q4 4 8 0M64 86q4 4 8 0M56 95q4 4 8 0" fill="none" stroke="#c79a5c" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<ellipse cx="46" cy="113" rx="9" ry="4.500" fill="#ffb03a" ' + T + '/><ellipse cx="74" cy="113" rx="9" ry="4.500" fill="#ffb03a" ' + T + '/>' +
+    [43, 77].map((x, i) => '<circle cx="' + x + '" cy="54" r="15.500" fill="#fff" ' + L + '/><circle cx="' + (x + (i ? -2 : 2)) + '" cy="55" r="6.500" fill="' + K + '"/><circle cx="' + (x + (i ? 0 : 4)) + '" cy="52" r="2.300" fill="#fff"/><path class="tlid" d="M' + (x - 14) + ' 54A14 14 0 0 1 ' + (x + 14) + ' 54Z" fill="#8a5a36"/>').join('') +
+    '<path d="M58.500 53h3" ' + L + '/>' +
+    '<path class="tjaw" d="M54 66Q60 78 66 66Z" fill="#e07a12" ' + T + '/><path d="M52 63Q60 58 68 63L60 71Z" fill="#ffc04a" ' + T + '/>' +
+    '<path d="M36 27V19Q60 12 84 19V27Q60 20 36 27Z" fill="url(#tcap)" ' + T + '/><path d="M60 2L98 14L60 26L22 14Z" fill="url(#tcap)" ' + L + '/><path d="M60 14L92 18V32" fill="none" stroke="#ffd400" stroke-width="2.600"/><circle cx="92" cy="34" r="3.600" fill="#ffd400" ' + T + '/>' +
+    '<g class="twing"><path d="M93 58Q110 62 106 88Q94 96 86 84Z" fill="#7d5030" ' + L + '/><path d="M103 60L112 44" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M103 60L112 44" stroke="' + K + '" stroke-width="8.500" stroke-linecap="round" opacity=".25"/><path d="M103.500 59L111.500 45" stroke="#fffdf2" stroke-width="5" stroke-linecap="round"/></g>');
+
   let ac = null;
   function sound(name) {
     try {
@@ -234,7 +246,7 @@
     } catch (e) { /* 不支援音效的瀏覽器就安靜地玩 */ }
   }
 
-  const GameArt = { hero, monster, boss, bossName, wrong, gift, pet, box, icon, prop, nameOf, scene, road, sound, SOUND, WEAR };
+  const GameArt = { hero, monster, boss, bossName, wrong, gift, pet, box, icon, prop, nameOf, scene, road, sound, SOUND, WEAR, teacher };
   if (typeof module !== 'undefined' && module.exports) module.exports = GameArt;
   else root.GameArt = GameArt;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
