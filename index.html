@@ -87,6 +87,7 @@ textarea{width:100%;line-height:1.8}
 .opt.cut{text-decoration:line-through;opacity:.45}.opt.cut.right{opacity:1}
 .rtip{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}.rtip p{margin:0}.rtip .btn{flex:none}
 .jump{scroll-margin-top:84px}.rback{margin-top:10px}.row>.rback{margin-top:0}.hold .trans{display:none}
+.calc{margin:6px 0;padding-left:1.6em}.calc li{margin:10px 0}.calc li::marker{font-weight:900;color:var(--blue)}
 .elim{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--line)}
 .fb{margin-top:12px;padding:16px;border-radius:14px;background:var(--soft)}
 .lesson{font-size:17px;white-space:pre-wrap;border-left:6px solid var(--y);padding:4px 0 4px 16px}
@@ -261,7 +262,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=eca1a1de"></script>
+<script src="plan.js?v=68db0d06"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=d996a038"></script>
@@ -1078,9 +1079,9 @@ function hearBox(q){const b=hearOf(q);if(!b)return null;
  return h('details',{class:'elim'},h('summary',{},h('b',{},b.gist?'看聽力原文和中文大意':'看聽力原文')),h('p',{class:'small mute',style:'margin:6px 0'},'先看一遍，找出剛才沒聽懂的那一句，再按播放重聽一次。'),
   b.words?h('p',{style:'margin:6px 0'},h('b',{},'先認識這幾個字：'),...b.words.map(([w,z])=>h('span',{class:'tag'},w+'　'+z))):null,
   ...b.hear.split('\n').map(t=>h('p',{lang:'en',style:'margin:4px 0'},t)),b.gist?h('p',{style:'margin:8px 0 0'},h('b',{},'中文大意：'),b.gist):null,h('p',{class:'small mute',style:'margin:6px 0 0'},b.hearBy==='官方錄音稿'?'原文來源：心測中心公布的試題分析':'這一年官方沒有公布原文，由'+b.hearBy+'，以錄音為準。'))}
-/* 文言文、詩詞的白話翻譯（data/past_plain.json）、英文題的中文意思（data/past_en.json）：作答後才給看 */
-function transBox(q){const b=past.find(x=>'past-'+x.id===q.id),en=b&&b.sid==='eng';if(!b||!b.tr)return null;
- return h('details',{class:'elim trans'},h('summary',{},h('b',{},en?'看中文意思':'看白話翻譯')),h('p',{class:'small mute',style:'margin:6px 0'},en?(b.tr.includes('【')?'【 】裡是空格要填的意思。':'')+'先自己猜意思，再對照哪裡看錯了。':'先自己把原文說一遍，再對照哪一句看錯了。'),...b.tr.split('\n').map(t=>h('p',{style:'margin:6px 0'},t)))}
+/* 文言文、詩詞的白話翻譯（data/past_plain.json）、英文題的中文意思（data/past_en.json）、數學題的步驟（data/past_steps.json）：作答後才給看 */
+function transBox(q){const b=past.find(x=>'past-'+x.id===q.id),en=b&&b.sid==='eng',math=!!(b&&b.steps);if(!b||!b.tr&&!math)return null;
+ return h('details',{class:math?'elim':'elim trans'},h('summary',{},h('b',{},math?'看一步一步怎麼算':en?'看中文意思':'看白話翻譯')),h('p',{class:'small mute',style:'margin:6px 0'},math?'一次看一步，看懂了就停下來，剩下的自己算完。':en?(b.tr.includes('【')?'【 】裡是空格要填的意思。':'')+'先自己猜意思，再對照哪裡看錯了。':'先自己把原文說一遍，再對照哪一句看錯了。'),...(math?[h('ol',{class:'calc'},...b.steps.split('\n').map(t=>h('li',{},t)))]:b.tr.split('\n').map(t=>h('p',{style:'margin:6px 0'},t))))}
 /* 刪去法：答錯時說明刪掉的選項（規則在 elim.js） */
 function elimBox(q,cut,pick){const r=ElimCore.elimNotes(q,cut,pick);if(!r)return null;
  const box=h('div',{class:'elim'}),nt=t=>t===ElimCore.NO_NOTE&&!q.e?'這題沒有逐項說明，可以按下面的「用最簡單的方法教我」請 AI 講解。':t;
@@ -1450,7 +1451,7 @@ let past=[],pastState='loading',practiceOk=false;
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
 function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
-function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=d36205a6')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
+function loadPast(){const big=retry(()=>fetch('data/passages.json?v=b107cea6')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=a3f00ddd')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=2b7ce814')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=a526f5d7')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1830,7 +1831,7 @@ function wrongItem(w,t,done){const locked=!done&&w.due<=t;
 function pageList(xs,make){const box=h('div',{}),more=h('button',{class:'btn',style:'margin-top:10px',onclick:()=>add()});let n=0;
  const add=()=>{box.append(...xs.slice(n,n+10).map(make));n+=10;more.hidden=n>=xs.length;more.textContent='再看 '+Math.min(10,xs.length-n)+' 題（還有 '+(xs.length-n)+' 題）'};add();return h('div',{},box,more)}
 function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrongDone||[];
- const cur=st.wrong.slice().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);
+ const cur=PlanCore.wrongOrder(st.wrong);
  box.append(h('h3',{},'所有錯題（'+cur.length+' 題）'),h('p',{class:'small mute'},'點一題就能看題目、正確答案和解析。'),
   cur.length?pageList(cur,w=>wrongItem(w,t,false)):h('p',{class:'small mute'},'目前沒有錯題。'));
  if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),pageList(done,w=>wrongItem(w,t,true))));

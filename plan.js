@@ -155,7 +155,11 @@
     return low < 3 || !open ? keys.find(k => n(k) === low) : boss;
   }
 
-  const PlanCore = { nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 錯題清單的順序：複習日近的先；同一天的，剛答錯的先。編號開頭是答錯的時間（前 10 碼到秒），一份考卷同一秒寫入，維持題號順序 */
+  const wrongAt = w => +String(w.id || '').slice(0, 10) || 0;
+  const wrongOrder = list => list.slice().sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : wrongAt(b) - wrongAt(a));
+
+  const PlanCore = { wrongOrder, nextStage, RUN_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
