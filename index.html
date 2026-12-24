@@ -1186,11 +1186,13 @@ function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scr
 const MAIN=[['home','今天',()=>GameArt.hero(st.game.wear)],['game','冒險',()=>GameArt.monster('chi1',0,'找主旨')],['review','錯題本',()=>GameArt.wrong()],['more','更多',()=>GameArt.icon('more')]];
 /* 結算前幾天的金幣：沒有班級的人在自己的瀏覽器算；有班級的由老師的試算表算 */
 function selfSettle(){if((cls()||{}).id)return;const n=CoinCore.settle(st.coin,today());if(n){save();header();toast('之前做題的金幣結算好了：+'+n+' 個！')}}
+/* 冒險的小頁都在同一個網址下，按選單的「冒險」要自己回地圖；打到一半的留著 */
+const navGame=()=>{if(battle&&!battle.over||mini&&!mini.over)return;battle=mini=null;gv.v='map'};
 /* 正在作答：收起下方選單，畫面留給題目。離開的按鈕在題目下面（先休息、先不寫、結束闖關、先撤退） */
 const answering=R=>R==='run'||R==='mock'&&(mockRun?!mockRun.done:sprint&&!sprint.done)||R==='game'&&battle&&!battle.over;
 function render(){classLink();selfSettle();const r=(location.hash||'#home').slice(1),R=gate(ROUTES.some(x=>x[0]===r)?r:'home');
  const tab=MAIN.some(x=>x[0]===R)?R:R==='run'?'home':R==='coin'?'game':'more';document.body.dataset.r=R;
- document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null},art(f()),h('span',{},n))));
+ document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null,onclick:k==='game'?e=>{e.preventDefault();navGame();go('game')}:null},art(f()),h('span',{},n))));
  const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());document.body.toggleAttribute('data-busy',!!answering(R));header()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
 /* 同時開兩個分頁（或從背景切回來）：先換成最新的紀錄，才不會用舊紀錄蓋掉另一頁剛做的題。
@@ -2293,12 +2295,10 @@ ESSAY.guess=()=>{loadEssay();
  if(!ESSAYG||ESSAYG==='loading')return h('p',{class:'mute'},ESSAYG===false?'猜題資料載入失敗，請檢查網路後重新整理。':'載入中……');
  const L=a=>Array.isArray(a)?a:[];
  return h('div',{},
-  h('div',{class:'card'},h('h3',{},'近年會考怎麼考？'),...L(ESSAYG.trend).map(t=>h('p',{style:'margin:6px 0'},'．'+t)),
-   h('details',{style:'margin-top:8px'},h('summary',{},'看 103～115 年的題目'),
-    ...L(ESSAYG.past).slice().reverse().map(x=>h('p',{class:'small',style:'margin:4px 0'},x.year+' 年｜'+x.title+'｜',h('span',{class:'tag'},x.form),' '+x.material)))),
+  h('p',{style:'margin:14px 0 0'},'選一題打開來看。照「讀資料 → 說理解 → 接經驗 → 寫想法」寫，什麼題目都能用。'),
   ...essayGuesses().map((g,i)=>{const t=g.teach||{};
-   return h('div',{class:'card',style:'margin-top:14px'},
-    h('h3',{},'猜題 '+(i+1)+'：'+g.title),h('p',{class:'small mute'},'為什麼猜這題：'+g.why),
+   return h('details',{class:'card',name:'essay-guess',style:'margin-top:10px'},
+    h('summary',{style:'cursor:pointer'},h('b',{},'猜題 '+(i+1)+'：'+g.title)),h('p',{class:'small mute',style:'margin-top:10px'},'為什麼猜這題：'+g.why),
     h('div',{class:'ai'},g.info),h('p',{},h('b',{},'題目要求：'),g.ask),
     h('details',{},h('summary',{},'教你怎麼寫'),
      h('h4',{},'審題重點'),...L(t.key).map(x=>h('p',{style:'margin:4px 0'},'．'+x)),
@@ -2308,6 +2308,9 @@ ESSAY.guess=()=>{loadEssay();
      h('h4',{},'開頭示範'),h('div',{class:'ai'},t.open),
      h('h4',{},'小心這些地雷'),...L(t.trap).map(x=>h('p',{style:'margin:4px 0'},'．'+x))),
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn pri',onclick:()=>{cur.essayGuess=g.id;cur.etab='write';render()}},'用這題寫作')))}),
+  h('details',{class:'card',style:'margin-top:22px'},h('summary',{style:'cursor:pointer'},h('b',{},'近年會考怎麼考？')),...L(ESSAYG.trend).map(t=>h('p',{style:'margin:6px 0'},'．'+t)),
+   h('details',{style:'margin-top:8px'},h('summary',{},'看 103～115 年的題目'),
+    ...L(ESSAYG.past).slice().reverse().map(x=>h('p',{class:'small',style:'margin:4px 0'},x.year+' 年｜'+x.title+'｜',h('span',{class:'tag'},x.form),' '+x.material)))),
   h('p',{class:'small mute',style:'margin-top:12px'},ESSAYG.說明))};
 /* 級分樣卷：心測中心公布的考生作文＋官方樣卷說明（data/essay.json 的 samples，tools/import_samples.py 產生） */
 ESSAY.sample=()=>{loadEssay();
@@ -2568,12 +2571,14 @@ function listenPlayer(c){
    speechSynthesis.speak(u)}}catch(e){note.textContent='這台裝置不能朗讀英文。'}};
  return h('div',{class:'row'},h('button',{class:'btn pri',onclick:play},'播放對話'),
   h('div',{class:'tabs',style:'margin:0'},[['慢',0.7],['正常',0.85],['快',1]].map(([n,v])=>h('button',{'aria-pressed':String(listenRate===v),onclick:()=>{listenRate=v;render()}},n))),note)}
-const newCards=(d,ids)=>({d,ids,i:0,flip:false,known:0,rated:{}});
+const newCards=(d,ids)=>({d,ids,n:ids.length,i:0,flip:false,known:0,rated:{}});
+/* 進度：這一輪固定 n 張；不會的卡排在後面再看一次，另外數，總數才不會越按越多 */
+const cardCount=r=>{const b=r.i<r.n,i=b?r.i:r.i-r.n,m=b?r.n:r.ids.length-r.n;return{t:(b?'':'剛剛不會的，再看一次 ')+(i+1)+' / '+m,p:Math.round(i/m*100)}};
 function cardSession(wrap){const r=cardRun,d=r.d;
  if(r.i>=r.ids.length){const next=CardCore.pickSession(d,st.cards,today(),NEW_PER_SESSION,shuffle);wrap.append(h('div',{class:'card empty'},art(GameArt.hero(st.game.wear)),h('h3',{},d.name+'：這一輪完成！'),h('p',{},'這次記住 '+r.known+' 張'+(r.xp?'，經驗值 +'+r.xp:'')+'。還不會的卡，明天會再出現。'),
   next.length?h('button',{class:'cta',onclick:()=>{cardRun=newCards(d,next);render();window.scrollTo(0,0)}},'再來 '+next.length+' 張'):'',h('button',{class:next.length?'btn':'cta',style:next.length?'margin-top:14px':'',onclick:()=>{cardRun=null;render()}},'回學習卡')));return wrap}
  const c=d.cards.find(x=>x.id===r.ids[r.i]);
- const top=h('div',{class:'row',style:'justify-content:space-between'},h('b',{},d.name+'　'+(r.i+1)+' / '+r.ids.length,r.xp?h('span',{class:'small mute',style:'font-weight:400'},'　經驗值 +'+r.xp):null),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束'));
+ const cnt=cardCount(r),top=h('div',{class:'row',style:'justify-content:space-between'},h('b',{},(r.i<r.n?d.name+'　':'')+cnt.t,r.xp?h('span',{class:'small mute',style:'font-weight:400'},'　經驗值 +'+r.xp):null),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束'));
  const pick=d.type==='char'?c.f.split('：')[1].split('？').filter(Boolean):null,ans=pick&&c.b.split('。')[0];/* 易錯字卡：背面第一個字就是答案 */
  const FRONT={formula:'先在紙上算，再翻面',listen:'先按播放，聽完想好答案再翻面'};
  const flip=()=>{r.flip=true;render()},box=h('div',{class:'q fcard'+(r.flip?' back':''),onclick:e=>{if(!r.flip&&!pick&&!e.target.closest('button'))flip()}});/* 整張卡片都可以點；要選答案的除外 */
@@ -2593,7 +2598,7 @@ function cardSession(wrap){const r=cardRun,d=r.d;
    if(knew)r.known++;save();r.i++;r.flip=false;r.pick=null;render()};
   box.append(pick&&r.pick!==ans?h('button',{class:'cta',onclick:()=>mark(false)},'記住了，下一張'):h('div',{class:'fbtn'},h('button',{class:'cta no',onclick:()=>mark(false)},pick?'我用猜的':'還不會'),h('button',{class:'cta',onclick:()=>mark(true)},'會了')));
  }
- wrap.append(top,h('div',{class:'bar'},h('i',{style:'width:'+Math.round(r.i/r.ids.length*100)+'%'})),box);return wrap}
+ wrap.append(top,h('div',{class:'bar'},h('i',{style:'width:'+cnt.p+'%'})),box);return wrap}
 VIEWS.cards=()=>{
  const wrap=h('div',{});wrap.append(h('h2',{},'學習卡'));
  if(!window.CardCore||CARDS===false){wrap.append(h('p',{class:'card'},'學習卡目前讀不到，請重新整理頁面再試一次。'));return wrap}
