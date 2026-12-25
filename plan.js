@@ -114,8 +114,9 @@
   }
   const DUE_SHOW = 10; // 到期錯題超過這個數就不寫幾題，看到一大串會不想開始
   /* 首頁角色說的話。wrong 今天路線上有幾題錯題、due 一共幾題到期、alive 連續幾天、away 隔幾天沒來 */
-  function homeLine({ over, mid, wrong, due, alive, away }) {
+  function homeLine({ over, mid, left, wrong, due, alive, away }) {
     if (over) return due ? '今天的份做完了！還有' + (due > DUE_SHOW ? '' : ' ' + due + ' 題') + '錯題，想練就再走一輪。' : '今天的份做完了，做得好！';
+    if (mid && left === 0) return '今天的題目都做完了，來看成果！';
     if (mid) return '路走到一半，我們接著把它走完！';
     if (away > 1) return '歡迎回來！' + (wrong ? '先贏回 ' + wrong + ' 題錯題暖身。' : '今天做 ' + RUN_N + ' 題就好。');
     if (wrong) return (alive > 1 ? '連續 ' + alive + ' 天了！先去贏回 ' : '有 ') + wrong + ' 題錯題' + (alive > 1 ? '。' : '跑出來了，先去贏回來！');
@@ -133,21 +134,23 @@
   /* 熱身：這個觀念還沒答對 WARM_N 題之前，先出自編題（有基礎題就先出基礎題）；歷屆原題（fixed）留到後面 */
   /* 答對 STEP_N 題之前：難度剛好（want）又還沒看過（seen：題號→看過幾次）的自編題優先，走完中間的台階再碰原題 */
   const WARM_N = 2, STEP_N = 5;
+  /* 答對滿 STEP_N 題之前不出挑戰題（3）；只剩挑戰題才出 */
+  const gentle = xs => { const ys = xs.filter(q => (q.d || 1) < 3); return ys.length ? ys : xs; };
   function warmUp(left, right, want, seen) {
     if (right >= STEP_N) return left;
     if (right >= WARM_N) {
       const step = left.filter(q => !q.fixed && (q.d || 1) === want && !(seen && seen[q.id]));
-      return step.length ? step : left;
+      return step.length ? step : gentle(left);
     }
     const own = left.filter(q => !q.fixed), easy = own.filter(q => (q.d || 1) === 1);
-    return easy.length ? easy : own.length ? own : left;
+    return easy.length ? easy : own.length ? own : gentle(left);
   }
 
   /* 每一課的最後一題（步驟標 real）出會考原題：這一課答對滿 REAL_N 題、還有沒看過的原題才出，不然回傳 null 照平常的規則 */
   const REAL_N = 3;
   function realOnes(left, right, seen) {
     const xs = right >= REAL_N ? left.filter(q => q.fixed && !(seen && seen[q.id])) : [];
-    return xs.length ? xs : null;
+    return xs.length ? (right < STEP_N ? gentle(xs) : xs) : null;
   }
 
   /* 今天的路線：一段一段的步驟。used 先放進要贏回的錯題，主課才不會馬上又出同一題 */
@@ -171,6 +174,11 @@
       fs, used: new Set(s.used),
       steps: s.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, q: { id: x.w.id } }, f: x.f == null ? undefined : fs[x.f], read: x.read, real: x.real, ans: x.ans, qid: x.qid })),
     });
+  }
+  /* 跳過已經答完的；全部答完就是走完了 */
+  function skipDone(r) {
+    while (r.i < r.steps.length && r.steps[r.i].ans) r.i++;
+    if (r.i >= r.steps.length) r.over = true;
   }
   /* 路線圖上的站：錯題一站（有才放），每一課一站。n 幾題、ok 走完了沒 */
   function routeStops(r) {
@@ -234,7 +242,7 @@
     return '這題你' + (was === 'old' ? '以前' : was === today ? '今天' : (y === today.slice(0, 4) ? ' ' : ' ' + y + ' 年 ') + +m + ' 月 ' + +d + ' 日') + '答對過，這次做錯了。';
   }
 
-  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, skipDone, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

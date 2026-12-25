@@ -293,7 +293,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=5b7f4bc0"></script>
+<script src="plan.js?v=8f0afdf3"></script>
 <script src="teach.js?v=cffc9865"></script>
 <script src="voice.js?v=0c1a1d3c"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
@@ -1466,19 +1466,19 @@ const monsterOf=f=>GameArt.monster(f.c.id,f.s.c.findIndex(c=>c.id===f.c.id),f.c.
 const WAIT_DOTS='<svg viewBox="0 0 40 40"><g fill="#cbc4b2"><circle cx="9" cy="20" r="4"/><circle cx="20" cy="20" r="4"/><circle cx="31" cy="20" r="4"/></g></svg>';
 /* 題庫還沒到之前，排出來的兩課之後會換，先寫「準備中」 */
 const homeStop=(x,ready)=>!x.f?{t:'贏回錯題',n:x.n+'\u00a0題'}:ready?{t:x.f.c.t,n:x.f.s.name+' '+x.n+'\u00a0題'}:{t:'準備中',n:''};
-VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,sv=savedExam();
+VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,left=mid?now.total-now.n:null,sv=savedExam();
  const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0,g=window.BadgeCore?BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal):null;
- const line=PlanCore.homeLine({over,mid,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0});
+ const line=PlanCore.homeLine({over,mid,left,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0});
  const fun=['嘿，別戳我，快出發！','今天只要 10 題，做得到的。','答錯也沒關係，會有經驗值。','我們的目標：那個寶箱！'];let k=0;
  const say=h('p',{class:'hsay',role:'status'},line),me=meArt(156),hr=new Date().getHours(),night=hr>=18||hr<5,bg=art(GameArt.scene(night?3:over?1:0));bg.className='gbg';me.setAttribute('role','button');me.setAttribute('tabindex','0');me.setAttribute('aria-label','和角色打招呼');
  const poke=()=>{me.classList.remove('hop');void me.offsetWidth;me.classList.add('hop');gSound('tap');say.textContent=fun[k++%fun.length]};me.addEventListener('click',poke);me.addEventListener('keydown',e=>{if(e.key==='Enter')poke()});me.addEventListener('animationend',()=>me.classList.remove('hop'));
  const stop=(svg,t,n,ok)=>h('li',{class:ok?'ok':''},h('span',{class:'dot'},art(svg)),h('span',{},t),h('small',{},n));
  const btn=h('button',{class:'cta'+(over?'':' go'),onclick:async()=>{if(over){gv.v=boxCount()?'box':'map';return go('game')}
-  if(!mid)await runStart(btn);gSound('tap');go('run')}},over?(boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'):mid?'接著走':'開始今天的 20 分鐘',over?null:h('small',{},mid?'還剩 '+(now.total-now.n)+' 題':PlanCore.RUN_N+' 題'+boxHint()));
+  if(!mid)await runStart(btn);gSound('tap');go('run')}},over?(boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'):mid?left?'接著走':'看今天的成果':'開始今天的 20 分鐘',over||left===0?null:h('small',{},mid?'還剩 '+left+' 題':PlanCore.RUN_N+' 題'+boxHint()));
  return h('div',{style:'max-width:760px;margin:0 auto'},
   h('section',{class:'hhome'+(night?' night':''),'aria-label':'今天'},bg,h('div',{class:'hcount'},'距離會考還有',h('b',{},String(d)),'天'),h('div',{class:'hact'},me,say),
    h('div',{class:'hbox'},over&&!now?null:h('ol',{class:'hpath'+(bankOk||now?'':' wait')},...PlanCore.routeStops(now||runPlan()).map(x=>{const s=homeStop(x,bankOk||!!now);return stop(!x.f?GameArt.wrong():s.n?monsterOf(x.f):WAIT_DOTS,s.t,s.n,x.ok)}),stop(GameArt.box('wood',!!now&&!!now.over),now&&now.over?'完成！':'終點','拿獎勵',!!now&&!!now.over)),
-    btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?'接著走，還剩 '+(now.total-now.n)+' 題':'還想練？再走一輪'):null)),
+    btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?left?'接著走，還剩 '+left+' 題':'看這一輪的成果':'還想練？再走一輪'):null)),
   sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+examName(sv)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
   h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
    g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'}))):null,dayTrack()),
@@ -1515,7 +1515,7 @@ function runPick(R,x){if(x.q)return x.q;
  const q=PastCore.conceptNext(x.real&&PlanCore.realOnes(left,(st.mastery[id]||{r:0}).r,st.seen)||warm(left.length?left:all,id,R.want[id]),PlanCore.lvOf(R.want[id]),Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
 VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:'card'},h('p',{},'今天的路線還沒開始。'),h('button',{class:'cta',onclick:()=>go('home')},'回今天')));
  if(!bankOk)return h('div',{class:'run'},h('div',{class:'card'},'題目準備中…'));
- if(R.over)return runEnd(R);
+ PlanCore.skipDone(R);if(R.over)return runEnd(R);
  const wrap=h('div',{class:'run'}),area=h('div',{}),fill=h('i',{}),me=h('div',{class:'rme'},meArt(70)),box=art(GameArt.box('wood')),cnt=h('span',{}),bg=art(GameArt.scene(0)),foe=h('div',{class:'rfoe','aria-hidden':'true'});bg.className='gbg';box.classList.add('rbox');
  const quit=h('button',{onclick:()=>{go('home');levelPop()}},'先休息'),stage=h('div',{class:'rstage'},bg,h('div',{class:'rline'},fill),box,foe,me,h('div',{class:'rtop'},cnt,quit));
  const move=()=>{const p=R.n/R.total;fill.style.width=p*100+'%';me.style.left='calc(44px + (100% - 168px) * '+p+')';cnt.textContent='第 '+Math.min(R.n+1,R.total)+' / '+R.total+' 題';box.classList.toggle('near',R.total-R.n===1)};
@@ -2979,6 +2979,10 @@ function badgeCard(){if(!window.BadgeCore)return null;const e=st.badges||{},n=Ba
    (e[b.id]?'★ ':'☆ ')+b.name,h('br'),h('span',{style:'font-size:12px;font-weight:400'},e[b.id]?e[b.id]+' 拿到':b.how)))))}
 
 render();classStart();syncClock();
+/* 沒網路也能打開（sw.js）。第一次來的時候檔案是在它啟用之前下載的，所以題庫載完再請它存一次 */
+if(navigator.serviceWorker){const first=!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>bankReady).then(async()=>{if(!first)return;
+ const c=await caches.open('cap-coach'),us=['./',...performance.getEntriesByType('resource').map(x=>x.name).filter(u=>u.startsWith(new URL('./',location.href).href)&&/\?v=/.test(u)&&!u.includes('/sound/'))];
+ for(const u of new Set(us))await c.add(u)}).catch(()=>{})}
 /* 請瀏覽器不要在空間不足時自動清掉紀錄（不支援的瀏覽器會略過） */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 
