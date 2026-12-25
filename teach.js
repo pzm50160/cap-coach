@@ -160,8 +160,13 @@
     out.push({ k: 'end', show: '', say: pickOf(TALK.bye, c.t) });
     return out;
   }
+  /* 老師和學生的對話：一句一步。講到哪一句，黑板就寫那一句要寫的重點（at 是課文第幾行，eg 是例子）。rec 是聲音檔和每一句從第幾秒開始 */
+  function talk(c, turns, rec, plain) {
+    const xs = lines(c.l);
+    return turns.map(([by, x, at, eg], i) => Object.assign({ k: 'say', by, say: plain(x), shows: [...(at || []).map(j => ({ t: xs[j] })), ...(eg ? [{ t: eg, eg: 1 }] : [])], seg: { f: rec.f, a: rec.t[i], z: i + 1 < turns.length ? rec.t[i + 1] : rec.d }, stay: 0 }, i ? null : { k: 'title', show: c.t }));
+  }
   const secs = (script, rate) => Math.round(script.reduce((n, x) => n + lasts(x.say, rate) + (x.stay || 400), 0) / 1000);
 
-  const TeachCore = { CHUNK, CHUNK_EN, readable, voice, pieces, roles, tone, lasts, question, lesson, secs };
+  const TeachCore = { CHUNK, CHUNK_EN, readable, voice, pieces, roles, tone, lasts, question, lesson, talk, secs };
   if (typeof module !== 'undefined' && module.exports) module.exports = TeachCore; else g.TeachCore = TeachCore;
 })(typeof window !== 'undefined' ? window : globalThis);

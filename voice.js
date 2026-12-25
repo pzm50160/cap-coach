@@ -39,7 +39,7 @@
   }
   /* 兩個人對話，放在同一次裡一起唸，語氣才會接得起來。turns：[[t 老師／s 學生, 要說的話]]；<chuckles> 是笑一下，|嗯| 是另一個人在旁邊附和 */
   const SOUNDS = ['<chuckles>', '<laugh>', '<breath>', '<sigh>', '<short pause>'], NAME = { t: 'Teacher', s: 'Student' };
-  const talk = (fetch, key, { voices, turns }) => speech(fetch, key, turns.map(([w, text]) => ({ type: 'text', text, annotations: [{ type: 'speech_metadata', speaker: NAME[w] }] })), { speakers: ['t', 's'].map(w => ({ speaker: NAME[w], voice: voices[w] })) });
+  const talk = (fetch, key, { voices, turns, style }) => speech(fetch, key, turns.map(([w, text]) => ({ type: 'text', text, annotations: [Object.assign({ type: 'speech_metadata', speaker: NAME[w] }, style && w === 't' ? { style } : null)] })), { speakers: ['t', 's'].map(w => ({ speaker: NAME[w], voice: voices[w] })) });
   /* 給人看的字：拿掉語氣標記 */
   const plain = t => t.replace(/<[^>]*>\s*/g, '').replace(/ ?\|[^|]*\| ?/g, '，').trim();
   async function speech(fetch, key, content, speech_config) {
@@ -74,14 +74,19 @@
       if (t === 'data') { const m = Math.min(n, bytes.byteLength - at - 8) >> 1, x = new Int16Array(m); for (let i = 0; i < m; i++) x[i] = d.getInt16(at + 8 + i * 2, true); return { rate, x }; } at += 8 + n + (n & 1); }
     return null;
   }
+  /* 每 0.01 秒有多大聲。a、z 是第一個和最後一個有聲音的地方，gaps 是中間的停頓 [從哪裡, 多長]。沒有聲音就回傳 null */
+  function loud(x, F) {
+    const n = Math.floor(x.length / F), lv = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let s = 0; for (let j = i * F; j < (i + 1) * F; j++) s += x[j] * x[j]; lv[i] = Math.sqrt(s / F); }
+    const top = [...lv].sort((a, b) => b - a)[Math.floor(n * .1)] || 0; if (top < 100) return null;
+    const on = i => lv[i] > top * .04, gaps = []; let a = 0, z = n - 1; while (a < n && !on(a)) a++; while (z > a && !on(z)) z--;
+    for (let i = a, g = 0; i <= z; i++) if (on(i)) { if (g) gaps.push([i - g, g]); g = 0; } else g++;
+    return { n, top, on, a, z, gaps };
+  }
   /* 照停頓切成一句一句。只要有一點不確定就回傳 null，讓外面拆小重來：
    * 句子之間的停頓要明顯比句子裡面的長，而且每一段的長度要跟字數對得起來 */
   function cut(x, rate, units) {
-    const F = Math.round(rate / 100), n = Math.floor(x.length / F), lv = new Float64Array(n); let top = 0;
-    for (let i = 0; i < n; i++) { let s = 0; for (let j = i * F; j < (i + 1) * F; j++) s += x[j] * x[j]; lv[i] = Math.sqrt(s / F); }
-    top = [...lv].sort((a, b) => b - a)[Math.floor(n * .1)] || 0; if (top < 100) return null;
-    const on = i => lv[i] > top * .04, gaps = []; let a = 0, z = n - 1; while (a < n && !on(a)) a++; while (z > a && !on(z)) z--;
-    for (let i = a, g = 0; i <= z; i++) if (on(i)) { if (g) gaps.push([i - g, g]); g = 0; } else g++;
+    const F = Math.round(rate / 100), L = loud(x, F); if (!L) return null; const { n, top, a, z, gaps } = L;
     gaps.sort((p, q) => q[1] - p[1]); const k = units.length - 1; if (gaps.length < k) return null;
     if (k && (gaps[k - 1][1] < 45 || (gaps[k] && gaps[k - 1][1] < gaps[k][1] * 1.3))) return null;
     const cuts = gaps.slice(0, k).sort((p, q) => p[0] - q[0]), segs = units.map((u, i) => [i ? cuts[i - 1][0] + cuts[i - 1][1] : a, i < k ? cuts[i][0] - 1 : z]);
@@ -91,25 +96,74 @@
   }
   /* 每一批的音量調成一樣大聲，最大也不會破音 */
   function level(x, top) { let m = 1; for (const v of x) m = Math.max(m, Math.abs(v)); const g = Math.min(5500 / top, 31000 / m); return x.map(v => Math.round(v * g)); }
+  /* 聲音高低：每 0.02 秒是高的（1）還是低的（-1），聽不出來是 0。老師和學生的聲音差不多高時回傳 null */
+  function pitch(x, rate, L) {
+    const r = Math.max(1, Math.round(rate / 6000)), R = rate / r, y = new Float64Array(Math.floor(x.length / r)); for (let i = 0; i < y.length; i++) { let s = 0; for (let j = 0; j < r; j++) s += x[i * r + j]; y[i] = s / r; }
+    const W = Math.round(R * .04), lo = Math.floor(R / 400), hi = Math.ceil(R / 65), m = L.n >> 1, f = new Float64Array(m);
+    for (let i = 0; i < m; i++) { const p = Math.round(i * .02 * R); if (!L.on(i * 2) || p + W + hi >= y.length) continue; const c = []; let top = 0;
+      for (let g = lo; g <= hi; g++) { let s = 0, e = 0, e2 = 0; for (let j = p; j < p + W; j++) { s += y[j] * y[j + g]; e += y[j] * y[j]; e2 += y[j + g] * y[j + g]; } c.push(s / Math.sqrt(e * e2 + 1)); top = Math.max(top, c[c.length - 1]); }
+      if (top < .6) continue; let k = 0; while (c[k] < top * .92) k++; while (c[k + 1] > c[k]) k++; f[i] = Math.log(R / (k + lo)); }
+    /* 國語一個字裡高低就會變，所以看前後 0.4 秒的中間值；不跨過停頓，因為停頓後面可能換人了 */
+    const run = new Int32Array(m); { let k = 0, j = 0; const s = L.gaps.filter(t => t[1] >= 4); for (let i = 0; i < m; i++) { while (j < s.length && i * 2 >= s[j][0]) { j++; k++; } run[i] = k; } }
+    const g = f.map((_, i) => { if (!L.on(i * 2)) return 0; const w = []; for (let j = Math.max(0, i - 20); j < Math.min(m, i + 21); j++) if (f[j] && run[j] === run[i]) w.push(f[j]); w.sort((p, q) => p - q); return w.length > 2 ? w[w.length >> 1] : 0; }), v = Array.from(g).filter(Boolean).sort((p, q) => p - q); if (v.length < 50) return null;
+    let p = v[Math.floor(v.length * .1)], q = v[Math.floor(v.length * .9)]; for (let k = 0; k < 12; k++) { const mid = (p + q) / 2, A = v.filter(t => t < mid), B = v.filter(t => t >= mid), avg = a => a.reduce((s, t) => s + t, 0) / a.length; if (!A.length || !B.length) return null; p = avg(A); q = avg(B); }
+    return q - p < Math.log(1.3) ? null : g.map(t => t ? t < (p + q) / 2 ? -1 : 1 : 0);
+  }
+  /* 一整段對話裡，每一句從第幾秒開始。看三件事：這一句大概要唸多久、停頓在哪裡、是誰的聲音，找出整體最合的切法。
+   * 聲音太短或太長（少唸、亂唸）就回傳 null。t 是每一句的開始，d 是最後一句的結束，都是秒 */
+  function mark(x, rate, turns) {
+    const F = Math.round(rate / 100), L = loud(x, F); if (!L) return null; const { a, z, gaps } = L, k = turns.length, w = turns.map(t => .35 + size(plain(t[1])) * .2), sum = w.reduce((p, q) => p + q, 0), T = (z - a + 1) / 100;
+    if (T < sum * .5 || T > sum * 2.2) return null;
+    const P = [[a, 0], ...gaps.filter(g => g[1] >= 4).map(([s, n]) => [s + n, -Math.min(n, 40) / 40]), [z + 1, 0]]; for (let i = a + 25; i < z; i += 25) P.push([i, 1.2]); P.sort((p, q) => p[0] - q[0]);
+    const G = P.length, h = pitch(x, rate, L), sums = [1, -1].map(v => { const s = new Float64Array(L.n + 2); for (let i = 0; i < L.n; i++) s[i + 1] = s[i] + (h && h[i >> 1] === v ? .01 : 0); return s; }); let best = null;
+    for (const flip of h ? [0, 1] : [0]) {
+      let prev = new Float64Array(G).fill(Infinity); prev[0] = 0; const from = [];
+      for (let i = 0; i < k; i++) { const e = w[i] * T / sum, cur = new Float64Array(G).fill(Infinity), fr = new Int32Array(G), other = sums[(turns[i][0] === 's') !== !!flip ? 1 : 0];
+        for (let q = i + 1; q < G; q++) for (let p = q - 1; p >= i; p--) { const s = (P[q][0] - P[p][0]) / 100; if (s > e * 4 + 3) break; if (prev[p] === Infinity) continue; const c = prev[p] + ((s - e) / (.3 * e + .4)) ** 2 + 8 * (other[P[q][0]] - other[P[p][0]]) + P[q][1]; if (c < cur[q]) { cur[q] = c; fr[q] = p; } }
+        from.push(fr); prev = cur; }
+      if (prev[G - 1] < (best ? best.c : Infinity)) { const t = []; for (let i = k - 1, q = G - 1; i >= 0; i--) { q = from[i][q]; t.unshift(P[q][0] / 100); } best = { c: prev[G - 1], t }; }
+    }
+    return best && { t: best.t, d: (z + 1) / 100 };
+  }
+  /* 對話的代號，拿來當檔名：稿子改了就對不到舊的聲音 */
+  const talkId = turns => unit('t', JSON.stringify(turns.map(t => [t[0], t[1]]))).id;
+  /* 向 Google 要一次聲音。太快或連不上就等一下再試；還是不行就丟出錯誤。回傳波形，沒有聲音是 null */
+  async function ask(o, make) {
+    for (let wait = 0; ;) {
+      try { o.calls++; const s = await make(); return pcm(Uint8Array.from(atob(s.data), c => c.charCodeAt(0))); }
+      catch (e) { if (e.status === undefined && /沒有聲音/.test(e.message)) return null; const again = e.status === 429 ? 2 : e.status === 0 || e.status >= 500 ? 3 : 0; if (wait >= again || o.stopped()) throw e; wait++; o.step({ wait: e.message, calls: o.calls }); await o.sleep(e.status === 429 ? 65000 : 8000 * wait); }
+    }
+  }
+  /* 一課一課產生對話。put(這一課, 波形, {t,d,rate}) 存起來。唸壞的重試一次，還是不行就跳過 */
+  async function recordTalks({ fetch, key, voices, style, talks, put, sleep, stopped, step = () => {} }) {
+    const skipped = [], o = { calls: 0, sleep, stopped, step };
+    for (const k of talks) for (let n = 0; n < 2; n++) {
+      if (stopped()) return { why: 'paused', skipped, calls: o.calls };
+      try {
+        const w = await ask(o, () => talk(fetch, key, { voices, style, turns: k.turns })), m = w && mark(w.x, w.rate, k.turns);
+        if (m) { const a = Math.max(0, m.t[0] - .1), F = w.rate, sec = v => Math.round((v - a) * 100) / 100; await put(k, level(w.x.slice(Math.round(a * F), Math.round((m.d + .4) * F)), loud(w.x, Math.round(F / 100)).top), { rate: F, t: m.t.map(sec), d: sec(m.d) }); }
+        else if (n) skipped.push(k.id); step({ calls: o.calls }); if (m) break;
+      } catch (e) { return { why: stopped() ? 'paused' : 'stop', message: e.message, skipped, calls: o.calls }; }
+    }
+    return { why: 'done', skipped, calls: o.calls };
+  }
   /* 一批一批產生。put(這一句, 波形, 取樣率) 存起來；step 回報進度。回傳 why：done 做完、paused 按了暫停、stop 出問題（message 說原因） */
   async function record({ fetch, key, voices, style, units, put, sleep, stopped, step = () => {} }) {
-    const todo = batches(units), skipped = [], tried = new Set(); let calls = 0;
+    const todo = batches(units), skipped = [], tried = new Set(), o = { calls: 0, sleep, stopped, step };
     while (todo.length) {
-      if (stopped()) return { why: 'paused', skipped, calls };
-      const b = todo[0]; let got = null, wait = 0;
-      for (;;) {
-        try { calls++; const s = await say(fetch, key, { voice: voices[b[0].who], text: b.map(u => u.text).join(PAUSE), style }), w = pcm(Uint8Array.from(atob(s.data), c => c.charCodeAt(0))); got = w && cut(w.x, w.rate, b); if (got) for (let i = 0; i < b.length; i++) await put(b[i], got[i], w.rate); break; }
-        catch (e) { if (e.status === undefined && /沒有聲音/.test(e.message)) break; const again = e.status === 429 ? 2 : e.status === 0 || e.status >= 500 ? 3 : 0; if (wait >= again || stopped()) return { why: stopped() ? 'paused' : 'stop', message: e.message, skipped, calls }; wait++; step({ wait: e.message, calls }); await sleep(e.status === 429 ? 65000 : 8000 * wait); }
-      }
+      if (stopped()) return { why: 'paused', skipped, calls: o.calls };
+      const b = todo[0]; let got = null;
+      try { const w = await ask(o, () => say(fetch, key, { voice: voices[b[0].who], text: b.map(u => u.text).join(PAUSE), style })); got = w && cut(w.x, w.rate, b); if (got) for (let i = 0; i < b.length; i++) await put(b[i], got[i], w.rate); }
+      catch (e) { return { why: stopped() ? 'paused' : 'stop', message: e.message, skipped, calls: o.calls }; }
       todo.shift();
       if (!got) { const id = b[0].id; if (b.length > 1) { const h = Math.ceil(b.length / 2); todo.unshift(b.slice(0, h), b.slice(h)); } else if (!tried.has(id)) { tried.add(id); todo.unshift(b); } else skipped.push(b[0]); }
-      step({ calls, skipped: skipped.length });
+      step({ calls: o.calls, skipped: skipped.length });
     }
-    return { why: 'done', skipped, calls };
+    return { why: 'done', skipped, calls: o.calls };
   }
   /* 官方價格：每秒聲音多少美元（2026-12-25 查到，2027 年起加倍） */
-  const usd = (secs, now) => secs * (new Date(now) < new Date('2027-01-01T00:00:00-08:00') ? .000225 : .00045);
+  const UP = Date.parse('2027-01-01T00:00:00-08:00'), usd = (secs, now) => secs * (new Date(now) < UP ? .000225 : .00045);
   const secsOf = units => units.reduce((n, u) => n + .3 + size(u.text) * .215, 0);
-  const VoiceCore = { MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, record, usd, secsOf };
+  const VoiceCore = { MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, talkId, record, recordTalks, UP, usd, secsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = VoiceCore; else g.VoiceCore = VoiceCore;
 })(typeof window !== 'undefined' ? window : globalThis);
