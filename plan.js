@@ -124,10 +124,10 @@
 
   /* 今天的 20 分鐘：一共 RUN_N 題。先贏回錯題，再學主要的一課，最後換一科。
    * due 是今天該複習的錯題數；lesson 是這個階段要不要學新課（考前 30 天錯題多排一點）。
-   * 錯題積到超過 BACK_N 題就多清 2 題：每天只清 3 題的話，程度弱的學生會越積越多 */
+   * 錯題積到超過 BACK_N 題就多清 2 題，超過兩倍再多清 1 題：不這樣，程度弱的學生會越積越多 */
   const RUN_N = 10, BACK_N = 15;
   function runParts(due, lesson) {
-    const wrong = Math.min(due, !lesson ? 6 : due > BACK_N ? 5 : 3), rest = RUN_N - wrong, main = Math.ceil(rest * 0.6);
+    const wrong = Math.min(due, !lesson ? 6 : due > BACK_N * 2 ? 6 : due > BACK_N ? 5 : 3), rest = RUN_N - wrong, main = Math.ceil(rest * 0.6);
     return { wrong, main, mix: rest - main };
   }
   /* 熱身：這個觀念還沒答對 WARM_N 題之前，先出自編題（有基礎題就先出基礎題）；歷屆原題（fixed）留到後面 */

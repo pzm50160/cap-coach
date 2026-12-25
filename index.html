@@ -293,7 +293,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=b3c0670f"></script>
+<script src="plan.js?v=5b7f4bc0"></script>
 <script src="teach.js?v=cffc9865"></script>
 <script src="voice.js?v=0c1a1d3c"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
@@ -1223,7 +1223,7 @@ const zhVoice=()=>{let any=false;try{any=speechSynthesis.getVoices().length>0}ca
 /* 英文：最像真人的先，美國口音先；who 是 f 女生、m 男生（英聽對話要兩個人） */
 const enVoice=who=>enList(who)[0],enList=who=>{let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}const ok=vs.filter(v=>!(voiceBad[v.name]>1)),pt=v=>vGood(v)*10+(who?enFit(v,who)*5:0)+(/US/i.test(v.lang)?2:0);return(ok.length?ok:vs).slice().sort((a,b)=>pt(b)-pt(a))};
 /* 產生好的老師聲音（需求 150）：data/voice.json 列出有哪些句子，檔案在 sound/。沒有的句子照舊用裝置的聲音 */
-let REC={v:'',ids:new Set(),talks:{}};const clip=new Audio(),warmed=new Map(),segBad=new Set();
+let REC={v:'',ids:new Set(),talks:{}};const clip=new Audio(),warmed=new Map(),segBad=new Set(),segSlow=new Set();/* segBad：這一課的檔案不能用。segSlow：上一句卡住了，再卡一次才放棄 */
 const recUnits=x=>(x.units||[{who:x.who,say:x.say}]).map(u=>VoiceCore.unit(u.who,TeachCore.voice(u.say,{date:x.date}).map(v=>v.t).join(' ')));
 const hasRec=x=>{if(!REC.ids.size||!x||x.dev)return null;const us=recUnits(x);return us.length&&us.every(u=>REC.ids.has(u.id))?us:null};
 const clipUrl=u=>'sound/'+u.id+'.mp3?v='+REC.v;
@@ -1241,9 +1241,9 @@ function warmClip(x){for(const u of hasRec(x)||[])if(!warmed.has(u.id))fetch(cli
 const isRec=x=>!!(x&&(x.seg?!x.dev&&!segBad.has(x.seg.f):hasRec(x)));
 let segOn='';
 function playTalk(x,rate,done){const{f,a,z}=x.seg,url='sound/'+f+'.mp3?v='+REC.v;let over=false,at=-1,t0=Date.now(),alt=null,tm=null;
- const off=()=>{over=true;clearInterval(tm);clip.onended=clip.onerror=clip.onplaying=null},end=()=>{if(!over){off();done()}},stop=()=>{if(!over){off();clip.pause()}if(alt)alt()},
-  bad=()=>{if(over)return;off();clip.pause();segOn='';segBad.add(f);alt=sayAloud(Object.assign({},x,{dev:1}),rate,false,done)};
- clip.onended=end;clip.onerror=bad;tm=setInterval(()=>{const c=clip.currentTime;if(c>=z-.03&&!clip.seeking)end();else if(c!==at){at=c;t0=Date.now()}else if(Date.now()-t0>10000)bad()},50);
+ const off=()=>{over=true;clearInterval(tm);clip.onended=clip.onerror=clip.onplaying=null},end=()=>{if(!over){off();segSlow.delete(f);done()}},stop=()=>{if(!over){off();clip.pause()}if(alt)alt()},
+  bad=slow=>{if(over)return;off();clip.pause();segOn='';if(slow!==true||segSlow.has(f))segBad.add(f);else segSlow.add(f);alt=sayAloud(Object.assign({},x,{dev:1}),rate,false,done)};
+ clip.onended=end;clip.onerror=bad;tm=setInterval(()=>{const c=clip.currentTime;if(c>=z-.03&&!clip.seeking)end();else if(c!==at){at=c;t0=Date.now()}else if(Date.now()-t0>10000)bad(true)},50);
  const fresh=segOn!==url||clip.src!==clip._seg;if(fresh){clip.src=url;segOn=url;clip._seg=clip.src}
  clip.defaultPlaybackRate=clip.playbackRate=rate;if(!fresh&&!clip.paused&&Math.abs(clip.currentTime-a)<.7)return stop;
  if(!fresh||a>.5)clip.currentTime=a;const p=clip.play();if(p)p.catch(e=>{if(e.name!=='AbortError')bad()});return stop}
