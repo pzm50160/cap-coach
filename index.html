@@ -291,7 +291,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=25af4ca7"></script>
-<script src="teach.js?v=1ae9ce25"></script>
+<script src="teach.js?v=3f066840"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=54bda14d"></script>
@@ -964,7 +964,7 @@ function aiBtn(label,fn){const c=costOf(label),full=label;
 function speak(text){
  if(tts){tts.speak(text,{language:'en',rate:.9}).catch(()=>fallbackSpeak(text));return}
  fallbackSpeak(text)}
-function fallbackSpeak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function fallbackSpeak(text){sayEn(TeachCore.roles(text),.95)}/* 走黑板老師那套挑聲音的規則 */
 
 /* ===== 題目元件 ===== */
 /* 閱讀題的解題技巧：先看題目和選項，再回文章找答案。手機上題目在文章最下面，給按鈕直接跳過去、再跳回來。
@@ -1200,22 +1200,32 @@ function whyRow(q,get){const ys=PlanCore.whysFor(q.audio||q.say?'hear':['math','
 /* ===== 黑板老師：把核對過的解析一步一步講出來（要寫什麼、說什麼在 teach.js） ===== */
 const TALK_RATE=[['慢',.8],['正常',1],['快',1.3]];
 let noVoice=0,talkKeep=null,voiceBad={};/* voiceBad：哪個聲音連續幾次出不來，兩次就先不用。 noVoice：連續幾次唸不出來，兩次就改成看字幕。talkKeep：留著正在唸的話，不然有的瀏覽器會提早清掉，收不到唸完的通知 */
+/* 這個聲音像不像真人：2 最像。enFit：性別合不合，1 合、0 不知道、-1 相反 */
+const vGood=v=>/natural/i.test(v.name)?2:/google|premium|enhanced|neural|siri|samantha|daniel|karen|meijia|美佳/i.test(v.name)?1:0,enFit=(v,who)=>{const f=/\bfemale|google us|\b(zira|ava|emma|jenny|aria|ana|michelle|samantha|karen)\b/i.test(v.name),m=/\b(male|mark|david|andrew|brian|guy|christopher|eric|roger|steffan|daniel|alex)\b/i.test(v.name);return!f&&!m?0:(who==='f'?f:m)?1:-1};
 /* 能用的中文聲音，像真人的排前面：台灣口音優先，沒有才用其他國語（廣東話不算） */
-const zhList=()=>{let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}const tw=vs.filter(v=>/^(zh|cmn).*TW/i.test(v.lang)),xs=tw.length?tw:vs.filter(v=>/^(zh|cmn)/i.test(v.lang)&&!/HK|yue/i.test(v.lang+v.name)),good=v=>/natural/i.test(v.name)?2:/google|premium|enhanced|neural/i.test(v.name)?1:0;return xs.slice().sort((a,b)=>good(b)-good(a))};
+const zhList=()=>{let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}const tw=vs.filter(v=>/^(zh|cmn).*TW/i.test(v.lang)),xs=tw.length?tw:vs.filter(v=>/^(zh|cmn)/i.test(v.lang)&&!/HK|yue/i.test(v.lang+v.name));return xs.slice().sort((a,b)=>vGood(b)-vGood(a))};
 /* 用哪個聲音：學生換過就用他選的。any 是「這台裝置有沒有回報聲音清單」 */
 const zhVoice=()=>{let any=false;try{any=speechSynthesis.getVoices().length>0}catch(e){}const all=zhList(),ok=all.filter(v=>!(voiceBad[v.name]>1)),xs=ok.length?ok:all;return{any,v:xs.find(v=>v.name===st.talk.v)||xs[0]}};
-const enVoice=()=>{const xs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));return xs.find(v=>/natural/i.test(v.name))||xs.find(v=>/google|premium|enhanced|samantha/i.test(v.name))};
+/* 英文：最像真人的先，美國口音先；who 是 f 女生、m 男生（英聽對話要兩個人） */
+const enVoice=who=>enList(who)[0],enList=who=>{let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}const ok=vs.filter(v=>!(voiceBad[v.name]>1)),pt=v=>vGood(v)*10+(who?enFit(v,who)*5:0)+(/US/i.test(v.lang)?2:0);return(ok.length?ok:vs).slice().sort((a,b)=>pt(b)-pt(a))};
 /* 說一句話，說完叫 done。很多手機唸到一半不會通知，所以一定另外計時，老師才不會卡住。回傳「馬上安靜」 */
 function sayAloud(x,rate,mute,done){let over=false,timer=null;const hush=()=>{try{speechSynthesis.cancel()}catch(e){}},fin=()=>{if(over)return;over=true;clearTimeout(timer);done()},
  quiet=()=>{clearTimeout(timer);timer=setTimeout(fin,TeachCore.lasts(x.say,rate))};
- const V=zhVoice();if(mute||noVoice>1||!('speechSynthesis' in window)||V.any&&!V.v){quiet();return()=>{over=true;clearTimeout(timer)}}
- const ps=TeachCore.voice(x.say,{date:x.date});let i=0,heard=false,swap=false;
- const next=()=>{if(over)return;if(i>=ps.length)return fin();const p=ps[i++],en=p.lang==='en',E=en&&enVoice(),tn=TeachCore.tone(p,x.k),u=talkKeep=new SpeechSynthesisUtterance(p.t),t0=Date.now(),fast=()=>Date.now()-t0<p.t.length*(en?12:35);let gone=false;
-  const go=bad=>{if(gone||over)return;gone=true;clearTimeout(timer);const other=bad&&!en&&!heard&&V.v&&!swap&&(xs=>xs.find(v=>v.localService!==false)||xs[0])(zhList().filter(v=>v!==V.v&&!voiceBad[v.name]));if(V.v&&!en)for(const v of zhList())if(v===V.v||bad&&V.v.localService===false&&v.localService===false)voiceBad[v.name]=bad?(voiceBad[v.name]||0)+1:0;/* 網路聲音會一起壞 */
-   if(other){hush();swap=true;V.v=other;i--;next()}/* 這個聲音出不來：同一句換下一個聲音唸 */else if(bad){noVoice++;hush();quiet()}else{noVoice=0;if(i<ps.length)timer=setTimeout(next,tn.gap/rate);else next()}};
-  u.lang=en?'en-US':'zh-TW';if(E)u.voice=E;if(!en&&V.v)u.voice=V.v;u.rate=rate*tn.rate*(en?.9:1);u.pitch=tn.pitch;u.onend=()=>go(fast());/* 快得不可能：其實沒有唸出聲音 */u.onerror=()=>go(!heard);
-  timer=setTimeout(()=>{hush();go(!heard)},heard?p.t.length*(en?150:430)/rate+2500:p.t.length*(en?150:430)/rate+4000);const slow=!en&&V.v&&V.v.localService===false&&!heard&&zhList().length>1?setTimeout(()=>{if(!heard)go(true)},3500):0;u.onstart=()=>{heard=true;clearTimeout(slow)};speechSynthesis.speak(u)};
+ const V=zhVoice();if(mute||noVoice>1||!('speechSynthesis' in window)||!x.parts&&V.any&&!V.v){quiet();return()=>{over=true;clearTimeout(timer)}}
+ const ps=x.parts||TeachCore.voice(x.say,{date:x.date}),spoke={};let i=0,heard=false,alt=null;/* alt：原本的聲音出不來，這一句改用的聲音 */
+ const next=()=>{if(over)return;if(i>=ps.length)return fin();const p=ps[i++],en=p.lang==='en',who=p.who||x.who,W=alt||(en?enVoice(who):V.v),tn=TeachCore.tone(p,x.k),u=talkKeep=new SpeechSynthesisUtterance(p.t),t0=Date.now(),long=p.t.length*(en?150:430)/rate,far=v=>v.localService===false;let gone=false,began=false,late=0;
+  const go=bad=>{if(gone||over)return;gone=true;clearTimeout(timer);clearTimeout(late);const xs=bad&&!began&&W&&!alt?(en?enList(who):zhList()).filter(v=>v!==W&&!voiceBad[v.name]):[],other=xs.find(v=>!far(v))||xs[0];
+   if(W)for(const v of speechSynthesis.getVoices())if(v===W||bad&&far(W)&&far(v))voiceBad[v.name]=bad?(voiceBad[v.name]||0)+1:0;/* 網路聲音會一起壞 */
+   if(other){hush();alt=other;if(!en)V.v=other;i--;return next()}/* 這個聲音出不來：同一句換下一個聲音唸 */
+   alt=null;if(bad){noVoice++;hush();quiet()}else{noVoice=0;if(i<ps.length)timer=setTimeout(next,tn.gap/rate);else next()}};
+  u.lang=en?'en-US':'zh-TW';if(W)u.voice=W;u.rate=rate*tn.rate*(en?.9:1);u.pitch=(W&&vGood(W)?1:tn.pitch)*(en&&who&&W&&enFit(W,who)<1?(who==='f'?1.15:.85):1);/* 像真人的聲音自己會有語調，不用再調 */
+  u.onstart=()=>{heard=began=spoke[(W||{}).name]=true;clearTimeout(late)};u.onend=()=>go(Date.now()-t0<p.t.length*(en?12:35));/* 快得不可能：其實沒有唸出聲音 */u.onerror=()=>go(!heard);
+  timer=setTimeout(()=>{hush();go(!heard)},long+(heard?2500:4000));if(W&&far(W)&&!spoke[W.name]&&(en?enList(who):zhList()).length>1)late=setTimeout(()=>go(true),3500);speechSynthesis.speak(u)};
  if(speechSynthesis.speaking||speechSynthesis.pending)hush();next();return()=>{over=true;clearTimeout(timer);hush()}}
+/* 按一下就唸的英文（單字、聽力、對話）。parts：[{t 英文, who f 女生 m 男生}]。hushEn 馬上安靜 */
+let enStop=null;
+function hushEn(){if(enStop)enStop();enStop=null}
+function sayEn(parts,rate){hushEn();noVoice=0;enStop=sayAloud({say:parts.map(p=>p.t).join(' '),parts:parts.flatMap(p=>TeachCore.pieces(p.t,'en').map(x=>({lang:'en',t:x.t,who:p.who})))},rate,false,()=>{enStop=null})}
 /* 聲音結束 */
 const boardMins=xs=>'約 '+Math.max(1,Math.round(xs/60))+' 分鐘';
 /* 題目的文字：原卷抽得乾淨的才唸，不然只說「先看題目」 */
@@ -1266,7 +1276,7 @@ function openBoard(list,end){let n=0,i=0,playing=true,stop=null,cur0=null,opts=[
  const over=()=>{playing=false;gSound('win');owl.classList.add('yay');board.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));foot.replaceChildren(B('再聽一次',()=>{n=0;i=-1;jump(0)}),B(end?end[0]:'我懂了',()=>{d.close();if(end)end[1]()},'pri'))};
  const away=()=>{if(document.hidden&&playing)pause()},shut=()=>d.close();
  document.addEventListener('visibilitychange',away);window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{quiet();document.removeEventListener('visibilitychange',away);window.removeEventListener('hashchange',shut);d.remove()});
- document.body.append(d);d.showModal();setup();step();
+ hushEn();document.body.append(d);d.showModal();setup();step();
  setTimeout(()=>{const V=zhVoice();if(d.isConnected&&!T.off&&(noVoice>1||V.any&&!V.v)){toast('這台裝置沒有中文聲音，改用字幕慢慢講。');d.append(document.getElementById('toasts'))/* 放進黑板裡才看得到 */}},4500)}
 /* 可以連續聽的錯題：今天到期的要先自己做一次，做完才聽 */
 const talkList=()=>st.wrong.filter(w=>w.due>today()).slice(-10).reverse();
@@ -1325,7 +1335,7 @@ function render(){classLink();selfSettle();const r=(location.hash||'#home').slic
  const tab=MAIN.some(x=>x[0]===R)?R:R==='run'?'home':R==='coin'?'game':'more';document.body.dataset.r=R;
  document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null,onclick:k==='game'?e=>{e.preventDefault();navGame();go('game')}:null},art(f()),h('span',{},n))));
  backMark(R);const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());document.body.toggleAttribute('data-busy',!!answering(R));header()}
-window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>{hushEn();render();window.scrollTo({top:0})});
 /* 手機返回鍵：一課、考卷、學習卡、冒險小頁都在同一個網址裡，打開時多記一筆瀏覽紀錄，按返回才會只退一層。
    從別頁直接進來的（例如錯題本的「去練這一課」）不記，返回就回那一頁。打怪、小遊戲打到一半的留著，不關 */
 const SUB={learn:()=>cur.cid,mock:()=>mockRun||sprint,cards:()=>cardRun,game:()=>!(battle&&!battle.over||mini&&!mini.over)&&(gv.v!=='map'||battle||mini)};
@@ -1335,7 +1345,7 @@ let backHash=null,backOpen=false,backSub=isSub();
 /* 交卷後還有幾題要先弄懂 */
 const fixLeft=run=>(run.fix||[]).filter(i=>!run.fixed.has(i));
 function leaveMock(){clearInterval(mockTimer);if(mockRun&&mockRun.done&&fixLeft(mockRun).length){toast('先把錯的題目弄懂，只剩 '+fixLeft(mockRun).length+' 題。');return}if(mockRun&&!mockRun.done){keepExam(mockRun);if(mockRun.items.some(i=>i.pick!=null))toast('考卷幫你存起來了，回模擬考按「接著寫」就能繼續。')}mockRun=null}
-const SUBOFF={learn:()=>{cur.cid=null},mock:()=>{leaveMock();sprint=null},cards:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null},game:()=>navGame()};
+const SUBOFF={learn:()=>{cur.cid=null},mock:()=>{leaveMock();sprint=null},cards:()=>{hushEn();cardRun=null},game:()=>navGame()};
 function backMark(R){if(R!=='mock'&&mockRun&&!mockRun.done)leaveMock();
  const open=!!(SUB[R]&&SUB[R]());if(location.hash===backHash&&open&&!backOpen&&!isSub())history.pushState({sub:1},'');backHash=location.hash;backOpen=open;backSub=isSub()}
 window.addEventListener('popstate',()=>{const was=backSub;backSub=isSub();if(location.hash!==backHash||!was||backSub)return;/* 換到別頁的由 hashchange 處理 */
@@ -2787,10 +2797,7 @@ let CARDS=null,cardRun=null,listenRate=0.85;
 function loadCards(){retry(()=>fetch('data/cards.json?v=cab7d36d')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CARDS=d;header();if(clsNow('cards')||clsNow('game')&&gv.v==='mini'&&!mini)render()}).catch(()=>{CARDS=false;if((location.hash||'').slice(1)==='cards')render()})}
 function listenPlayer(c){
  const note=h('span',{class:'small mute'});
- const play=()=>{try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  for(const l of c.lines){const u=new SpeechSynthesisUtterance(l.en);u.lang='en-US';u.rate=listenRate;
-   if(vs.length>1)u.voice=vs[l.who==='A'?0:1];else u.pitch=l.who==='A'?1.15:0.85;/* 兩個人用不同聲音 */
-   speechSynthesis.speak(u)}}catch(e){note.textContent='這台裝置不能朗讀英文。'}};
+ const play=()=>{if(!('speechSynthesis' in window)){note.textContent='這台裝置不能朗讀英文。';return}sayEn(c.lines.map(l=>({t:l.en,who:l.who==='A'?'f':'m'})),listenRate/.9)};/* 一男一女，聽得出誰在說話 */
  return h('div',{class:'row'},h('button',{class:'btn pri',onclick:play},'播放對話'),
   h('div',{class:'tabs',style:'margin:0'},[['慢',0.7],['正常',0.85],['快',1]].map(([n,v])=>h('button',{'aria-pressed':String(listenRate===v),onclick:()=>{listenRate=v;render()}},n))),note)}
 const newCards=(d,ids)=>({d,ids,n:ids.length,i:0,flip:false,known:0,rated:{}});
@@ -2800,7 +2807,7 @@ function cardSession(wrap){const r=cardRun,d=r.d;
  if(r.i>=r.ids.length){const next=CardCore.pickSession(d,st.cards,today(),NEW_PER_SESSION,shuffle);wrap.append(h('div',{class:'card empty'},art(GameArt.hero(st.game.wear)),h('h3',{},d.name+'：這一輪完成！'),h('p',{},'這次記住 '+r.known+' 張'+(r.xp?'，經驗值 +'+r.xp:'')+'。還不會的卡，明天會再出現。'),
   next.length?h('button',{class:'cta',onclick:()=>{cardRun=newCards(d,next);render();window.scrollTo(0,0)}},'再來 '+next.length+' 張'):'',h('button',{class:next.length?'btn':'cta',style:next.length?'margin-top:14px':'',onclick:()=>{cardRun=null;render()}},'回學習卡')));return wrap}
  const c=d.cards.find(x=>x.id===r.ids[r.i]);
- const cnt=cardCount(r),top=h('div',{class:'row',style:'justify-content:space-between'},h('b',{},(r.i<r.n?d.name+'　':'')+cnt.t,r.xp?h('span',{class:'small mute',style:'font-weight:400'},'　經驗值 +'+r.xp):null),h('button',{class:'btn',onclick:()=>{try{speechSynthesis.cancel()}catch(e){}cardRun=null;render()}},'結束'));
+ const cnt=cardCount(r),top=h('div',{class:'row',style:'justify-content:space-between'},h('b',{},(r.i<r.n?d.name+'　':'')+cnt.t,r.xp?h('span',{class:'small mute',style:'font-weight:400'},'　經驗值 +'+r.xp):null),h('button',{class:'btn',onclick:()=>{hushEn();cardRun=null;render()}},'結束'));
  const pick=d.type==='char'?c.f.split('：')[1].split('？').filter(Boolean):null,ans=pick&&c.b.split('。')[0];/* 易錯字卡：背面第一個字就是答案 */
  const FRONT={formula:'先在紙上算，再翻面',listen:'先按播放，聽完想好答案再翻面'};
  const flip=()=>{r.flip=true;render()},box=h('div',{class:'q fcard'+(r.flip?' back':''),onclick:e=>{if(!r.flip&&!pick&&!e.target.closest('button'))flip()}});/* 整張卡片都可以點；要選答案的除外 */

@@ -1,7 +1,7 @@
 /* 黑板老師：把微課程和「核對過的解析」變成一步一步的講課。只決定要寫什麼、說什麼；畫面和聲音在 index.html。
  * 每一步：k 種類、show 寫在黑板上的字、say 老師說的話、i 第幾個選項（cut 劃掉、ring 圈起來）、is 和 why 一次劃掉好幾個、stay 說完多停幾毫秒 */
 (function (g) {
-  const CHUNK = 60; // 一次最多唸幾個字：手機唸太長的句子會中斷
+  const CHUNK = 60, CHUNK_EN = 160; // 一次最多唸幾個字（英文算字母）：手機唸太長的句子會中斷
   const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '−', '⁺': '＋' };
   const SUB = '₀₁₂₃₄₅₆₇₈₉';
   const UNIT = { cm: '公分', km: '公里', mm: '公釐', m: '公尺', kg: '公斤', mg: '毫克', g: '公克', mL: '毫升', L: '公升', s: '秒', hr: '小時', h: '小時', min: '分鐘', nm: '奈米', 'μm': '微米', dL: '分升', V: '伏特', A: '安培', N: '牛頓', 'gw': '公克重', 'kgw': '公斤重', 'c.c.': '西西' };
@@ -62,13 +62,23 @@
   const TWO = /^(is|it|to|of|in|on|so|at|as|be|or|me|do|he|my|up|no|we|am|an|go|by|if|us|hi|oh|ok)$/i;
   const isEn = s => { const w = s.match(/[A-Za-z’']+/g) || []; return w.some(x => (x.length > 2 || TWO.test(x)) && /[a-z]/.test(x) && x !== 'pH' && !/^[A-Z][a-z]$/.test(x)) && (w.length > 1 || /^[A-Za-z][a-z’']{1,}$/.test(w[0])); };
   function pieces(t, lang) {
-    const out = []; let rest = t;
-    while (rest.length > CHUNK) {
-      const head = rest.slice(0, CHUNK); let at = Math.max(...['。', '！', '？', '；', '，', '、', '. ', ', ', '? '].map(c => { const i = head.lastIndexOf(c); return i < 0 ? -1 : i + c.length; }));
-      if (at < 12) at = lang === 'en' && head.lastIndexOf(' ') > 12 ? head.lastIndexOf(' ') + 1 : CHUNK;
+    const out = [], max = lang === 'en' ? CHUNK_EN : CHUNK; let rest = t;
+    while (rest.length > max) {
+      const head = rest.slice(0, max), last = cs => Math.max(...cs.map(c => { const i = head.lastIndexOf(c); return i < 0 ? -1 : i + c.length; }));
+      let at = last(['。', '！', '？', '；', '. ', '? ', '! ']); if (at < 12) at = last(['，', '、', ', ', '; ']); // 先在句子結束的地方切，才不會唸到一半斷掉
+      if (at < 12) at = lang === 'en' && head.lastIndexOf(' ') > 12 ? head.lastIndexOf(' ') + 1 : max;
       out.push(rest.slice(0, at)); rest = rest.slice(at);
     }
     return [...out, rest].map(x => ({ lang, t: x }));
+  }
+  /* 聽力對話拆成一人一句：who 是 f 女生、m 男生，name 是角色名（不唸出來） */
+  const WHO = { f: /^(girl|woman|mom|mother|w|a|女.*|主播|甲)$/i, m: /^(boy|man|dad|father|m|b|男.*|老先生|年輕男生|乙)$/i };
+  const whoOf = n => (WHO.f.test(n) ? 'f' : WHO.m.test(n) ? 'm' : '');
+  function roles(text) {
+    const s = String(text || '').replace(/\s+/g, ' ').trim(), cn = s.match(/^([\u3400-\u9fff]{1,5})[：:] ?(.*)$/);
+    if (cn) return [{ who: whoOf(cn[1]), name: cn[1], t: cn[2] }];
+    if (!/^[A-Z][a-z]*: ?\S/.test(s)) return [{ who: '', name: '', t: s }];
+    return s.split(/(?:^| )(?=[A-Z][a-z]*: )/).filter(Boolean).map(x => { const k = x.indexOf(':'), name = x.slice(0, k); return { who: whoOf(name), name, t: x.slice(k + 1).trim() }; });
   }
   const hasWord = s => /[\u3400-\u9fffA-Za-z0-9\u3105-\u3129]/.test(s);
   /* 整行都是英文（公告、對話）：整行交給英文聲音，不然數字和橫線會夾著中文的「減、負」 */
@@ -127,7 +137,7 @@
     const ask = own ? q.q : o.ask;
     if (own && q.p && q.p.length <= 200) add('passage', q.p, q.p);
     add('ask', ask ? (ask.split('\n').some(enLine) && !/[\u3400-\u9fff]/.test(ask) ? talk('askEn') + '\n' : talk('ask')) + ask : q.audio ? '這是聽力題。' : talk('look'), own ? q.q : '', o.askDate ? { date: true } : null);
-    for (const x of lines(o.hear)) add('hear', x.replace(/^[^\x00-\x7f]{1,4}[：:]\s*/, ''), x);
+    for (const x of lines(o.hear)) for (const r of roles(x)) add('hear', r.t, r.name ? r.name + (/[a-z]/i.test(r.name) ? ': ' : '：') + r.t : r.t, { who: r.who });
     if (o.gist) add('mean', '意思是：' + o.gist, o.gist);
     if (o.tr) { const t = lines(o.tr), n = t.findIndex(x => /^文章[：:]?/.test(x)), xs = (n < 0 ? t : t.slice(0, n)).filter(x => !/^答案[：:]/.test(x)); if (xs.length) add('mean', '意思是：' + xs.join('。').replace(/題目[：:]/g, ''), xs.join('\n')); }
     for (const x of lines(o.steps)) add('step', x, x);
@@ -152,6 +162,6 @@
   }
   const secs = (script, rate) => Math.round(script.reduce((n, x) => n + lasts(x.say, rate) + (x.stay || 400), 0) / 1000);
 
-  const TeachCore = { CHUNK, readable, voice, tone, lasts, question, lesson, secs };
+  const TeachCore = { CHUNK, CHUNK_EN, readable, voice, pieces, roles, tone, lasts, question, lesson, secs };
   if (typeof module !== 'undefined' && module.exports) module.exports = TeachCore; else g.TeachCore = TeachCore;
 })(typeof window !== 'undefined' ? window : globalThis);
