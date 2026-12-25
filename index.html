@@ -286,7 +286,7 @@ main .gres h2{margin-inline:auto}
 @media(prefers-reduced-motion:reduce){.gconf{display:none}}
 </style>
 <main><div class="wrap" id="view"></div></main>
-<footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a>　<a href="#voice" class="small mute">試聽老師的聲音</a></footer>
+<footer class="wrap" style="padding-bottom:40px"><details class="small mute"><summary>管理網站的人用的</summary><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a>　<a href="#voice" class="small mute">試聽老師的聲音</a></details></footer>
 <script>
 /* 程式檔沒載到（網路不穩）：自動重新整理最多 2 次，還是不行就說清楚，不要整頁空白 */
 (function(){var K='cap-reload',bad=false;
@@ -1537,7 +1537,7 @@ VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesso
     btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?left?'接著走，還剩 '+left+' 題':'看這一輪的成果':'還想練？再走一輪'):null)),
   sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+examName(sv)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
   h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
-   g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'}))):null,dayTrack()),
+   g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'})),g.done?h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},coinNow()):null):null,dayTrack()),
   st.plan.length?h('div',{style:'margin-top:16px'},planCard()):null,
   window.BackupCore&&!inClass()&&BackupCore.needBackup(st,today())?h('p',{class:'small mute',style:'margin-top:16px'},(st.backupAt?'好久沒備份紀錄了':'你的紀錄還沒備份過')+'，換手機或清掉瀏覽資料就會不見。',h('a',{href:'#report',onclick:e=>{e.preventDefault();saveBackup()}},'現在備份')):null,
   solo()?h('p',{class:'small mute',style:'margin-top:16px'},'紀錄存在這個瀏覽器。有老師給的班級連結？',h('a',{href:'#class'},'登入班級')):null)};
@@ -1556,7 +1556,7 @@ const boxHint=()=>{const[n,k]=GameCore.DAILY[0],left=n-GameCore.dayOf(st.game,to
 /* 答完題固定在畫面下方的結果列：每天的路線和戰鬥共用。toWhy：答錯時捲到解析 */
 const xpText=r=>r&&r.xp?'經驗值 +'+r.xp+'。':'';
 /* 答錯時，按鈕先帶學生看解析、再選一次；學會了才變成「下一題」 */
-const coinText=r=>{const p=r&&(r.coin||r.study)?CoinCore.pending(st.coin,today()):0;return(r&&r.study?'看懂講解了，金幣 +'+r.study+'！':r&&r.les?'再做對 '+r.les+' 題，聽課的金幣就到手。':r&&!r.coin&&findWrong(r.q)&&seeCoin(r.q)?'看完老師講解，再做對一題，多 '+seeCoin(r.q)+' 個金幣。':'')+(p?'今天金幣 +'+p+'。'+moreText():'')};
+const coinText=r=>{const p=r&&(r.coin||r.study)?CoinCore.pending(st.coin,today()):0;return(r&&r.study?'看懂講解了，金幣 +'+r.study+'！':r&&r.les?'再做對 '+r.les+' 題，聽課的金幣就到手。':r&&!r.coin&&findWrong(r.q)&&seeCoin(r.q)?'看完老師講解，再做對一題，多 '+seeCoin(r.q)+' 個金幣。':'')+(p?'今天金幣 +'+p+'。'+moreText():'')+(r&&r.coin?needText():'')};
 const sheet=(ok,say,sub,label,next)=>{if(!ok&&coinText(lastRec))sub='';/* 已經提醒看講解了，字不要太多 */const a=h('b',{},say),b=h('span',{},xpText(lastRec)+coinText(lastRec)+sub),bar=!ok&&learn?learn.bar:null,cta=h('button',{class:'cta',onclick:()=>{if(bar&&bar.L.st!=='done')bar.act();else next()}},label),el=h('div',{class:'rsheet '+(ok?'good':'bad'),role:'status'},h('div',{},h('p',{},a,b),cta));
  if(bar){bar.own(el);setTimeout(()=>bar.own(el),0);/* 放進畫面後再確認一次 */bar.on(L=>{el.style.display=L.st==='pick'?'none':'';cta.disabled=L.st==='read';cta.textContent=L.st==='done'?label:bar.label();
   if(L.st==='done'){el.className='rsheet '+(L.won?'good':'bad');a.textContent=L.won?'這次對了！':'先記下來';b.textContent=L.won?'把它記住，過幾天再考你。':'明天錯題本再練一次。'}})}
@@ -1613,7 +1613,8 @@ function runEnd(R){if(!R.paid){R.paid=true;keepRun();if(!runDone()){st.planDone=
   h('p',{style:'margin:0'},R.right>=8?'超強！這幾個觀念你已經抓到了。':R.right>=5?'很穩！答錯的題目明天再贏回來。':'願意做完就很厲害。答錯的都放進錯題本了，明天會更順。'),
   h('div',{class:'rgain'},h('div',{},h('b',{},R.right+'/'+R.total),'答對'),h('div',{},h('b',{},'+'+R.xp),'經驗值'),h('div',{},h('b',{},String(R.best)),'最多連對')),
   h('div',{style:'text-align:left'},h('h3',{},'今天練了什麼'),...R.fs.map((f,i)=>{const a=pc(R.was[i]),b=pc(cScore(f.c.id));return h('div',{class:'rdid'},art(monsterOf(f)),h('div',{style:'flex:1'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},f.c.t),h('span',{class:'small mute'},'熟練度 '+b+'%'+(b>a?'（進步 '+(b-a)+'）':''))),h('div',{class:'bar'},h('i',{style:'width:'+b+'%'}))))})),
-  dayTrack(),h('button',{class:'cta',style:'margin-top:18px',onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'),
+  h('p',{style:'margin:16px 0 0;font-weight:700'},coinNow()),dayTrack(),h('button',{class:'cta',style:'margin-top:18px',onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'),
+  needText()?h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:async e=>{await runStart(e.currentTarget);go('run')}},'再走一輪，拿今天的金幣'):null,
   h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:()=>go('home')},'今天到這裡，回首頁')))}
 
 /* 更多：其他功能都在這裡 */
@@ -2252,12 +2253,14 @@ const COIN_EX=[[10,4],[20,5],[20,12],[20,16],[50,40]];
 const coinTable=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},h('thead',{},h('tr',{},head.map(x=>h('th',{style:'text-align:left;padding:6px 4px'},x)))),h('tbody',{},rows.map(r=>h('tr',{style:'border-top:1px solid var(--line)'},r.map(x=>h('td',{style:'padding:6px 4px'},x)))))));
 const coinEx=rule=>coinTable(['當天做幾題','答對幾題','拿到金幣'],COIN_EX.map(([n,r])=>[n,r+'（'+Math.round(r/n*100)+'%）',h('b',{},String(CoinCore.sample(rule,n,r)))]));
 function coinToday(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0,r:0,k:0},e=d.n?CoinCore.eff(st.coin,today()):d,p=d.n?Math.round(d.r/d.n*100):0;
- const why=d.n<R.min?'再做 '+(R.min-d.n)+' 題就達到今天的最低題數。':d.r/d.n*100<R.p0?'答對率要滿 '+R.p0+'% 才有金幣。慢慢想，不要用猜的。':CoinCore.why(st.coin,today())==='guess'?'最近 '+CoinCore.NEAR+' 題的答對率不到 '+CoinCore.lowOf(R)+'%，像是用猜的，還沒有金幣。慢慢做，答對率回來就有了。':'今天累積 +'+CoinCore.pending(st.coin,today())+' 個金幣，明天入帳。'+moreText()+'入帳前答對率掉下來，會跟著變少。';
+ const why=needText()?needText():d.r/d.n*100<R.p0?'答對率要滿 '+R.p0+'% 才有金幣。慢慢想，不要用猜的。':CoinCore.why(st.coin,today())==='guess'?'最近 '+CoinCore.NEAR+' 題的答對率不到 '+CoinCore.lowOf(R)+'%，像是用猜的，還沒有金幣。慢慢做，答對率回來就有了。':'今天累積 +'+CoinCore.pending(st.coin,today())+' 個金幣，明天入帳。'+moreText()+'入帳前答對率掉下來，會跟著變少。';
  return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')+(d.g?'，禮物有 '+d.g+' 個金幣':'')),h('p',{class:'small',style:'margin:4px 0 0'},why),e.x?h('p',{class:'small',style:'margin:4px 0 0'},'答得很快又常常錯，有 '+e.x+' 題先不算。接下來慢慢做，就會算回來。'):null,d.u?h('p',{class:'small',style:'margin:4px 0 0'},'今天聽課、看懂講解，拿到 '+d.u+' 個。這種不用做滿題數也有。'):null)}
+/* 老師定的最低題數可能比每日路線的 10 題多：寫出還差幾題，學生才不會做完一輪就走，金幣一個都沒有 */
+const needText=()=>{const n=st.coin.rule.min-(st.coin.days[today()]||{n:0}).n;return n>0?'再做 '+n+' 題，做題的金幣就會出現。':''};
 /* 今天滿了以後變慢，但是不會停：寫出再幾題會多 1 個 */
 const moreText=()=>{const n=CoinCore.more(st.coin,today());return n?'再學會 '+n+' 題，多 1 個。':''};
 /* 今天到現在累積幾個金幣。答錯太多會變少，所以隔天才真的入帳 */
-function coinNow(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0},p=CoinCore.pending(st.coin,today());return p?'今天累積 +'+p+' 個金幣，明天入帳。'+moreText():d.n<R.min?'再做 '+(R.min-d.n)+' 題，今天的金幣就會出現。':'今天的答對率還不夠，再答對幾題，金幣就會出現。'}
+function coinNow(){const p=CoinCore.pending(st.coin,today()),need=needText();return p?'今天累積 +'+p+' 個金幣，明天入帳。'+(need||moreText()):need?need:'今天的答對率還不夠，再答對幾題，金幣就會出現。'}
 /* 學習的金幣怎麼拿；老師設成 0 就不寫 */
 const studyRules=R=>[R.ls&&R.lm?'聽完老師上課，再連續做對 '+CoinCore.LES_OK+' 題新題目，多 '+R.ls+' 個。':'',R.sb&&R.lm?'看完老師講一題，再做對另一題新題目，多 '+R.sb+' 個；答錯的那一題，金幣也賺回來。':R.sq&&R.lm?'答錯了，看完老師講解，再做對另一題，就把金幣賺回來。':''].filter(Boolean);
 function coinBrief(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding-left:20px'},[
