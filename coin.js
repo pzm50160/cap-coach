@@ -20,7 +20,7 @@
   const RULE_TEXT = {
     per: '每學會一題給幾個金幣', min: '當天至少要做幾題', p0: '答對率至少幾 % 才有金幣', p1: '加成一：答對率滿幾 %', b1: '加成一：多給幾個',
     p2: '加成二：答對率滿幾 %', b2: '加成二：再多給幾個', cap: '每天滿幾個之後，給得比較慢', ex: '變慢以後，每幾個才算 1 個（0 是滿了就不再給）',
-    ls: '學習獎勵：聽完老師上課，再連續做對那一課的 2 題新題目，多給幾個', sq: '學習獎勵：答錯後看完老師講解，再做對另一題，賺回幾個（最多和「每學會一題」一樣多）', lm: '學習獎勵一天最多算幾次', crit: '冒險模式隨機爆擊：機率 %', gp: '隨機禮物：出現機率 %', gx: '隨機禮物：最多幾個金幣',
+    ls: '學習獎勵：聽完老師上課，再連續做對那一課的 2 題新題目，多給幾個', sq: '學習獎勵：答錯後看完老師講解，再做對另一題，賺回幾個（最多和「每學會一題」一樣多）', lm: '學習獎勵一天最多算幾次', crit: '冒險模式隨機爆擊：機率 %', gp: '隨機禮物：出現機率 %', gx: '隨機禮物：最多幾個金幣（不算在每天滿幾個裡面）',
     fast: '幾秒以內作答算快答（題目長的會自動多幾秒；0 是關掉）', low: '最近 ' + NEAR + ' 題答對率至少幾 %，防止一直用猜的（0 是關掉）',
     fp: '最近 ' + QUICK_NEAR + ' 題快答的答對率至少幾 %，不到的話快答的題目不給金幣（0 是關掉）',
     m1: '做題獎勵一：當天做滿幾題', c1: '做題獎勵一：多給幾個（0 是不給）', m2: '做題獎勵二：當天做滿幾題', c2: '做題獎勵二：再多給幾個（0 是不給）',
@@ -36,7 +36,7 @@
   /* 達標的那一天，金幣是怎麼來的：學會的題目、禮物、答對率的兩個加成、做滿幾題多給的；超過 cap 的部分打折後剩 more 個，cut 是沒有算到的 */
   function parts(rule, { n, r, k, g }) {
     const pct = n ? r / n * 100 : 0, x = { learn: k * rule.per, gift: g || 0, b1: pct >= rule.p1 ? rule.b1 : 0, b2: pct >= rule.p2 ? rule.b2 : 0, c1: n >= rule.m1 ? rule.c1 : 0, c2: n >= rule.m2 ? rule.c2 : 0 };
-    const over = Math.max(0, x.learn + x.gift + x.b1 + x.b2 + x.c1 + x.c2 - rule.cap);
+    const over = Math.max(0, x.learn + x.b1 + x.b2 + x.c1 + x.c2 + (rule.ex === undefined ? x.gift : 0) - rule.cap); // 禮物不算在內：抽到的驚喜不能佔掉做題的額度。沒有 ex 是老師還沒更新的試算表，照舊算在內
     x.more = rule.ex ? Math.floor(over / rule.ex) : 0; x.cut = over - x.more;
     return x;
   }
@@ -83,7 +83,7 @@
     x = Math.imul(x ^ (x >>> 16), 2246822507); x = Math.imul(x ^ (x >>> 13), 3266489909);
     return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
   }
-  /* 這一題有沒有禮物，裡面幾個金幣（0 是沒有）。金幣和做題的一起在隔天結算，一樣要達標、一樣算在上限內 */
+  /* 這一題有沒有禮物，裡面幾個金幣（0 是沒有）。金幣和做題的一起在隔天結算，一樣要達標，但不算在每天的額度裡 */
   const gift = (c, id) => (luck(c.id + '|禮物|' + id) * 100 < c.rule.gp ? 1 + Math.floor(luck(c.id + '|大小|' + id) * c.rule.gx) : 0);
 
   /* 這一題幾秒以內作答算快答：至少 rule.fast 秒，題目和選項比較長的多幾秒；英文字母看得比中文字快。文章不算進來，題組第二題不用再讀一次 */
@@ -154,7 +154,7 @@
     const R = c.rule, d = c.days[today];
     if (!d || !R.ex || !R.per || why(c, today)) return 0;
     const x = parts(R, eff(c, today)), over = x.more + x.cut;
-    return calc(R, eff(c, today)) < R.cap ? 0 : Math.ceil((R.ex - over % R.ex) / R.per);
+    return calc(R, eff(c, today)) - x.gift < R.cap ? 0 : Math.ceil((R.ex - over % R.ex) / R.per);
   }
 
   /* 改規則；有問題就回傳原因，規則不變。沒有給的項目（舊的試算表沒有那一列）用預設值 */

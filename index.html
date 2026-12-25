@@ -309,7 +309,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="voice.js?v=6be6cac1"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
-<script src="coin.js?v=fa4da854"></script>
+<script src="coin.js?v=a825ca66"></script>
 <script src="game.js?v=d48e5f86"></script>
 <script src="gear.js?v=4674914e"></script>
 <script src="gameart.js?v=ecfdbc57"></script>
@@ -847,7 +847,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)useState(s)}catch
 let dbDoc=null,saveT=0;
 let saveFailed=false;
 /* 換成另一份紀錄（開網頁、別的分頁、雲端） */
-function useState(s){const R=(s.coin||{}).rule;st=Object.assign(def(),s);CoinCore.adopt(st);if(inClass()&&R)for(const k of ['ex','ls','sq','lm'])if(R[k]===undefined)st.coin.rule[k]=0;/* 老師的試算表還是舊版：不能先答應學生 */gameAdopt()}
+function useState(s){const R=(s.coin||{}).rule;st=Object.assign(def(),s);CoinCore.adopt(st);if(inClass()&&R)for(const k of ['ex','ls','sq','lm'])if(R[k]===undefined)delete st.coin.rule[k];/* 老師的試算表還是舊版：不能先答應學生 */gameAdopt()}
 /* 以前的紀錄沒有寶箱、寵物：補上欄位，並把已經升到的等級該有的寶箱發下去 */
 function gameAdopt(){GameCore.adopt(st.game);GameCore.levelUp(st.game)}
 /* 每個學生最後的金幣狀態另外存一份，還原舊備份時才知道哪些已經花掉了 */
@@ -1422,7 +1422,7 @@ const cur={sid:'chi',cid:null,back:'',diag:null,etab:'goal',tsid:'math'};
 function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:0})}
 const MAIN=[['home','今天',()=>GameArt.hero(st.game.wear)],['game','冒險',()=>GameArt.monster('chi1',0,'找主旨')],['review','錯題本',()=>GameArt.wrong()],['more','更多',()=>GameArt.icon('more')]];
 /* 結算前幾天的金幣：沒有班級的人在自己的瀏覽器算；有班級的由老師的試算表算 */
-function selfSettle(){if((cls()||{}).id||!clockOk)return;const n=CoinCore.settle(st.coin,today());if(n){save();header();toast('之前做題的金幣結算好了：+'+n+' 個！')}}
+function selfSettle(){if((cls()||{}).id||!clockOk)return;const n=CoinCore.settle(st.coin,today());if(n){save();header();if(/^#coin/.test(location.hash))render();toast('之前做題的金幣結算好了：+'+n+' 個！')}}
 /* 冒險的小頁都在同一個網址下，按選單的「冒險」要自己回地圖；打到一半的留著 */
 const navGame=()=>{if(battle&&!battle.over||mini&&!mini.over)return;battle=mini=null;gv.v='map'};
 /* 正在作答：收起下方選單，畫面留給題目。離開的按鈕在題目下面（先休息、先不寫、結束闖關、先撤退） */
@@ -2262,7 +2262,7 @@ function coinBrief(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding
 function coinRules(){const R=st.coin.rule;return h('ul',{style:'margin:0;padding-left:20px'},[
   '當天做滿 '+R.min+' 題，而且答對率滿 '+R.p0+'%，才有金幣。用猜的很難拿到。','每學會一題 '+R.per+' 個金幣，每一題只算一次。',
   '答對率滿 '+R.p1+'% 多 '+R.b1+' 個，滿 '+R.p2+'% 再多 '+R.b2+' 個。'+(R.ex?'一天滿 '+R.cap+' 個以後會變慢，每 '+R.ex+' 個算 1 個，但是不會停。':'每天最多 '+R.cap+' 個。'),'答錯不會倒扣。答錯的題目要在錯題本連續答對 3 次、真的學會，才會算金幣。',
-  R.gp?'每學會一題，有 '+R.gp+'% 的機會出現禮物，裡面有 '+(R.gx>1?'1～'+R.gx:'1')+' 個金幣。當天達到標準才拿得到'+(R.ex?'。':'，也算在每天上限內。'):'',R.c1?'一天做滿 '+R.m1+' 題，多 '+R.c1+' 個。':'',R.c2?'一天做滿 '+R.m2+' 題，再多 '+R.c2+' 個。':'',R.fast&&R.fp?'會的題目答得快沒關係，金幣照算。如果幾秒就作答，又常常錯（最近 '+CoinCore.QUICK_NEAR+' 題快答對不到 '+R.fp+'%），那些快答的就不算。':'',CoinCore.lowOf(R)?'最近 '+CoinCore.NEAR+' 題的答對率要滿 '+CoinCore.lowOf(R)+'%。一直用猜的，某天運氣好也沒有金幣。':'',...studyRules(R),studyRules(R).length?'只看完或按完不算，做對新題目才算懂。這種金幣不用先做滿 '+R.min+' 題，也不會變慢。要從頭看到完才算，跳著看不算。同一課、同一題只算一次'+(R.lm?'，一天最多 '+R.lm+' 次':'')+'。':'','做題時會顯示今天累積幾個。隔天才入帳，因為要用一整天的答對率算；答對率掉下來，會跟著變少。','已經算過的題目、剛看過答案的錯題、AI 臨時出的題目，不算題數也不算金幣。'].filter(Boolean).map(x=>h('li',{style:'margin:4px 0'},x)))}
+  R.gp?'每學會一題，有 '+R.gp+'% 的機會出現禮物，裡面有 '+(R.gx>1?'1～'+R.gx:'1')+' 個金幣。當天達到標準才拿得到'+(R.ex===undefined?'，也算在每天上限內。':'，不佔每天的額度。'):'',R.c1?'一天做滿 '+R.m1+' 題，多 '+R.c1+' 個。':'',R.c2?'一天做滿 '+R.m2+' 題，再多 '+R.c2+' 個。':'',R.fast&&R.fp?'會的題目答得快沒關係，金幣照算。如果幾秒就作答，又常常錯（最近 '+CoinCore.QUICK_NEAR+' 題快答對不到 '+R.fp+'%），那些快答的就不算。':'',CoinCore.lowOf(R)?'最近 '+CoinCore.NEAR+' 題的答對率要滿 '+CoinCore.lowOf(R)+'%。一直用猜的，某天運氣好也沒有金幣。':'',...studyRules(R),studyRules(R).length?'只看完或按完不算，做對新題目才算懂。這種金幣不用先做滿 '+R.min+' 題，也不會變慢。要從頭看到完才算，跳著看不算。同一課、同一題只算一次'+(R.lm?'，一天最多 '+R.lm+' 次':'')+'。':'','做題時會顯示今天累積幾個。隔天才入帳，因為要用一整天的答對率算；答對率掉下來，會跟著變少。','已經算過的題目、剛看過答案的錯題、AI 臨時出的題目，不算題數也不算金幣。'].filter(Boolean).map(x=>h('li',{style:'margin:4px 0'},x)))}
 /* 那一天的金幣怎麼來的。老師後來改過規則、加起來對不上時，只說學會幾題 */
 function coinWhy(k){const c=st.coin,R=c.rule,d=c.days[k],w=CoinCore.why(c,k),p=CoinCore.parts(R,d),u=d.u||0,q=d.s-u,learn=(u?'聽課、看懂講解，'+u+' 個；':'')+'學會 '+d.k+' 題',fast=d.x?'答得很快又常常錯，有 '+d.x+' 題沒有算。':'';
  if(!q&&u)return'聽課、看懂講解，'+u+' 個。'+(w==='n'?'做題沒滿 '+R.min+' 題，那部分沒有。':w?'做題的答對率不夠，那部分沒有。':'');
@@ -2420,8 +2420,8 @@ VIEWS.teacher=()=>{const wrap=h('div',{},canUse()?null:h('button',{class:'btn',s
  const step=(n,t,...x)=>h('div',{class:'card',style:'margin-top:14px'},h('h3',{},n+'. '+t),...x),li=(...a)=>h('ol',{style:'margin:0;padding-left:22px'},a.map(x=>h('li',{style:'margin:6px 0'},x)));
  const say=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),hold=h('div',{}),box0=hold;
  const copy=async(t,el,ok,hold=box0)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent='瀏覽器不讓網頁複製，請自己全選下面的文字再複製。';const a=h('textarea',{readonly:true,rows:6,style:'width:100%'});a.value=t;hold.replaceChildren(a);a.select()}};
- const codeBtn=(name,say,hold)=>h('button',{class:'btn pri',onclick:async()=>{say.textContent='正在準備…';try{const r=await fetch('class-sheet.txt?v=76dc777f');if(!r.ok)throw 0;copy((await r.text()).replace(/__SITE__/g,location.origin+location.pathname.replace(/[^/]*$/,'')),say,'已複製整份程式。',hold)}catch(e){say.textContent='下載失敗，請重新整理再試。'}}},name);
- const code=codeBtn('複製程式',say,hold),say2=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),hold2=h('div',{}),code2=codeBtn('複製新版程式',say2,hold2),isNew=r=>(r.ver||1)>=5;/* class-server.js 的 VER */
+ const codeBtn=(name,say,hold)=>h('button',{class:'btn pri',onclick:async()=>{say.textContent='正在準備…';try{const r=await fetch('class-sheet.txt?v=f1271593');if(!r.ok)throw 0;copy((await r.text()).replace(/__SITE__/g,location.origin+location.pathname.replace(/[^/]*$/,'')),say,'已複製整份程式。',hold)}catch(e){say.textContent='下載失敗，請重新整理再試。'}}},name);
+ const code=codeBtn('複製程式',say,hold),say2=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),hold2=h('div',{}),code2=codeBtn('複製新版程式',say2,hold2),isNew=r=>(r.ver||1)>=6;/* class-server.js 的 VER */
  const url=h('input',{type:'text','aria-label':'網頁應用程式網址',placeholder:'https://script.google.com/macros/s/…/exec',style:'flex:1;min-width:220px'}),got=h('div',{role:'status',style:'margin-top:10px'});
  const check=h('button',{class:'btn pri',onclick:async()=>{const m=/^https:\/\/script\.google\.com\/.*\/s\/([\w-]{20,200})\/exec/.exec(url.value.trim())||/^https:\/\/script\.google\.com\/macros\/s\/([\w-]{20,200})\/exec/.exec(url.value.trim());
    if(!m){got.replaceChildren(h('p',{style:'color:var(--red)'},'這不是網頁應用程式的網址。要用 https://script.google.com 開頭、/exec 結尾的那一個。'));return}
@@ -2432,7 +2432,7 @@ VIEWS.teacher=()=>{const wrap=h('div',{},canUse()?null:h('button',{class:'btn',s
  /* 已經設定過的老師：看試算表上的程式是不是新版 */
  const verSay=h('p',{class:'small',role:'status',style:'margin:8px 0 0'}),verBtn=h('button',{class:'btn',onclick:async()=>{const c=cls();if(!c||!c.id){verSay.textContent='請先用學生連結打開這個網站一次，才知道是哪一個班級。';return}
   verBtn.disabled=true;verSay.textContent='正在檢查…';let r=null;try{r=await(await fetch('https://script.google.com/macros/s/'+c.id+'/exec')).json()}catch(e){}verBtn.disabled=false;verSay.textContent=!r||!r.ok?'連不到試算表，請等一下再試。':isNew(r)?'已經是新版，不用再貼。':'還是舊版。請照上面的步驟更新；貼完一定要部署「新版本」才會生效。'}},'檢查是不是新版');
- wrap.append(h('div',{class:'card'},h('h3',{},'以前設定過？更新程式就好'),h('p',{class:'small'},'新版聽老師上課、看懂老師講解也有金幣，學生才不會只顧著刷題；要做對新題目才算，先故意做錯不會比較多。一天拿滿以後不會停，只會變慢，幾個算 1 個可以在「設定」表改。也可以設定「做滿幾題多給幾個」，會的題目答得快也有金幣，亂猜的還是沒有。也會把學生的等級、寵物、錯題本存到試算表，換裝置也接得上。金幣、密碼、學生連結、你改過的設定都不會變。'),
+ wrap.append(h('div',{class:'card'},h('h3',{},'以前設定過？更新程式就好'),h('p',{class:'small'},'新版聽老師上課、看懂老師講解也有金幣，學生才不會只顧著刷題；要做對新題目才算，先故意做錯不會比較多。做題抽到的禮物不佔每天的額度。一天拿滿以後不會停，只會變慢，幾個算 1 個可以在「設定」表改。也可以設定「做滿幾題多給幾個」，會的題目答得快也有金幣，亂猜的還是沒有。也會把學生的等級、寵物、錯題本存到試算表，換裝置也接得上。金幣、密碼、學生連結、你改過的設定都不會變。'),
    li('按下面的「複製新版程式」。','打開原本的試算表，按「擴充功能」→「Apps Script」，把原本的字全部刪掉，貼上，按儲存。','按右上角「部署」→「管理部署作業」→ 鉛筆圖示，「版本」選「新版本」，再按「部署」。','回到這裡按「檢查是不是新版」。'),
    h('div',{class:'row',style:'margin-top:10px'},code2,verBtn),say2,hold2,verSay),
   step(1,'把程式貼到試算表',li('打開 sheets.new，建立一份新的試算表，取個名字，例如「班級金幣」。','上方選單按「擴充功能」→「Apps Script」，會開新分頁。','按下面的「複製程式」。回到 Apps Script，把原本的字全部刪掉，貼上，按儲存（磁片圖示）。'),h('div',{class:'row',style:'margin-top:10px'},code),say,hold),
