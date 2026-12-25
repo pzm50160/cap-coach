@@ -294,7 +294,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=25af4ca7"></script>
 <script src="teach.js?v=3f066840"></script>
-<script src="voice.js?v=1c559deb"></script>
+<script src="voice.js?v=6d6dce50"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=54bda14d"></script>
@@ -1564,17 +1564,28 @@ async function vDraw(){const box=vr.box;if(!box)return;const T=vTeacher(),key0=(
   vr.msg?h('p',{role:'status'},vr.msg):vr.on?h('p',{role:'status'},'產生中，請不要關掉這一頁。'):'',
   h('div',{class:'row',style:'margin-top:10px'},vr.on?h('button',{class:'btn',disabled:vr.stop,onclick:()=>{vr.stop=true;vDraw()}},vr.stop?'做完這一批就停…':'暫停'):left.length?h('button',{class:'btn pri',onclick:()=>vRun(key0)},n?'繼續產生':'開始產生'):'',n&&!vr.on?h('button',{class:'btn'+(left.length?'':' pri'),onclick:()=>vSave().catch(()=>toast('存檔失敗，請再按一次。'))},left.length?'先存做好的':'存成檔案'):''),
   left.length?h('p',{class:'small mute',style:'margin:10px 0 0'},'請在電腦上按，手機空間不夠。付費帳號做完剩下的大約 '+VoiceCore.usd(S,Date.now()).toFixed(1)+' 美元；免費帳號不用錢，但一天能做的次數有限，做不完明天再按繼續，做好的都會留著。'):'')}
+/* 按「試聽」：第一次才產生，之後放留著的 */
+async function voPlay(key,b,msg,make){const wait='產生中，大約要等 '+(key[0]==='='?'1 分鐘':'10 秒')+'…';hushEn();vPlayer.pause();if(!heard[key]){if(vo.busy){msg.textContent='前一個還在產生，等它好了再按。';return}vo.busy=key;msg.textContent=wait;b.disabled=true;
+  try{const a=await make(),bin=atob(a.data);heard[key]=URL.createObjectURL(new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:a.mime}))}catch(e){vo.busy='';b.disabled=false;msg.textContent=e.message;if(!msg.isConnected&&clsNow('voice'))render();return}vo.busy='';b.disabled=false;
+  msg.textContent='聽過了，再聽不花額度';b.textContent='再聽一次'}
+ if(!msg.isConnected){if(clsNow('voice'))render();return}vPlayer.src=heard[key];try{await vPlayer.play()}catch(e){msg.textContent='聲音好了，請再按一次播放。'}}
+/* 老師和學生兩個人對話（需求 152）：對話稿在 data/talks.json，每一句都核對過。先做一課試聽 */
+let TALKS=null;
+function talkCard(key0){const box=h('div',{class:'card'}),T=vTeacher(),id=Object.keys(TALKS||{})[0];
+ if(!TALKS){box.append(h('p',{class:'mute'},'正在載入對話…'));fetch('data/talks.json?v=da67275f').then(r=>r.json()).then(d=>{TALKS=d;if(clsNow('voice'))render()}).catch(()=>box.replaceChildren(h('p',{},'對話載入失敗，請重新整理。')));return box}
+ const turns=TALKS[id];box.append(h('b',{},'兩個人對話：'+findC(id).c.t),h('p',{style:'margin:6px 0'},'老師是 '+T.name+'。學生有 3 種聲音，挑一個聽聽看。約 2 分鐘。'),
+  ...VoiceCore.STUDENTS.map(v=>{const key=['=',T.id,v.id,id].join('|'),msg=h('span',{class:'small mute'},vo.busy===key?'產生中，大約要等 1 分鐘…':heard[key]?'聽過了，再聽不花額度':''),b=h('button',{class:'btn pri',disabled:vo.busy===key,onclick:()=>voPlay(key,b,msg,()=>VoiceCore.talk((u,i)=>fetch(u,i),key0,{voices:{t:T.id,s:v.id},turns}))},heard[key]?'再聽一次':'試聽');
+   return h('div',{class:'vrow'},h('div',{},h('b',{},'學生：'+v.name),h('span',{class:'small mute'},'　'+v.tags[0]),h('br'),msg),h('div',{class:'row'},b,h('button',{class:'btn',onclick:()=>vPlayer.pause()},'停')))}),
+  h('details',{style:'margin-top:12px'},h('summary',{},'看對話內容'),...turns.map(([w,t])=>h('p',{style:'margin:8px 0'},h('b',{},w==='t'?'老師：':'學生：'),VoiceCore.plain(t)))),
+  h('p',{class:'small mute',style:'margin:10px 0 0'},'付費帳號聽一種大約新台幣 1 元，免費帳號不用錢。'));return box}
 VIEWS.voice=()=>{hushEn();vPlayer.pause();const key0=aiCore&&aiCore.settings().keys.gemini,text=voText(vo.text),wrap=h('div',{},h('h2',{},'試聽老師的聲音'),h('p',{class:'mute'},'這一頁是管理網站的人用的，學生不用按。'));vr.box=null;
  if(!key0){wrap.append(h('div',{class:'card'},h('p',{},'要先在 AI 設定加入 Gemini，才能產生真人感的聲音。'),h('button',{class:'btn pri',onclick:()=>go('ai')},'去 AI 設定')));return wrap}
  const tabs=(xs,k)=>h('div',{class:'tabs'},xs.map(([v,n])=>h('button',{'aria-pressed':String(vo[k]===v),onclick:()=>{vo[k]=v;render()}},n)));
- wrap.append(vr.box=h('div',{class:'card'},h('p',{class:'mute'},'正在算有幾句…')),h('h3',{style:'margin-top:22px'},'想換聲音再看這裡'),h('p',{},'選一段課文，再按下面的聲音聽聽看。喜歡就按「選這個」，上面就會改用它。'),
+ wrap.append(talkCard(key0),h('h3',{style:'margin-top:22px'},'一個人講課'),vr.box=h('div',{class:'card'},h('p',{class:'mute'},'正在算有幾句…')),h('h3',{style:'margin-top:22px'},'想換聲音再看這裡'),h('p',{},'選一段課文，再按下面的聲音聽聽看。喜歡就按「選這個」，上面就會改用它。'),
   h('div',{class:'card'},h('b',{},'唸哪一課'),tabs(SUBJ.map(s=>[s.id,s.name]),'text'),h('p',{class:'passage',style:'white-space:pre-line'},text),h('b',{},'語氣'),tabs(VSTYLE,'style'),
    h('button',{class:'btn',onclick:()=>{vPlayer.pause();hushEn();noVoice=0;enStop=sayAloud({k:'line',say:text},1,false,()=>{})}},'聽現在的聲音（比較用）')));vDraw();
  const row=v=>{const key=[v.id,vo.style,vo.text].join('|'),msg=h('span',{class:'small mute'},vo.busy===key?'產生中，大約要等 10 秒…':heard[key]?'聽過了，再聽不花額度':'');
-  const play=async()=>{hushEn();vPlayer.pause();if(!heard[key]){if(vo.busy){msg.textContent='前一個還在產生，等它好了再按。';return}vo.busy=key;msg.textContent='產生中，大約要等 10 秒…';b.disabled=true;
-    try{const a=await VoiceCore.say((u,i)=>fetch(u,i),key0,{voice:v.id,text,style:vo.style}),bin=atob(a.data);heard[key]=URL.createObjectURL(new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:a.mime}))}catch(e){vo.busy='';b.disabled=false;msg.textContent=e.message;if(!msg.isConnected&&clsNow('voice'))render();return}vo.busy='';b.disabled=false;
-    msg.textContent='聽過了，再聽不花額度';b.textContent='再聽一次'}
-   if(!msg.isConnected){if(clsNow('voice'))render();return}vPlayer.src=heard[key];try{await vPlayer.play()}catch(e){msg.textContent='聲音好了，請再按一次播放。'}};
+  const play=()=>voPlay(key,b,msg,()=>VoiceCore.say((u,i)=>fetch(u,i),key0,{voice:v.id,text,style:vo.style}));
   const b=h('button',{class:'btn pri',onclick:play},heard[key]?'再聽一次':'試聽');
   return h('div',{class:'card vrow'},h('div',{},h('b',{},v.name),h('span',{class:'small mute'},'　'+v.tags.join('、')),h('br'),msg),h('div',{class:'row'},b,h('button',{class:'btn',onclick:()=>{const sn=VSTYLE.find(x=>x[0]===vo.style)[1];localStorage.setItem(VOICE_KEY,JSON.stringify({id:v.id,name:v.name,style:vo.style,styleName:sn}));render();window.scrollTo({top:0});toast('選好了：'+v.name+'（'+sn+'）')}},'選這個')))};
  const L=vo.list;

@@ -4,6 +4,8 @@
   const MODEL = 'gemini-3.8-flash-tts', BASE = 'https://generativelanguage.googleapis.com/v1beta';
   /* 官方的 30 個內建聲音裡，形容詞比較像老師的幾個。找不到台灣的聲音時也聽得到 */
   const BUILTIN = [['Sulafat', '溫暖'], ['Achird', '親切'], ['Vindemiatrix', '溫柔'], ['Leda', '年輕'], ['Sadaltager', '博學'], ['Puck', '活潑']].map(([id, t]) => ({ id, name: id, tags: [t] }));
+  /* 對話裡的學生可以用的聲音 */
+  const STUDENTS = [['Leda', '年輕'], ['Aoede', '輕快'], ['Zephyr', '明亮']].map(([id, t]) => ({ id, name: id, tags: [t] }));
   const ZH = [[/warm/i, '溫暖'], [/friendly|approachable/i, '親切'], [/gentle|soft|tender/i, '溫柔'], [/calm|relax|sooth/i, '平穩'], [/clear|articulate|crisp/i, '清楚'], [/young|youth/i, '年輕'], [/energetic|upbeat|lively|cheerful|bright|playful/i, '活潑'], [/teacher|educat|instruct|inform/i, '像老師'], [/profession|news|authorit/i, '專業'], [/deep|low/i, '低沉'], [/matur|elder|old/i, '成熟'], [/casual|conversation|natural/i, '自然']];
   const SEX = { female: '女聲', male: '男聲' };
   const view = v => {
@@ -33,7 +35,15 @@
   /* 把 text 唸出來。style 是英文的語氣說明，空的就照聲音原本的樣子 */
   async function say(fetch, key, { voice, text, style }) {
     const c = { type: 'text', text }; if (style) c.annotations = [{ type: 'speech_metadata', style }];
-    const d = await call(fetch, key, BASE + '/interactions', { model: MODEL, store: false, input: [{ type: 'user_input', content: [c] }], response_format: { type: 'audio', mime_type: 'audio/wav' }, generation_config: { speech_config: [{ voice }] } });
+    return speech(fetch, key, [c], [{ voice }]);
+  }
+  /* 兩個人對話，放在同一次裡一起唸，語氣才會接得起來。turns：[[t 老師／s 學生, 要說的話]]；<chuckles> 是笑一下，|嗯| 是另一個人在旁邊附和 */
+  const SOUNDS = ['<chuckles>', '<laugh>', '<breath>', '<sigh>', '<short pause>'], NAME = { t: 'Teacher', s: 'Student' };
+  const talk = (fetch, key, { voices, turns }) => speech(fetch, key, turns.map(([w, text]) => ({ type: 'text', text, annotations: [{ type: 'speech_metadata', speaker: NAME[w] }] })), { speakers: ['t', 's'].map(w => ({ speaker: NAME[w], voice: voices[w] })) });
+  /* 給人看的字：拿掉語氣標記 */
+  const plain = t => t.replace(/<[^>]*>\s*/g, '').replace(/ ?\|[^|]*\| ?/g, '，').trim();
+  async function speech(fetch, key, content, speech_config) {
+    const d = await call(fetch, key, BASE + '/interactions', { model: MODEL, store: false, input: [{ type: 'user_input', content }], response_format: { type: 'audio', mime_type: 'audio/wav' }, generation_config: { speech_config } });
     const a = (d.steps || []).filter(s => s.type === 'model_output').flatMap(s => s.content || []).filter(x => x.type === 'audio' && x.data).pop();
     if (!a) throw new Error('這次沒有聲音傳回來，再按一次試試。');
     return { mime: a.mime_type || 'audio/wav', data: a.data };
@@ -100,6 +110,6 @@
   /* 官方價格：每秒聲音多少美元（2026-12-25 查到，2027 年起加倍） */
   const usd = (secs, now) => secs * (new Date(now) < new Date('2027-01-01T00:00:00-08:00') ? .000225 : .00045);
   const secsOf = units => units.reduce((n, u) => n + .3 + size(u.text) * .215, 0);
-  const VoiceCore = { MODEL, BUILTIN, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, unit, batches, cut, record, usd, secsOf };
+  const VoiceCore = { MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, record, usd, secsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = VoiceCore; else g.VoiceCore = VoiceCore;
 })(typeof window !== 'undefined' ? window : globalThis);
