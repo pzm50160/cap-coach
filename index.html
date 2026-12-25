@@ -179,6 +179,8 @@ main .gres h2{margin-inline:auto}
 .bfoot{padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:#8a5a30;border-top:4px solid #6b4424}.bfoot>*{max-width:760px;margin:0 auto}.btalk{display:flex;align-items:flex-end;gap:12px;margin-top:-30px}
 .bowl{width:84px;height:88px;flex:none;background:none;filter:drop-shadow(0 6px 8px #0006)}.bsay{position:relative;flex:1;min-height:52px;max-height:104px;overflow:auto;margin:0 0 8px;padding:10px 14px;border-radius:16px;background:#fff;color:#24163a;font-weight:700;line-height:1.45;box-shadow:0 8px 18px -10px #000a}
 .bctl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.bctl .btn{padding:8px 4px;min-height:48px}.bset{display:flex;gap:8px;justify-content:center;padding-top:8px}.bset .btn{min-height:36px;padding:2px 12px;font-size:14px;background:#0000;color:#fff3dc;border-color:#d9b48a}
+/* 試聽老師的聲音 */
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}.vrow .row{flex-wrap:nowrap}
 /* 手機橫放：下面排成一列，黑板才夠高 */
 @media(max-height:480px) and (min-width:560px){.btop{padding:4px 14px}.btop .btn{min-height:36px;padding:2px 14px}.bfoot{display:flex;align-items:center;gap:10px;padding:6px 12px}.bfoot>*{margin:0}.btalk{flex:1;min-width:0;margin-top:-14px}.bowl{width:56px;height:60px}.bsay{min-height:0;max-height:52px;margin:0;padding:6px 12px;font-size:15px}.bctl .btn{padding:8px 10px;min-height:44px}.bset{flex-direction:column;gap:4px;padding:0}.bset .btn{min-height:26px;padding:0 8px;font-size:12px}}
 .tlid{transform-box:fill-box;transform-origin:top;transform:scaleY(0);animation:tblink 4.2s infinite}@keyframes tblink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1.9)}}
@@ -273,7 +275,7 @@ main .gres h2{margin-inline:auto}
 @media(prefers-reduced-motion:reduce){.gconf{display:none}}
 </style>
 <main><div class="wrap" id="view"></div></main>
-<footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a></footer>
+<footer class="wrap" style="padding-bottom:40px"><a href="#bank" class="small mute">題庫管理：放入歷屆試題</a>　<a href="#check" class="small mute">逐題檢查</a>　<a href="#voice" class="small mute">試聽老師的聲音</a></footer>
 <script>
 /* 程式檔沒載到（網路不穩）：自動重新整理最多 2 次，還是不行就說清楚，不要整頁空白 */
 (function(){var K='cap-reload',bad=false;
@@ -292,6 +294,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="trend.js?v=b45c130d"></script>
 <script src="plan.js?v=25af4ca7"></script>
 <script src="teach.js?v=3f066840"></script>
+<script src="voice.js?v=487408cd"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=54bda14d"></script>
@@ -1321,7 +1324,7 @@ function navBadges(){const n={review:st.wrong.filter(w=>w.due<=today()).length,g
  document.querySelectorAll('#nav a').forEach(a=>{const x=n[a.dataset.k],o=a.querySelector('i'),top=a.dataset.k==='review'?WRONG_SET:99,s=x>top?top+'+':String(x);if(o)o.remove();if(x)a.append(h('i',{'aria-label':s+(a.dataset.k==='game'?' 個寶箱':' 題要複習')},s))})}
 
 /* ===== 路由 ===== */
-const ROUTES=[['home','今天'],['run','今天的 20 分鐘',1],['more','更多',1],['goals','目標與等級',1],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['talk','聽老師講課',1],['coin','金幣',1],['class','登入班級',1],['teacher','班級設定',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1]];
+const ROUTES=[['home','今天'],['run','今天的 20 分鐘',1],['more','更多',1],['goals','目標與等級',1],['diag','程度診斷'],['learn','微課程'],['game','冒險模式'],['cards','學習卡'],['review','錯題本'],['mock','模擬考'],['report','學習報告'],['tutor','AI 家教'],['essay','作文'],['ai','AI 設定',window.claude&&window.claude.use?1:0],['plan','讀書計畫',1],['talk','聽老師講課',1],['coin','金幣',1],['class','登入班級',1],['teacher','班級設定',1],['usage','AI 用量',1],['bank','題庫管理',1],['check','逐題檢查',1],['voice','試聽老師的聲音',1]];
 const cur={sid:'chi',cid:null,back:'',diag:null,etab:'goal',tsid:'math'};
 function go(r){if(location.hash==='#'+r)render();else location.hash=r;window.scrollTo({top:0})}
 const MAIN=[['home','今天',()=>GameArt.hero(st.game.wear)],['game','冒險',()=>GameArt.monster('chi1',0,'找主旨')],['review','錯題本',()=>GameArt.wrong()],['more','更多',()=>GameArt.icon('more')]];
@@ -1335,7 +1338,7 @@ function render(){classLink();selfSettle();const r=(location.hash||'#home').slic
  const tab=MAIN.some(x=>x[0]===R)?R:R==='run'?'home':R==='coin'?'game':'more';document.body.dataset.r=R;
  document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null,onclick:k==='game'?e=>{e.preventDefault();navGame();go('game')}:null},art(f()),h('span',{},n))));
  backMark(R);const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());document.body.toggleAttribute('data-busy',!!answering(R));header()}
-window.addEventListener('hashchange',()=>{hushEn();render();window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>{hushEn();vPlayer.pause();render();window.scrollTo({top:0})});
 /* 手機返回鍵：一課、考卷、學習卡、冒險小頁都在同一個網址裡，打開時多記一筆瀏覽紀錄，按返回才會只退一層。
    從別頁直接進來的（例如錯題本的「去練這一課」）不記，返回就回那一頁。打怪、小遊戲打到一半的留著，不關 */
 const SUB={learn:()=>cur.cid,mock:()=>mockRun||sprint,cards:()=>cardRun,game:()=>!(battle&&!battle.over||mini&&!mini.over)&&(gv.v!=='map'||battle||mini)};
@@ -1512,6 +1515,33 @@ VIEWS.talk=()=>{const s=subj(cur.tk||'math'),xs=talkList(),due=st.wrong.length-s
    xs.length?h('button',{class:'btn pri',onclick:()=>openBoard(talkAll(),['去錯題本',()=>go('review')])},'開始聽'):due?h('button',{class:'btn pri',onclick:()=>go('review')},'先去複習'):null),
   h('h3',{style:'margin-top:22px'},'挑一課來聽'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.tk=x.id;render()}},x.name))),
   h('div',{class:'mgrid'},[...next,...s.c.filter(c=>!next.includes(c))].map(c=>h('button',{class:'mt lt'+(next.includes(c)?' hot':''),onclick:()=>openBoard([talkLesson({s,c})],['去練這一課',()=>goLesson({s,c})])},next.includes(c)?h('em',{},'建議先聽'):null,art(monsterOf({s,c})),h('span',{},c.t),h('small',{},boardMins(lessonSecs({s,c})))))))};
+/* 試聽老師的聲音（擁有者用，需求 149）：同一段課文，放幾種 AI 真人聲音來挑。用自己存在「AI 設定」的 Gemini */
+const VOICE_KEY=KEY+'-voice',vo={text:'math',style:'',list:null,err:'',busy:'',more:false},heard={},vPlayer=new Audio();/* heard：聽過的留著，再聽不花額度 */
+const VSTYLE=[['','自然'],['warm, patient, like chatting with a student','親切'],['upbeat and encouraging','有精神']];
+/* 試聽的內容：那一科第一課，老師真的會講的前幾句 */
+const voText=sid=>{const s=subj(sid),out=[];for(const x of TeachCore.lesson(s.c[0],null)){if(x.k==='end')break;out.push(TeachCore.voice(x.say).map(v=>v.t).join(''));if(out.join('').length>110)break}return out.join('\n')};
+VIEWS.voice=()=>{hushEn();vPlayer.pause();const key0=aiCore&&aiCore.settings().keys.gemini,text=voText(vo.text),pick=(()=>{try{return JSON.parse(localStorage.getItem(VOICE_KEY)||'null')}catch(e){return null}})(),wrap=h('div',{},h('h2',{},'試聽老師的聲音'));
+ if(!key0){wrap.append(h('div',{class:'card'},h('p',{},'要先在 AI 設定加入 Gemini，才能產生真人感的聲音。'),h('button',{class:'btn pri',onclick:()=>go('ai')},'去 AI 設定')));return wrap}
+ const tabs=(xs,k)=>h('div',{class:'tabs'},xs.map(([v,n])=>h('button',{'aria-pressed':String(vo[k]===v),onclick:()=>{vo[k]=v;render()}},n)));
+ wrap.append(h('p',{},'選一段課文，再按下面的聲音聽聽看。喜歡就按「選這個」。'),
+  h('div',{class:'card'},h('b',{},'唸哪一課'),tabs(SUBJ.map(s=>[s.id,s.name]),'text'),h('p',{class:'passage',style:'white-space:pre-line'},text),h('b',{},'語氣'),tabs(VSTYLE,'style'),
+   h('button',{class:'btn',onclick:()=>{vPlayer.pause();hushEn();noVoice=0;enStop=sayAloud({k:'line',say:text},1,false,()=>{})}},'聽現在的聲音（比較用）')),
+  pick?h('div',{class:'card',style:'margin-top:14px'},h('b',{},'你選的是：'+pick.name+'（'+pick.styleName+'）'),h('p',{class:'small',style:'margin:4px 0 0'},'把這個名字告訴 Claude，就會用它來錄全部的課。')):'');
+ const row=v=>{const key=[v.id,vo.style,vo.text].join('|'),msg=h('span',{class:'small mute'},vo.busy===key?'產生中，大約要等 10 秒…':heard[key]?'聽過了，再聽不花額度':'');
+  const play=async()=>{hushEn();vPlayer.pause();if(!heard[key]){if(vo.busy){msg.textContent='前一個還在產生，等它好了再按。';return}vo.busy=key;msg.textContent='產生中，大約要等 10 秒…';b.disabled=true;
+    try{const a=await VoiceCore.say((u,i)=>fetch(u,i),key0,{voice:v.id,text,style:vo.style}),bin=atob(a.data);heard[key]=URL.createObjectURL(new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:a.mime}))}catch(e){vo.busy='';b.disabled=false;msg.textContent=e.message;if(!msg.isConnected&&clsNow('voice'))render();return}vo.busy='';b.disabled=false;
+    msg.textContent='聽過了，再聽不花額度';b.textContent='再聽一次'}
+   if(!msg.isConnected){if(clsNow('voice'))render();return}vPlayer.src=heard[key];try{await vPlayer.play()}catch(e){msg.textContent='聲音好了，請再按一次播放。'}};
+  const b=h('button',{class:'btn pri',onclick:play},heard[key]?'再聽一次':'試聽');
+  return h('div',{class:'card vrow'},h('div',{},h('b',{},v.name),h('span',{class:'small mute'},'　'+v.tags.join('、')),h('br'),msg),h('div',{class:'row'},b,h('button',{class:'btn',onclick:()=>{const sn=VSTYLE.find(x=>x[0]===vo.style)[1];localStorage.setItem(VOICE_KEY,JSON.stringify({id:v.id,name:v.name,style:vo.style,styleName:sn}));render();window.scrollTo({top:0});toast('選好了：'+v.name+'（'+sn+'）')}},'選這個')))};
+ const L=vo.list;
+ if(!L&&!vo.err){vo.err='…';VoiceCore.list((u,i)=>fetch(u,i),key0).then(r=>{vo.list=r;vo.err=''}).catch(e=>{vo.err=e.message}).then(()=>{if(clsNow('voice'))render()})}
+ wrap.append(h('h3',{style:'margin-top:22px'},L&&L.from==='cn'?'其他說中文的聲音（不是台灣口音）':'台灣的聲音'));
+ if(L&&L.voices.length)wrap.append(...L.voices.slice(0,vo.more?999:8).map(row),!vo.more&&L.voices.length>8?h('button',{class:'btn',style:'margin-top:12px',onclick:()=>{vo.more=true;render()}},'看其他 '+(L.voices.length-8)+' 個'):'');
+ else wrap.append(h('p',{class:'card'},L?'Google 目前沒有列出台灣的聲音。先聽下面內建的，也會說中文。':vo.err==='…'?'正在找有哪些聲音…':'讀不到聲音清單：'+vo.err),!L&&vo.err!=='…'?h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{vo.err='';render()}},'再試一次'):'');
+ wrap.append(h('h3',{style:'margin-top:22px'},'內建的聲音'),...VoiceCore.BUILTIN.map(row),
+  h('p',{class:'small mute',style:'margin-top:18px'},'每按一次新的「試聽」，會用到你自己的 Gemini 額度：免費帳號不用錢，付費帳號一段不到新台幣 1 元。這裡用掉的不會列在 AI 用量裡。免費帳號送出去的課文，Google 可能會拿去改進產品。'));return wrap};
+/* 試聽結束 */
 VIEWS.goals=()=>{
  const date=h('input',{type:'date',value:st.examDate,onchange:e=>{if(e.target.value){st.examDate=e.target.value;save();header()}}});
  return h('div',{},h('h2',{},'目標與等級'),
@@ -2109,7 +2139,7 @@ const loginOk=()=>{const c=cls();return!!(c&&c.seat&&c.err!=='login')};
 const canUse=()=>{const c=cls();return!(c&&c.id)||loginOk()};
 const solo=()=>!(cls()||{}).id;
 const NO_LOGIN=['class','teacher'];
-const gate=r=>r==='check'&&!solo()?'home':canUse()||NO_LOGIN.includes(r)?r:'class';/* 逐題檢查看得到答案，用班級連結的學生不能進 */
+const gate=r=>(r==='check'||r==='voice')&&!solo()?'home':canUse()||NO_LOGIN.includes(r)?r:'class';/* 逐題檢查（看得到答案）、試聽老師的聲音是擁有者用的，用班級連結的學生不能進 */
 /* 同一台裝置換人登入：每個座號的學習紀錄分開放。第一次登入的人，接續這台原本的紀錄 */
 const OWNER_KEY=KEY+'-owner',SOLO='solo',seatName=c=>c.id+'/'+c.seat,keep=k=>KEY+'-seat-'+k;/* SOLO：這台登入過座號，後來改成不登入自己用 */
 /* copy：接著現在這份紀錄用，不換掉 */
