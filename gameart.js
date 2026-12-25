@@ -178,6 +178,15 @@
   };
   const icon = k => svg(ICON[k][0], '<defs>' + lin('ihgold', '#fff0a0', '#f2a900') + lin('ihdust', '#c9b0ff', '#6a4bff') + lin('ihtix', '#ff9a8a', '#e0364f') + '</defs>' + ICON[k][1]);
 
+  /* 裝備：形狀看是哪一種，顏色看第幾階（gear.js 的 RANKS）；0 是還沒有，只畫灰色輪廓 */
+  const METAL = [['#e9e6df', '#cfcabd'], ['#d9a066', '#8a5a34'], ['#c3ccd8', '#76859a'], ['#ffffff', '#b9c6da'], ['#fff0a0', '#f2a900'], ['#d8fbff', '#3fbfe8'], ['#ffb3f0', '#a13bff']];
+  const EQUIP = {
+    pen: f => '<g transform="rotate(38 60 62)"><path d="M46 14H74V84L60 114L46 84Z" fill="' + f + '" ' + L + '/><path d="M46 14Q46 4 60 4Q74 4 74 14V24H46Z" fill="#ff8a7a" ' + L + '/><path d="M46 84H74L60 114Z" fill="#ffe6cf" ' + L + '/><path d="M55 103L60 114L65 103Z" fill="' + K + '"/><path d="M55 28V80" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/></g>',
+    armor: f => '<path d="M60 8Q82 22 104 22Q106 82 60 114Q14 82 16 22Q38 22 60 8Z" fill="' + f + '" ' + L + ' stroke-width="5"/><path d="M60 24Q75 33 90 34Q90 76 60 98Z" fill="#fff" opacity=".35"/><path d="M60 40L66 55L82 56L70 66L74 82L60 73L46 82L50 66L38 56L54 55Z" fill="#fff" ' + T + '/>',
+    charm: f => '<path d="M28 8Q60 62 92 8" fill="none" ' + L + ' stroke-width="6"/><circle cx="60" cy="74" r="37" fill="' + f + '" ' + L + ' stroke-width="5"/><path d="M60 50L67 67L84 74L67 81L60 98L53 81L36 74L53 67Z" fill="#fff" ' + T + '/>',
+  };
+  const equip = (slot, rank) => { const id = 'ieq' + rank; return svg('', '<defs>' + lin(id, ...METAL[rank]) + '</defs><g' + (rank ? '' : ' opacity=".55"') + '>' + EQUIP[slot]('url(#' + id + ')') + '</g>').replace('role="img" aria-label=""', 'aria-hidden="true"'); };
+
   /* 地圖旁邊的裝飾：每一科不同 */
   const PROP = {
     math: '<rect x="54" y="78" width="12" height="34" fill="#7a4d2e" ' + T + '/><circle cx="40" cy="62" r="24" fill="#4fae55" ' + T + '/><circle cx="80" cy="62" r="24" fill="#4fae55" ' + T + '/><circle cx="60" cy="42" r="28" fill="#74cf6a" ' + T + '/>',
@@ -246,7 +255,7 @@
     } catch (e) { /* 不支援音效的瀏覽器就安靜地玩 */ }
   }
 
-  const GameArt = { hero, monster, boss, bossName, wrong, gift, pet, box, icon, prop, nameOf, scene, road, sound, SOUND, WEAR, teacher };
+  const GameArt = { hero, monster, boss, bossName, wrong, gift, pet, box, icon, equip, prop, nameOf, scene, road, sound, SOUND, WEAR, teacher };
   if (typeof module !== 'undefined' && module.exports) module.exports = GameArt;
   else root.GameArt = GameArt;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
