@@ -91,6 +91,7 @@ textarea{width:100%;line-height:1.8}
 .calc li{counter-increment:calc;position:relative;padding-left:34px;margin:10px 0;line-height:1.6}
 .calc li::before{content:counter(calc);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:light-dark(#fff,#141414);font-size:14px;font-weight:700;line-height:24px;text-align:center}
 .elim{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--line)}
+.slip{margin:0 0 12px;padding:12px 14px;border-radius:12px;border-left:5px solid #ff8a5c;background:light-dark(#fff1ea,#36211a)}
 .learn{margin-top:12px;padding:16px;border-radius:14px;border:2px solid #ff8a5c;background:light-dark(#fff1ea,#36211a)}.learn.won{border-color:#2f9e55;background:light-dark(#e9fbef,#17301f)}.learn p{margin:0 0 10px}.learn.won p,.learn>p:last-child{margin:0}.learn b+*{margin-left:6px}.ltip{margin:16px 0 0;padding:12px 16px;border-radius:14px;background:light-dark(#fff1ea,#36211a)}
 .todo:not(:empty){margin-top:14px;padding:16px;border-radius:14px;background:light-dark(#fff1ea,#36211a)}.hplus{margin-left:5px;color:#1a6b36}.cplus{margin:2px 0 0;font-weight:900;color:light-dark(#1d7a3e,#7dff9b)}
 .fb{margin-top:12px;padding:16px;border-radius:14px;background:var(--soft)}
@@ -292,7 +293,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=25af4ca7"></script>
+<script src="plan.js?v=ba59102b"></script>
 <script src="teach.js?v=cffc9865"></script>
 <script src="voice.js?v=0c1a1d3c"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
@@ -300,7 +301,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="coin.js?v=54bda14d"></script>
 <script src="game.js?v=d48e5f86"></script>
 <script src="gameart.js?v=edaf7fec"></script>
-<script src="sync.js?v=e0988506"></script>
+<script src="sync.js?v=ae54329a"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -828,7 +829,7 @@ const GUESS_OPEN=['看完上面的資料，我發現','我自己也有過這樣�
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],drafts:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},aiUse:{},diagLast:{},diagNow:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},learnAt:null,talk:{r:1,off:0},coin:CoinCore.fresh(uid()),savedAt:0});
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],drafts:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},okAt:{},aiUse:{},diagLast:{},diagNow:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},learnAt:null,talk:{r:1,off:0},coin:CoinCore.fresh(uid()),savedAt:0});
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)useState(s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -877,7 +878,9 @@ function addMastery(sid,cid,q,ok,skipped,guess){if(!skipped&&window.BadgeCore)Ba
 /* 這一科做過的歷屆單元 */
 const triedUnits=sid=>Object.keys(st.mastery).filter(k=>k.startsWith(unitKey(sid,'')));
 /* 按了「我是猜的」：熟練度改算不會，題目放進錯題本。當天的答對題數不改，因為真的有答對 */
-function markGuess({sid,cid,q,one}){for(const x of one||[])x[1]=0;for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k];if(m&&m.r>0){m.r--;m.w++}}
+/* 以前答對過、這次做錯：放在解析最上面提醒 */
+const slipBox=was=>h('p',{class:'slip'},h('b',{},PlanCore.slipText(was,today())),'你本來就會，先想想這次是哪裡不一樣，再看解析。');
+function markGuess({sid,cid,q,one}){if(q.id)st.okAt[q.id]='';for(const x of one||[])x[1]=0;for(const k of new Set([cid,weakKey(sid,cid,q)])){const m=st.mastery[k];if(m&&m.r>0){m.r--;m.w++}}
  st.wrongDone=st.wrongDone||[];if(PastCore.guessWrong(st.wrong,st.wrongDone,{sid,cid,q},today(),addDays))st.graduated=Math.max(0,(st.graduated||0)-1);
  save();header()}
 /* 更新錯題本；連續答對 3 次就畢業。lastRec：剛記錄的那一題，給「我是猜的」按鈕用 */
@@ -887,6 +890,7 @@ let lastRec=null;
 let lastPick={p:null};
 function settleW(sid,cid,q,ok,blank,a=lastPick){a=Object.assign({f:typeof a.t==='number'&&a.t<CoinCore.quickAt(st.coin.rule,q)},a);classPush(q.id,a);lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
  lastRec.coin=CoinCore.answer(st.coin,{id:q.id,ok,blank,was:!!was,due,still:!!findWrong(q),t:a.t,f:a.f},today());
+ lastRec.slip=blank?'':PlanCore.slip(st.okAt,st.coin.paid,q.id,ok,today());
  lastRec.rush=!blank&&CoinCore.hurry(st.coin,{was:!!was,t:a.t,f:a.f})&&CoinCore.rushed(st.coin,today());/* 答得快又常常錯：這題的經驗值、寶箱進度也不算，不然亂按就能升級 */
  lastRec.gift=lastRec.coin?CoinCore.gift(st.coin,q.id):0;
  const how=due?'back':(st.seen[q.id]||0)>1?'again':'new';const none=a.p==null||lastRec.rush;lastRec.xp=none?0:gainXp('q','',GameCore.reward(how,q.d,ok).xp);if(!none)gotLoot(GameCore.answered(st.game,today(),ok,how));/* 出題時已經記過一次 seen，所以第 2 次以上才算看過 */
@@ -1014,7 +1018,7 @@ function quiz(q,onDone,free,was){
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;
   if(!ok&&!free){const bar=learnBar(q,oi,[list,fb],()=>{const fs=learn?learn.fns:[];learn=null;st.learnAt=null;save();fs.forEach(f=>f())});learn={box,bar,fns:[]};st.learnAt={q:Object.assign({},q,{goText:undefined,hideP:undefined}),p:oi};fb.after(bar.el)}
-  onDone&&onDone(ok);const rec=lastRec;
+  onDone&&onDone(ok);const rec=lastRec;if(rec&&rec.slip)fb.prepend(slipBox(rec.slip));
   const got=(document.querySelector('.rsheet')?'':xpText(rec))+(rec&&rec.coin?coinNow():rec&&rec.rush?RUSH_SAY:'');/* 有下方結果列時，經驗值寫在那裡，不說兩次 */
   if(got)fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},got));
   if(rec&&rec.gift)fb.append(h('div',{class:'ggift'},art(GameArt.gift(),'width:64px;height:66px;flex:none'),h('div',{},h('b',{},'出現禮物！裡面有 '+rec.gift+' 個金幣'),h('div',{class:'small'},'今天達到標準，明天就拿得到。'))));
@@ -2003,14 +2007,14 @@ function finishMock(){const run=mockRun;if(!run||run.done)return;clearInterval(m
  run.xp=run.coin=run.gift=0;
  let r=0;for(const it of run.items){const ok=it.pick===it.q.a;if(ok)r++;
   addMastery(run.sid,it.cid,it.q,ok,it.pick==null,it.guess);
-  settleW(run.sid,it.cid,it.q,ok&&!it.guess,it.pick==null||ok&&it.guess,{p:it.pick,g:ok&&it.guess,t:sec});if(lastRec.rush)run.rush=true;
+  settleW(run.sid,it.cid,it.q,ok&&!it.guess,it.pick==null||ok&&it.guess,{p:it.pick,g:ok&&it.guess,t:sec});it.slip=lastRec.slip;if(lastRec.rush)run.rush=true;
   run.xp+=lastRec.xp;run.coin+=lastRec.coin?1:0;run.gift+=lastRec.gift}/* 猜對的分數照算，但要放進錯題本再練 */
  if(run.items.length>=5&&run.items.filter(x=>x.pick!=null).length>=run.items.length*.8&&!run.rush)run.xp+=gainXp('mock',uid());/* 有認真寫完才算一份 */
  run.r=r;run.lv=run.diff||run.items.length<LV_MIN_N?null:LevelCore.capLevel(run.sid,r/run.items.length);
  if(!run.weak)st.mocks.unshift(Object.assign({d:today(),sid:run.sid,n:run.items.length,r,lv:run.lv},run.g?{g:run.g}:{},run.k?{k:run.k}:{}));st.mocks=st.mocks.slice(0,30);
  for(let i=0;i<run.items.filter(x=>x.pick!=null).length;i++)activity();/* 作答幾題就算今天做了幾題 */
  save();render();if(clsNow('mock'))window.scrollTo(0,0)}
-function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=run.items.filter(x=>x.again),lucky=run.items.filter(x=>x.guess&&x.pick===x.q.a);
+function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=run.items.filter(x=>x.again),slips=run.items.flatMap((x,i)=>x.slip?[i+1]:[]),lucky=run.items.filter(x=>x.guess&&x.pick===x.q.a);
  if(!run.fix){run.fix=PlanCore.fixList(run.items,wins);run.fixed=new Set()}
  const wrongBy={};for(const it of run.items)if(it.pick!==it.q.a){const f=lessonOf(it.q,it.cid),k=f?f.c.t:(it.q.u||'歷屆試題');(wrongBy[k]=wrongBy[k]||{n:0,f}).n++}
  const todo=h('div',{class:'todo'}),back=h('button',{class:'btn',onclick:()=>{mockRun=null;render()}},'回模擬考列表');
@@ -2023,6 +2027,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
   run.xp?h('p',{},h('b',{},'這次的收穫：'),'經驗值 +'+run.xp+(run.coin&&!run.rush?'，學會 '+run.coin+' 題':'')+(run.gift&&!run.rush?'，禮物裡有 '+run.gift+' 個金幣':'')+'。',run.coin?coinNow():''):null,run.rush?h('p',{class:'small',style:'font-weight:700'},'這份寫得很快，錯的也多，太快的題目先不算金幣和經驗值。下次把題目看完再選。'):null,
   todo,
   again.length?h('p',{},h('b',{},'錯題本重考 '+again.length+' 題，這次答對 '+again.filter(x=>x.pick===x.q.a).length+' 題。'),'答對的會隔幾天再考，連續答對 3 次就畢業。'):null,
+  slips.length?h('p',{class:'slip'},h('b',{},'有 '+slips.length+' 題你以前答對過，這次做錯了：'),'第 '+slips.join('、')+' 題。這幾題你本來就會，最快補回來。'):null,
   lucky.length?h('p',{},h('b',{},'猜對 '+lucky.length+' 題，'),'分數照算，題目已放進錯題本，明天再練一次。'):null,
   weak.length?h('div',{},h('h3',{style:'margin-top:12px'},'最該先補的觀念'),...weak.map(([t,{n,f}])=>f?h('button',{class:'btn',style:'margin:4px 8px 4px 0',onclick:()=>goLesson(f)},'學「'+t+'」（錯 '+n+' 題）'):h('p',{style:'margin:4px 0'},'．'+t+'（錯 '+n+' 題）'))):h('p',{},'全對！可以把目標往上調。'),
   h('div',{class:'row',style:'margin-top:10px'},back,h('button',{class:'btn',onclick:()=>go('review')},'去錯題本'))));
@@ -2034,7 +2039,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
   const need=fixLeft(run).includes(i),exp=h('div',{}),end=h('div',{});
   sheet.replaceChildren(h('div',{class:'q'},h('p',{class:'qt'},(i+1)+'. '+(ok?it.guess?'猜對　':'答對　':it.pick==null?'沒作答　':'答錯　')+(own?'':t)),q.p&&!(q.pimg||[]).length?h('div',{class:'passage'},q.p):null,...pastMedia(q,true),own?h('p',{class:'qt'},notMarks(q.q)):null,q.say?h('p',{class:'small mute'},'原文：'+q.say):null,
    exp,end));
-  exp.append(...[answerOpts(q,it.pick,it.order),h('p',{class:'small mute'},q.e||''),h('div',{},teachBtn(q,it.pick,it.order,need?['懂了，再選一次',()=>{if(run.bar){run.bar.el.scrollIntoView({block:'center'});run.bar.act()}}]:null)),hearBox(q),transBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick)].filter(Boolean));
+  exp.append(...[it.slip?slipBox(it.slip):null,answerOpts(q,it.pick,it.order),h('p',{class:'small mute'},q.e||''),h('div',{},teachBtn(q,it.pick,it.order,need?['懂了，再選一次',()=>{if(run.bar){run.bar.el.scrollIntoView({block:'center'});run.bar.act()}}]:null)),hearBox(q),transBox(q),anaBox(q,it.pick),ok?null:explainBox(Object.assign(q,{cid:q.cid||it.cid}),it.pick)].filter(Boolean));
   const more=()=>{const f=fixLeft(run)[0],n=f==null?nx:f;return n==null?'':h('button',{class:'btn pri',style:'margin-top:12px',onclick:()=>showAns(n)},(f==null?'下一題錯的（第 ':'弄懂下一題（第 ')+(n+1)+' 題）')};
   if(run.bar)run.bar.stop();run.bar=null;
   if(need)end.append((run.bar=learnBar(q,it.pick,[exp],()=>{run.fixed.add(i);if(!fixLeft(run).length)effort('fix',uid());must();end.append(more())})).el);else end.append(more());

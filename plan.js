@@ -189,7 +189,20 @@
   const dayAt = ms => new Date(ms + TW).toISOString().slice(0, 10);
   function clockOff(header, now) { const d = Date.parse(header || '') - now; return Math.abs(d) > CLOCK_GAP ? d : 0; }
 
-  const PlanCore = { lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 以前答對、這次做錯的同一題。okAt：題號→上一次答對是哪一天，做錯就改成空的（提醒過一次就不再唸，重新答對才又算）。
+   * paid：這個紀錄開始以前就學會的題目（領過金幣），不知道日期，用 'old'。要提醒就回傳上次答對的日期，不用提醒是空字串 */
+  function slip(okAt, paid, id, ok, today) {
+    if (!id) return '';
+    const was = id in okAt ? okAt[id] : paid[id] ? 'old' : '';
+    if (ok) okAt[id] = today; else if (was) okAt[id] = '';
+    return ok ? '' : was;
+  }
+  function slipText(was, today) {
+    const [y, m, d] = was.split('-');
+    return '這題你' + (was === 'old' ? '以前' : was === today ? '今天' : (y === today.slice(0, 4) ? ' ' : ' ' + y + ' 年 ') + +m + ' 月 ' + +d + ' 日') + '答對過，這次做錯了。';
+  }
+
+  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
