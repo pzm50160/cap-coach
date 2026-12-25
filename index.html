@@ -1323,7 +1323,7 @@ function talkQ(q0,pick,order,hi){const b=past.find(x=>'past-'+x.id===q0.id),q=b?
 /* 一課要講的內容：講解＋一題示範。示範過的題目記成看過，練習時就不會馬上又出現 */
 /* 對話稿（data/talks.json，每一句都核對過）。這一課有做好的對話聲音，就用對話上課 */
 /* 載入老師的聲音：清單和對話稿都到了，課程才有新聲音 */
-let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=b2a59f91').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
+let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=49eaf13f').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
 const talkOf=c=>{const r=REC.talks[c.id],t=TALKS&&TALKS[c.id];return r&&t&&r.f===VoiceCore.talkId(t)?r:null};
 let voiceP=null,lessonWait=false;const voiceOk=()=>!!(REC.v&&TALKS),VOICE_WAIT=8000,HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=b93657e2').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
@@ -1812,11 +1812,11 @@ let past=[],pastState='loading',practiceOk=false;
 /* 網路不穩時隔 1 秒、3 秒再抓一次 */
 const retry=async(f,waits=[1000,3000])=>{for(const w of waits){try{const r=await f();if(r.ok)return r}catch(e){}await new Promise(k=>setTimeout(k,w))}return f()};
 /* 微課程補充題（自編）：併進各觀念的題目。extra 標記讓模擬考不直接出，考卷才會像會考 */
-function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
+function loadPractice(){return retry(()=>fetch('data/practice.json?v=cfa9986b')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const q of d){const f=findC(q.cid);if(f)f.c.q.push(Object.assign(q,{extra:true}))}practiceOk=true}).catch(()=>{}).then(()=>{if((location.hash||'').slice(1)==='learn'&&!cur.cid)render()})}
 /* 自編英文題的中文意思、自編計算題的步驟（用題號查，錯題本裡以前存的題目也看得到）；沒載到就不顯示 */
 let ownEn={},ownSteps={};
-function loadOwnEn(){return retry(()=>fetch('data/own_en.json?v=dd18e4bc')).then(r=>r.ok?r.json():{}).then(d=>{ownEn=d}).catch(()=>{})}
-function loadOwnSteps(){return retry(()=>fetch('data/own_steps.json?v=3ad0f605')).then(r=>r.ok?r.json():{}).then(d=>{ownSteps=d}).catch(()=>{})}
+function loadOwnEn(){return retry(()=>fetch('data/own_en.json?v=050c3aa3')).then(r=>r.ok?r.json():{}).then(d=>{ownEn=d}).catch(()=>{})}
+function loadOwnSteps(){return retry(()=>fetch('data/own_steps.json?v=51712cf3')).then(r=>r.ok?r.json():{}).then(d=>{ownSteps=d}).catch(()=>{})}
 function loadPast(){const big=retry(()=>fetch('data/passages.json?v=140431ab')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=4218eae1')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=6836a278')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=8961ad3a')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
