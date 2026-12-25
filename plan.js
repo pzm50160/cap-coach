@@ -112,9 +112,10 @@
     const wait = c => daysTo(went[c.id], today), rest = c => wait(c) < REST_DAYS;
     return [...cs.filter(c => !rest(c)), ...cs.filter(rest).sort((a, b) => wait(b) - wait(a))];
   }
+  const DUE_SHOW = 10; // 到期錯題超過這個數就不寫幾題，看到一大串會不想開始
   /* 首頁角色說的話。wrong 今天路線上有幾題錯題、due 一共幾題到期、alive 連續幾天、away 隔幾天沒來 */
   function homeLine({ over, mid, wrong, due, alive, away }) {
-    if (over) return due ? '今天的份做完了！還有 ' + due + ' 題錯題，想練就再走一輪。' : '今天的份做完了，做得好！';
+    if (over) return due ? '今天的份做完了！還有' + (due > DUE_SHOW ? '' : ' ' + due + ' 題') + '錯題，想練就再走一輪。' : '今天的份做完了，做得好！';
     if (mid) return '路走到一半，我們接著把它走完！';
     if (away > 1) return '歡迎回來！' + (wrong ? '先贏回 ' + wrong + ' 題錯題暖身。' : '今天做 ' + RUN_N + ' 題就好。');
     if (wrong) return (alive > 1 ? '連續 ' + alive + ' 天了！先去贏回 ' : '有 ') + wrong + ' 題錯題' + (alive > 1 ? '。' : '跑出來了，先去贏回來！');
@@ -142,17 +143,24 @@
     return easy.length ? easy : own.length ? own : left;
   }
 
+  /* 每一課的最後一題（步驟標 real）出會考原題：這一課答對滿 REAL_N 題、還有沒看過的原題才出，不然回傳 null 照平常的規則 */
+  const REAL_N = 3;
+  function realOnes(left, right, seen) {
+    const xs = right >= REAL_N ? left.filter(q => q.fixed && !(seen && seen[q.id])) : [];
+    return xs.length ? xs : null;
+  }
+
   /* 今天的路線：一段一段的步驟。used 先放進要贏回的錯題，主課才不會馬上又出同一題 */
   function routeNew({ d, wrong, fs, parts, was }) {
     const steps = wrong.slice(0, parts.wrong).map(w => ({ w }));
-    fs.forEach((f, i) => { steps.push({ f, read: true }); for (let k = 0; k < (i ? parts.mix : parts.main); k++) steps.push({ f }); });
+    fs.forEach((f, i) => { steps.push({ f, read: true }); const n = i ? parts.mix : parts.main; for (let k = 1; k <= n; k++) steps.push(k === n ? { f, real: true } : { f }); });
     return { d, steps, i: 0, n: 0, total: RUN_N, right: 0, combo: 0, best: 0, xp: 0, k: 0, want: {}, used: new Set(steps.filter(x => x.w).map(x => x.w.q.id)), fs, was };
   }
   /* 走到一半的路線存在瀏覽器：只存題號，題目內容回題庫拿 */
   const ROUTE_KEYS = ['d', 'i', 'n', 'total', 'right', 'combo', 'best', 'xp', 'k', 'want', 'was'];
   const packRoute = r => Object.assign(Object.fromEntries(ROUTE_KEYS.map(k => [k, r[k]])), {
     over: !!r.over, used: [...r.used], fs: r.fs.map(f => f.c.id),
-    steps: r.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, id: x.w.q.id }, f: x.f && r.fs.indexOf(x.f), read: x.read, ans: x.ans, qid: x.q ? x.q.id : x.qid })),
+    steps: r.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, id: x.w.q.id }, f: x.f && r.fs.indexOf(x.f), read: x.read, real: x.real, ans: x.ans, qid: x.q ? x.q.id : x.qid })),
   });
   /* 接著走。隔天、走完了、或那一課已經不在了就回傳 null（重新排） */
   function unpackRoute(s, today, findLesson) {
@@ -161,7 +169,7 @@
     if (fs.some(f => !f)) return null;
     return Object.assign(Object.fromEntries(ROUTE_KEYS.map(k => [k, s[k]])), {
       fs, used: new Set(s.used),
-      steps: s.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, q: { id: x.w.id } }, f: x.f == null ? undefined : fs[x.f], read: x.read, ans: x.ans, qid: x.qid })),
+      steps: s.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, q: { id: x.w.id } }, f: x.f == null ? undefined : fs[x.f], read: x.read, real: x.real, ans: x.ans, qid: x.qid })),
     });
   }
   /* 路線圖上的站：錯題一站（有才放），每一課一站。n 幾題、ok 走完了沒 */
@@ -226,7 +234,7 @@
     return '這題你' + (was === 'old' ? '以前' : was === today ? '今天' : (y === today.slice(0, 4) ? ' ' : ' ' + y + ' 年 ') + +m + ' 月 ' + +d + ' 日') + '答對過，這次做錯了。';
   }
 
-  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

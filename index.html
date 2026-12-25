@@ -293,7 +293,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=f096aa12"></script>
+<script src="plan.js?v=b3c0670f"></script>
 <script src="teach.js?v=cffc9865"></script>
 <script src="voice.js?v=0c1a1d3c"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
@@ -1505,7 +1505,7 @@ function runPick(R,x){if(x.q)return x.q;
  if(x.w)return x.q=Object.assign({},anaOf(x.w.q),{cid:x.w.q.cid||x.w.cid});
  const id=x.f.c.id,all=PastCore.conceptPool(x.f.c.q,past,id).filter(q=>!q.grp),left=all.filter(q=>!R.used.has(q.id)),sc=cScore(id);
  R.want[id]=R.want[id]||(sc==null||sc<.5?1:sc<.8?2:3);
- const q=PastCore.conceptNext(warm(left.length?left:all,id,R.want[id]),PlanCore.lvOf(R.want[id]),Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
+ const q=PastCore.conceptNext(x.real&&PlanCore.realOnes(left,(st.mastery[id]||{r:0}).r,st.seen)||warm(left.length?left:all,id,R.want[id]),PlanCore.lvOf(R.want[id]),Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
 VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:'card'},h('p',{},'今天的路線還沒開始。'),h('button',{class:'cta',onclick:()=>go('home')},'回今天')));
  if(!bankOk)return h('div',{class:'run'},h('div',{class:'card'},'題目準備中…'));
  if(R.over)return runEnd(R);
@@ -1535,7 +1535,7 @@ function runEnd(R){if(!R.paid){R.paid=true;keepRun();if(!runDone()){st.planDone=
  const pc=v=>v==null?0:Math.round(v*100);
  return h('div',{class:'run',style:'padding-bottom:20px'},h('div',{class:'q gres'},confetti(),h('div',{style:'display:grid;place-items:center'},meArt(140)),h('h2',{},'今天的 20 分鐘，完成！'),
   h('p',{style:'margin:0'},R.right>=8?'超強！這幾個觀念你已經抓到了。':R.right>=5?'很穩！答錯的題目明天再贏回來。':'願意做完就很厲害。答錯的都放進錯題本了，明天會更順。'),
-  h('div',{class:'rgain'},h('div',{},h('b',{},R.right+' / '+R.total),'答對'),h('div',{},h('b',{},'+'+R.xp),'經驗值'),h('div',{},h('b',{},String(R.best)),'最多連對')),
+  h('div',{class:'rgain'},h('div',{},h('b',{},R.right+'/'+R.total),'答對'),h('div',{},h('b',{},'+'+R.xp),'經驗值'),h('div',{},h('b',{},String(R.best)),'最多連對')),
   h('div',{style:'text-align:left'},h('h3',{},'今天練了什麼'),...R.fs.map((f,i)=>{const a=pc(R.was[i]),b=pc(cScore(f.c.id));return h('div',{class:'rdid'},art(monsterOf(f)),h('div',{style:'flex:1'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},f.c.t),h('span',{class:'small mute'},'熟練度 '+b+'%'+(b>a?'（進步 '+(b-a)+'）':''))),h('div',{class:'bar'},h('i',{style:'width:'+b+'%'}))))})),
   dayTrack(),h('button',{class:'cta',style:'margin-top:18px',onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'),
   h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:()=>go('home')},'今天到這裡，回首頁')))}
