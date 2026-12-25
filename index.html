@@ -161,7 +161,7 @@ textarea{width:100%;line-height:1.8}
 main .gres h2{margin-inline:auto}
 .gsec{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:14px}.gsec>.gart{width:104px;height:106px}
 .bigp{white-space:pre-line;line-height:1.75;text-align:left}.bigp p{margin:0 0 .7em}.bigp u{text-underline-offset:4px}.bigp .gap{background:var(--card);border:1.5px solid var(--edge);border-radius:6px;padding:0 10px;font-weight:700;text-decoration:none;white-space:nowrap;margin:0 3px}.near{border-left:4px solid var(--edge)}.near.bigp{margin:8px 0 0}.rnum{font-size:26px;font-weight:900}.qbig{font-weight:500;white-space:pre-line;margin:10px 0;line-height:1.7}.qnot{color:var(--red);border-bottom:4px double currentColor}.qpic{border:0;background:none;padding:6px 4px;font:inherit;font-size:13px;font-weight:400;color:var(--mute);text-decoration:underline;cursor:zoom-in}
-.zoom{display:block;max-width:100%;margin:8px 0;padding:0;border:0;background:none;color:inherit;text-align:right;cursor:zoom-in}.zoom img{display:block;max-width:100%;border-radius:10px;background:#fff}@keyframes picnote{from{opacity:0}}.picnote{animation:picnote 0s .6s backwards}.zoom::before{content:'圖片載入中…';display:block;text-align:center;font-size:14px;color:var(--mute);animation:picnote 0s .6s backwards}.zoom.ok::before{display:none}.zoom.bad::before{content:'圖片載不出來，點這裡再試一次';display:block;padding:18px 10px;border:2px dashed var(--line);border-radius:12px;font-weight:700;animation:none}.zoom.bad>*{display:none}.flow{display:block;line-height:0;mix-blend-mode:multiply}.wash i{filter:brightness(.82) contrast(4.5)}.opt .flow,.fo .flow{display:inline}.flow i{display:inline-block;margin:4px 0;background:var(--u) no-repeat;background-size:var(--s) auto}@media (prefers-color-scheme:dark){.flow{mix-blend-mode:normal}.flow i{filter:invert(1);mix-blend-mode:screen}.wash i{filter:brightness(.82) contrast(4.5) invert(1)}}.cut{margin-inline:auto}.cut i{position:absolute;background:#fff}.cut span{display:block;position:relative;overflow:hidden;border-radius:10px;background:#fff}.cut img{position:absolute;max-width:none;border-radius:0}.zoom small{font-size:13px;color:var(--mute);text-decoration:underline}
+.zoom{display:block;max-width:100%;margin:8px 0;padding:0;border:0;background:none;color:inherit;text-align:right;cursor:zoom-in}.zoom img{display:block;max-width:100%;border-radius:10px;background:#fff}@keyframes picnote{from{opacity:0}}.picnote{animation:picnote 0s .6s backwards}.zoom::before{content:'圖片載入中…';display:block;text-align:center;font-size:14px;color:var(--mute);animation:picnote 0s .6s backwards}.zoom.ok::before{display:none}.zoom.bad::before{content:'圖片載不出來，點這裡再試一次';display:block;padding:18px 10px;border:2px dashed var(--line);border-radius:12px;font-weight:700;animation:none}.zoom.bad>*{display:none}.flow{display:block;line-height:0;mix-blend-mode:multiply}.wash i{filter:brightness(.82) contrast(4.5)}.opt .flow,.fo .flow{display:inline}.flow i{display:inline-block;margin:4px 0;background:var(--u) no-repeat;background-size:var(--s) auto}@media (prefers-color-scheme:dark){.flow{mix-blend-mode:normal}.flow i{filter:invert(1);mix-blend-mode:screen}.wash i{filter:brightness(.82) contrast(4.5) invert(1)}}.cpic{margin-inline:auto}.opic{display:block;margin:6px auto 2px}.pico .opt{padding:8px 10px}.pico:not(.twopic) .opic.sq{display:inline-block;vertical-align:top;margin:0 0 0 4px;max-width:calc(100% - 36px)}.twopic{grid-template-columns:1fr 1fr}.twopic .opt{display:flex;flex-direction:column;align-items:flex-start}.twopic .orow,.widepic .orow{flex-direction:column}.twopic .cutb,.widepic .cutb{min-height:44px}.bstrip>span{flex:1;min-width:0}.cpic i{position:absolute;background:#fff}.cpic span{display:block;position:relative;overflow:hidden;border-radius:10px;background:#fff}.cpic img{position:absolute;max-width:none;border-radius:0}.zoom small{font-size:13px;color:var(--mute);text-decoration:underline}
 /* 黑板老師 */
 .tbtn{display:inline-flex;align-items:center;gap:8px;margin:12px 0 4px}.tbtn .gart{width:34px;height:34px;flex:none;background:none}
 .stage{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;color:#fdfbf0;background:#8a5a30}.stage[open]{display:flex;flex-direction:column}.stage::backdrop{background:#000c}
@@ -992,7 +992,7 @@ function learnBar(q,pick,hide,done){const L=PlanCore.learnStart(q,pick),ons=[],s
  const draw=()=>{btn.textContent=label();btn.disabled=L.st==='read';btn.hidden=!!(owner&&owner.isConnected);ons.forEach(f=>f(L))};
  const run=()=>{clearInterval(clk);clk=setInterval(()=>{if(!el.isConnected||document.hidden)return;PlanCore.learnTick(L);if(L.st!=='read')clearInterval(clk);draw()},1000);draw()};
  const act=()=>{PlanCore.learnTry(L);if(L.st!=='pick')return;show(false);draw();
-  el.replaceChildren(h('p',{},h('b',{},'再選一次：哪一個才對？')),h('div',{class:'opts'},PastCore.optionOrder(q,shuffle).map((oi,k)=>h('button',{class:'opt',onclick:()=>pickIt(oi)},'('+'ABCD'[k]+') ',optBody(q,oi)))));el.scrollIntoView({block:'center'})};
+  el.replaceChildren(h('p',{},h('b',{},'再選一次：哪一個才對？')),h('div',{class:'opts'+optGrid(q)},PastCore.optionOrder(q,shuffle).map((oi,k)=>h('button',{class:'opt',onclick:()=>pickIt(oi)},'('+'ABCD'[k]+') ',optBody(q,oi)))));el.scrollIntoView({block:'center'})};
  const pickIt=oi=>{PlanCore.learnPick(L,oi===q.a);show(true);
   if(L.st==='done'){el.classList.toggle('won',L.won);el.replaceChildren(h('p',{},h('b',{},L.won?'這次對了！':'還不太熟，沒關係。'),L.won?'過幾天錯題本會再考你一次。':'正確答案是「'+optSay(q,q.a)+'」，明天錯題本會再陪你練。'));gSound(L.won?'hit':'hurt');draw();done()}
   else{say.textContent='不是這個。再看一次解析，找出最重要的那一句。';el.replaceChildren(say,btn);run();hide[hide.length-1].scrollIntoView({block:'start'})}};
@@ -1007,7 +1007,7 @@ function quiz(q,onDone,free,was){
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  box.append(...media.slice(0,np),ask,...media.slice(np));
  box.append(h('p',{class:'qt'},q.d?h('span',{class:'tag',style:'margin-right:8px'},DN[q.d]||''):null,...(q.pics||[]).length?[]:notMarks(q.q)));
- const t0=Date.now(),order=PastCore.optionOrder(q,shuffle),list=h('div',{class:'opts'}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set(),pad=needPad(q)?scratchPad():null;let done=false;
+ const t0=Date.now(),order=PastCore.optionOrder(q,shuffle),list=h('div',{class:'opts'+optGrid(q)}),fb=h('div',{class:'fb',hidden:true}),btns=[],cuts=[],cut=new Set(),pad=needPad(q)?scratchPad():null;let done=false;
  order.forEach((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{if(done||cut.has(oi))return;done=true;const ok=oi===q.a;lastPick={p:oi,t:Math.round((Date.now()-t0)/1000)};
   btns.forEach((x,j)=>{x.disabled=true;cuts[j].disabled=true;if(order[j]===q.a)x.classList.add('right')});cuts.forEach(x=>x.hidden=true);if(pad&&pad.querySelector('canvas').hidden)pad.hidden=true;if(!ok)b.classList.add('wrong');
   fb.append(h('b',{},ok?'答對了！':'差一點！已放進錯題本，之後再贏回來。'),' ',q.e||'');
@@ -1090,7 +1090,8 @@ let stems={};
 const stemOf=q=>stems[String(q.id).replace('past-','')];
 /* 點切塊放大時，整張原圖要顯示多寬：切塊寬 w、原圖寬 W、畫面寬 vw */
 const zoomTo=(w,W,vw)=>Math.round(W*Math.min(2,Math.max(1.1,1.7*vw/w)));
-const cutPic=(src,[x,y,w,hh,...m],[W,H])=>h('button',{class:'zoom cut',type:'button','aria-label':'放大原卷',style:'width:min(100%,'+Math.round(w*1.15)+'px)',onclick:()=>zoomPic(src,'題目（會考原卷）',[x/W,y/H,zoomTo(w,W,innerWidth)])},h('span',{style:'aspect-ratio:'+w+'/'+hh},h('img',{src,alt:'題目的圖表（會考原卷）',loading:'lazy',style:'width:'+W/w*100+'%;left:'+-x/w*100+'%;top:'+-y/hh*100+'%'}),...m.flatMap((v,i)=>i%4?[]:[h('i',{style:'left:'+(v-x)/w*100+'%;top:'+(m[i+1]-y)/hh*100+'%;width:'+m[i+2]/w*100+'%;height:'+m[i+3]/hh*100+'%'})])),h('small',{'aria-hidden':'true'},'點圖放大'));
+const cutBox=(src,[x,y,w,hh,...m],[W])=>h('span',{style:'aspect-ratio:'+w+'/'+hh},h('img',{src,alt:'題目的圖表（會考原卷）',loading:'lazy',style:'width:'+W/w*100+'%;left:'+-x/w*100+'%;top:'+-y/hh*100+'%'}),...m.flatMap((v,i)=>i%4?[]:[h('i',{style:'left:'+(v-x)/w*100+'%;top:'+(m[i+1]-y)/hh*100+'%;width:'+m[i+2]/w*100+'%;height:'+m[i+3]/hh*100+'%'})]));
+const cutPic=(src,[x,y,w,hh,...m],[W,H])=>h('button',{class:'zoom cpic',type:'button','aria-label':'放大原卷',style:'width:min(100%,'+Math.round(w*1.15)+'px)',onclick:()=>zoomPic(src,'題目（會考原卷）',[x/W,y/H,zoomTo(w,W,innerWidth)])},cutBox(src,[x,y,w,hh,...m],[W,H]),h('small',{'aria-hidden':'true'},'點圖放大'));
 /* 分數、根號抽文字會壞的原題（data/flow.json，tools/flow.py 產生）：把原卷圖切成一個字一個字，照手機寬度重新排行 */
 let flows={};
 const flowOf=q=>q.raw?null:flows[String(q.id).replace('past-','')],isRow=r=>Array.isArray(r[r.length-1]);
@@ -1099,7 +1100,7 @@ function flowRows(src,v,rows,room){const mw=Math.max(...rows.map(r=>Math.max(...
 const flowRoom=()=>Math.min(innerWidth,760)-80;
 /* 算式題的圖是背景圖，沒有載入事件，另外看著同一張圖 */
 const picNote=src=>{const n=h('p',{class:'small picnote',role:'status'},'圖片載入中…'),go=u=>{const im=new Image();
- im.onload=()=>{n.remove();if(u!==src)document.querySelectorAll('.flow').forEach(f=>{if(f.style.getPropertyValue('--u')==='url('+src+')')f.style.setProperty('--u','url('+u+')')})};
+ im.onload=()=>{n.remove();if(u!==src)document.querySelectorAll('.flow').forEach(f=>{if(f.style.getPropertyValue('--u')==='url('+src+')')f.style.setProperty('--u','url('+u+')')});if(u!==src)document.querySelectorAll('.opic img').forEach(f=>{if(f.getAttribute('src')===src)f.src=u})};
  im.onerror=()=>n.replaceChildren('圖片載不出來，可能是網路不穩。 ',h('button',{class:'btn',type:'button',onclick:()=>{n.replaceChildren('圖片載入中…');go(src+'?r='+Date.now())}},'再試一次'));im.src=u};go(src);return n};
 function flowStem(q,v,opts){const src=q.pics[0],out=[picNote(src)];let g=[];
  const flush=()=>{if(g.length)out.push(h('p',{class:'qt',role:'img','aria-label':String(q.q)},flowRows(src,v,g,flowRoom())));g=[]};
@@ -1108,11 +1109,15 @@ function flowStem(q,v,opts){const src=q.pics[0],out=[picNote(src)];let g=[];
  if(opts&&v.o)out.push(...v.o.map((o,i)=>h('p',{class:'fo',style:'margin:4px 0'},'('+'ABCD'[i]+') ',flowRows(src,v,o,flowRoom()-40))));
  return out}
 /* 選項按鈕裡放什麼：原卷切下來的分數、根號，沒有就用文字 */
-const optBody=(q,i)=>{const v=(q.pics||[]).length&&flowOf(q);return v&&v.o?h('span',{role:'img','aria-label':String(q.o[i])},flowRows(q.pics[0],v,v.o[i],flowRoom()-140)):q.o[i]};
+/* 選項是圖的題目：圖直接放進按鈕（data/stems.json 的 o，tools/pic_opts.py 切的）；窄的圖兩個一排 */
+const optPics=q=>{const s=!q.raw&&(q.pics||[]).length&&stemOf(q);return s&&s.o?s:null};
+const optGrid=q=>{const s=optPics(q);if(!s)return'';const w=Math.max(...s.o.map(o=>o[2]));return s.o.length%2===0&&w<=234?' pico twopic':w>420?' pico widepic':' pico'};
+const optPic=(q,i,s)=>{const [x,y,w,hh,...m]=s.o[i];return h('span',{class:'cpic opic'+(s.o.some(o=>o[3]>o[2]*.85)?' sq':''),role:'img','aria-label':/見上圖/.test(q.o[i])?'選項 '+'ABCD'[i]+' 的圖':q.o[i],style:'width:min('+Math.round(w/Math.max(...s.o.map(o=>o[2]))*1000)/10+'%,'+Math.round(w*1.15)+'px)'},cutBox(q.pics[0],[x,y,w,hh,...m],s.s))}/* 四張圖同一個比例、同一種排法，長短才能比 */;
+const optBody=(q,i)=>{const s=optPics(q);if(s)return optPic(q,i,s);const v=(q.pics||[]).length&&flowOf(q);return v&&v.o?h('span',{role:'img','aria-label':String(q.o[i])},flowRows(q.pics[0],v,v.o[i],flowRoom()-140)):q.o[i]};
 /* 用文字提到某個選項：有原卷小塊的只說 (B)，抽出來的文字次方、分數會壞 */
 const optSay=(q,i)=>{const v=(q.pics||[]).length&&flowOf(q);return v&&v.o?'('+'ABCD'[i]+')':PastCore.optName(q,i)};
 function bigStem(q,s){const src=q.pics[0];
- return[...s.t.map((p,i)=>h('p',{class:'qt qbig'},...p.split(/[{}]/).flatMap((t,j)=>j%2?[h('u',{},...notMarks(t))]:i===s.t.length-1?notMarks(t):[t]),i===s.t.length-1&&!s.c?h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(src,'題目（會考原卷）')},'看原卷'):null)),...(s.c||[]).map(c=>cutPic(src,c,s.s))]}
+ return[...(s.o?[picNote(src)]:[]),...s.t.map((p,i)=>h('p',{class:'qt qbig'},...p.split(/[{}]/).flatMap((t,j)=>j%2?[h('u',{},...notMarks(t))]:i===s.t.length-1?notMarks(t):[t]),i===s.t.length-1&&(!s.c||s.o)?h('button',{class:'qpic',type:'button',onclick:()=>zoomPic(src,'題目（會考原卷）')},'看原卷'):null)),...(s.c||[]).map(c=>cutPic(s.f||src,c,s.fs||s.s))]}
 const marks=p=>p.split(/[{}]/).map((t,i)=>i%2?h('u',{class:/^\s*\d+\s*$/.test(t)?'gap':null},t):t);
 /* 題組小題離文章很遠：克漏字直接附上空格前後的句子，其他的給一個回到文章的按鈕 */
 function nearPassage(q){const no=+String(q.id).split('-').pop(),line=/^文章裡的第 \d+ 格/.test(q.q)?QText.gapLine(passages[q.pimg[0]],no):'';
@@ -1183,7 +1188,7 @@ function answerList(q,pick,cut){const r=ElimCore.answerNotes(q,pick,cut);if(!r)r
   h('p',{style:'margin:0 0 6px'},h('b',{},'✓ 正確答案「'+nm(r.right.i)+'」為什麼對：'),r.right.text,r.right.cut?h('b',{style:'color:var(--red)'},tag(r.right)):''),
   r.others.length?h('details',{style:'margin-top:8px'},h('summary',{},'其他選項錯在哪'),...r.others.map(x=>h('p',{style:'margin:6px 0 0'},'✕「'+nm(x.i)+'」：'+x.text+tag(x)))):null)}
 /* 考完對答案的選項：照考試時看到的順序，對的綠色、選錯的紅色 */
-function answerOpts(q,pick,order){return h('div',{class:'opts'},order.map((oi,k)=>h('div',{class:'opt'+(oi===q.a?' right':oi===pick?' wrong':'')},'('+'ABCD'[k]+') ',optBody(q,oi),h('b',{},oi===q.a?(oi===pick?'　← 你選對了':'　← 正確答案'):oi===pick?'　← 你選的':''))))}
+function answerOpts(q,pick,order){return h('div',{class:'opts'+optGrid(q)},order.map((oi,k)=>h('div',{class:'opt'+(oi===q.a?' right':oi===pick?' wrong':'')},'('+'ABCD'[k]+') ',optBody(q,oi),h('b',{},oi===q.a?(oi===pick?'　← 你選對了':'　← 正確答案'):oi===pick?'　← 你選的':''))))}
 function explainBox(q,pick,cut){
  const wrap=h('div',{style:'margin-top:12px;border-top:2px dashed var(--line);padding-top:12px'}),body=h('div',{}),chk=h('div',{}),notes=answerList(q,pick,cut);
  wrap.append(notes&&pick!=null?'':h('p',{style:'margin:0 0 6px'},'你選了「'+(pick==null?'沒作答':optSay(q,pick))+'」，正確答案是「'+optSay(q,q.a)+'」。'),notes||'');
@@ -1744,7 +1749,7 @@ function loadPractice(){return retry(()=>fetch('data/practice.json?v=3cb61145'))
 let ownEn={},ownSteps={};
 function loadOwnEn(){return retry(()=>fetch('data/own_en.json?v=dd18e4bc')).then(r=>r.ok?r.json():{}).then(d=>{ownEn=d}).catch(()=>{})}
 function loadOwnSteps(){return retry(()=>fetch('data/own_steps.json?v=3ad0f605')).then(r=>r.ok?r.json():{}).then(d=>{ownSteps=d}).catch(()=>{})}
-function loadPast(){const big=retry(()=>fetch('data/passages.json?v=140431ab')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=63cc390b')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=0f0d71c1')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=6fcf1b64')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
+function loadPast(){const big=retry(()=>fetch('data/passages.json?v=140431ab')).then(r=>r.ok?r.json():{}).then(d=>{passages=d}).catch(()=>{}),flw=retry(()=>fetch('data/flow.json?v=4218eae1')).then(r=>r.ok?r.json():{}).then(d=>{flows=d}).catch(()=>{}),pic=retry(()=>fetch('data/stems.json?v=6836a278')).then(r=>r.ok?r.json():{}).then(d=>{stems=d}).catch(()=>{});return retry(()=>fetch('data/past.json?v=8961ad3a')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{past=Array.isArray(d)?d:[];for(const b of past)if(b.sid==='sci')b.o=b.o.map(QText.sciText);pastState='ok';header()}).catch(()=>{pastState='err'}).then(()=>big).then(()=>pic).then(()=>flw).then(()=>{const r=(location.hash||'').slice(1);if(r==='learn'&&!cur.cid||r==='check'||r==='mock'&&!mockRun&&!sprint||r==='review'&&!document.querySelector('#view .rsheet')||r==='game'&&!battle)render()})}
 function pastPool(sid){return[...past.filter(b=>b.sid===sid).map(b=>({q:PastCore.fromPast(b),cid:PastCore.cidOf(b)})),...bank.filter(b=>b.sid===sid).map(b=>({q:toQ(b),cid:b.cid||('past-'+sid)}))]}
 function pastSection(s){
  const items=pastPool(s.id),area=h('div',{}),yrs=[...new Set(past.filter(b=>b.sid===s.id).map(b=>b.year))].sort();
@@ -1994,7 +1999,7 @@ function examBox(run,ga,gb){if(exBox&&exBox.run===run&&exBox.ga===ga){exBox.pain
  for(let j=ga;j<=gb;j++){const it=run.items[j],x=it.q;if(j>ga)box.append(h('hr',{class:'gline'}));
   box.append(grp?h('b',{class:'tag',style:'display:inline-block;scroll-margin:90px',id:'eq'+j},'第 '+(j+1)+' 題'):'',...(grp?pastMedia(Object.assign({},x,{hideP:true}),true):media.slice(np)));
   const g=h('button',{class:'btn',onclick:()=>{it.guess=!it.guess;render()}},'這題我用猜的');paint.push(()=>g.setAttribute('aria-pressed',String(!!it.guess)));
-  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'},it.order.map((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi));paint.push(()=>{b.style.cssText=it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':''});return b})),
+  box.append(h('p',{class:'qt'},(x.pics||[]).length?null:notMarks(x.q)),h('div',{class:'opts'+optGrid(x)},it.order.map((oi,k)=>{const b=h('button',{class:'opt',onclick:()=>{it.pick=oi;render()}},'('+'ABCD'[k]+') ',optBody(x,oi));paint.push(()=>{b.style.cssText=it.pick===oi?'border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)':''});return b})),
    h('div',{class:'row',style:'margin-top:8px'},g,read?readBack(x,box):null),examPad(it)||'');
   if(x.src)box.append(h('p',{class:'small mute',style:'margin:8px 0 0'},x.src))}
  exBox={run,ga,box,paint};paint.forEach(f=>f());return box}
@@ -2126,7 +2131,7 @@ function wrongDetail(w){const q=anaOf(w.q),b=/* 用題庫裡最新的解析，�
  if(q.say)b.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'small mute'},'原文：'+q.say)));
  if(q.img)b.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
  b.append(...pastMedia(q,true));
- b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') ',optBody(q,i),(i===q.a?'　← 正確答案':''),(q.w||[])[i]?h('div',{class:'small',style:'margin-top:4px;font-weight:400'},String(q.w[i]).replace(/^對：/,'對，')):null))));
+ b.append(h('p',{class:'qt'},(q.pics||[]).length?null:q.q),h('div',{class:'opts'+optGrid(q)},q.o.map((o,i)=>h('div',{class:'opt'+(i===q.a?' right':'')},'('+'ABCD'[i]+') ',optBody(q,i),(i===q.a?'　← 正確答案':''),(q.w||[])[i]?h('div',{class:'small',style:'margin-top:4px;font-weight:400'},String(q.w[i]).replace(/^對：/,'對，')):null))));
  if(q.e)b.append(h('p',{},h('b',{},'解析：'),q.e));
  b.append(h('div',{},teachBtn(q,null)));
  b.append(lessonBox(q,w.cid)||'',hearBox(q)||'',transBox(q)||'',anaBox(q,null)||'');
