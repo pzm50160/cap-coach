@@ -157,7 +157,7 @@ textarea{width:100%;line-height:1.8}
 .gboxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gboxb{display:grid;justify-items:center;gap:2px;padding:14px 6px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;box-shadow:var(--sh);transition:transform .15s}.gboxb .gart{width:88px;height:90px}.gboxb:not(:disabled):hover{transform:translateY(-3px);border-color:var(--y)}.gboxb:disabled{cursor:default;box-shadow:none}.gboxb:disabled .gart{opacity:.35}
 .gdrop{display:inline-flex;align-items:center;gap:16px;margin:6px 0 12px;padding:10px 22px 10px 12px;border-radius:18px;background:light-dark(#fff3c9,#3d3417);text-align:left}.gdrop .gart{width:84px;height:86px;background:none;animation:gin .6s .7s backwards}.gdrop b{display:block;margin-bottom:6px}
 .gt{filter:hue-rotate(var(--h)) saturate(1.25) drop-shadow(0 0 7px var(--g)) drop-shadow(0 0 2px var(--g))}.gt1{--h:-30deg;--g:#ff9d00}.gt2{--h:-75deg;--g:#ff4f3b}.gt3{--h:90deg;--g:#7a3bff}.gt4{--h:-120deg;--g:#ff2a00}.gt5{--h:180deg;--g:#ffd400}
-.gtiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gtiers .btn{padding:8px 4px;line-height:1.3}.gtiers .btn[aria-pressed=true]{background:var(--y);color:#141414;border-color:#33204a}.gtiers small{display:block;font-weight:400}
+.grare{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffc400) saturate(1.4)}.gquest.grq{background:linear-gradient(#efe2ff,#c9a6ff)}.grtag{color:#6a1fc2;font-weight:900}.gmove{margin:12px 0 0;padding:8px 14px;border-radius:14px;background:#33204a;color:#fff}.gmove b{margin-right:8px;color:#ffd400}.gdex{display:grid;gap:2px;margin:12px auto 0;padding:10px 14px;max-width:360px;border-radius:14px;background:#efe2ff;color:#24163a}.gtiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.gtiers .btn{padding:8px 4px;line-height:1.3}.gtiers .btn[aria-pressed=true]{background:var(--y);color:#141414;border-color:#33204a}.gtiers small{display:block;font-weight:400}
 .gelite{filter:drop-shadow(0 0 7px #ff3b1f) drop-shadow(0 0 2px #ff3b1f)}
 .gpop{border:0;border-radius:26px;padding:28px;width:min(92vw,400px);text-align:center;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px #000c;overflow:hidden}.gpop[open]{animation:gin .4s cubic-bezier(.3,1.4,.6,1)}.gpop::backdrop{background:#1b1030b0}.gpop .gme{margin:0 auto 6px}.gpop h2{margin:0 auto 10px}.gpop ul{list-style:none;margin:0 0 18px;padding:0}.gpop li{margin:6px 0;padding:6px 12px;border-radius:12px;background:var(--soft);font-weight:700}
 main .gres h2{margin-inline:auto}
@@ -311,9 +311,9 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=a825ca66"></script>
 <script src="game.js?v=d48e5f86"></script>
-<script src="gear.js?v=4674914e"></script>
+<script src="gear.js?v=230086ae"></script>
 <script src="gameart.js?v=ecfdbc57"></script>
-<script src="sync.js?v=786733c0"></script>
+<script src="sync.js?v=bf6dbd56"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -842,6 +842,10 @@ const GUESS_OPEN=['看完上面的資料，我發現','我自己也有過這樣�
 const KEY='cap-coach-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],drafts:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},okAt:{},went:{},heard:{},aiUse:{},diagLast:{},diagNow:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},learnAt:null,talk:{r:1,off:0},coin:CoinCore.fresh(uid()),savedAt:0});
+/* 有沒有登入班級。要放在讀紀錄之前，不然開網頁時會出錯 */
+const CLS_KEY=KEY+'-class';/* {id 班級代號, seat, pw, dev 這台裝置, seq 流水號, q 還沒送出的作答, at 上次更新, err}；不放進備份檔 */
+const cls=()=>{try{return JSON.parse(localStorage.getItem(CLS_KEY)||'null')}catch(e){return null}};
+const inClass=()=>{const c=cls();return!!(c&&c.seat)};
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)useState(s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -2284,12 +2288,9 @@ VIEWS.coin=()=>{const c=st.coin,ds=Object.keys(c.days).filter(k=>c.days[k].s!==u
   c.log.length?h('div',{class:'card',style:'margin-top:14px'},h('h3',{},solo()?'買裝扮':'換獎品和買裝扮'),coinTable(['日期','換了什麼','金幣'],c.log.slice(0,20).map(x=>[x.d,x.t,x.n<0?'+'+-x.n:'−'+x.n]))):null,
   bad?null:h('div',{style:'margin-top:14px'},classCard()))};
 /* ===== 全班金幣：連到老師的 Google 試算表。這裡只送「做了哪一題、選了什麼」，金幣由試算表算（class-server.js），網站只顯示 ===== */
-const CLS_KEY=KEY+'-class';/* {id 班級代號, seat, pw, dev 這台裝置, seq 流水號, q 還沒送出的作答, at 上次更新, err}；不放進備份檔 */
 const CLS_BATCH=10,CLS_WAIT=60000,CLS_RETRY=20000;/* 集滿 10 題或過 1 分鐘才送，全班同時用才不會塞車 */
 const CLS_MSG={login:'座號或密碼不對。',wait:'密碼錯太多次了，請等 10 分鐘再試，或找老師幫忙。',setup:'老師的試算表還沒設定好，請告訴老師。',busy:'現在比較多人，等一下會自動再試。',net:'連不到老師的試算表，請檢查網路。',bad:'傳送失敗，請重新整理網頁再試。'};
-const cls=()=>{try{return JSON.parse(localStorage.getItem(CLS_KEY)||'null')}catch(e){return null}};
 const clsSet=c=>localStorage.setItem(CLS_KEY,JSON.stringify(c));
-const inClass=()=>{const c=cls();return!!(c&&c.seat)};
 /* 打開過老師連結的人先看到登入頁（需求 62），沒有座號的可以按「不登入，自己用」（需求 146）。老師改了密碼或刪掉座號，也要重新登入；沒網路時，登入過的照常可以用。
    沒有老師連結的人直接用（需求 120）：紀錄和金幣都只存在自己的瀏覽器 */
 const loginOk=()=>{const c=cls();return!!(c&&c.seat&&c.err!=='login')};
@@ -2482,21 +2483,23 @@ function dayTrack(){const d=GameCore.dayOf(st.game,today()),D=GameCore.DAILY,max
 function gPool(b){const s=subj(b.sid);return(b.kind==='boss'?past.filter(x=>x.sid===b.sid).map(PastCore.fromPast):PastCore.conceptPool(s.c.find(c=>c.id===b.cid).q,past,b.cid)).filter(q=>!q.grp)}
 /* 要打第幾種強度的怪（規則在 gear.js）：沒選過就用裝備跟得上的最強那一種 */
 const gTier=()=>Math.min(gv.t==null?GearCore.best(st.game,gLv()):gv.t,GearCore.open(gLv()));
+/* 今日稀有怪和怪物招式（規則在 gear.js） */
+const rareToday=()=>{const L=GameCore.OPEN.map(id=>subj(id).c.filter(c=>!c.auto).map(c=>c.id)),x=GearCore.rareOf(today(),L);return{sid:GameCore.OPEN[x.i],cid:x.cid,got:st.game.rareD===today()}};
 function gStart(kind,cid){const s=subj(gv.sid),due=dueWrong(s.id);
  battle=GameCore.start({kind,sid:s.id,cid,lv:gLv(),n:due.length,pet:st.game.pet,heart:gv.heart&&kind!=='wrong'&&GameCore.payHeart(st.game)});GearCore.power(battle,st.game,gTier());gv.heart=false;save();battle.lv0=gLv();battle.used=[];battle.cur=null;battle.list=kind==='wrong'?due.slice(0,battle.max):null;
- const sc=cid?cScore(cid):null,lv=estLevel(s);battle.min=kind==='elite'?2:1;battle.want=Math.max(battle.min,kind==='boss'?(lv==null||lv<=1?1:lv<=3?2:3):sc==null||sc<.5?1:sc<.8?2:3);gShow('map')}
+ const sc=cid?cScore(cid):null,lv=estLevel(s);battle.min=Math.max(kind==='elite'?2:1,GearCore.minLv(battle.t));battle.want=Math.max(battle.min,kind==='boss'?(lv==null||lv<=1?1:lv<=3?2:3):sc==null||sc<.5?1:sc<.8?2:3);gShow('map')}
 function gNext(b){if(b.cur)return b.cur;
  if(b.list){const w=b.list[b.r+b.w];return b.cur={q:Object.assign({},anaOf(w.q),{cid:w.q.cid||w.cid}),orig:w.q,cid:w.cid,how:'back'}}
  let left=gPool(b).filter(q=>!b.used.includes(q.id));if(!left.length){b.used=[];left=gPool(b)}
- if(b.kind==='stage')left=warm(left,b.cid,b.want);
+ if(b.kind==='stage'&&GearCore.minLv(b.t)<2)left=warm(left,b.cid,b.want);
  const q=PastCore.conceptNext(left,PlanCore.lvOf(b.want),Math.random,seenDue(b.sid));b.used.push(q.id);
- const cur={q,orig:q,cid:b.kind==='boss'?(q.cid||'past-'+b.sid):b.cid,how:GameCore.howOf(q,st.seen,dueIds(b.sid))};saw([q]);return b.cur=cur}
+ const cur={q,orig:q,cid:b.kind==='boss'?(q.cid||'past-'+b.sid):b.cid,how:GameCore.howOf(q,st.seen,dueIds(b.sid))};saw([q]);const mv=cur.how==='back'?'':GearCore.moveOf(b,today(),b.r+b.w+1,GearCore.movesAt(ModeCore.open(gLv())));if(mv&&ModeCore.fits(q)){cur.q=Object.assign({},q,{play:mv});cur.mv=mv}return b.cur=cur}
 function gFoe(b){const x=gFoe0(b);if(b.t)x.name=GearCore.TIERS[b.t].name+'的'+x.name;return x}
 function gFoe0(b){const s=subj(b.sid);if(b.kind==='boss')return{name:GameArt.bossName(b.sid),svg:GameArt.boss(b.sid)};if(b.kind==='wrong')return{name:'錯題怪',svg:GameArt.wrong()};
  const i=s.c.findIndex(c=>c.id===b.cid);return{name:(b.kind==='elite'?'菁英':'')+GameArt.nameOf(b.cid,s.c[i].t),svg:GameArt.monster(b.cid,i,s.c[i].t)}}
 function gameBattle(wrap){const b=battle,foe=gFoe(b);
  const me=art(GameArt.hero(st.game.wear),''),mo=art(foe.svg,''),hearts=h('div',{class:'ghp'}),hp=h('div',{class:'ghp'}),say=h('p',{class:'gsay',role:'status'},'答對就能打中'+foe.name+'！'),area=h('div',{class:'garea'}),pow=h('div',{class:'gpow'});
- me.className='gchar';mo.className='gchar'+(b.kind==='elite'?' gelite':'')+(b.t?' gt gt'+b.t:'');if(st.game.pet){const p=petArt(st.game.pet);p.className='gart gpet';me.append(p)}
+ me.className='gchar';mo.className='gchar'+(b.kind==='elite'?' gelite':'')+(b.cid&&b.cid===rareToday().cid&&!rareToday().got?' grare':'')+(b.t?' gt gt'+b.t:'');if(st.game.pet){const p=petArt(st.game.pet);p.className='gart gpet';me.append(p)}
  const show=()=>{const many=b.maxHearts>5;/* 超過 5 顆改寫數字，手機才放得下 */hearts.replaceChildren(h('span',{style:'color:#c4231b','aria-label':'你的愛心剩 '+b.hearts+' 顆'},many?'♥':'♥'.repeat(b.hearts)),h('span',many?{}:{style:'opacity:.3','aria-hidden':'true'},many?' '+b.hearts+' / '+b.maxHearts:'♥'.repeat(b.maxHearts-b.hearts)));
   hp.replaceChildren(h('div',{class:'gbar','aria-label':foe.name+'的血量剩 '+GearCore.hpOf(b)+' / '+(b.full||b.max)},h('i',{style:'width:'+GearCore.hpOf(b)/(b.full||b.max)*100+'%'})),h('span',{},GearCore.hpOf(b)+' / '+(b.full||b.max)));
   mo.classList.toggle('glow',b.hp>0&&b.hp<=Math.ceil(b.max/3));/* 快打贏了：怪物頭昏眼花 */
@@ -2504,13 +2507,13 @@ function gameBattle(wrap){const b=battle,foe=gFoe(b);
  const act=(el,c)=>{el.classList.remove('ghit','gatk','gatk2');void el.offsetWidth;if(c)el.classList.add(c)};
  const pop=(el,node)=>{el.append(node);setTimeout(()=>node.remove(),950)};/* 飄字和刀光：時間到就拿掉（關閉動畫的裝置也會拿掉） */
  const mute=h('button',{class:'gmute',onclick:()=>{st.game.mute=!st.game.mute;save();mute.textContent=st.game.mute?'音效：關':'音效：開'}},st.game.mute?'音效：關':'音效：開');
- const step=()=>{const cur=gNext(b);
-  area.replaceChildren(cur.how==='back'&&b.kind!=='wrong'?h('p',{class:'small',style:'margin:10px 0 0;font-weight:700'},'這是你以前答錯的題目，答對經驗值最多！'):'',quiz(cur.q,ok=>{
+ const step=()=>{const cur=gNext(b),mv=cur.mv&&GearCore.MOVES[cur.mv];if(mv){say.textContent='使出'+mv.name+'！';act(mo,'gatk2')}else if(b.r+b.w)say.textContent='換你出手！';
+  area.replaceChildren(cur.how==='back'&&b.kind!=='wrong'?h('p',{class:'small',style:'margin:10px 0 0;font-weight:700'},'這是你以前答錯的題目，答對經驗值最多！'):mv?h('p',{class:'gmove'},h('b',{},mv.name),foe.name+mv.say):'',quiz(cur.q,ok=>{
    const r=GameCore.hit(b,ok,Math.random()*100<st.coin.rule.crit);
    b.cur=null;b.want=PlanCore.lvStep(b.want,ok,b.min);
    if(b.over)b.res=GameCore.finish(st.game,b);
    record(b.sid,cur.cid,cur.orig,ok);const gift=lastRec.gift;b.xp+=lastRec.xp;if(lastRec.coin)b.k++;b.g=(b.g||0)+gift;
-   if(b.over){b.box=GameCore.drop(st.game,b,today());if(b.box&&GameCore.petXp(st.game)){b.px=GameCore.petXp(st.game);b.xp+=gainXp('pet','',b.px)}b.loot=GearCore.loot(st.game,b,Math.random);if(b.loot)b.box=b.loot.box;save()}
+   if(b.over){b.box=GameCore.drop(st.game,b,today());if(b.box&&GameCore.petXp(st.game)){b.px=GameCore.petXp(st.game);b.xp+=gainXp('pet','',b.px)}b.rare=GearCore.isRare(st.game,b,rareToday().cid,today());b.loot=GearCore.loot(st.game,b,Math.random,b.rare);if(b.loot)b.box=b.loot.box;b.dex=GearCore.record(st.game,b,b.rare,today());save()}
    act(me,ok?'gatk':r.saved?'':'ghit');act(mo,ok?(b.over==='win'?'gdie':'ghit'):'gatk2');show();gSound(ok?(r.crit?'crit':'hit'):'hurt');if(gift)setTimeout(()=>gSound('gift'),350);
    if(ok&&r.crit){scene.classList.remove('gquake');void scene.offsetWidth;scene.classList.add('gquake')}
    if(ok)pop(mo,h('div',{class:'gsparks'+(r.crit?' big':''),'aria-hidden':'true'},...Array.from({length:r.crit?12:7},(_,i)=>h('i',{style:'--r:'+Math.round(i*360/(r.crit?12:7))+'deg'}))));
@@ -2529,6 +2532,9 @@ function lootBox(b){const x=b.loot;if(!x)return null;const nm=x.rank&&GearCore.n
  return h('div',{},x.rank?h('div',{class:'gdrop'},art(GameArt.equip(x.slot,x.rank)),h('div',{},h('b',{},(x.dup?'又掉出':'掉出')+'「'+nm+'」！'),h('span',{class:'small'},x.dup?'已經有了，換成 '+x.dup+' 個星塵。':'比原本的好，已經幫你換上。'))):null,
   h('p',{class:'small'},'星塵 +'+x.dust+'（現在有 '+st.game.dust+' 個）'),
   ready?h('p',{class:'gup'},lv>=T.lv?'裝備變強了，可以挑戰「'+T.name+'」的怪！':'裝備夠強了，升到等級 '+T.lv+' 就能打「'+T.name+'」的怪！'):null)}
+/* 圖鑑：這隻記到多強、滿分數送什麼 */
+function dexBox(b){const x=b.dex;if(!x||!x.gain)return null;const n=GearCore.dexNext(st.game);
+ return h('div',{class:'gdex'},h('b',{},b.rare?'抓到今日稀有怪！圖鑑 +'+x.gain+' 分':'圖鑑新紀錄！+'+x.gain+' 分'),h('span',{class:'small'},x.boxes.length?'圖鑑滿 '+Math.floor(x.now/GearCore.STEP)*GearCore.STEP+' 分，送'+x.boxes.map(k=>GameCore.BOX[k].name).join('、')+'！':'圖鑑 '+x.now+' 分，再 '+n.left+' 分送'+GameCore.BOX[n.box].name+'。'))}
 function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',c=b.cid&&subj(b.sid).c.find(x=>x.id===b.cid),eli=win&&b.kind==='stage'&&GameCore.eliteOpen(st.game.stars,b.cid)&&!st.game.stars[GameCore.eliteKey(b.cid)],
   ns=win&&!eli&&b.kind!=='wrong'?gStages(subj(b.sid)):null,nx=ns&&ns.next!==(b.kind==='boss'?GameCore.bossKey(b.sid):b.cid)?ns.nx:null;/* 打贏了，下一隻打誰 */
  const left=b.kind==='wrong'?dueWrong(b.sid).length:0;
@@ -2540,12 +2546,13 @@ function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',c=b.cid&
   h('p',{},'答對 '+b.r+' 題、答錯 '+b.w+' 題｜經驗值 +'+b.xp+(b.px?'（'+GameCore.petOf(st.game.pet).name+'幫你多拿 '+b.px+'）':'')),
   b.box?h('div',{class:'gdrop'},art(GameArt.box(b.box)),h('div',{},h('b',{},'掉出'+GameCore.BOX[b.box].name+'！'),h('button',{class:'btn pri',onclick:end(()=>gShow('box'))},'去開寶箱')))
    :win?h('p',{class:'small mute'},st.game.day.drop.length>=GameCore.DROP_MAX?'今天打怪的 '+GameCore.DROP_MAX+' 個寶箱都拿到了，明天再來拿。經驗值照樣有。':'這一關的寶箱今天拿過了，打別隻還有。'):null,
-  lootBox(b),
+  lootBox(b),dexBox(b),
   eli?h('p',{class:'gup'},gFoe(Object.assign({},b,{kind:'elite'})).name+'出現了！'+(b.box?'打敗牠，寶箱更好':'題目難一點，敢不敢挑戰？')):null,
   b.k?h('p',{class:'small'},'學會 '+b.k+' 題。'+(b.g?'禮物裡有 '+b.g+' 個金幣。':'')+coinNow()):null,
   b.w?h('p',{class:'small mute'},'答錯的 '+b.w+' 題會變成錯題怪，明天再來找你。打敗牠們，經驗值最多。'):null,
   b.over!=='lose'?null:h('p',{class:'small mute'},'輸了不會扣任何東西，剛剛拿到的經驗值都留著。'+(b.t>GearCore.best(st.game,gLv())?'這種強度的怪要更好的裝備，先打弱一點的拿裝備，或去裝備鋪用星塵買。':'')),
   b.over==='lose'&&b.t>GearCore.best(st.game,gLv())?h('button',{class:'btn',onclick:end(()=>gShow('gear'))},'去裝備鋪'):null,
+  b.over==='lose'&&b.t&&b.kind!=='wrong'?h('button',{class:'btn',style:'margin-left:8px',onclick:end(()=>{gv.t=b.t-1;gShow('pre',b.kind==='boss'?GameCore.bossKey(b.sid):b.cid)})},'改打「'+GearCore.TIERS[b.t-1].name+'」的'):null,
   h('div',{class:'row',style:'justify-content:center;margin-top:12px'},
    !win&&c?h('button',{class:'btn pri',onclick:end(()=>gShow('pre',c.id))},'先看祕笈再挑戰'):null,
    eli?h('button',{class:'btn pri',onclick:end(()=>gStart('elite',b.cid))},'挑戰菁英怪'):null,
@@ -2553,17 +2560,20 @@ function gameResult(wrap){const b=battle,foe=gFoe(b),win=b.over==='win',c=b.cid&
    nx?h('button',{class:b.box?'btn':'btn pri',onclick:end(()=>{gv.sid=b.sid;gShow('pre',nx.k)})},'打下一隻：'+nx.name):null,
    h('button',{class:(win||!c)&&!b.box&&!eli&&!nx&&!left?'btn pri':'btn',onclick:end(()=>gShow('map'))},'回地圖'),
    b.kind==='wrong'||win&&b.res.stars===3?null:h('button',{class:'btn',onclick:end(()=>gStart(b.kind,b.cid))},'再打一次'))));return wrap}
-function gamePre(wrap){const T=GearCore.TIERS,tier=gTier(),lv0=gLv(),s=subj(gv.sid),boss=gv.cid===GameCore.bossKey(s.id),i=s.c.findIndex(c=>c.id===gv.cid),c=s.c[i],kind=boss?'boss':'stage',P=GameCore.petOf(st.game.pet);
+function gamePre(wrap){const R=rareToday(),rr=R.cid===gv.cid&&!R.got,mvs=GearCore.movesAt(ModeCore.open(gLv())),T=GearCore.TIERS,tier=gTier(),lv0=gLv(),s=subj(gv.sid),boss=gv.cid===GameCore.bossKey(s.id),i=s.c.findIndex(c=>c.id===gv.cid),c=s.c[i],kind=boss?'boss':'stage',P=GameCore.petOf(st.game.pet);
  const foe=gFoe({kind,sid:s.id,cid:gv.cid,t:tier}),ready=!boss||past.length>0,of=k=>GearCore.power(GameCore.start({kind:k,sid:s.id,lv:gLv(),heart:gv.heart}),st.game,tier),line=(k,t)=>{const x=of(k);return h('p',{class:'small mute',style:'margin:4px 0'},t+'：血量 '+x.full+'，你打一下 '+x.atk+'，要答對 '+x.max+' 題。你有 '+x.hearts+' 顆愛心')},open=!boss&&GameCore.eliteOpen(st.game.stars,gv.cid);
  wrap.append(backMap(),
-  h('div',{class:'card gres',style:'margin-top:14px'},(()=>{const a=art(foe.svg,'width:150px;height:150px;margin:0 auto');if(tier)a.classList.add('gt','gt'+tier);return a})(),h('h2',{},foe.name),
-   h('div',{class:'gtiers',role:'group','aria-label':'怪物強度'},T.map((x,i)=>{const lock=lv0<x.lv;return h('button',{class:'btn','aria-pressed':String(i===tier),disabled:lock,onclick:()=>{gv.t=i;gSound('tap');render()}},x.name,h('small',{},lock?'等級 '+x.lv:'掉'+GearCore.RANKS[i+1]))})),
+  h('div',{class:'card gres',style:'margin-top:14px'},(()=>{const a=art(foe.svg,'width:150px;height:150px;margin:0 auto');if(tier)a.classList.add('gt','gt'+tier);if(rr)a.classList.add('grare');return a})(),h('h2',{},foe.name),
+   h('div',{class:'gtiers',role:'group','aria-label':'怪物強度'},T.map((x,i)=>{const lock=lv0<x.lv;return h('button',{class:'btn','aria-pressed':String(i===tier),disabled:lock,onclick:()=>{gv.t=i;gSound('tap');render()}},x.name+(!lock&&GearCore.dexOf(st.game,gv.cid)>i?' ✓':''),h('small',{},lock?'等級 '+x.lv:'掉'+GearCore.RANKS[i+1]))})),
    tier>GearCore.best(st.game,lv0)?h('p',{class:'small',style:'margin:8px 0;font-weight:700'},'你的裝備還跟不上這種怪，會很難打。'):null,
-   h('p',{},boss?'出的都是會考歷屆原題，考'+s.name+'全部範圍。':'考的是「'+c.t+'」。'),line(kind,boss?'魔王':'一般怪'),boss?null:line('elite','菁英怪'),
-   h('p',{class:'small mute',style:'margin:4px 0 14px'},'每連續答對 '+GameCore.CRIT_EVERY+' 題會爆擊'+(st.coin.rule.crit?'，平常也有機會隨機爆擊':'')+(P?'。'+P.name+'：'+P.can.map(k=>GameCore.CAN[k].text).join('；'):'')+'。'),
-   h('button',{class:'btn',style:'margin:0 0 14px','aria-pressed':String(!!gv.heart),disabled:!gv.heart&&st.game.dust<GameCore.HEART_DUST,onclick:()=>{gv.heart=!gv.heart;render()}},gv.heart?'✓ 這場多一顆愛心（−'+GameCore.HEART_DUST+' 星塵）':'多帶一顆愛心（'+GameCore.HEART_DUST+' 星塵，你有 '+st.game.dust+'）'),
+   rr?h('p',{class:'gup'},'今日稀有怪！一定掉裝備，星塵兩倍'):null,
+   h('p',{},boss?'出的都是會考歷屆原題，考'+s.name+'全部範圍。':'考的是「'+c.t+'」。',GearCore.minLv(tier)>1?h('b',{},GearCore.minLv(tier)>2?'先出挑戰題，用完出進階題。':'題目從「進階」開始。'):''),
+   mvs.length?h('p',{class:'small',style:'margin:4px 0'},boss?'每一招都會：'+mvs.map(k=>GearCore.MOVES[k].name).join('、'):'今天的招式：'+GearCore.MOVES[GearCore.moveOf({kind,sid:s.id,cid:gv.cid},today(),2,mvs)].name+'（明天會換）'):null,
+   GearCore.dexOf(st.game,gv.cid)<=tier?h('p',{class:'small',style:'margin:4px 0;font-weight:700'},'打贏這種強度，圖鑑 +'+(tier+1-GearCore.dexOf(st.game,gv.cid))+' 分'):null,(x=>h('p',{style:'margin:8px 0 12px'},'答對 ',h('b',{},x.max+' 題'),'就打倒，你有 ',h('b',{},x.hearts+' 顆愛心'),'。'))(of(kind)),
    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn pri',disabled:!ready,onclick:()=>gStart(kind,boss?undefined:c.id)},ready?'開始戰鬥':'題目載入中…'),
-    boss?null:h('button',{class:'btn',disabled:!open,onclick:()=>gStart('elite',c.id)},open?'挑戰菁英怪 '+starText(st.game.stars[GameCore.eliteKey(c.id)]||0):'菁英怪（一般怪拿 2 顆星就會出現）'))),
+    boss?null:h('button',{class:'btn',disabled:!open,onclick:()=>gStart('elite',c.id)},open?'挑戰菁英怪 '+starText(st.game.stars[GameCore.eliteKey(c.id)]||0):'菁英怪（一般怪拿 2 顆星就會出現）')),
+   h('details',{style:'margin-top:14px',open:!!gv.heart},h('summary',{class:'small',style:'cursor:pointer'},'血量、爆擊和多帶愛心'),line(kind,boss?'魔王':'一般怪'),boss?null:line('elite','菁英怪'),h('p',{class:'small mute',style:'margin:4px 0 14px'},'每連續答對 '+GameCore.CRIT_EVERY+' 題會爆擊'+(st.coin.rule.crit?'，平常也有機會隨機爆擊':'')+(P?'。'+P.name+'：'+P.can.map(k=>GameCore.CAN[k].text).join('；'):'')+'。'),
+    h('button',{class:'btn',style:'margin:0 0 14px','aria-pressed':String(!!gv.heart),disabled:!gv.heart&&st.game.dust<GameCore.HEART_DUST,onclick:()=>{gv.heart=!gv.heart;render()}},gv.heart?'✓ 這場多一顆愛心（−'+GameCore.HEART_DUST+' 星塵）':'多帶一顆愛心（'+GameCore.HEART_DUST+' 星塵，你有 '+st.game.dust+'）'))),
   c?h('details',{class:'card',style:'margin-top:14px',open:cScore(c.id)==null},h('summary',{style:'cursor:pointer'},h('b',{},'祕笈：打之前先看這個')),h('div',{class:'lesson',style:'margin-top:10px'},c.l)):'');return wrap}
 /* 裝備鋪：看自己的裝備、用星塵買下一階、看哪種怪掉什麼 */
 function gameGear(wrap){const g=st.game,lv=gLv(),e=GearCore.gearOf(g),T=GearCore.TIERS,can=GearCore.best(g,lv);
@@ -2660,7 +2670,7 @@ function gameGuide(wrap){const G=GameCore,xp=(how,d)=>G.reward(how,d,true).xp,ul
   sec(GameArt.hero({hat:'scholar'}),'怎麼升級',ul('答對新題：基礎 +'+xp('new',1)+'、進階 +'+xp('new',2)+'、挑戰 +'+xp('new',3)+' 經驗值。','答對今天該複習的錯題：+'+xp('back',1)+'，最多！答對看過的題目 +'+xp('again',1)+'，答錯也有 +'+G.reward('new',1,false).xp+'。','每一科、每一個功能都算，不是只有打怪。看觀念、翻學習卡、寫作文也有。','從第 n 級升到下一級，要 50 × n 經驗值。每升一級送木寶箱，每 '+G.BIG_LV+' 級改送金寶箱。','等級 '+ModeCore.PICK_LV+' 開始，每天的路線可以自己選玩法；等級 '+ModeCore.MODES.think.lv+' 多一種「'+ModeCore.MODES.think.name+'」。'),h('div',{style:'margin-top:10px'},coinTable(['等級','累計經驗值','稱號','送什麼'],lvRow))),
   sec(GameArt.box('gold'),'怎麼打寶',ul('打贏一般怪掉木寶箱，拿滿 3 顆星掉銀寶箱。','打贏菁英怪掉銀寶箱，3 顆星掉金寶箱。打贏魔王掉金寶箱。','錯題怪全部打敗掉銀寶箱，有打敗至少 1 隻掉木寶箱。','同一關一天掉一次，打怪一天最多掉 '+G.DROP_MAX+' 個。','不打怪也有：當天答對 '+G.DAILY.map(x=>x[0]+' 題送'+G.BOX[x[1]].name).join('、')+'。','重複的寵物會換成星塵。星塵可以直接換你想要的寵物：'+G.RARE.map((r,i)=>r+' '+G.COST[i]).join('、')+' 個。','星塵可以換每天路線的玩法（'+ModeCore.PICK_DUST+' 個，等級 '+ModeCore.PICK_LV+' 開始）。輪到「'+ModeCore.MODES.boss.name+'」時，打倒牠送 '+ModeCore.BOSS_DUST+' 個星塵。','星塵還能：打怪前多帶一顆愛心（'+G.HEART_DUST+' 個）、換遊戲券（'+G.TIX_DUST+' 個）、幫寵物升級（'+G.PET_UP.join('、')+' 個）、讓寵物變閃亮（'+G.SHINE+' 個）、換光環（'+G.AURAS[0].dust+' 個起）。'),boxTable()),
   sec(GameArt.monster('m4',3,''),'怎麼打怪',ul('答對就打中怪物，答錯扣自己 1 顆愛心。怪物沒血就贏，愛心用完就輸。輸了不會扣任何東西。','連續答對 '+G.CRIT_EVERY+' 題會爆擊，傷害加倍。'+(R.crit?'平常每題也有 '+R.crit+'% 的機會爆擊。':''),'題目會跟著你調整：答對就難一點，答錯就簡單一點。','星星：全對 3 顆、錯 1 題 2 顆、錯 2 題以上 1 顆。','寵物能力：'+Object.values(G.CAN).map(x=>x.name+'（'+x.text+'）').join('、')+'。'),h('div',{style:'margin-top:10px'},coinTable(['怪物','要答對','你的愛心','怎麼出現'],[['一般怪',hp('stage').max+' 題',hp('stage').hearts,'一開始就有，每個觀念一隻'],['菁英怪',hp('elite').max+' 題',hp('elite').hearts,'一般怪拿 2 顆星，題目從進階開始'],['魔王',hp('boss').max+' 題',hp('boss').hearts,'打贏一半的一般怪，出歷屆原題'],['錯題怪','最多 '+G.WRONG_MAX,'每題一次機會','答錯的題目隔天會變成牠']]),h('p',{class:'small mute'},'愛心是等級 1 的數量，等級 '+G.LV_HEARTS.join('、')+' 各多 1 顆。'))),
-  sec(GameArt.equip('armor',4),'怪物強度和裝備',ul('怪物有 '+GearCore.TIERS.length+' 種強度，升級才打得到更強的：'+GearCore.TIERS.map(t=>t.name+'（等級 '+t.lv+'）').join('、')+'。','越強的怪掉越好的裝備、越多星塵，寶箱也會變好。','筆讓你一次打掉更多血，護具擋住強怪的攻擊，飾品讓你多拿星塵。掉到更好的會自動換上。','裝備也可以用星塵買。打比你弱的怪不會用全力，所以還是要答對幾題才會贏。')),
+  sec(GameArt.equip('armor',4),'怪物強度和裝備',ul('怪物有 '+GearCore.TIERS.length+' 種強度，升級才打得到更強的：'+GearCore.TIERS.map(t=>t.name+'（等級 '+t.lv+'）').join('、')+'。','越強的怪掉越好的裝備、越多星塵，寶箱也會變好。','狂暴以上的怪從進階題出起，烈焰以上先出挑戰題。打輸了可以改打弱一點的。','怪物會出招：'+Object.values(GearCore.MOVES).map(m=>m.name).join('、')+'。同一隻怪，明天會換一招。','每天有一隻稀有怪，一定掉裝備，星塵兩倍，當天只能抓一次。','每隻怪會記下你打贏過最強的那一種，加進圖鑑分數。每 '+GearCore.STEP+' 分送一個寶箱。','筆讓你一次打掉更多血，護具擋住強怪的攻擊，飾品讓你多拿星塵。掉到更好的會自動換上。','裝備也可以用星塵買。打比你弱的怪不會用全力，所以還是要答對幾題才會贏。')),
   sec(GameArt.icon('tix'),'小遊戲',ul('每答對 '+G.TIX_PER+' 題拿一張遊戲券，最多存 '+G.TIX_MAX+' 張，玩一次用一張。','玩完一定有星塵，獎牌越好拿越多。')),
   sec(GameArt.icon('coin'),'金幣和這些不一樣',ul(solo()?'金幣可以買裝扮，只看你做題的成績，隔天結算。':'金幣可以找老師換真的獎品，只看你做題的成績，隔天結算。',solo()?'寶箱、星塵、寵物不能換成金幣。':'寶箱、星塵、寵物只在遊戲裡用，不能換獎品。'),h('button',{class:'btn',style:'margin-top:10px',onclick:()=>go('coin')},'看金幣規則')));return wrap}
 
@@ -2668,9 +2678,9 @@ function gameGuide(wrap){const G=GameCore,xp=(how,d)=>G.reward(how,d,true).xp,ul
 const LAND={chi:['#dff5c9','#9ed489','#5fae6b'],eng:['#d5f1ff','#9fd8f5','#6cb7e0'],lis:['#f3dcff','#cfa6f0','#9a72cf'],math:['#dcf7b8','#a3dd82','#6cba62'],soc:['#fff1cf','#f0d08c','#d3a357'],sci:['#d3f7ee','#8fdccb','#4fab9f']};
 const PROPS=[[2,20,60],[94,14,54],[34,31,44],[66,36,46],[3,56,56],[96,52,62],[35,68,48],[67,72,42],[4,90,50],[95,88,56]];
 function gMap(sid,xs,next){const road=art(GameArt.road(xs.length)),L=LAND[sid];road.className='groad';
- return h('div',{class:'gmap',style:'--a:'+L[0]+';--b:'+L[1]+';--c:'+L[2]},PROPS.map(([x,y,w])=>{const e=art(GameArt.prop(sid),'left:'+x+'%;top:'+y+'%;width:'+w+'px');e.className='gprop';return e}),h('div',{class:'ggrid'},road,xs.map((x,i)=>{const row=Math.floor(i/3),col=row%2?2-i%3:i%3,n=st.game.stars[x.k]||0,e=!x.boss&&st.game.stars[GameCore.eliteKey(x.k)];
-  return h('button',{class:'gnode'+(x.boss?' gboss':'')+(n===3?' gdone':'')+(x.k===next?' gnext':''),style:'grid-row:'+(row+1)+';grid-column:'+(col+1),disabled:!x.open,onclick:()=>gShow('pre',x.k)},x.k===next?h('span',{class:'ghere'},art(GameArt.hero(st.game.wear)),h('b',{},'下一隻！')):null,art(x.svg,x.open?'':'filter:grayscale(1) brightness(.8)'),
-   h('span',{class:'gplate'},h('b',{},x.name),h('span',{class:'small'},x.sub),h('span',{class:'gstar2','aria-label':n+' 顆星'},starText(n)),e?h('span',{class:'small gel'},'菁英 '+starText(e)):null))})))}
+ return h('div',{class:'gmap',style:'--a:'+L[0]+';--b:'+L[1]+';--c:'+L[2]},PROPS.map(([x,y,w])=>{const e=art(GameArt.prop(sid),'left:'+x+'%;top:'+y+'%;width:'+w+'px');e.className='gprop';return e}),h('div',{class:'ggrid'},road,xs.map((x,i)=>{const row=Math.floor(i/3),col=row%2?2-i%3:i%3,n=st.game.stars[x.k]||0,e=!x.boss&&st.game.stars[GameCore.eliteKey(x.k)],dx=GearCore.dexOf(st.game,x.k),R=rareToday(),rr=R.cid===x.k&&!R.got,pic=art(x.svg,x.open?'':'filter:grayscale(1) brightness(.8)');if(dx>1)pic.classList.add('gt','gt'+(dx-1));if(rr)pic.classList.add('grare');
+  return h('button',{class:'gnode'+(x.boss?' gboss':'')+(n===3?' gdone':'')+(x.k===next?' gnext':''),style:'grid-row:'+(row+1)+';grid-column:'+(col+1),disabled:!x.open,onclick:()=>gShow('pre',x.k)},x.k===next?h('span',{class:'ghere'},art(GameArt.hero(st.game.wear)),h('b',{},'下一隻！')):null,pic,
+   h('span',{class:'gplate'},h('b',{},x.name),h('span',{class:'small'},x.sub),h('span',{class:'gstar2','aria-label':n+' 顆星'},starText(n)),e?h('span',{class:'small gel'},'菁英 '+starText(e)):null,dx>1||(st.game.glow||{})[x.k]?h('span',{class:'small gel'},(dx>1?GearCore.TIERS[dx-1].name+'級':'')+((st.game.glow||{})[x.k]?' 稀有':'')):null,rr?h('span',{class:'small grtag'},'今日稀有怪'):null))})))}
 function gHub(s){const g=st.game,L=GameCore.levelOf(g.xp),uns=[ModeCore.next(L.lv),GearCore.next(L.lv)].filter(Boolean).sort((a,b)=>a.lv-b.lv),un=uns[0],e=GearCore.gearOf(g),canGet=GearCore.SLOTS.filter(x=>{const y=GearCore.canBuy(g,x.id,L.lv);return y&&y.ok&&g.dust>=y.price}).length,big=(Math.floor(L.lv/GameCore.BIG_LV)+1)*GameCore.BIG_LV,t=GameCore.TITLES.find(x=>x[0]===big),gear=GameCore.GEAR.find(x=>x.lv===big),bg=art(GameArt.scene(GameCore.OPEN.indexOf(s.id)));bg.className='gbg';
  const tile=(v,pic,name,n)=>h('button',{class:'gtile',onclick:()=>gShow(v)},art(pic),h('span',{},name),n?h('i',{'aria-label':n+' 個'},String(n)):null);
  return h('div',{class:'ghub'},bg,h('div',{class:'ghin'},meArt(132),h('div',{class:'ginfo'},h('div',{class:'lvl'},h('span',{class:'gtag'},GameCore.titleOf(L.lv)),h('b',{},'等級 '+L.lv)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),
@@ -2682,17 +2692,19 @@ function gStages(s){const g=st.game;
  const cs=s.c.filter(c=>!c.auto),cids=cs.map(c=>c.id),n=GameCore.cleared(g.stars,cids),need=GameCore.bossNeed(cs.filter(c=>!c.plus).map(c=>c.id)),open=n>=need,bk=GameCore.bossKey(s.id);
  const xs=[...cs.map((c,i)=>({k:c.id,name:GameArt.nameOf(c.id,c.t),sub:c.t,svg:GameArt.monster(c.id,i,c.t),open:true})),{k:bk,name:GameArt.bossName(s.id),sub:open?'會考歷屆原題':'再打贏 '+(need-n)+' 關就會開',svg:GameArt.boss(s.id),open,boss:true}],next=PlanCore.nextStage(g.stars,cids,open,bk),nx=xs.find(x=>x.k===next);
  return{cs,n,xs,next,nx}}
+function rareCard(){const R=rareToday(),s=subj(R.sid),i=s.c.findIndex(c=>c.id===R.cid),c=s.c[i],pic=art(GameArt.monster(R.cid,i,c.t));if(R.got)return h('p',{class:'small',style:'margin:12px 4px 0;font-weight:700'},'今日稀有怪抓到了！明天換別隻。');pic.classList.add('grare');
+ return h('div',{class:'gquest grq'},pic,h('div',{},h('span',{class:'small'},'今日稀有怪，只有今天'),h('b',{},GameArt.nameOf(R.cid,c.t)),h('span',{class:'small'},s.name+'・一定掉裝備，星塵兩倍')),h('button',{class:'btn',onclick:()=>{gv.sid=R.sid;gShow('pre',R.cid)}},'去抓'))}
 VIEWS.game=()=>{const wrap=h('div',{class:'game'}),g=st.game;gv.sid=gv.sid||(GameCore.OPEN.includes(g.sid)?g.sid:GameCore.OPEN[0]);const s=subj(gv.sid);
  if(battle)return battle.over&&!battle.cur?gameResult(wrap):gameBattle(wrap);
  const V={gear:gameGear,shop:gameShop,box:gameBoxes,pets:gamePets,mini:gameMini,guide:gameGuide}[gv.v];if(V)return V(wrap);
  if(gv.v==='pre'&&gv.cid)return gamePre(wrap);
  const{cs,n,xs,next,nx}=gStages(s),due=dueWrong(s.id).length,wait=st.wrong.filter(w=>w.sid===s.id).length-due;
- wrap.append(gHub(s),h('div',{class:'gquest'},art(nx.svg),h('div',{},h('span',{class:'small'},s.name+'的下一隻'),h('b',{},nx.name),h('span',{class:'small'},nx.sub)),h('button',{class:'cta',onclick:()=>gShow('pre',next)},'去挑戰')),
+ wrap.append(gHub(s),h('div',{class:'gquest'},art(nx.svg),h('div',{},h('span',{class:'small'},s.name+'的下一隻'),h('b',{},nx.name),h('span',{class:'small'},nx.sub)),h('button',{class:'cta',onclick:()=>gShow('pre',next)},'去挑戰')),rareCard(),
   h('div',{class:'card',style:'margin-top:14px'},h('b',{},'今天的寶箱'),dayTrack()),
   h('div',{class:'tabs',style:'margin:18px 0 0'},GameCore.OPEN.map(id=>h('button',{'aria-pressed':String(id===s.id),onclick:()=>{gv.sid=g.sid=id;save();render()}},subj(id).name))),
   due?h('div',{class:'card gwrong'},art(GameArt.wrong(),'width:84px;height:84px;flex:none'),h('div',{style:'flex:1'},h('b',{},'錯題怪出現了 '+due+' 隻！'),h('p',{class:'small',style:'margin:4px 0 8px'},'都是你以前答錯的題目，打敗牠們經驗值最多。'),h('button',{class:'btn pri',onclick:()=>gStart('wrong')},'去打錯題怪')))
    :wait>0?h('p',{class:'small mute',style:'margin:14px 0 0'},'還有 '+wait+' 隻錯題怪躲起來了，過幾天會再出現。'):'',
-  h('div',{class:'gprog'},h('b',{},s.name+'：打贏 '+n+' / '+cs.length+' 隻'),h('div',{class:'bar'},h('i',{style:'width:'+n/cs.length*100+'%'}))),
+  h('div',{class:'gprog'},h('b',{},s.name+'：打贏 '+n+' / '+cs.length+' 隻'),h('div',{class:'bar'},h('i',{style:'width:'+n/cs.length*100+'%'})),h('p',{class:'small',style:'margin:6px 0 0'},'怪物圖鑑 '+GearCore.points(g)+' 分，再 '+GearCore.dexNext(g).left+' 分送'+GameCore.BOX[GearCore.dexNext(g).box].name+'。打贏越強的，分數越多。')),
   gMap(s.id,xs,next));
  return wrap};
 /* AI 家教 */
