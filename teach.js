@@ -165,8 +165,17 @@
     const xs = lines(c.l);
     return turns.map(([by, x, at, eg], i) => Object.assign({ k: 'say', by, say: plain(x), shows: [...(at || []).map(j => ({ t: xs[j] })), ...(eg ? [{ t: eg, eg: 1 }] : [])], seg: { f: rec.f, a: rec.t[i], z: i + 1 < turns.length ? rec.t[i + 1] : rec.d }, stay: 0 }, i ? null : { k: 'title', show: c.t }));
   }
+  /* 一題的對話（需求 164）。turns 的第三格是這一句講到哪幾個選項：正確答案就圈起來，其他的劃掉；第四格是寫上黑板的算式。
+   * 沒講到的選項，最後一句把原因寫在黑板上，學生選的那個排最前面 */
+  function talkQ(q, turns, rec, plain, pick) {
+    const said = turns.flatMap(t => t[2] || []), rest = q.o.map((_, i) => i).filter(i => i !== q.a && !said.includes(i)).sort((a, b) => (b === pick) - (a === pick));
+    return turns.map(([by, x, at, eg], i) => {
+      const is = [...(at || []), ...(i === turns.length - 1 ? rest : [])];
+      return { k: !is.length ? 'say' : is[0] === q.a ? 'ring' : 'cut', by, say: plain(x), show: '', is, why: is.map(j => right((q.w || [])[j])), eg: eg || '', seg: { f: rec.f, a: rec.t[i], z: i + 1 < turns.length ? rec.t[i + 1] : rec.d }, stay: 0 };
+    });
+  }
   const secs = (script, rate) => Math.round(script.reduce((n, x) => n + lasts(x.say, rate) + (x.stay || 400), 0) / 1000);
 
-  const TeachCore = { CHUNK, CHUNK_EN, readable, voice, pieces, roles, tone, lasts, question, lesson, talk, secs };
+  const TeachCore = { CHUNK, CHUNK_EN, readable, voice, pieces, roles, tone, lasts, question, lesson, talk, talkQ, secs };
   if (typeof module !== 'undefined' && module.exports) module.exports = TeachCore; else g.TeachCore = TeachCore;
 })(typeof window !== 'undefined' ? window : globalThis);

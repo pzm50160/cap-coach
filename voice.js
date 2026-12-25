@@ -161,9 +161,15 @@
     }
     return { why: 'done', skipped, calls: o.calls };
   }
+  /* 波形前面的檔頭（WAV，單聲道 16 位元）。n 是波形有幾個位元組 */
+  function wavHead(n, rate) {
+    const d = new DataView(new ArrayBuffer(44)), s = (p, t) => { for (let i = 0; i < t.length; i++) d.setUint8(p + i, t.charCodeAt(i)); };
+    s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, n, true);
+    return d.buffer;
+  }
   /* 官方價格：每秒聲音多少美元（2026-12-25 查到，2027 年起加倍） */
   const UP = Date.parse('2027-01-01T00:00:00-08:00'), usd = (secs, now) => secs * (new Date(now) < UP ? .000225 : .00045);
   const secsOf = units => units.reduce((n, u) => n + .3 + size(u.text) * .215, 0);
-  const VoiceCore = { MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, talkId, record, recordTalks, UP, usd, secsOf };
+  const VoiceCore = { MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, talkId, record, recordTalks, wavHead, UP, usd, secsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = VoiceCore; else g.VoiceCore = VoiceCore;
 })(typeof window !== 'undefined' ? window : globalThis);
