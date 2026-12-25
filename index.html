@@ -1279,8 +1279,16 @@ function talkQ(q0,pick,order,hi){const b=past.find(x=>'past-'+x.id===q0.id),q=b?
  return{script,draw}}
 /* 一課要講的內容：講解＋一題示範。示範過的題目記成看過，練習時就不會馬上又出現 */
 /* 對話稿（data/talks.json，每一句都核對過）。這一課有做好的對話聲音，就用對話上課 */
+/* 載入老師的聲音：清單和對話稿都到了，課程才有新聲音 */
 let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=cfab50a6').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
 const talkOf=c=>{const r=REC.talks[c.id],t=TALKS&&TALKS[c.id];return r&&t&&r.f===VoiceCore.talkId(t)?r:null};
+let voiceP=null,lessonWait=false;const voiceOk=()=>!!(REC.v&&TALKS),VOICE_WAIT=8000,HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=b93657e2').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
+/* 上課。剛打開網頁就按，聲音的資料可能還在下載：等它到了再開始，不然整課都會變成裝置的聲音（需求 163）。真的等不到才用裝置的 */
+function openLesson(f,end,used){const open=()=>{segBad.clear();segSlow.clear();openBoard([talkLesson(f,used)],end)};if(voiceOk())return open();if(lessonWait)return;lessonWait=true;const at=location.hash;
+ toast('老師正在準備，馬上開始。');clip.src=HUSH;const p=clip.play();if(p)p.catch(()=>{});/* 手機規定按下去的當下就要播，等一下才播得出來 */
+ Promise.race([loadVoice(),new Promise(r=>setTimeout(r,VOICE_WAIT))]).then(()=>{lessonWait=false;if(location.hash===at)open()})}
+/* 載入老師的聲音結束 */
 function talkLesson(f,used){const rec=talkOf(f.c);if(rec)return{t:f.s.name+'・'+f.c.t,script:TeachCore.talk(f.c,TALKS[f.c.id],rec,VoiceCore.plain),draw:()=>({paper:null,opts:[]}),on:()=>{const q=f.c.q.filter(x=>!x.img).sort((a,b)=>(a.d||1)-(b.d||1))[0];if(q){saw([q]);if(used)used.add(q.id)}}};
  const q=f.c.q.filter(x=>!x.img&&!(used&&used.has(x.id))).sort((a,b)=>(a.d||1)-(b.d||1))[0]||null,d=q&&talkQ(q,null,null,'');
  const all=TeachCore.lesson(f.c,q,q?{steps:ownSteps[q.id],hear:q.say,tr:ownEn[q.id],date:!['math','sci'].includes(f.s.id)}:{});
@@ -1526,7 +1534,7 @@ VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:
   if(x.read){const f=x.f,t0=Date.now(),b=h('button',{class:'cta',onclick:()=>{if(Date.now()-t0>=GameCore.READ_SEC*1000)effort('read',f.c.id);gSound('tap');next()}},'看懂了，來打題目！');
    const simp=h('div',{});
    area.replaceChildren(h('div',{class:'q'},h('div',{class:'rcard'},art(monsterOf(f)),h('div',{},h('span',{class:'gtag'},f.s.name),h('h2',{style:'margin:8px 0 4px'},f.c.t),h('p',{class:'small mute',style:'margin:0'},GameArt.nameOf(f.c.id,f.c.t)+'擋在路上。先看招式，再打敗牠！'))),
-    h('div',{class:'lesson',style:'margin:18px 0'},f.c.l),h('div',{},talkBtn('看老師上課（'+boardMins(lessonSecs(f))+'）','',()=>openBoard([talkLesson(f)],['換我打題目',()=>b.click()]))),aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=f.s.name+'・'+f.c.t;
+    h('div',{class:'lesson',style:'margin:18px 0'},f.c.l),h('div',{},talkBtn('看老師上課（'+boardMins(lessonSecs(f))+'）','',()=>openLesson(f,['換我打題目',()=>b.click()]))),aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=f.s.name+'・'+f.c.t;
      const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+f.s.name+'：'+f.c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+f.c.l,{modelTier:'quick'}).catch(e=>errMsg(e));simp.replaceChildren(h('div',{class:'ai'},t))}),simp,h('div',{style:'margin-top:16px'},b)));return}
   const q=runPick(R,x),sid=x.w?x.w.sid:x.f.s.id,cid=x.w?x.w.cid:x.f.c.id,orig=x.w?x.w.q:q;
   area.replaceChildren(h('p',{class:'small',style:'margin:14px 2px -4px;font-weight:700'},x.w?'以前輸給它的錯題，這次贏回來！':subj(sid).name+'・'+x.f.c.t),quiz(q,ok=>{
@@ -1558,7 +1566,7 @@ VIEWS.talk=()=>{const s=subj(cur.tk||'math'),xs=talkList(),due=st.wrong.length-s
   h('div',{class:'card'},h('h3',{},'講我最近錯的題目'),xs.length?h('p',{},xs.length+' 題，'+boardMins(talkAll().reduce((n,x)=>n+TeachCore.secs(x.script),0))+'，會一題接一題講。'):h('p',{},due?'你的錯題今天都要複習。先自己做一次，做完再來聽。':'現在沒有錯題。答錯的題目會自動放進來。'),
    xs.length?h('button',{class:'btn pri',onclick:()=>openBoard(talkAll(),['去錯題本',()=>go('review')])},'開始聽'):due?h('button',{class:'btn pri',onclick:()=>go('review')},'先去複習'):null),
   h('h3',{style:'margin-top:22px'},'挑一課來聽'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.tk=x.id;render()}},x.name))),
-  h('div',{class:'mgrid'},[...next,...s.c.filter(c=>!next.includes(c))].map(c=>h('button',{class:'mt lt'+(next.includes(c)?' hot':''),onclick:()=>openBoard([talkLesson({s,c})],['去練這一課',()=>goLesson({s,c})])},next.includes(c)?h('em',{},'建議先聽'):null,art(monsterOf({s,c})),h('span',{},c.t),h('small',{},boardMins(lessonSecs({s,c})))))))};
+  h('div',{class:'mgrid'},[...next,...s.c.filter(c=>!next.includes(c))].map(c=>h('button',{class:'mt lt'+(next.includes(c)?' hot':''),onclick:()=>openLesson({s,c},['去練這一課',()=>goLesson({s,c})])},next.includes(c)?h('em',{},'建議先聽'):null,art(monsterOf({s,c})),h('span',{},c.t),h('small',{},boardMins(lessonSecs({s,c})))))))};
 /* 試聽老師的聲音（擁有者用，需求 149）：同一段課文，放幾種 AI 真人聲音來挑。用自己存在「AI 設定」的 Gemini */
 const VOICE_KEY=KEY+'-voice',vo={text:'math',style:'',list:null,err:'',busy:'',more:false},heard={},vPlayer=new Audio();/* heard：聽過的留著，再聽不花額度 */
 const VSTYLE=[['','自然'],['warm, patient, like chatting with a student','親切'],['upbeat and encouraging','有精神']];
@@ -1694,7 +1702,7 @@ VIEWS.learn=()=>{
  const simp=h('div',{});
  wrap.append(h('button',{class:'btn',onclick:()=>{cur.cid=null;if(b)go(b);else{render();window.scrollTo(0,cur.y||0)}}},b?'← 回'+BACK[b]:'← 回 '+s.name+' 觀念列表'),
   h('div',{class:'card',style:'margin-top:14px'},h('div',{class:'rcard'},art(monsterOf({s,c})),h('h3',{},c.t)),h('div',{class:'lesson',style:'margin-top:10px'},c.l),
-   talkBtn('看老師上課（'+boardMins(lessonSecs({s,c}))+'）',' pri',()=>openBoard([talkLesson({s,c},used)],['換我做',()=>area.scrollIntoView()])),
+   talkBtn('看老師上課（'+boardMins(lessonSecs({s,c}))+'）',' pri',()=>openLesson({s,c},['換我做',()=>area.scrollIntoView()],used)),
    h('div',{class:'row',style:'margin-top:14px'},aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=s.name+'・'+c.t;
     const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+s.name+'：'+c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+c.l,{modelTier:'quick'}).catch(e=>errMsg(e));
     simp.replaceChildren(h('div',{class:'ai'},t))})),simp));
@@ -2960,7 +2968,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun=newCards(d,ids);render();window.scrollTo(0,0)}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-fetch('data/voice.json?v=b93657e2').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks};if(Object.keys(d.talks).length)loadTalks()}).catch(()=>{});loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);loadOwnEn();loadOwnSteps();dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('talk')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
+loadVoice();loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);loadOwnEn();loadOwnSteps();dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('talk')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
