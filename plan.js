@@ -154,16 +154,16 @@
   }
 
   /* 今天的路線：一段一段的步驟。used 先放進要贏回的錯題，主課才不會馬上又出同一題 */
-  function routeNew({ d, wrong, fs, parts, was }) {
+  function routeNew({ d, wrong, fs, parts, was, play, turn }) {
     const steps = wrong.slice(0, parts.wrong).map(w => ({ w }));
     fs.forEach((f, i) => { steps.push({ f, read: true }); const n = i ? parts.mix : parts.main; for (let k = 1; k <= n; k++) steps.push(k === n ? { f, real: true } : { f }); });
-    return { d, steps, i: 0, n: 0, total: RUN_N, right: 0, combo: 0, best: 0, xp: 0, k: 0, want: {}, used: new Set(steps.filter(x => x.w).map(x => x.w.q.id)), fs, was };
+    return { d, steps, i: 0, n: 0, total: RUN_N, right: 0, combo: 0, best: 0, xp: 0, k: 0, want: {}, used: new Set(steps.filter(x => x.w).map(x => x.w.q.id)), fs, was, play, turn };
   }
   /* 走到一半的路線存在瀏覽器：只存題號，題目內容回題庫拿 */
-  const ROUTE_KEYS = ['d', 'i', 'n', 'total', 'right', 'combo', 'best', 'xp', 'k', 'want', 'was'];
+  const ROUTE_KEYS = ['d', 'i', 'n', 'total', 'right', 'combo', 'best', 'xp', 'k', 'want', 'was', 'play', 'turn'];
   const packRoute = r => Object.assign(Object.fromEntries(ROUTE_KEYS.map(k => [k, r[k]])), {
     over: !!r.over, used: [...r.used], fs: r.fs.map(f => f.c.id),
-    steps: r.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, id: x.w.q.id }, f: x.f && r.fs.indexOf(x.f), read: x.read, real: x.real, ans: x.ans, qid: x.q ? x.q.id : x.qid })),
+    steps: r.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, id: x.w.q.id }, f: x.f && r.fs.indexOf(x.f), read: x.read, real: x.real, ans: x.ans, hit: x.hit, qid: x.q ? x.q.id : x.qid })),
   });
   /* 接著走。隔天、走完了、或那一課已經不在了就回傳 null（重新排） */
   function unpackRoute(s, today, findLesson) {
@@ -172,7 +172,7 @@
     if (fs.some(f => !f)) return null;
     return Object.assign(Object.fromEntries(ROUTE_KEYS.map(k => [k, s[k]])), {
       fs, used: new Set(s.used),
-      steps: s.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, q: { id: x.w.id } }, f: x.f == null ? undefined : fs[x.f], read: x.read, real: x.real, ans: x.ans, qid: x.qid })),
+      steps: s.steps.map(x => ({ w: x.w && { sid: x.w.sid, cid: x.w.cid, q: { id: x.w.id } }, f: x.f == null ? undefined : fs[x.f], read: x.read, real: x.real, ans: x.ans, hit: x.hit, qid: x.qid })),
     });
   }
   /* 跳過已經答完的；全部答完就是走完了 */

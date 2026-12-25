@@ -214,6 +214,14 @@ main .gres h2{margin-inline:auto}
 .rtop{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:900}.rtop span,.rtop button{padding:4px 12px;border-radius:99px;background:#fffffff0;color:#24163a}.rtop button{border:0;min-height:34px;font-weight:700;font-size:14px;cursor:pointer}
 .rcombo{position:absolute;left:0;right:0;top:36px;text-align:center;font-size:25px;font-weight:900;color:#e0364f;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 5px #fff;animation:gfloat 1.2s forwards;pointer-events:none}
 .rcard{display:flex;gap:16px;align-items:center}.rcard .gart{flex:none;width:96px;height:98px;background:none;animation:gidle 2.4s ease-in-out infinite;transform-origin:50% 100%}
+/* 每天的玩法 */
+.mplay{margin:10px 0}.mtip{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--y) 18%,var(--card));font-size:15px;line-height:1.5}.mtip b{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:99px;background:#33204a;color:#fff}
+.msay{margin:14px 0 10px;font-weight:800;text-align:center}.mcard{padding:20px 16px;border:3px solid #33204a;border-radius:20px;background:var(--card);text-align:center;font-size:20px;font-weight:700;line-height:1.5;box-shadow:0 5px 0 #33204a;overflow-wrap:anywhere}.mcard small{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--mute)}
+.mpaper{position:relative;border-color:#5c8fd6;box-shadow:0 5px 0 #5c8fd6}.mbad{padding-right:72px}.mbad::after{content:"✗";position:absolute;right:16px;top:50%;margin-top:-30px;font-size:58px;line-height:1;color:#e0364f;animation:gin .35s cubic-bezier(.3,1.5,.6,1)}
+.mtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.mtwo .btn{min-height:58px;font-size:18px;font-weight:800}.myes{border-color:#2f9e55}.mno{border-color:#e0364f}.mflip{animation:mflip .35s}@keyframes mflip{from{transform:perspective(700px) rotateY(80deg)}}.mkeep span{display:inline-block;margin:4px 4px 0 0;padding:2px 10px;border:1.5px solid var(--line);border-radius:99px}
+.mvs{display:grid;gap:8px}.mvs .opt{min-height:70px;font-size:18px;font-weight:700;text-align:center}.mvs i{justify-self:center;padding:2px 14px;border-radius:99px;background:#c4231b;color:#fff;font-style:normal;font-weight:900}.mbody .opts+.btn,.mbody .cta+.btn{margin-top:14px}
+.mtoday{margin:16px 0;padding:14px 16px;border:2.5px dashed #b78a00;border-radius:18px;background:color-mix(in srgb,var(--y) 12%,var(--card))}.mtoday>small,.mtoday>b,.mtoday>span{display:block}.mtoday>b{font-size:21px}.mtoday p{margin:8px 0 0}.mtoday summary{margin-top:10px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline}.mpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.mpick small{display:block;font-weight:400}
+.rfoe.rbig{width:78px;height:80px;right:58px}.rhp{position:absolute;right:140px;bottom:30px;width:92px}.rhp span{display:block;margin-bottom:1px;font-size:12px;line-height:1.1;text-align:right;font-weight:900;color:#24163a;text-shadow:0 0 4px #fff,0 0 4px #fff}.rhp .gbar{height:11px}
 /* 手機往下捲看題目、看解析時，場景只留最下面的進度和血量，其餘讓給題目 */
 @media(max-width:760px){.rstage{top:-66px}.gscene{top:-78px!important}}
 #view:has(.rsheet){padding-bottom:130px}.rsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -14px 34px -16px #0008;animation:rup .32s cubic-bezier(.3,1.4,.6,1)}.rsheet>div{max-width:724px;margin:0 auto;display:flex;align-items:center;gap:14px}.rsheet p{flex:1;margin:0;line-height:1.35}.rsheet p b{font-size:19px;font-weight:900}.rsheet p span{display:block;font-size:14px;color:var(--mute)}
@@ -293,7 +301,8 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=8f0afdf3"></script>
+<script src="plan.js?v=b960838d"></script>
+<script src="modes.js?v=d31c28d7"></script>
 <script src="teach.js?v=4c346295"></script>
 <script src="voice.js?v=6be6cac1"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
@@ -1017,7 +1026,7 @@ function quiz(q,onDone,free,was){
   fb.append(anaBox(q,oi)||'');
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;
-  if(!ok&&!free){const bar=learnBar(q,oi,[list,fb],()=>{const fs=learn?learn.fns:[];learn=null;st.learnAt=null;save();fs.forEach(f=>f())});learn={box,bar,fns:[]};st.learnAt={q:Object.assign({},q,{goText:undefined,hideP:undefined}),p:oi};fb.after(bar.el)}
+  if(!ok&&!free){const bar=learnBar(q,oi,[list,fb],()=>{const fs=learn?learn.fns:[];learn=null;st.learnAt=null;save();fs.forEach(f=>f())});learn={box,bar,fns:[]};st.learnAt={q:Object.assign({},q,{goText:undefined,hideP:undefined,play:undefined}),p:oi};fb.after(bar.el)}
   onDone&&onDone(ok);const rec=lastRec;if(rec&&rec.slip)fb.prepend(slipBox(rec.slip));
   const got=(document.querySelector('.rsheet')?'':xpText(rec))+(rec&&rec.coin?coinNow():rec&&rec.rush?RUSH_SAY:'');/* 有下方結果列時，經驗值寫在那裡，不說兩次 */
   if(got)fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},got));
@@ -1026,12 +1035,31 @@ function quiz(q,onDone,free,was){
   const x=h('button',{class:'cutb','aria-label':'刪去選項 '+'ABCD'[k],onclick:()=>{if(done)return;const on=!cut.has(oi);on?cut.add(oi):cut.delete(oi);b.classList.toggle('cut',on);b.disabled=on;x.textContent=on?'復原':'刪去'}},'刪去');
   btns.push(b);cuts.push(x);list.append(h('div',{class:'orow'},b,x))});
  const top=q.goText||(read?box:null);/* 題組的文章在外面那一層 */
- box.append(list,top?readBack(q,top):'',pad||'',fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));if(was!=null)btns[order.indexOf(was)].click();return box}
+ let play=null;if(q.play&&q.play!=='boss'&&was==null&&ModeCore.fits(q)){list.style.display='none';play=playUI(q.play,q,order,(oi,gone,claim)=>{play.remove();list.style.display='';if(oi==null)return;btns[order.indexOf(oi)].click();for(const i of gone)btns[order.indexOf(i)].classList.add('cut');
+  const w=ElimCore.normW(q.w,q.o.length);if(claim!=null&&claim!==q.a&&oi===q.a&&w)fb.querySelector(':scope>b').nextSibling.nextSibling.after(h('p',{style:'margin:8px 0'},h('b',{},'同學寫「'+optSay(q,claim)+'」，錯在：'),w[claim]))})}
+ box.append(play||'',list,top?readBack(q,top):'',pad||'',fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));if(was!=null)btns[order.indexOf(was)].click();return box}
 const RUSH_SAY='最近答很快的題目常常錯，這題先不算金幣和經驗值。慢一點，把題目看完再選。';
 /* 重新整理過：把還沒弄懂的那一題照原樣放回來（不再記一次錯） */
 function reviveLearn(){const L=st.learnAt;if(learn||!L)return;st.learnAt=null;quiz(L.q,null,false,L.p)}
 /* 上一題還沒學會就離開、又來做題：先把上一題放回來，學會了才出新題目 */
 function heldQuiz(next){const w=h('div',{},h('p',{class:'ltip'},h('b',{},'上一題還沒弄懂。'),'看完解析再選一次，就接著做下一題。',h('button',{class:'btn',type:'button',style:'display:block;margin-top:10px',onclick:jumpTo(learn.box.querySelector('.fb'))},'看解析 ↓')),learn.box);learn.bar.own(null);afterLearn(()=>{if(w.isConnected)toast('好，接著做下一題！');w.replaceWith(next());window.scrollTo(0,0)});return w}
+/* 每天的玩法（規則在 modes.js）：只是換一種方式把答案選出來。選好後 go(選項, 劃掉的) 會去按原本那顆選項按鈕，計分和解析都照舊 */
+function playUI(kind,q,order,go){const M=ModeCore.MODES[kind],body=h('div',{class:'mbody',role:'group'}),box=h('div',{class:'mplay'},h('p',{class:'mtip'},h('b',{},M.name),M.tip),body);
+ const show=(...xs)=>body.replaceChildren(...xs.filter(Boolean)),say=t=>h('p',{class:'msay',role:'status'},t),card=oi=>h('div',{class:'mcard'},optBody(q,oi));
+ const opt=(oi,f)=>h('button',{class:'opt',onclick:()=>{gSound('tap');f(oi)}},optBody(q,oi)),two=(a,af,b,bf)=>h('div',{class:'mtwo'},h('button',{class:'btn myes',onclick:()=>{gSound('tap');af()}},a),h('button',{class:'btn mno',onclick:()=>{gSound('tap');bf()}},b));
+ const UI={
+  mark:()=>{const c=ModeCore.claim(q,Math.random),paper=card(c),yes=()=>go(c,[],c);paper.classList.add('mpaper');paper.prepend(h('small',{},'同學寫的答案'));
+   show(paper,say('他寫對了嗎？'),two('○ 他對了',yes,'✗ 他錯了',()=>{paper.classList.add('mbad');show(paper,say('那正確答案是哪一個？'),h('div',{class:'opts'},order.filter(i=>i!==c).map(i=>opt(i,x=>go(x,[],c)))),h('button',{class:'btn',onclick:yes},'等一下，他好像是對的'))}))},
+  flip:()=>{const keep=[],gone=[];let i=0;const kept=()=>keep.length?h('p',{class:'small mkeep'},'留著的：',...keep.map(k=>h('span',{},optBody(q,k)))):null;
+   const step=()=>{if(i<order.length){const oi=order[i],c=card(oi);c.classList.add('mflip');show(say('第 '+(i+1)+' / '+order.length+' 張，它有可能嗎？'),c,two('有可能，留著',()=>{keep.push(oi);i++;step()},'不可能，劃掉',()=>{gone.push(oi);i++;step()}),kept());return}
+    const r=ModeCore.flipEnd(keep),again=h('button',{class:'btn',onclick:()=>UI.flip()},'重新翻一次');
+    if(r.again)return show(say('全部都劃掉了！可是一定有一個是對的，再翻一次看看。'),again);
+    if(r.left)return show(say('剩下 '+r.left.length+' 個，選出最對的那一個。'),h('div',{class:'opts'},r.left.map(k=>opt(k,x=>go(x,gone)))),again);
+    show(say('只剩這一個了！'),card(r.pick),h('button',{class:'cta',onclick:()=>go(r.pick,gone)},'就選它'),again)};step()},
+  duel:()=>{const step=s=>{if(s.b==null)return go(s.a,[]);show(say(s.no===s.total?'冠軍賽！哪一個才是答案？':'第 '+s.no+' 場（共 '+s.total+' 場），哪一個比較對？'),h('div',{class:'mvs'},opt(s.a,x=>step(ModeCore.duelNext(s,x))),h('i',{'aria-hidden':'true'},'對決'),opt(s.b,x=>step(ModeCore.duelNext(s,x)))))};step(ModeCore.duel(shuffle([...order])))},
+  think:()=>show(say('心裡有答案了嗎？'),h('button',{class:'cta',onclick:()=>go(null,[])},'想好了，看選項'))};
+ UI[kind]();return box}
+/* 玩法結束 */
 /* 題組（閱讀測驗等）：文章只出現一次，下面依序作答同組每一小題（答完一題才出下一題），最後說這組答對幾題。
    onEach(原本的題目,ok) 每答一題呼叫（記錄用原本的題目，錯題本才看得到文章）；onEnd 整組做完呼叫 */
 function groupQuiz(qs,onEach,onEnd){const box=h('div',{class:'jump hold'}),first=qs[0],read=isRead(first),ask=h('div',{class:'jump'});let k=0,right=0;
@@ -1478,7 +1506,7 @@ const WAIT_DOTS='<svg viewBox="0 0 40 40"><g fill="#cbc4b2"><circle cx="9" cy="2
 const homeStop=(x,ready)=>!x.f?{t:'贏回錯題',n:x.n+'\u00a0題'}:ready?{t:x.f.c.t,n:x.f.s.name+' '+x.n+'\u00a0題'}:{t:'準備中',n:''};
 VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,left=mid?now.total-now.n:null,sv=savedExam();
  const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0,g=window.BadgeCore?BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal):null;
- const line=PlanCore.homeLine({over,mid,left,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0});
+ const line=PlanCore.homeLine({over,mid,left,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0})+(over||mid?'':'今天玩「'+ModeCore.MODES[ModeCore.today(today(),gLv(),runTurn()).main].name+'」。');
  const fun=['嘿，別戳我，快出發！','今天只要 10 題，做得到的。','答錯也沒關係，會有經驗值。','我們的目標：那個寶箱！'];let k=0;
  const say=h('p',{class:'hsay',role:'status'},line),me=meArt(156),hr=new Date().getHours(),night=hr>=18||hr<5,bg=art(GameArt.scene(night?3:over?1:0));bg.className='gbg';me.setAttribute('role','button');me.setAttribute('tabindex','0');me.setAttribute('aria-label','和角色打招呼');
  const poke=()=>{me.classList.remove('hop');void me.offsetWidth;me.classList.add('hop');gSound('tap');say.textContent=fun[k++%fun.length]};me.addEventListener('click',poke);me.addEventListener('keydown',e=>{if(e.key==='Enter')poke()});me.addEventListener('animationend',()=>me.classList.remove('hop'));
@@ -1501,7 +1529,9 @@ let dayRun=null,bankOk=false;/* 進行中的路線，也存在瀏覽器：離開
 const RUN_KEY=KEY+'-run',running=()=>clsNow('run')&&!!dayRun&&!dayRun.over;
 const keepRun=()=>{try{dayRun?localStorage.setItem(RUN_KEY,JSON.stringify(PlanCore.packRoute(dayRun))):localStorage.removeItem(RUN_KEY)}catch(e){}};
 const loadRun=()=>{try{return PlanCore.unpackRoute(JSON.parse(localStorage.getItem(RUN_KEY)||'null'),today(),findC)}catch(e){return null}};
-const runPlan=()=>{const L=runLessons(),wrong=dueAll();return PlanCore.routeNew({d:today(),wrong,fs:L.xs,parts:PlanCore.runParts(wrong.length,L.lesson),was:L.xs.map(f=>cScore(f.c.id))})};
+const runPlan=()=>{const L=runLessons(),wrong=dueAll();return PlanCore.routeNew({d:today(),wrong,fs:L.xs,parts:PlanCore.runParts(wrong.length,L.lesson),was:L.xs.map(f=>cScore(f.c.id)),play:ModeCore.today(today(),gLv(),runTurn()),turn:runTurn()})};
+/* 今天的第幾輪：再走一輪時換另一種玩法 */
+const runTurn=()=>dayRun&&dayRun.d===today()?(dayRun.turn||0)+1:0;
 async function runStart(btn){btn.disabled=true;btn.textContent='題目準備中…';await bankReady;dayRun=runPlan();keepRun()}
 /* 答對滿幾題送寶箱是 game.js 的規則；今天已經拿到第一個寶箱就不用再提 */
 const boxHint=()=>{const[n,k]=GameCore.DAILY[0],left=n-GameCore.dayOf(st.game,today()).r;return left>0?'，答對 '+left+' 題新題送'+GameCore.BOX[k].name:''};
@@ -1523,28 +1553,39 @@ function runPick(R,x){if(x.q)return x.q;
  const id=x.f.c.id,all=PastCore.conceptPool(x.f.c.q,past,id).filter(q=>!q.grp),left=all.filter(q=>!R.used.has(q.id)),sc=cScore(id);
  R.want[id]=R.want[id]||(sc==null||sc<.5?1:sc<.8?2:3);
  const q=PastCore.conceptNext(x.real&&PlanCore.realOnes(left,(st.mastery[id]||{r:0}).r,st.seen)||warm(left.length?left:all,id,R.want[id]),PlanCore.lvOf(R.want[id]),Math.random,seenDue(x.f.s.id));R.used.add(q.id);saw([q]);return x.q=q}
+/* 今天這一課怎麼玩。第一課可以用星塵換成自己想玩的，等級夠了才有得選 */
+function modeCard(R,f,redraw){if(!R.play)return'';const id=ModeCore.of(R,{f}),M=ModeCore.MODES,L=GameCore.levelOf(st.game.xp),lv=L.lv,box=h('div',{class:'mtoday'},h('small',{},'這一課的玩法'),h('b',{},M[id].name),h('span',{},M[id].tip));
+ if(f!==R.fs[0])return box;
+ if(lv<ModeCore.PICK_LV){box.append(h('p',{class:'small'},'等級 '+ModeCore.PICK_LV+' 就能自己選玩法。你現在等級 '+lv+'。'));return box}
+ const few=st.game.dust<ModeCore.PICK_DUST;
+ box.append(h('details',{},h('summary',{},'換一種玩法（'+ModeCore.PICK_DUST+' 星塵，你有 '+st.game.dust+' 個）'),few?h('p',{class:'small'},'星塵不夠。開寶箱、玩小遊戲、打倒今日魔王都會拿到。'):'',
+  h('div',{class:'mpick'},Object.keys(M).filter(k=>k!==id).map(k=>{const lock=lv<M[k].lv;return h('button',{class:'btn',disabled:lock||few,onclick:()=>{if(ModeCore.choose(st.game,R.play,k,lv)){save();keepRun();gSound('buy');redraw()}}},M[k].name,lock?h('small',{},'等級 '+M[k].lv+' 解鎖'):'')}))));return box}
 VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:'card'},h('p',{},'今天的路線還沒開始。'),h('button',{class:'cta',onclick:()=>go('home')},'回今天')));
  if(!bankOk)return h('div',{class:'run'},h('div',{class:'card'},'題目準備中…'));
  PlanCore.skipDone(R);if(R.over)return runEnd(R);
- const wrap=h('div',{class:'run'}),area=h('div',{}),fill=h('i',{}),me=h('div',{class:'rme'},meArt(70)),box=art(GameArt.box('wood')),cnt=h('span',{}),bg=art(GameArt.scene(0)),foe=h('div',{class:'rfoe','aria-hidden':'true'});bg.className='gbg';box.classList.add('rbox');
- const quit=h('button',{onclick:()=>{go('home');levelPop()}},'先休息'),stage=h('div',{class:'rstage'},bg,h('div',{class:'rline'},fill),box,foe,me,h('div',{class:'rtop'},cnt,quit));
+ const wrap=h('div',{class:'run'}),area=h('div',{}),fill=h('i',{}),me=h('div',{class:'rme'},meArt(70)),box=art(GameArt.box('wood')),cnt=h('span',{}),hp=h('div',{class:'rhp',hidden:true}),bg=art(GameArt.scene(0)),foe=h('div',{class:'rfoe','aria-hidden':'true'});bg.className='gbg';box.classList.add('rbox');
+ const quit=h('button',{onclick:()=>{go('home');levelPop()}},'先休息'),stage=h('div',{class:'rstage'},bg,h('div',{class:'rline'},fill),box,foe,me,hp,h('div',{class:'rtop'},cnt,quit));
  const move=()=>{const p=R.n/R.total;fill.style.width=p*100+'%';me.style.left='calc(44px + (100% - 168px) * '+p+')';cnt.textContent='第 '+Math.min(R.n+1,R.total)+' / '+R.total+' 題';box.classList.toggle('near',R.total-R.n===1)};
+ /* 今日魔王：血條；打光就倒下，送星塵 */
+ const hpShow=f=>{const on=!!f&&ModeCore.of(R,{f})==='boss';hp.hidden=!on;if(on){const b=ModeCore.boss(R,f);hp.replaceChildren(h('span',{},GameArt.bossName(f.s.id)),h('div',{class:'gbar','aria-label':'魔王的血量剩 '+b.hp+' / '+b.max},h('i',{style:'width:'+b.hp/b.max*100+'%'})))}return on};
+ const bossHit=x=>{x.hit=true;hpShow(x.f);foe.className='rfoe rbig';void foe.offsetWidth;const win=!ModeCore.boss(R,x.f).hp;foe.classList.add(win?'gdie':'ghit');if(win){st.game.dust+=ModeCore.BOSS_DUST;save();const c=h('div',{class:'rcombo',role:'status'},'打倒魔王！星塵 +'+ModeCore.BOSS_DUST);stage.append(c);setTimeout(()=>c.remove(),2200);gSound('win')}keepRun()};
  const act=c=>{me.classList.remove('hop','ghit');void me.offsetWidth;me.classList.add(c)};
  const top=()=>window.scrollTo({top:0});
  const next=()=>{R.i++;if(R.i>=R.steps.length){R.over=true;render();top();return}step();top()};
- const step=()=>{const x=R.steps[R.i];if(x.ans)return next();if(!x.read&&!runPick(R,x)){x.ans=true;R.total--;return next()}/* 題庫已經拿掉的錯題：跳過 */keepRun();move();const k=x.f?R.fs.indexOf(x.f):3;if(bg.dataset.k!==String(k)){bg.dataset.k=k;bg.innerHTML=GameArt.scene(k);foe.className='rfoe';void foe.offsetWidth;foe.classList.add('in');foe.replaceChildren(art(x.f?monsterOf(x.f):GameArt.wrong()))}/* 換一課就換一個地方、換一隻怪物 */
+ const step=()=>{const x=R.steps[R.i];if(x.ans)return next();if(!x.read&&!runPick(R,x)){x.ans=true;R.total--;return next()}/* 題庫已經拿掉的錯題：跳過 */keepRun();move();const k=x.f?R.fs.indexOf(x.f):3;if(bg.dataset.k!==String(k)){bg.dataset.k=k;bg.innerHTML=GameArt.scene(k);const big=hpShow(x.f);foe.className='rfoe'+(big?' rbig':'');void foe.offsetWidth;foe.classList.add('in');foe.replaceChildren(art(big?GameArt.boss(x.f.s.id):x.f?monsterOf(x.f):GameArt.wrong()))}/* 換一課就換一個地方、換一隻怪物 */
   if(x.read){const f=x.f,t0=Date.now(),b=h('button',{class:'cta',onclick:()=>{if(Date.now()-t0>=GameCore.READ_SEC*1000)effort('read',f.c.id);gSound('tap');next()}},'看懂了，來打題目！');
    const simp=h('div',{});
-   area.replaceChildren(h('div',{class:'q'},h('div',{class:'rcard'},art(monsterOf(f)),h('div',{},h('span',{class:'gtag'},f.s.name),h('h2',{style:'margin:8px 0 4px'},f.c.t),h('p',{class:'small mute',style:'margin:0'},GameArt.nameOf(f.c.id,f.c.t)+'擋在路上。先看招式，再打敗牠！'))),
+   area.replaceChildren(h('div',{class:'q'},h('div',{class:'rcard'},art(monsterOf(f)),h('div',{},h('span',{class:'gtag'},f.s.name),h('h2',{style:'margin:8px 0 4px'},f.c.t),h('p',{class:'small mute',style:'margin:0'},GameArt.nameOf(f.c.id,f.c.t)+'擋在路上。先看招式，再打敗牠！'))),modeCard(R,f,()=>{delete bg.dataset.k;step()}),
     h('div',{class:'lesson',style:'margin:18px 0'},f.c.l),h('div',{},talkBtn('看老師上課（'+boardMins(lessonSecs(f))+'）','',()=>openLesson(f,['換我打題目',()=>b.click()]))),aiBtn('還是不懂，再講簡單一點',async()=>{curLabel=f.s.name+'・'+f.c.t;
      const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+f.s.name+'：'+f.c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+f.c.l,{modelTier:'quick'}).catch(e=>errMsg(e));simp.replaceChildren(h('div',{class:'ai'},t))}),simp,h('div',{style:'margin-top:16px'},b)));return}
-  const q=runPick(R,x),sid=x.w?x.w.sid:x.f.s.id,cid=x.w?x.w.cid:x.f.c.id,orig=x.w?x.w.q:q;
-  area.replaceChildren(h('p',{class:'small',style:'margin:14px 2px -4px;font-weight:700'},x.w?'以前輸給它的錯題，這次贏回來！':subj(sid).name+'・'+x.f.c.t),quiz(q,ok=>{
+  const mode=ModeCore.of(R,x),q=runPick(R,x),sid=x.w?x.w.sid:x.f.s.id,cid=x.w?x.w.cid:x.f.c.id,orig=x.w?x.w.q:q;
+  area.replaceChildren(h('p',{class:'small',style:'margin:14px 2px -4px;font-weight:700'},x.w?'以前輸給它的錯題，這次贏回來！':subj(sid).name+'・'+x.f.c.t),quiz(mode?Object.assign({},q,{play:mode}):q,ok=>{
    if(x.f)st.went[cid]=today();record(sid,cid,orig,ok);x.ans=true;R.n++;R.xp+=lastRec.xp||0;if(lastRec.coin)R.k++;if(!x.w)R.want[cid]=PlanCore.lvStep(R.want[cid],ok);
    if(ok){R.right++;R.combo++;R.best=Math.max(R.best,R.combo)}else R.combo=0;keepRun();
    if(!ok)toWhy(area);
    move();cnt.textContent='完成 '+R.n+' / '+R.total+' 題';act(ok?'hop':'ghit');gSound(ok?(R.combo>2?'crit':'hit'):'hurt');
-   const nx=R.steps[R.i+1],last=!nx||nx.f!==x.f;foe.className='rfoe';void foe.offsetWidth;foe.classList.add(last?'gdie':ok?'ghit':'gatk2');/* 這一課的最後一題做完，怪物就讓路 */
+   const nx=R.steps[R.i+1],last=!nx||nx.f!==x.f;/* 這一課的最後一題做完，怪物就讓路；魔王要血打光才倒，答錯但看懂了也算打中 */
+   if(mode==='boss'&&ok)bossHit(x);else{foe.className='rfoe'+(mode==='boss'?' rbig':'');void foe.offsetWidth;foe.classList.add(mode==='boss'?'gatk2':last?'gdie':ok?'ghit':'gatk2');if(mode==='boss'&&learn)learn.bar.on(L=>{if(L.st==='done'&&L.won&&!x.hit)bossHit(x)})}
    if(R.combo>1){const c=h('div',{class:'rcombo','aria-hidden':'true'},'連對 '+R.combo+' 題！');stage.append(c);setTimeout(()=>c.remove(),1250)}if(R.combo===3||R.combo===6||R.combo===10){const c=confetti();stage.append(c);setTimeout(()=>c.remove(),2600)}
    area.append(sheet(ok,cheer(ok,R.n),ok?'':'往下看為什麼，下次就會了。',R.i+1<R.steps.length?'下一題':boxCount()?'開寶箱':'看成果',next))}))};
  wrap.append(stage,area);step();return wrap};
@@ -2407,7 +2448,7 @@ function gotLoot(r){if(r.box)loot[r.box]=(loot[r.box]||0)+1;if(r.tix)loot.tix=(l
  if((r.box||r.tix)&&!lootT)lootT=setTimeout(()=>{toast('得到'+Object.entries(loot).map(([k,n])=>(k==='tix'?'遊戲券':GameCore.BOX[k].name)+' '+n+(k==='tix'?' 張':' 個')).join('、')+'！');loot={};lootT=0},0)}
 /* 升級：跳出來慶祝，列出拿到什麼。戰鬥中先記著，打完才跳 */
 let ups=[];
-const upList=xs=>{const n={};for(const x of xs)n[x.box]=(n[x.box]||0)+1;return[...Object.keys(n).map(k=>GameCore.BOX[k].name+' '+n[k]+' 個'),...xs.flatMap(x=>[x.title?'新稱號「'+x.title+'」':'',x.gear?'等級裝扮「'+x.gear+'」':'',x.heart?'愛心多 1 顆':'']).filter(Boolean)]};
+const upList=xs=>{const n={};for(const x of xs)n[x.box]=(n[x.box]||0)+1;return[...Object.keys(n).map(k=>GameCore.BOX[k].name+' '+n[k]+' 個'),...xs.flatMap(x=>[x.title?'新稱號「'+x.title+'」':'',x.gear?'等級裝扮「'+x.gear+'」':'',x.heart?'愛心多 1 顆':'',...ModeCore.unlock(x.lv)]).filter(Boolean)]};
 function levelPop(){if(!ups.length||document.querySelector('dialog.gpop'))return;const xs=ups;ups=[];
  const d=h('dialog',{class:'gpop','aria-label':'升級了'}),close=f=>()=>{d.close();f&&f()};d.addEventListener('close',()=>d.remove());
  d.append(confetti(),meArt(130),h('h2',{},'升到等級 '+xs[xs.length-1].lv+'！'),h('ul',{},upList(xs).map(t=>h('li',{},t))),
@@ -2575,8 +2616,8 @@ function miniResult(wrap){const m=mini,M=GameCore.MINI[m.id],r=m.res,again=[...n
 function gameGuide(wrap){const G=GameCore,xp=(how,d)=>G.reward(how,d,true).xp,ul=(...a)=>h('ul',{style:'margin:0;padding-left:20px'},a.map(x=>h('li',{style:'margin:6px 0'},x))),sec=(pic,t,...x)=>h('div',{class:'card gsec'},art(pic),h('div',{},h('h3',{},t),...x)),hp=k=>G.start({kind:k,lv:1}),R=st.coin.rule;
  let sum=0;const lvRow=[];for(let l=1;l<=30;l++){const t=G.TITLES.find(x=>x[0]===l);if(t){const g=G.GEAR.find(x=>x.lv===l);lvRow.push([l,sum,t[1],[g?g.name:'',G.LV_HEARTS.includes(l)?'愛心 +1':'',l>1?'金寶箱':''].filter(Boolean).join('、')||'—'])}sum+=50*l}
  wrap.append(backMap(),h('h2',{style:'margin-top:14px'},'怎麼玩'),h('p',{},'做題目 → 打贏怪物、拿經驗值 → 升級、開寶箱 → 收集寵物和裝扮，再去挑戰更強的怪物。'),
-  sec(GameArt.hero({hat:'scholar'}),'怎麼升級',ul('答對新題：基礎 +'+xp('new',1)+'、進階 +'+xp('new',2)+'、挑戰 +'+xp('new',3)+' 經驗值。','答對今天該複習的錯題：+'+xp('back',1)+'，最多！答對看過的題目 +'+xp('again',1)+'，答錯也有 +'+G.reward('new',1,false).xp+'。','每一科、每一個功能都算，不是只有打怪。看觀念、翻學習卡、寫作文也有。','從第 n 級升到下一級，要 50 × n 經驗值。每升一級送木寶箱，每 '+G.BIG_LV+' 級改送金寶箱。'),h('div',{style:'margin-top:10px'},coinTable(['等級','累計經驗值','稱號','送什麼'],lvRow))),
-  sec(GameArt.box('gold'),'怎麼打寶',ul('打贏一般怪掉木寶箱，拿滿 3 顆星掉銀寶箱。','打贏菁英怪掉銀寶箱，3 顆星掉金寶箱。打贏魔王掉金寶箱。','錯題怪全部打敗掉銀寶箱，有打敗至少 1 隻掉木寶箱。','同一關一天掉一次，打怪一天最多掉 '+G.DROP_MAX+' 個。','不打怪也有：當天答對 '+G.DAILY.map(x=>x[0]+' 題送'+G.BOX[x[1]].name).join('、')+'。','重複的寵物會換成星塵。星塵可以直接換你想要的寵物：'+G.RARE.map((r,i)=>r+' '+G.COST[i]).join('、')+' 個。','星塵還能：打怪前多帶一顆愛心（'+G.HEART_DUST+' 個）、換遊戲券（'+G.TIX_DUST+' 個）、幫寵物升級（'+G.PET_UP.join('、')+' 個）、讓寵物變閃亮（'+G.SHINE+' 個）、換光環（'+G.AURAS[0].dust+' 個起）。'),boxTable()),
+  sec(GameArt.hero({hat:'scholar'}),'怎麼升級',ul('答對新題：基礎 +'+xp('new',1)+'、進階 +'+xp('new',2)+'、挑戰 +'+xp('new',3)+' 經驗值。','答對今天該複習的錯題：+'+xp('back',1)+'，最多！答對看過的題目 +'+xp('again',1)+'，答錯也有 +'+G.reward('new',1,false).xp+'。','每一科、每一個功能都算，不是只有打怪。看觀念、翻學習卡、寫作文也有。','從第 n 級升到下一級，要 50 × n 經驗值。每升一級送木寶箱，每 '+G.BIG_LV+' 級改送金寶箱。','等級 '+ModeCore.PICK_LV+' 開始，每天的路線可以自己選玩法；等級 '+ModeCore.MODES.think.lv+' 多一種「'+ModeCore.MODES.think.name+'」。'),h('div',{style:'margin-top:10px'},coinTable(['等級','累計經驗值','稱號','送什麼'],lvRow))),
+  sec(GameArt.box('gold'),'怎麼打寶',ul('打贏一般怪掉木寶箱，拿滿 3 顆星掉銀寶箱。','打贏菁英怪掉銀寶箱，3 顆星掉金寶箱。打贏魔王掉金寶箱。','錯題怪全部打敗掉銀寶箱，有打敗至少 1 隻掉木寶箱。','同一關一天掉一次，打怪一天最多掉 '+G.DROP_MAX+' 個。','不打怪也有：當天答對 '+G.DAILY.map(x=>x[0]+' 題送'+G.BOX[x[1]].name).join('、')+'。','重複的寵物會換成星塵。星塵可以直接換你想要的寵物：'+G.RARE.map((r,i)=>r+' '+G.COST[i]).join('、')+' 個。','星塵可以換每天路線的玩法（'+ModeCore.PICK_DUST+' 個，等級 '+ModeCore.PICK_LV+' 開始）。輪到「'+ModeCore.MODES.boss.name+'」時，打倒牠送 '+ModeCore.BOSS_DUST+' 個星塵。','星塵還能：打怪前多帶一顆愛心（'+G.HEART_DUST+' 個）、換遊戲券（'+G.TIX_DUST+' 個）、幫寵物升級（'+G.PET_UP.join('、')+' 個）、讓寵物變閃亮（'+G.SHINE+' 個）、換光環（'+G.AURAS[0].dust+' 個起）。'),boxTable()),
   sec(GameArt.monster('m4',3,''),'怎麼打怪',ul('答對打怪物 1 滴血，答錯扣自己 1 顆愛心。怪物沒血就贏，愛心用完就輸。輸了不會扣任何東西。','連續答對 '+G.CRIT_EVERY+' 題會爆擊，打 2 滴血。'+(R.crit?'平常每題也有 '+R.crit+'% 的機會爆擊。':''),'題目會跟著你調整：答對就難一點，答錯就簡單一點。','星星：全對 3 顆、錯 1 題 2 顆、錯 2 題以上 1 顆。','寵物能力：'+Object.values(G.CAN).map(x=>x.name+'（'+x.text+'）').join('、')+'。'),h('div',{style:'margin-top:10px'},coinTable(['怪物','血量','你的愛心','怎麼出現'],[['一般怪',hp('stage').max,hp('stage').hearts,'一開始就有，每個觀念一隻'],['菁英怪',hp('elite').max,hp('elite').hearts,'一般怪拿 2 顆星，題目從進階開始'],['魔王',hp('boss').max,hp('boss').hearts,'打贏一半的一般怪，出歷屆原題'],['錯題怪','最多 '+G.WRONG_MAX,'每題一次機會','答錯的題目隔天會變成牠']]),h('p',{class:'small mute'},'愛心是等級 1 的數量，等級 '+G.LV_HEARTS.join('、')+' 各多 1 顆。'))),
   sec(GameArt.icon('tix'),'小遊戲',ul('每答對 '+G.TIX_PER+' 題拿一張遊戲券，最多存 '+G.TIX_MAX+' 張，玩一次用一張。','玩完一定有星塵，獎牌越好拿越多。')),
   sec(GameArt.icon('coin'),'金幣和這些不一樣',ul(solo()?'金幣可以買裝扮，只看你做題的成績，隔天結算。':'金幣可以找老師換真的獎品，只看你做題的成績，隔天結算。',solo()?'寶箱、星塵、寵物不能換成金幣。':'寶箱、星塵、寵物只在遊戲裡用，不能換獎品。'),h('button',{class:'btn',style:'margin-top:10px',onclick:()=>go('coin')},'看金幣規則')));return wrap}
@@ -2588,10 +2629,10 @@ function gMap(sid,xs,next){const road=art(GameArt.road(xs.length)),L=LAND[sid];r
  return h('div',{class:'gmap',style:'--a:'+L[0]+';--b:'+L[1]+';--c:'+L[2]},PROPS.map(([x,y,w])=>{const e=art(GameArt.prop(sid),'left:'+x+'%;top:'+y+'%;width:'+w+'px');e.className='gprop';return e}),h('div',{class:'ggrid'},road,xs.map((x,i)=>{const row=Math.floor(i/3),col=row%2?2-i%3:i%3,n=st.game.stars[x.k]||0,e=!x.boss&&st.game.stars[GameCore.eliteKey(x.k)];
   return h('button',{class:'gnode'+(x.boss?' gboss':'')+(n===3?' gdone':'')+(x.k===next?' gnext':''),style:'grid-row:'+(row+1)+';grid-column:'+(col+1),disabled:!x.open,onclick:()=>gShow('pre',x.k)},x.k===next?h('span',{class:'ghere'},art(GameArt.hero(st.game.wear)),h('b',{},'下一隻！')):null,art(x.svg,x.open?'':'filter:grayscale(1) brightness(.8)'),
    h('span',{class:'gplate'},h('b',{},x.name),h('span',{class:'small'},x.sub),h('span',{class:'gstar2','aria-label':n+' 顆星'},starText(n)),e?h('span',{class:'small gel'},'菁英 '+starText(e)):null))})))}
-function gHub(s){const g=st.game,L=GameCore.levelOf(g.xp),big=(Math.floor(L.lv/GameCore.BIG_LV)+1)*GameCore.BIG_LV,t=GameCore.TITLES.find(x=>x[0]===big),gear=GameCore.GEAR.find(x=>x.lv===big),bg=art(GameArt.scene(GameCore.OPEN.indexOf(s.id)));bg.className='gbg';
+function gHub(s){const g=st.game,L=GameCore.levelOf(g.xp),un=ModeCore.next(L.lv),big=(Math.floor(L.lv/GameCore.BIG_LV)+1)*GameCore.BIG_LV,t=GameCore.TITLES.find(x=>x[0]===big),gear=GameCore.GEAR.find(x=>x.lv===big),bg=art(GameArt.scene(GameCore.OPEN.indexOf(s.id)));bg.className='gbg';
  const tile=(v,pic,name,n)=>h('button',{class:'gtile',onclick:()=>gShow(v)},art(pic),h('span',{},name),n?h('i',{'aria-label':n+' 個'},String(n)):null);
  return h('div',{class:'ghub'},bg,h('div',{class:'ghin'},meArt(132),h('div',{class:'ginfo'},h('div',{class:'lvl'},h('span',{class:'gtag'},GameCore.titleOf(L.lv)),h('b',{},'等級 '+L.lv)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(L.into/L.need*100)+'%'})),
-   h('p',{class:'small',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級。等級 '+big+' 送金寶箱'+(t?'、稱號「'+t[1]+'」':'')+(gear?'、'+gear.name:'')+'。'))),
+   h('p',{class:'small',style:'margin:0 0 8px'},'再 '+(L.need-L.into)+' 經驗值升級。等級 '+big+' 送金寶箱'+(t?'、稱號「'+t[1]+'」':'')+(gear?'、'+gear.name:'')+'。'+(un?'等級 '+un.lv+' '+un.what.join('、')+'。':'')))),
   h('div',{class:'gbag'},chip('coin',CoinCore.balance(st.coin)),chip('dust',g.dust),chip('tix',g.tix)),
   h('div',{class:'gmenu'},tile('box',GameArt.box('gold'),'開寶箱',boxCount()),tile('pets',GameArt.pet(g.pet||'chick'),'寵物'),tile('shop',GameArt.hero({hat:'crown',cape:'redcape'}),'裝扮'),tile('mini',GameArt.pet('mole'),'小遊戲',g.tix),tile('guide',GameArt.icon('book'),'怎麼玩')))}
 /* 這一科有哪些關、打贏幾隻、下一隻打誰（地圖和打贏畫面共用） */
