@@ -5,11 +5,13 @@
 (function (root) {
   'use strict';
   /* 預設規則，老師可以在「金幣」頁改。per 每題幾個、min 當天至少做幾題、p0 答對率至少幾 %，
-     p1／b1 答對率滿 p1 % 加 b1 個，滿 p2 % 再加 b2 個，cap 每天上限；
+     p1／b1 答對率滿 p1 % 加 b1 個，滿 p2 % 再加 b2 個，cap 每天滿幾個之後變慢，變慢後每 ex 個才算 1 個（0 是滿了就停）：完全停掉的話，學生就不想再學了；
      crit 冒險模式隨機爆擊的機率 %、gp 出現禮物的機率 %、gx 禮物最多幾個金幣；
      fast 幾秒以內作答算快答（題目長的會再多幾秒）、fp 快答的答對率至少幾 %，不到的話快答的題目都不算、low 最近 NEAR 題的答對率至少幾 %（這三個防猜，設 0 就關掉）；
+     學習的金幣（不用先做滿 min 題，也不會變慢，因為只有做題才有金幣的話，學生就不去看講解了）：
+     ls 聽完一課、連續做對那一課的新題目多給幾個；sq 答錯後看完講解、做對另一題，賺回來幾個（不能比 per 多，不然學生會故意先做錯）；lm 一天最多算幾次；
      做滿 m1 題多給 c1 個，做滿 m2 題再多給 c2 個（預設不給，老師要用再填）。老師的試算表還是舊版時會少後面幾項，也當成關掉 */
-  const RULE = { per: 1, min: 10, p0: 40, p1: 60, b1: 5, p2: 80, b2: 5, cap: 50, crit: 10, gp: 10, gx: 5, fast: 3, low: 35, fp: 60, m1: 20, c1: 0, m2: 40, c2: 0 };
+  const RULE = { per: 1, min: 10, p0: 40, p1: 60, b1: 5, p2: 80, b2: 5, cap: 50, ex: 3, ls: 3, sq: 1, lm: 10, crit: 10, gp: 10, gx: 5, fast: 3, low: 35, fp: 60, m1: 20, c1: 0, m2: 40, c2: 0 };
   const NEAR = 60; // 四選一亂猜 60 題，答對率碰巧滿 35% 的機會很小；認真做的學生就算只有四成五也過得了
   const QUICK_NEAR = 20, QUICK_MIN = 5; // 快答看最近 20 題的答對率；不到 5 題還看不出來，先當作真的會
   const QUICK_MAX = 10, SKIM = 20;      // 再長的題目，超過 10 秒就不算快答；一秒看 20 個中文字已經是很快地掃過去了
@@ -17,7 +19,8 @@
   /* 老師的試算表和網站的試算共用這一份說明 */
   const RULE_TEXT = {
     per: '每學會一題給幾個金幣', min: '當天至少要做幾題', p0: '答對率至少幾 % 才有金幣', p1: '加成一：答對率滿幾 %', b1: '加成一：多給幾個',
-    p2: '加成二：答對率滿幾 %', b2: '加成二：再多給幾個', cap: '每天最多幾個', crit: '冒險模式隨機爆擊：機率 %', gp: '隨機禮物：出現機率 %', gx: '隨機禮物：最多幾個金幣',
+    p2: '加成二：答對率滿幾 %', b2: '加成二：再多給幾個', cap: '每天滿幾個之後，給得比較慢', ex: '變慢以後，每幾個才算 1 個（0 是滿了就不再給）',
+    ls: '學習獎勵：聽完老師上課，再連續做對那一課的 2 題新題目，多給幾個', sq: '學習獎勵：答錯後看完老師講解，再做對另一題，賺回幾個（最多和「每學會一題」一樣多）', lm: '學習獎勵一天最多算幾次', crit: '冒險模式隨機爆擊：機率 %', gp: '隨機禮物：出現機率 %', gx: '隨機禮物：最多幾個金幣',
     fast: '幾秒以內作答算快答（題目長的會自動多幾秒；0 是關掉）', low: '最近 ' + NEAR + ' 題答對率至少幾 %，防止一直用猜的（0 是關掉）',
     fp: '最近 ' + QUICK_NEAR + ' 題快答的答對率至少幾 %，不到的話快答的題目不給金幣（0 是關掉）',
     m1: '做題獎勵一：當天做滿幾題', c1: '做題獎勵一：多給幾個（0 是不給）', m2: '做題獎勵二：當天做滿幾題', c2: '做題獎勵二：再多給幾個（0 是不給）',
@@ -25,14 +28,16 @@
 
   /* id：這份金幣紀錄的代號，還原備份時用來認是不是同一個人。
      paid 算過的題目；days[日期]={n 做幾題, r 對幾題, k 幾題可以換金幣, g 禮物裡的金幣, s 結算拿到幾個（還沒結算就沒有）,
+     u 學習拿到的金幣, un 今天算了幾次, l 聽完的課連續對了幾題,
      fn 快答幾題, fk 快答對幾題, fg 快答拿到的禮物, x 結算時因為答得快又常常錯、沒有算的題數} */
   const fresh = id => ({ id: id || '', earned: 0, spent: 0, paid: {}, days: {}, rule: Object.assign({}, RULE), lock: '', log: [] });
   const balance = c => Math.max(0, c.earned - c.spent);
 
-  /* 達標的那一天，金幣是怎麼來的：學會的題目、禮物、答對率的兩個加成、做滿幾題多給的，扣掉超過上限的 cut */
+  /* 達標的那一天，金幣是怎麼來的：學會的題目、禮物、答對率的兩個加成、做滿幾題多給的；超過 cap 的部分打折後剩 more 個，cut 是沒有算到的 */
   function parts(rule, { n, r, k, g }) {
     const pct = n ? r / n * 100 : 0, x = { learn: k * rule.per, gift: g || 0, b1: pct >= rule.p1 ? rule.b1 : 0, b2: pct >= rule.p2 ? rule.b2 : 0, c1: n >= rule.m1 ? rule.c1 : 0, c2: n >= rule.m2 ? rule.c2 : 0 };
-    x.cut = Math.max(0, x.learn + x.gift + x.b1 + x.b2 + x.c1 + x.c2 - rule.cap);
+    const over = Math.max(0, x.learn + x.gift + x.b1 + x.b2 + x.c1 + x.c2 - rule.cap);
+    x.more = rule.ex ? Math.floor(over / rule.ex) : 0; x.cut = over - x.more;
     return x;
   }
   function calc(rule, d) {
@@ -103,19 +108,54 @@
     return win && !(quick && rushed(c, today));
   }
 
+  /* 學習的金幣：key 一輩子只算一次，一天最多 lm 次。回傳拿到幾個 */
+  function study(c, key, n, today) {
+    const d = c.days[today];
+    if (!n || c.paid[key] || (d.un || 0) >= c.rule.lm) return 0;
+    d.un = (d.un || 0) + 1; d.u = (d.u || 0) + n; c.paid[key] = 1;
+    return n;
+  }
+  /* 答完一題以後叫：看懂講解的證據是「做對另一題新題目」。光是看完、按完都不算，亂按的也不算。
+     a.win 是 answer() 的結果（新題目而且答對）；a.l 是今天聽完的那一課；a.w 是今天看完講解的那一題錯題，inBook 是它真的在錯題本裡。
+     聽課：連續 LES_OK 題才算，答錯就重來，不能一直猜到對。
+     錯題：把那一題的金幣賺回來，記成領過，以後從錯題本畢業不再給——先做錯永遠不會拿得比直接做對多 */
+  const LES_OK = 2;
+  function learned(c, a, today) {
+    const d = c.days[today], id = typeof a.l === 'string' && /^[a-z][\w-]{0,30}$/i.test(a.l) ? a.l : '', sure = a.ok && a.win; // 會的題目答得快沒關係；快又常常錯的，answer() 已經不算
+    let got = 0;
+    if (!d || a.blank) return 0;
+    if (id && !a.ok && d.l) delete d.l[id];
+    if (id && sure && c.rule.ls && !c.paid['les-' + id]) {
+      d.l = d.l || {}; d.l[id] = (d.l[id] || 0) + 1;
+      if (d.l[id] >= LES_OK) { delete d.l[id]; got += study(c, 'les-' + id, c.rule.ls, today); }
+    }
+    if (sure && a.inBook && typeof a.w === 'string' && a.w !== a.id) got += study(c, a.w, Math.min(c.rule.sq, c.rule.per), today); // 老師設得比較多也不給，不然學生會故意先做錯
+    return got;
+  }
+  /* 這一天一共拿到幾個：做題的要達標，學習的不用 */
+  const total = (c, day) => (why(c, day) ? 0 : calc(c.rule, eff(c, day))) + (c.days[day].u || 0);
+
   /* 結算今天以前還沒結算的日子，回傳這次拿到幾個 */
   function settle(c, today) {
     let sum = 0;
     for (const k of Object.keys(c.days)) {
       const d = c.days[k];
       if (k >= today || d.s !== undefined) continue;
-      Object.assign(d, eff(c, k));
-      d.s = why(c, k) ? 0 : calc(c.rule, d); sum += d.s;
+      const s = total(c, k); // 先算好再改 d：改完再算，快答的會被扣兩次
+      Object.assign(d, eff(c, k), { s }); sum += d.s;
     }
     c.earned += sum;
     return sum;
   }
-  const pending = (c, today) => { const d = c.days[today]; return d && d.s === undefined && !why(c, today) ? calc(c.rule, eff(c, today)) : 0; };
+  const pending = (c, today) => { const d = c.days[today]; return d && d.s === undefined ? total(c, today) : 0; };
+
+  /* 今天已經滿了：再學會幾題會多 1 個。還沒滿、沒達標、老師設成滿了就停，都是 0 */
+  function more(c, today) {
+    const R = c.rule, d = c.days[today];
+    if (!d || !R.ex || !R.per || why(c, today)) return 0;
+    const x = parts(R, eff(c, today)), over = x.more + x.cut;
+    return calc(R, eff(c, today)) < R.cap ? 0 : Math.ceil((R.ex - over % R.ex) / R.per);
+  }
 
   /* 改規則；有問題就回傳原因，規則不變。沒有給的項目（舊的試算表沒有那一列）用預設值 */
   function setRule(c, v) {
@@ -159,7 +199,7 @@
     if (st.game && st.game.coins !== undefined) { st.coin.earned += Math.max(0, +st.game.coins || 0); delete st.game.coins; }
   }
 
-  const CoinCore = { RULE, RULE_TEXT, guess, NEAR, QUICK_NEAR, QUICK_MIN, QUICK_MAX, fresh, balance, calc, parts, lowOf, why, rushed, eff, quickAt, hurry, sample, gift, answer, settle, pending, setRule, spend, blank, restore, adopt };
+  const CoinCore = { RULE, RULE_TEXT, guess, NEAR, QUICK_NEAR, QUICK_MIN, QUICK_MAX, fresh, balance, calc, parts, lowOf, why, rushed, eff, quickAt, hurry, sample, gift, answer, learned, LES_OK, settle, pending, more, setRule, spend, blank, restore, adopt };
   if (typeof module !== 'undefined' && module.exports) module.exports = CoinCore;
   else root.CoinCore = CoinCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
