@@ -28500,10 +28500,10 @@
 "no": 7,
 "q": "圖( 四)\n圖( 五)\n圖( 六)\n圖( 四) 有A、 B 兩種圖案，其中 A 經過上下翻轉後與 B 相同，且圖案的\n外圍是正方形，圖( 五) 是將四個 A 圖以緊密且不重疊的方式排列成大正方形，\n圖( 六) 是將兩個 A 圖與兩個 B 圖以緊密且不重疊的方式排列成大正方形。\n判斷圖( 五)、 圖( 六) 是否為線對稱圖形？",
 "o": [
-"圖( 五)、圖( 六) 皆是",
-"圖( 五)、圖( 六) 皆不是",
-"圖( 五) 是，圖( 六) 不是",
-"圖( 五) 不是，圖( 六) 是"
+"圖(五)、圖(六)皆是",
+"圖(五)、圖(六)皆不是",
+"圖(五)是，圖(六)不是",
+"圖(五)不是，圖(六)是"
 ],
 "a": 3,
 "img": [
@@ -51047,10 +51047,10 @@
 "no": 1,
 "q": "圖( 一) 數線上的 A、B、C、D 四點所表示的數分別為 a、b、c、d，且 O 為\n原點。根據圖中各點的位置判斷，下列何者的值最小？",
 "o": [
-"a",
-"b",
-"c",
-"d"
+"|a|",
+"|b|",
+"|c|",
+"|d|"
 ],
 "a": 0,
 "img": [
@@ -52521,7 +52521,7 @@
 "我在平地的家中開冷氣時，溫度跟山上相同，洋芋片包裝卻沒有膨脹的現象",
 "你看這瓶玻璃瓶裝可樂，同樣到氣溫較低的山上，玻璃瓶卻沒有膨脹的現象",
 "山上的便利商店內有暖氣，溫度跟山下相同，可是洋芋片包裝也有膨脹的現象",
-"開車上山的過程中，車內空調讓溫度保持不變，可是洋芋片包裝也有膨脹的 現象"
+"開車上山的過程中，車內空調讓溫度保持不變，可是洋芋片包裝也有膨脹的現象"
 ],
 "a": 1,
 "img": [
@@ -80714,10 +80714,10 @@
 "no": 53,
 "q": "53. Which is the most likely ranking of LAST year’s top ten cities of Animal Island? (likely 可能)\n(A) 1 Tigerville 2 Goosetown 3 Cowtown 4 Oxtown 5 Duckland 6 Goatville 7 Lionville 8 Sharkville 9 Foxland 10 Turtleland\n(B) 1 Tigerville 2 Goosetown 3 Duckland 4 Beartown 5 Lionville 6 Sharkville 7 Goatville 8 Cowtown 9 Foxland 10 Oxtown\n(C) 1 Goosetown 2 Tigerville 3 Duckland 4 Foxland 5 Beartown 6 Goatville 7 Cowtown 8 Lionville 9 Oxtown 10 Sharkville\n(D) 1 Tigerville 2 Goosetown 3 Duckland 4 Oxtown 5 Beartown 6 Goatville 7 Cowtown 8 Lionville 9 Foxland 10 Sharkville",
 "o": [
-"(A)",
-"(B)",
-"(C)",
-"(D)"
+"① Tigerville ② Goosetown ③ Cowtown ④ Oxtown ⑤ Duckland ⑥ Goatville ⑦ Lionville ⑧ Sharkville ⑨ Foxland ⑩ Turtleland",
+"① Tigerville ② Goosetown ③ Duckland ④ Beartown ⑤ Lionville ⑥ Sharkville ⑦ Goatville ⑧ Cowtown ⑨ Foxland ⑩ Oxtown",
+"① Goosetown ② Tigerville ③ Duckland ④ Foxland ⑤ Beartown ⑥ Goatville ⑦ Cowtown ⑧ Lionville ⑨ Oxtown ⑩ Sharkville",
+"① Tigerville ② Goosetown ③ Duckland ④ Oxtown ⑤ Beartown ⑥ Goatville ⑦ Cowtown ⑧ Lionville ⑨ Foxland ⑩ Sharkville"
 ],
 "a": 3,
 "img": [
@@ -80733,7 +80733,6 @@
 ],
 "p": "(51-53)\nHere is this year’s report on the Top Ten Cities of Animal Island by Best Living.Com.\nGoosetown:\nClimbing up from last year’s second place, Goosetown comes in first\nfor its lovely parks, cultural centers, and comfortable living space.\nTigerville:\nLosing its top place to Goosetown, Tigerville is still a beautiful city,\nand as green as ever.\nDuckland:\nThe only city staying in our top three for five years, Duckland is now\ncleaning itself up for next year’s Football World Cup.\nOxtown:\nNot just a famous business city, Oxtown has turned itself  into a\ngarden city.\nLionville:\nFamous for its culture and beautiful gardens, Lionville is the first city\nin the north to enter our top five.\nSharkville:\nWith winter sports as good as Oxtown’s, this exciting city is our\nsecond best pick in the east.\nFoxland:\nThis city with white beaches could rise higher in the rankings if there\nwere fewer traffic problems.\nGoatville:\nDropping two places, Goatville should now think more about parks\nthan shopping centers.\nTurtleland:\nNew in our top ten, this old fishing town is full of surprises.\nCowtown:\nDropping from number seven, Cowtown must clean up the air.\n＊ culture(-al) 文化(的)    ranking 排名",
 "grp": "51～53",
-"oText": false,
 "disc": 0.54,
 "e": "去年：Goosetown 第 2、Goatville 第 6（8 － 2）、Cowtown 第 7、沒有 Turtleland。",
 "w": [
