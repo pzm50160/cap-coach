@@ -1564,7 +1564,7 @@ async function vDraw(){const box=vr.box;if(!box)return;const T=vTeacher(),key0=(
   vr.msg?h('p',{role:'status'},vr.msg):vr.on?h('p',{role:'status'},'產生中，請不要關掉這一頁。'):'',
   h('div',{class:'row',style:'margin-top:10px'},vr.on?h('button',{class:'btn',disabled:vr.stop,onclick:()=>{vr.stop=true;vDraw()}},vr.stop?'做完這一批就停…':'暫停'):left.length?h('button',{class:'btn pri',onclick:()=>vRun(key0)},n?'繼續產生':'開始產生'):'',n&&!vr.on?h('button',{class:'btn'+(left.length?'':' pri'),onclick:()=>vSave().catch(()=>toast('存檔失敗，請再按一次。'))},left.length?'先存做好的':'存成檔案'):''),
   left.length?h('p',{class:'small mute',style:'margin:10px 0 0'},'請在電腦上按，手機空間不夠。付費帳號做完剩下的大約 '+VoiceCore.usd(S,Date.now()).toFixed(1)+' 美元；免費帳號不用錢，但一天能做的次數有限，做不完明天再按繼續，做好的都會留著。'):'')}
-VIEWS.voice=()=>{hushEn();vPlayer.pause();const key0=aiCore&&aiCore.settings().keys.gemini,text=voText(vo.text),wrap=h('div',{},h('h2',{},'試聽老師的聲音'));vr.box=null;
+VIEWS.voice=()=>{hushEn();vPlayer.pause();const key0=aiCore&&aiCore.settings().keys.gemini,text=voText(vo.text),wrap=h('div',{},h('h2',{},'試聽老師的聲音'),h('p',{class:'mute'},'這一頁是管理網站的人用的，學生不用按。'));vr.box=null;
  if(!key0){wrap.append(h('div',{class:'card'},h('p',{},'要先在 AI 設定加入 Gemini，才能產生真人感的聲音。'),h('button',{class:'btn pri',onclick:()=>go('ai')},'去 AI 設定')));return wrap}
  const tabs=(xs,k)=>h('div',{class:'tabs'},xs.map(([v,n])=>h('button',{'aria-pressed':String(vo[k]===v),onclick:()=>{vo[k]=v;render()}},n)));
  wrap.append(vr.box=h('div',{class:'card'},h('p',{class:'mute'},'正在算有幾句…')),h('h3',{style:'margin-top:22px'},'想換聲音再看這裡'),h('p',{},'選一段課文，再按下面的聲音聽聽看。喜歡就按「選這個」，上面就會改用它。'),
@@ -2182,7 +2182,7 @@ const loginOk=()=>{const c=cls();return!!(c&&c.seat&&c.err!=='login')};
 const canUse=()=>{const c=cls();return!(c&&c.id)||loginOk()};
 const solo=()=>!(cls()||{}).id;
 const NO_LOGIN=['class','teacher'];
-const gate=r=>(r==='check'||r==='voice')&&!solo()?'home':canUse()||NO_LOGIN.includes(r)?r:'class';/* 逐題檢查（看得到答案）、試聽老師的聲音是擁有者用的，用班級連結的學生不能進 */
+const gate=r=>r==='check'&&!solo()?'home':canUse()||NO_LOGIN.includes(r)?r:'class';/* 逐題檢查看得到答案，用班級連結的學生不能進 */
 /* 同一台裝置換人登入：每個座號的學習紀錄分開放。第一次登入的人，接續這台原本的紀錄 */
 const OWNER_KEY=KEY+'-owner',SOLO='solo',seatName=c=>c.id+'/'+c.seat,keep=k=>KEY+'-seat-'+k;/* SOLO：這台登入過座號，後來改成不登入自己用 */
 /* copy：接著現在這份紀錄用，不換掉 */
