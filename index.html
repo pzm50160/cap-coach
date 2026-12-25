@@ -2084,7 +2084,7 @@ const CLS_MSG={login:'座號或密碼不對。',wait:'密碼錯太多次了，�
 const cls=()=>{try{return JSON.parse(localStorage.getItem(CLS_KEY)||'null')}catch(e){return null}};
 const clsSet=c=>localStorage.setItem(CLS_KEY,JSON.stringify(c));
 const inClass=()=>{const c=cls();return!!(c&&c.seat)};
-/* 打開過老師連結的人要登入才能用（需求 62）。老師改了密碼或刪掉座號，也要重新登入；沒網路時，登入過的照常可以用。
+/* 打開過老師連結的人先看到登入頁（需求 62），沒有座號的可以按「不登入，自己用」（需求 146）。老師改了密碼或刪掉座號，也要重新登入；沒網路時，登入過的照常可以用。
    沒有老師連結的人直接用（需求 120）：紀錄和金幣都只存在自己的瀏覽器 */
 const loginOk=()=>{const c=cls();return!!(c&&c.seat&&c.err!=='login')};
 const canUse=()=>{const c=cls();return!(c&&c.id)||loginOk()};
@@ -2092,12 +2092,18 @@ const solo=()=>!(cls()||{}).id;
 const NO_LOGIN=['class','teacher'];
 const gate=r=>r==='check'&&!solo()?'home':canUse()||NO_LOGIN.includes(r)?r:'class';/* 逐題檢查看得到答案，用班級連結的學生不能進 */
 /* 同一台裝置換人登入：每個座號的學習紀錄分開放。第一次登入的人，接續這台原本的紀錄 */
-const OWNER_KEY=KEY+'-owner',seatName=c=>c.id+'/'+c.seat;
-function switchSeat(me){const old=localStorage.getItem(OWNER_KEY),keep=k=>KEY+'-seat-'+k;if(old===me)return;
+const OWNER_KEY=KEY+'-owner',SOLO='solo',seatName=c=>c.id+'/'+c.seat,keep=k=>KEY+'-seat-'+k;/* SOLO：這台登入過座號，後來改成不登入自己用 */
+/* copy：接著現在這份紀錄用，不換掉 */
+function switchSeat(me,copy){const old=localStorage.getItem(OWNER_KEY);if(old===me)return;
  if(old){localStorage.setItem(keep(old),JSON.stringify({st,exam:localStorage.getItem(EXAM_KEY),small:localStorage.getItem(SMALL_KEY),run:localStorage.getItem(RUN_KEY)}));/* 存不進去會丟出錯誤，就不換人 */
+  if(copy||old===SOLO&&!localStorage.getItem(keep(me))){localStorage.setItem(OWNER_KEY,me);return}/* 自己用過，第一次拿到這個座號：等級和錯題本留著 */
   const s=JSON.parse(localStorage.getItem(keep(me))||'null');useState(s?s.st:{});s&&s.exam?localStorage.setItem(EXAM_KEY,s.exam):localStorage.removeItem(EXAM_KEY);s&&s.small?localStorage.setItem(SMALL_KEY,s.small):localStorage.removeItem(SMALL_KEY);s&&s.run?localStorage.setItem(RUN_KEY,s.run):localStorage.removeItem(RUN_KEY);dayRun=loadRun();localStorage.removeItem(PREV);
   clearInterval(mockTimer);learn=null;mockRun=sprint=battle=cardRun=mini=null;gv.v='map';gv.sid=null;ups=[];for(const k in chats)delete chats[k]}
  localStorage.setItem(OWNER_KEY,me)}
+/* 不登入，自己用（需求 146）：忘掉班級，紀錄只存在這台。座號的紀錄另外留著，下次登入還在 */
+function goSolo(copy){const n=((cls()||{}).q||[]).length,old=localStorage.getItem(OWNER_KEY);if(n&&!confirm('還有 '+n+' 題沒傳給老師，不登入就不會算那幾題的金幣。確定嗎？'))return;
+ if(old)try{switchSeat(SOLO,copy)}catch(e){toast('這台裝置的空間滿了，沒辦法切換。請換一個瀏覽器。');return}
+ localStorage.removeItem(CLS_KEY);save();go('home')}
 const clsNow=k=>location.hash==='#'+k;
 let clsT=0,clsRun=Promise.resolve();
 async function classPost(c,body){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),40000);
@@ -2161,10 +2167,14 @@ const LINK_RE=/#class=([\w-]{20,200})/;
 function classLink(){const m=LINK_RE.exec(location.hash);if(!m)return;const c=cls();
  if(c&&c.seat){if(c.id!==m[1])toast('這台裝置已經登入別的班級，請先登出。');history.replaceState(null,'','#coin');return}
  clsSet({id:m[1]});history.replaceState(null,'','#class')}
+/* 登入頁下面的出口：沒有座號的人也能用。這台有別的座號的紀錄時，先問要不要接著用 */
+function soloCard(){const old=localStorage.getItem(OWNER_KEY),ask=old&&old!==SOLO&&!localStorage.getItem(keep(SOLO)),box=h('div',{class:'card',style:'margin-top:14px'});
+ const pick=()=>box.replaceChildren(h('b',{},'這台有座號 '+old.split('/')[1]+' 的紀錄'),h('p',{class:'small',style:'margin:4px 0 10px'},'要接著這份紀錄用，還是從頭開始？座號的紀錄會另外留著，下次登入還在。'),h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>goSolo(true)},'接著用'),h('button',{class:'btn',onclick:()=>goSolo(false)},'從頭開始')));
+ box.append(h('b',{},'沒有座號？'),h('p',{class:'small',style:'margin:4px 0 10px'},'不登入也能用全部的功能。紀錄只存在這台裝置，金幣可以買裝扮，但不能找老師換獎品。'),h('button',{class:'btn',onclick:()=>ask?pick():goSolo()},'不登入，自己用'));return box}
 VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{class:'login'},loginOk()?h('h2',{},'登入班級'):h('div',{class:'lhi'},art(GameArt.hero({})),h('div',{},h('h2',{},'一起把分數搶回來'),h('p',{},'每天 20 分鐘，做題、打怪、把錯的題目學會。')))),
   field=(t,e)=>h('label',{class:'lfield'},h('b',{},t),e),teach=h('p',{class:'small',style:'margin-top:18px'},'我是老師，',h('a',{href:'#teacher'},'第一次設定班級'));
  if(!c.id){const link=h('input',{type:'text','aria-label':'班級連結',placeholder:'https://…#class=…'}),no=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'});
-  const next=()=>{const m=LINK_RE.exec(link.value.trim());if(!m){no.textContent='這不是班級連結。請整段複製老師傳給你的網址，裡面要有 #class=。';return}clsSet({id:m[1],back:1});render()};
+  const next=()=>{const m=LINK_RE.exec(link.value.trim());if(!m){no.textContent='這不是班級連結。請整段複製老師傳給你的網址，裡面要有 #class=。';return}clsSet({id:m[1]});render()};
   wrap.append(h('div',{class:'card'},h('p',{style:'margin:0 0 12px'},'有老師給的班級連結，才需要登入。把連結整段貼在這裡。沒有連結也可以直接用全部的功能。'),field('班級連結',link),h('button',{class:'cta',onclick:next},'下一步'),no),h('button',{class:'btn',style:'margin-top:14px',onclick:()=>go('home')},'沒有連結，直接開始用'),teach);return wrap}
  const seat=h('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'座號',placeholder:'例如 7',value:c.seat||''}),pw=h('input',{type:'password',autocomplete:'off','aria-label':'密碼',placeholder:'老師給的密碼'}),msg=h('p',{class:'small',role:'status',style:'margin:10px 0 0;color:var(--red)'},c.err==='login'?'密碼已經改過，請用新的密碼重新登入。':'');
  const btn=h('button',{class:'cta'},'登入');
@@ -2174,7 +2184,7 @@ VIEWS.class=()=>{const c=cls()||{},wrap=h('div',{class:'login'},loginOk()?h('h2'
   try{switchSeat(seatName(n))}catch(e){msg.textContent='這台裝置的空間滿了，沒辦法換人登入。請換一個瀏覽器。';return}
   n.at=Date.now();n.old=r.sv===undefined&&SyncCore.canPack();clsSet(n);classApply(r);syncWait=false;savedT=0;const had=await syncIn(n,r,true);toast(had?'登入成功！已接上你之前的紀錄。':'登入成功！做什麼都會有收穫。');go('home');classLater(0)};
  btn.addEventListener('click',enter);pw.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
- wrap.append(h('div',{class:'card'},loginOk()?h('p',{},'現在登入的是座號 '+c.seat+'。'):'',field('座號',seat),field('密碼',pw),btn,msg,h('p',{class:'small mute',style:'margin:14px 0 0'},'登入一次就會記住。忘記密碼，請問老師。'),h('details',{class:'small',style:'margin-top:8px'},h('summary',{},'老師看得到什麼？'),h('p',{class:'mute',style:'margin:6px 0 0'},'做的題目、選的答案、答題時間，還有等級、寵物、錯題本這些學習紀錄，會存到老師的試算表，換裝置登入就能接著用。作文和素材不會傳，只存在這台裝置。金幣從登入後開始算。'))),c.back?h('button',{class:'btn',style:'margin-top:14px',onclick:()=>{localStorage.removeItem(CLS_KEY);go('home')}},'先不登入，回去自己用'):'',loginOk()?'':teach);return wrap};
+ wrap.append(h('div',{class:'card'},loginOk()?h('p',{},'現在登入的是座號 '+c.seat+'。'):'',field('座號',seat),field('密碼',pw),btn,msg,h('p',{class:'small mute',style:'margin:14px 0 0'},'登入一次就會記住。忘記密碼，請問老師。'),h('details',{class:'small',style:'margin-top:8px'},h('summary',{},'老師看得到什麼？'),h('p',{class:'mute',style:'margin:6px 0 0'},'做的題目、選的答案、答題時間，還有等級、寵物、錯題本這些學習紀錄，會存到老師的試算表，換裝置登入就能接著用。作文和素材不會傳，只存在這台裝置。金幣從登入後開始算。'))),...loginOk()?[]:[soloCard(),teach]);return wrap};
 /* 金幣頁的班級狀態：平常放最下面，連線出錯才放最上面 */
 function classCard(){const c=cls();if(!c||!c.seat)return h('div',{class:'card',style:'margin-bottom:14px'},h('b',{},'紀錄存在這台裝置'),h('p',{class:'small',style:'margin:4px 0 8px'},'你的紀錄和金幣只存在這個瀏覽器。清除瀏覽資料會不見，換裝置也看不到，記得常常備份。'),h('p',{class:'small mute',style:'margin:0 0 8px'},'有老師給的班級連結嗎？登入後，等級和錯題本會留著，金幣改由老師那裡重新算。'),
   h('div',{class:'row'},h('button',{class:'btn',onclick:saveBackup},'備份成檔案'),h('button',{class:'btn',onclick:()=>go('class')},'登入班級')));const n=(c.q||[]).length;
