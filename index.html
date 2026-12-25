@@ -293,7 +293,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=ba59102b"></script>
+<script src="plan.js?v=f096aa12"></script>
 <script src="teach.js?v=cffc9865"></script>
 <script src="voice.js?v=0c1a1d3c"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
@@ -301,7 +301,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="coin.js?v=54bda14d"></script>
 <script src="game.js?v=d48e5f86"></script>
 <script src="gameart.js?v=edaf7fec"></script>
-<script src="sync.js?v=ae54329a"></script>
+<script src="sync.js?v=3adc9280"></script>
 <script>
 {
 /* ===== 題庫：每科 4 個觀念，每個觀念 2 題（原創題，非歷屆試題） ===== */
@@ -829,7 +829,7 @@ const GUESS_OPEN=['看完上面的資料，我發現','我自己也有過這樣�
 /* ===== 狀態 ===== */
 const KEY='cap-coach-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],drafts:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},okAt:{},aiUse:{},diagLast:{},diagNow:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},learnAt:null,talk:{r:1,off:0},coin:CoinCore.fresh(uid()),savedAt:0});
+const def=()=>({mocks:[],targets:{},mastery:{},wrong:[],streak:0,last:'',done:{},essayTarget:4,materials:[],drafts:[],examDate:'2027-05-15',essays:[],cards:{},dailyGoal:0,badges:{},graduated:0,wrongDone:[],seen:{},mockOpt:{n:0,diff:'',len:''},days:{},recent:{},okAt:{},went:{},aiUse:{},diagLast:{},diagNow:{},check:{},backupAt:'',plan:[],planDone:{d:'',ids:[]},best:{},game:GameCore.fresh(),got:{},learnAt:null,talk:{r:1,off:0},coin:CoinCore.fresh(uid()),savedAt:0});
 let st=def();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)useState(s)}catch(e){}
 let dbDoc=null,saveT=0;
@@ -890,7 +890,7 @@ let lastRec=null;
 let lastPick={p:null};
 function settleW(sid,cid,q,ok,blank,a=lastPick){a=Object.assign({f:typeof a.t==='number'&&a.t<CoinCore.quickAt(st.coin.rule,q)},a);classPush(q.id,a);lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
  lastRec.coin=CoinCore.answer(st.coin,{id:q.id,ok,blank,was:!!was,due,still:!!findWrong(q),t:a.t,f:a.f},today());
- lastRec.slip=blank?'':PlanCore.slip(st.okAt,st.coin.paid,q.id,ok,today());
+ lastRec.slip=blank?'':PlanCore.slip(st.okAt,st.coin.paid,q.id,ok,today());if(lastRec.slip){const w=findWrong(q);if(w)w.slip=true}/* 學習報告列「以前會、最近做錯」 */
  lastRec.rush=!blank&&CoinCore.hurry(st.coin,{was:!!was,t:a.t,f:a.f})&&CoinCore.rushed(st.coin,today());/* 答得快又常常錯：這題的經驗值、寶箱進度也不算，不然亂按就能升級 */
  lastRec.gift=lastRec.coin?CoinCore.gift(st.coin,q.id):0;
  const how=due?'back':(st.seen[q.id]||0)>1?'again':'new';const none=a.p==null||lastRec.rush;lastRec.xp=none?0:gainXp('q','',GameCore.reward(how,q.d,ok).xp);if(!none)gotLoot(GameCore.answered(st.game,today(),ok,how));/* 出題時已經記過一次 seen，所以第 2 次以上才算看過 */
@@ -1372,6 +1372,7 @@ const answering=R=>R==='run'||R==='mock'&&(mockRun?!mockRun.done:sprint&&!sprint
 function render(){classLink();selfSettle();const r=(location.hash||'#home').slice(1),R=gate(ROUTES.some(x=>x[0]===r)?r:'home');
  const tab=MAIN.some(x=>x[0]===R)?R:R==='run'?'home':R==='coin'?'game':'more';document.body.dataset.r=R;
  document.getElementById('nav').replaceChildren(...(canUse()?MAIN:[]).map(([k,n,f])=>h('a',{href:'#'+k,'data-k':k,'aria-current':k===tab?'page':null,onclick:k==='game'?e=>{e.preventDefault();navGame();go('game')}:null},art(f()),h('span',{},n))));
+ if(r==='check'&&R!==r){history.replaceState(history.state,'','#'+R);toast('逐題檢查會看到答案，用座號登入時不能看。')}
  backMark(R);const v=document.getElementById('view');v.replaceChildren(VIEWS[R]());document.body.toggleAttribute('data-busy',!!answering(R));header()}
 window.addEventListener('hashchange',()=>{hushEn();vPlayer.pause();render();window.scrollTo({top:0})});
 /* 手機返回鍵：一課、考卷、學習卡、冒險小頁都在同一個網址裡，打開時多記一筆瀏覽紀錄，按返回才會只退一層。
@@ -1446,20 +1447,21 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
    h('p',{class:'small',style:'margin:10px 0 4px'},h('b',{},'其他努力：'),'有經驗值，同一件事每天算一次。'),...Object.entries(GameCore.EFFORT).map(([k,x])=>row(effName(k)+'（每天最多 '+x.max+' 次）','+'+x.xp)),
    h('p',{class:'small mute',style:'margin:10px 0 0'},(solo()?'金幣可以買裝扮，只給對過答案的題目。':'金幣能換獎品，所以只給對過答案的題目。')+'經驗值會讓你升級、拿寶箱。',h('a',{href:'#game',onclick:()=>{gv.v='guide'}},'看完整玩法'))))}
 /* 今天：一個角色、一條路、一個大按鈕 */
-const gapSubs=()=>{const gap=s=>target(s)-(estLevel(s)??-1);return SUBJ.slice().sort((a,b)=>gap(b)-gap(a))};
+const wentSub=s=>s.c.map(c=>st.went[c.id]||'').sort().pop()||'';/* 這一科上次在路線上練是哪一天 */
+const routeSubs=()=>PlanCore.routeSubs(SUBJ,s=>target(s)-(estLevel(s)??-1),wentSub,today());
 const dueAll=()=>dueSort(st.wrong.filter(w=>w.due<=today()&&w.q.id));
 const runDone=()=>PlanCore.isDone(st.planDone,today(),'run');
-/* 今天要練哪兩課：學新課的階段，挑離目標最遠的兩科；最後衝刺挑練過但最不熟的 */
+/* 今天要練哪兩課：學新課的階段，六科輪流、離目標遠的多排；最後衝刺挑練過但最不熟的。同一課不連著好幾天（規則在 plan.js） */
 function runLessons(){const ph=PlanCore.phase(dayDiff(today(),st.examDate))||PlanCore.phase(Infinity);
- if(!ph.lesson){const old=SUBJ.flatMap(s=>s.c.filter(c=>cScore(c.id)!=null).map(c=>({s,c}))).sort((a,b)=>cScore(a.c.id)-cScore(b.c.id)).slice(0,2);if(old.length===2)return{lesson:false,xs:old}}
- return{lesson:!!ph.lesson,xs:gapSubs().slice(0,2).map(s=>({s,c:nextLessons(s)[0]}))}}
+ if(!ph.lesson){const old=PlanCore.restLessons(SUBJ.flatMap(s=>s.c).filter(c=>cScore(c.id)!=null).sort((a,b)=>cScore(a.id)-cScore(b.id)),st.went,today()).map(c=>findC(c.id)),two=[old[0],old.find(f=>f.s!==old[0].s)||old[1]];if(two[1])return{lesson:false,xs:two}}
+ return{lesson:!!ph.lesson,xs:routeSubs().slice(0,2).map(s=>({s,c:PlanCore.restLessons(nextLessons(s),st.went,today())[0]}))}}
 const monsterOf=f=>GameArt.monster(f.c.id,f.s.c.findIndex(c=>c.id===f.c.id),f.c.t);
 const WAIT_DOTS='<svg viewBox="0 0 40 40"><g fill="#cbc4b2"><circle cx="9" cy="20" r="4"/><circle cx="20" cy="20" r="4"/><circle cx="31" cy="20" r="4"/></g></svg>';
 /* 題庫還沒到之前，排出來的兩課之後會換，先寫「準備中」 */
 const homeStop=(x,ready)=>!x.f?{t:'贏回錯題',n:x.n+'\u00a0題'}:ready?{t:x.f.c.t,n:x.f.s.name+' '+x.n+'\u00a0題'}:{t:'準備中',n:''};
 VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,sv=savedExam();
  const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0,g=window.BadgeCore?BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal):null;
- const line=over?'今天的份做完了，你比昨天的自己更強！':mid?'路走到一半，我們接著把它走完！':P.wrong?'有 '+P.wrong+' 題錯題跑出來了，先去贏回來！':alive>1?'已經連續 '+alive+' 天了，今天也一起出發！':'不用全部都會。先把最容易拿的分拿到！';
+ const line=PlanCore.homeLine({over,mid,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0});
  const fun=['嘿，別戳我，快出發！','今天只要 10 題，做得到的。','答錯也沒關係，會有經驗值。','我們的目標：那個寶箱！'];let k=0;
  const say=h('p',{class:'hsay',role:'status'},line),me=meArt(156),hr=new Date().getHours(),night=hr>=18||hr<5,bg=art(GameArt.scene(night?3:over?1:0));bg.className='gbg';me.setAttribute('role','button');me.setAttribute('tabindex','0');me.setAttribute('aria-label','和角色打招呼');
  const poke=()=>{me.classList.remove('hop');void me.offsetWidth;me.classList.add('hop');gSound('tap');say.textContent=fun[k++%fun.length]};me.addEventListener('click',poke);me.addEventListener('keydown',e=>{if(e.key==='Enter')poke()});me.addEventListener('animationend',()=>me.classList.remove('hop'));
@@ -1521,7 +1523,7 @@ VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:
      const t=await ask('你是國中會考家教，學生程度比較弱。請用最白話、國中生聽得懂的繁體中文，重新解釋「'+f.s.name+'：'+f.c.t+'」。舉一個台灣國中生生活中的例子。150 字內，短句，不要堆專有名詞，不要用 Markdown 符號。\n\n原本的說明：\n'+f.c.l,{modelTier:'quick'}).catch(e=>errMsg(e));simp.replaceChildren(h('div',{class:'ai'},t))}),simp,h('div',{style:'margin-top:16px'},b)));return}
   const q=runPick(R,x),sid=x.w?x.w.sid:x.f.s.id,cid=x.w?x.w.cid:x.f.c.id,orig=x.w?x.w.q:q;
   area.replaceChildren(h('p',{class:'small',style:'margin:14px 2px -4px;font-weight:700'},x.w?'以前輸給它的錯題，這次贏回來！':subj(sid).name+'・'+x.f.c.t),quiz(q,ok=>{
-   record(sid,cid,orig,ok);x.ans=true;R.n++;R.xp+=lastRec.xp||0;if(lastRec.coin)R.k++;if(!x.w)R.want[cid]=PlanCore.lvStep(R.want[cid],ok);
+   if(x.f)st.went[cid]=today();record(sid,cid,orig,ok);x.ans=true;R.n++;R.xp+=lastRec.xp||0;if(lastRec.coin)R.k++;if(!x.w)R.want[cid]=PlanCore.lvStep(R.want[cid],ok);
    if(ok){R.right++;R.combo++;R.best=Math.max(R.best,R.combo)}else R.combo=0;keepRun();
    if(!ok)toWhy(area);
    move();cnt.textContent='完成 '+R.n+' / '+R.total+' 題';act(ok?'hop':'ghit');gSound(ok?(R.combo>2?'crit':'hit'):'hurt');
@@ -2104,10 +2106,11 @@ VIEWS.report=()=>{
   h('div',{class:'grid'},
    weak.length?weakCard:null,h('div',{class:'card'},h('h3',{},'近 7 天做題數'),h('div',{style:'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px'},
     days.map((d,i)=>h('div',{style:'display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(cnt[i])),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:'+(d===t?'var(--y)':'var(--blue)')+';height:'+Math.max(4,Math.round(cnt[i]/max*80))+'px'}),h('span',{class:'small mute'},d.slice(5).replace('-','/')))))),
-   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.filter(s=>estInfo(s).n).map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)))}),(n=>n.length?h('p',{class:'small mute',style:'margin:10px 0 0'},'還沒做過：'+n.map(s=>s.name).join('、')):null)(SUBJ.filter(s=>!estInfo(s).n))),
+   h('div',{class:'card'},h('h3',{},'各科：現在 → 目標'),...SUBJ.filter(s=>estInfo(s).n).map(s=>{const e=estLevel(s),tg=target(s);return h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},s.name),h('b',{},(e==null?'？':LV[e])+' → '+LV[tg])),h('div',{class:'bar'},h('i',{style:'width:'+(e==null?0:Math.min(100,Math.round((e+1)/(tg+1)*100)))+'%'})),h('p',{class:'small mute',style:'margin:2px 0 0'},estNote(s)+(e!=null&&e>=tg?'。到目標了！':''),e!=null&&e>=tg&&tg<LV.length-1?h('a',{href:'#goals'},'把目標調高'):null))}),(n=>n.length?h('p',{class:'small mute',style:'margin:10px 0 0'},'還沒做過：'+n.map(s=>s.name).join('、')):null)(SUBJ.filter(s=>!estInfo(s).n))),
    weak.length?null:weakCard,
    !st.essays.some(e=>e.level)?null:h('div',{class:'card'},h('h3',{},'作文級分變化'),h('div',{style:'display:flex;gap:6px;align-items:end;height:110px;margin-top:10px'},st.essays.filter(e=>e.level).slice(0,10).reverse().map(e=>h('div',{style:'flex:1;display:grid;gap:4px;justify-items:center;align-self:end'},h('span',{class:'small'},String(e.level)),h('div',{style:'width:100%;border-radius:6px 6px 0 0;background:var(--blue);height:'+Math.round(e.level/6*80)+'px'})))),h('p',{class:'small mute'},'目標 '+st.essayTarget+' 級分'))),
   !whys.length&&!st.wrong.length?null:h('div',{class:'card',style:'margin-top:16px'},h('h3',{},'你最常錯在哪裡'),...(whys.length?[...whys.map(x=>h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{},x.name),h('b',{},x.n+' 題')),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(x.n/whyMax*100)+'%'})))),h('p',{},h('b',{},'先改這個：'),whys[0].tip)]:[h('p',{class:'mute'},'答錯時，在解析下面標「觀念不會、算錯或漏寫、看錯題目」，這裡就會統計出來。')])),
+  (xs=>xs.length?h('details',{class:'card',style:'margin-top:16px'},h('summary',{style:'cursor:pointer'},h('b',{},'以前會、最近做錯的題目（'+xs.length+' 題）')),h('p',{class:'small mute',style:'margin:8px 0 0'},'本來就會的，複習一下最快拿回來。連續答對 3 次就不再列。'),pageList(xs,w=>wrongItem(w,t,false))):null)(PlanCore.wrongOrder(st.wrong.filter(w=>w.slip))),
   dayLogCard(),
   backupCard(),
   h('details',{class:'card',style:'margin-top:16px'},h('summary',{style:'cursor:pointer'},h('b',{},'可以傳給家長的文字')),h('div',{class:'ai'},lines.join('\n')),
@@ -2147,16 +2150,17 @@ function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrong
  if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),pageList(done,w=>wrongItem(w,t,true))));
  return box}
 VIEWS.review=()=>{
- const t=today(),all=dueSort(st.wrong.filter(w=>w.due<=t)),due=all.slice(0,WRONG_SET),rest=all.length-due.length,wrap=h('div',{});
- wrap.append(h('h2',{},'錯題本'),h('p',{style:'margin:0'},rest?'先複習 ':'今天要複習 ',h('b',{class:'rnum'},String(due.length)),rest?' 題就好':' 題，全部 ',rest?null:h('b',{class:'rnum'},String(st.wrong.length)),rest?null:' 題'),
-  h('p',{class:'mute small',style:'margin:4px 0 0'},(rest?'後面還有 '+rest+' 題在排隊，每天做一點就會變少。':'')+'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'));
+ const t=today(),all=dueSort(st.wrong.filter(w=>w.due<=t)),due=all.slice(0,WRONG_SET),rest=all.length-due.length,wrap=h('div',{}),head=h('p',{style:'margin:0'},rest?'先複習 ':'今天要複習 ',h('b',{class:'rnum'},String(due.length)),rest?' 題就好':' 題，全部 ',rest?null:h('b',{class:'rnum'},String(st.wrong.length)),rest?null:' 題'),note=h('p',{class:'mute small',style:'margin:4px 0 0'},(rest?'後面還有 '+rest+' 題在排隊，每天做一點就會變少。':'')+'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'),list=h('div',{});
+ /* 這一輪做完：題數和下面的清單換成最新的，剛做完的題目才看得到解析 */
+ const refresh=()=>{head.replaceChildren(rest?'還有 ':'今天的都複習過了，錯題本裡有 ',h('b',{class:'rnum'},String(rest||st.wrong.length)),rest?' 題在排隊':' 題');note.textContent='隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。';list.replaceChildren(wrongList(t))};
+ wrap.append(h('h2',{},'錯題本'),head,note);
  const area=h('div',{});wrap.append(area);
  if(!due.length){area.append(h('div',{class:'card empty'},art(st.wrong.length?GameArt.hero(st.game.wear):GameArt.wrong()),h('h3',{},st.wrong.length?'今天沒有要複習的錯題':'還沒有錯題'),
    h('p',{class:'mute'},st.wrong.length?'錯過的題目'+(k=>k===1?'明天':k+' 天後')(dayDiff(t,st.wrong.map(w=>w.due).sort()[0]))+'會再考你一次，看你還記不記得。':'做題目時答錯的，會自動跑來這裡，等你把它贏回來。'),h('button',{class:'cta',onclick:()=>go('home')},'去今天的 20 分鐘')));
   if(!st.wrong.length&&!(st.wrongDone||[]).length)return wrap;
   wrap.append(wrongList(t));
   return wrap}
- let i=0,won=0;const step=()=>{if(i>=due.length){area.replaceChildren(h('div',{class:'card empty'},art(GameArt.hero(st.game.wear)),h('h3',{},rest?'這 '+due.length+' 題複習完了！':'今天的錯題複習完了！'),
+ let i=0,won=0;const step=()=>{if(i>=due.length){refresh();area.replaceChildren(h('div',{class:'card empty'},art(GameArt.hero(st.game.wear)),h('h3',{},rest?'這 '+due.length+' 題複習完了！':'今天的錯題複習完了！'),
     h('p',{},won?'贏回 '+won+' 題。':'今天還沒贏回來，沒關係。',won<due.length?'還不會的，明天會再來找你。':'全部答對，太棒了！'),h('button',{class:'cta',onclick:()=>go('home')},'回今天'),
     rest?h('button',{class:'btn',style:'margin-top:12px',onclick:()=>{render();window.scrollTo(0,0)}},'再複習 '+Math.min(rest,WRONG_SET)+' 題（還有 '+rest+' 題）'):null));return}
   const w=due[i];
@@ -2166,7 +2170,7 @@ VIEWS.review=()=>{
    settleW(w.sid,w.cid,w.q,ok);lastRec.one=one;
    activity();save();header();
    if(!ok)toWhy(area);area.append(sheet(ok,ok&&w.box>=3?'這題畢業了！':cheer(ok,i),ok?(w.box>=3?'連續答對 3 次，不會再出現了。':'過幾天再考你一次，記得住才算會。'):'往下看為什麼，明天再試一次。',i+1<due.length?'下一題':'完成',()=>{i++;step();window.scrollTo(0,0)}))}))};
- step();wrap.append(wrongList(t));return wrap};
+ list.append(wrongList(t));step();wrap.append(list);return wrap};
 /* ===== 金幣：給學生的獎勵（規則在 coin.js）。老師設定要密碼；資料在學生的瀏覽器裡，擋得住隨手改，擋不住懂程式的人 ===== */
 const COIN_EX=[[10,4],[20,5],[20,12],[20,16],[50,40]];
 const coinTable=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},h('thead',{},h('tr',{},head.map(x=>h('th',{style:'text-align:left;padding:6px 4px'},x)))),h('tbody',{},rows.map(r=>h('tr',{style:'border-top:1px solid var(--line)'},r.map(x=>h('td',{style:'padding:6px 4px'},x)))))));
@@ -2396,7 +2400,7 @@ const confetti=()=>h('div',{class:'gconfs','aria-hidden':'true'},Array.from({len
 /* 今天答對幾題，離下一個寶箱多遠。首頁和冒險模式都有 */
 function dayTrack(){const d=GameCore.dayOf(st.game,today()),D=GameCore.DAILY,max=D[D.length-1][0],nx=D.find(x=>d.r<x[0]);
  return h('div',{},h('div',{class:'gtrack'},h('div',{class:'bar'},h('i',{style:'width:'+Math.min(100,d.r/max*100)+'%'})),D.map(([n,k])=>h('div',{class:'gtb'+(d.r>=n?' got':''),style:'left:'+n/max*100+'%'},art(GameArt.box(k,d.r>=n)),h('span',{},n+' 題')))),
-  h('p',{class:'small',style:'margin:0'},'今天答對 '+d.r+' 題。'+(nx?'再答對 '+(nx[0]-d.r)+' 題，送'+GameCore.BOX[nx[1]].name+'。':'今天的 '+D.length+' 個寶箱都拿到了！'),h('span',{class:'mute'},'（重做看過或亂按的題目不算）')))}
+  h('p',{class:'small',style:'margin:0'},'今天答對新題 '+d.r+' 題。'+(nx?'再 '+(nx[0]-d.r)+' 題，送'+GameCore.BOX[nx[1]].name+'。':'今天的 '+D.length+' 個寶箱都拿到了！'),h('span',{class:'mute'},'（重做看過或亂按的題目不算）')))}
 
 /* 這場戰鬥可以出的題目；題組要讀長文，不放進遊戲 */
 function gPool(b){const s=subj(b.sid);return(b.kind==='boss'?past.filter(x=>x.sid===b.sid).map(PastCore.fromPast):PastCore.conceptPool(s.c.find(c=>c.id===b.cid).q,past,b.cid)).filter(q=>!q.grp)}

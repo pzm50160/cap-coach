@@ -97,6 +97,30 @@
     return cs.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? score(a.id) - score(b.id) : 0) || n(b) - n(a));
   }
 
+  /* 今天練哪幾科，排前面的先練。只看離目標多遠的話，各科都到 B 之後會天天排同兩科，所以要輪流：
+   * 超過 ROUTE_WAIT 天沒練的先排（沒練過的最優先）→ 離目標遠的 → 比較久沒練的；今天練過的放最後。
+   * gap(科目) 離目標幾級；last(科目) 上次在路線上練是哪一天，沒有就給空字串 */
+  const ROUTE_WAIT = 5, REST_DAYS = 7;
+  const daysTo = (from, to) => (from ? Math.round((Date.parse(to) - Date.parse(from)) / 864e5) : Infinity);
+  function routeSubs(subs, gap, last, today) {
+    const xs = subs.map((s, i) => { const wait = daysTo(last(s), today); return { s, i, wait, late: wait >= ROUTE_WAIT ? wait : 0, done: wait <= 0 ? 1 : 0, gap: gap(s) }; });
+    const down = (a, b) => (a === b ? 0 : a > b ? -1 : 1); // 大的排前面；兩個都是 Infinity 時不能用減的
+    return xs.sort((a, b) => down(a.late, b.late) || a.done - b.done || down(a.gap, b.gap) || down(a.wait, b.wait) || a.i - b.i).map(x => x.s);
+  }
+  /* 同一課練過之後休息 REST_DAYS 天再回來，中間先練別課（答錯的題目錯題本會考）。went：課→上次在路線上練是哪一天 */
+  function restLessons(cs, went, today) {
+    const wait = c => daysTo(went[c.id], today), rest = c => wait(c) < REST_DAYS;
+    return [...cs.filter(c => !rest(c)), ...cs.filter(rest).sort((a, b) => wait(b) - wait(a))];
+  }
+  /* 首頁角色說的話。wrong 今天路線上有幾題錯題、due 一共幾題到期、alive 連續幾天、away 隔幾天沒來 */
+  function homeLine({ over, mid, wrong, due, alive, away }) {
+    if (over) return due ? '今天的份做完了！還有 ' + due + ' 題錯題，想練就再走一輪。' : '今天的份做完了，做得好！';
+    if (mid) return '路走到一半，我們接著把它走完！';
+    if (away > 1) return '歡迎回來！' + (wrong ? '先贏回 ' + wrong + ' 題錯題暖身。' : '今天做 ' + RUN_N + ' 題就好。');
+    if (wrong) return (alive > 1 ? '連續 ' + alive + ' 天了！先去贏回 ' : '有 ') + wrong + ' 題錯題' + (alive > 1 ? '。' : '跑出來了，先去贏回來！');
+    return alive > 1 ? '已經連續 ' + alive + ' 天了，今天也一起出發！' : '不用全部都會。先把最容易拿的分拿到！';
+  }
+
   /* 今天的 20 分鐘：一共 RUN_N 題。先贏回錯題，再學主要的一課，最後換一科。
    * due 是今天該複習的錯題數；lesson 是這個階段要不要學新課（考前 30 天錯題多排一點）。
    * 錯題積到超過 BACK_N 題就多清 2 題：每天只清 3 題的話，程度弱的學生會越積越多 */
@@ -202,7 +226,7 @@
     return '這題你' + (was === 'old' ? '以前' : was === today ? '今天' : (y === today.slice(0, 4) ? ' ' : ' ' + y + ' 年 ') + +m + ' 月 ' + +d + ' 日') + '答對過，這次做錯了。';
   }
 
-  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, routeStops, WARM_N, STEP_N, warmUp, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
