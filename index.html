@@ -304,7 +304,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=c8814ab3"></script>
+<script src="plan.js?v=1b78b3cb"></script>
 <script src="modes.js?v=d31c28d7"></script>
 <script src="teach.js?v=4c346295"></script>
 <script src="voice.js?v=6be6cac1"></script>
@@ -911,12 +911,14 @@ const realCid=cid=>!!cid&&!/^past-/.test(cid),lessonCoin=cid=>realCid(cid)?study
 const seeCid=q=>(findWrong(q)||(lastRec&&lastRec.q.id===q.id?lastRec:q)).cid,seeN=id=>studyOpen('see-'+id,CoinCore.look(st.coin,id,st.wrong.some(w=>w.q.id===id)));
 const seeCoin=q=>q.id&&!/^(ai|bank)-/.test(q.id)&&realCid(seeCid(q))?seeN(q.id):0;
 const hear=(k,cid)=>{st.heard=Object.assign(Object.fromEntries(Object.entries(st.heard).filter(([,d])=>heardOn(d))),{[k]:today()+(cid?'|'+cid:'')});save()};
-/* 今天聽完幾個講解，給「今天的任務」打勾用。和經驗值一樣每天歸零，換裝置會合併 */
-function noteTalk(k){GameCore.earn(st.got,today());const K=st.got.keys,xs=K.talk||(K.talk=[]);if(!xs.includes(k)){xs.push(k);save()}}
+/* 給「今天的任務」用：talk 今天聽完的講解、back 今天答過的到期錯題。和經驗值一樣每天歸零，換裝置會合併 */
+function noteDay(kind,k){GameCore.earn(st.got,today());const K=st.got.keys,xs=K[kind]||(K[kind]=[]);if(!xs.includes(k))xs.push(k)}
+const dayNotes=kind=>st.got.d===today()?(st.got.keys[kind]||[]).length:0,talkedToday=()=>dayNotes('talk')>0;
+function noteTalk(k){noteDay('talk',k);save()}
 function sawTalk(q){noteTalk(q.id||'q');const n=seeCoin(q);if(!n)return'';const cid=seeCid(q),c=findC(cid);hear(q.id,cid);return'看完了！再做對一題'+(c?'「'+c.c.t+'」的':'同觀念的')+'新題目，多 '+n+' 個金幣。'}
 const lesLeft=cid=>CoinCore.LES_OK-(((st.coin.days[today()]||{}).l||{})[cid]||0);
 function sawLesson(cid){noteTalk(cid);if(!lessonCoin(cid))return'';hear(cid);return'聽完了！現在連續做對 '+lesLeft(cid)+' 題這一課的新題目，多 '+lessonCoin(cid)+' 個金幣。'}
-function settleW(sid,cid,q,ok,blank,a=lastPick){a=Object.assign({f:typeof a.t==='number'&&a.t<CoinCore.quickAt(st.coin.rule,q)},a);const back=ok&&realCid(cid)?Object.keys(st.heard).find(k=>st.heard[k]===today()+'|'+cid&&k!==q.id&&seeN(k)):'',les=heardNow(cid)&&lessonCoin(cid);if(les)a.l=cid;if(back)a.w=back;classPush(q.id,a);lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
+function settleW(sid,cid,q,ok,blank,a=lastPick){a=Object.assign({f:typeof a.t==='number'&&a.t<CoinCore.quickAt(st.coin.rule,q)},a);const back=ok&&realCid(cid)?Object.keys(st.heard).find(k=>st.heard[k]===today()+'|'+cid&&k!==q.id&&seeN(k)):'',les=heardNow(cid)&&lessonCoin(cid);if(les)a.l=cid;if(back)a.w=back;classPush(q.id,a);lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);if(due&&!blank)noteDay('back',q.id);
  lastRec.coin=CoinCore.answer(st.coin,{id:q.id,ok,blank,was:!!was,due,still:!!findWrong(q),t:a.t,f:a.f},today());lastRec.study=CoinCore.learned(st.coin,Object.assign({},a,{id:q.id,ok,blank,win:lastRec.coin,was:!!was,inBook:st.wrong.some(w=>w.q.id===back)}),today());lastRec.les=ok&&les&&!lastRec.study?lesLeft(cid):0;if(les&&!ok&&!blank)delete st.heard[cid];/* 答錯了：再聽一次，重新算 */
  lastRec.slip=blank?'':PlanCore.slip(st.okAt,st.coin.paid,q.id,ok,today());if(lastRec.slip){const w=findWrong(q);if(w)w.slip=true}/* 學習報告列「以前會、最近做錯」 */
  lastRec.rush=!blank&&CoinCore.hurry(st.coin,{was:!!was,t:a.t,f:a.f})&&CoinCore.rushed(st.coin,today());/* 答得快又常常錯：這題的經驗值、寶箱進度也不算，不然亂按就能升級 */
@@ -1375,11 +1377,11 @@ function openBoard(list,end){let got='',ear=new Set(),n=0,i=0,playing=true,stop=
  const peek=k=>{quiet();const S=list[n].script;let el=null;setup();for(let j=0;j<=k;j++)el=put(S[j])||el;if(el)el.scrollIntoView({block:'center'});say.textContent='第 '+(k+1)+' 步，共 '+S.length+' 步。放開就從這裡講。';mark(k)};
  const drop=()=>{if(drag){drag=false;i=-1;jump(+bar.value)}};
  /* 跳到第 k 步：黑板重畫一次，前面的直接寫好，從這一步開始講 */
- const jump=k=>{quiet(k===i+1);playing=true;const S=list[n].script;if(k>=S.length){if(list[n].seen&&ear.size>=S.length*HEARD)got=list[n].seen()||got;ear=new Set();if(n+1<list.length){n++;i=0;setup();return step()}i=S.length-1;return over()}if(k<0){if(!n)return;n--;k=0;i=-1}if(k!==i+1||k===0){setup();for(let j=0;j<k;j++)put(S[j])}i=k;step()};
+ const jump=k=>{quiet(k===i+1);playing=true;const S=list[n].script;if(k>=S.length){if(list[n].seen&&ear.size>=S.length*HEARD)got=list[n].seen()||got;else if(list[n].seen&&!talkedToday())got='有幾段跳過了，還不算聽完。按「再聽一次」從頭聽，今天的任務才會打勾。';ear=new Set();if(n+1<list.length){n++;i=0;setup();return step()}i=S.length-1;return over()}if(k<0){if(!n)return;n--;k=0;i=-1}if(k!==i+1||k===0){setup();for(let j=0;j<k;j++)put(S[j])}i=k;step()};
  const pause=()=>{quiet();playing=false;mid.textContent='繼續'},play=()=>jump(i);
  const over=()=>{playing=false;if(got){say.textContent=got;got=''}btalk.classList.remove('stu');gSound('win');owl.classList.add('yay');board.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));foot.replaceChildren(B('再聽一次',()=>{n=0;i=-1;jump(0)}),B(end?end[0]:'我懂了',()=>{d.close();if(end)end[1]()},'pri'))};
  const away=()=>{if(document.hidden&&playing)pause()},shut=()=>d.close();
- document.addEventListener('visibilitychange',away);window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{quiet();document.removeEventListener('visibilitychange',away);window.removeEventListener('hashchange',shut);d.remove();if((location.hash||'#home')==='#home')render()/* 今天的任務打勾 */});
+ document.addEventListener('visibilitychange',away);window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{quiet();document.removeEventListener('visibilitychange',away);window.removeEventListener('hashchange',shut);d.remove();const at=location.hash||'#home';if(at==='#home'||at==='#run'&&dayRun&&dayRun.over)render()/* 首頁和成果頁的任務打勾 */});
  hushEn();document.body.append(d);d.showModal();setup();step();
  setTimeout(()=>{const V=zhVoice();if(d.isConnected&&!T.off&&!isRec(list[n].script[i])&&(noVoice>1||V.any&&!V.v)){toast('這台裝置沒有中文聲音，改用字幕慢慢講。');d.append(document.getElementById('toasts'))/* 放進黑板裡才看得到 */}},4500)}
 /* 可以連續聽的錯題：今天到期的要先自己做一次，做完才聽 */
@@ -1514,9 +1516,11 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
    h('p',{class:'small mute',style:'margin:10px 0 0'},(solo()?'金幣可以買裝扮，只給對過答案的題目。':'金幣能換獎品，所以只給對過答案的題目。')+'經驗值會讓你升級、拿寶箱。',h('a',{href:'#game',onclick:()=>{gv.v='guide'}},'看完整玩法'))))}
 /* 今天的任務：規則在 plan.js。每一件都有「去哪裡做」 */
 function dayTasks(f){const due=dueAll().length,d=st.coin.days[today()]||{n:0},mid=dayRun&&dayRun.d===today()&&!dayRun.over;
- const xs=PlanCore.dayTasks({talk:st.got.d===today()?(st.got.keys.talk||[]).length:0,won:PlanCore.wonToday(st.wrong,st.wrongDone,today()),due,n:d.n,min:st.coin.rule.min});
- const how={talk:['聽老師上課',()=>openLesson(f,['換我做這一課',()=>goLesson(f)])],wrong:['去贏回錯題',()=>go('review')],n:[(mid?'接著走':'再走一輪')+'，還差 '+(st.coin.rule.min-d.n)+' 題',async b=>{if(!mid)await runStart(b);go('run')}]};
+ const xs=PlanCore.dayTasks({talk:dayNotes('talk'),tried:dayNotes('back'),won:PlanCore.wonToday(st.wrong,st.wrongDone,today()),due,n:d.n,min:st.coin.rule.min});
+ const how={talk:['聽老師上課',()=>openLesson(f,['換我做這一課',()=>goLesson(f)])],wrong:['去贏回錯題',()=>{const w=xs.find(x=>x.k==='wrong');cur.rev=w.goal-w.now;go('review')}],n:[(mid?'接著走':'再走一輪')+'，還差 '+(st.coin.rule.min-d.n)+' 題',async b=>{if(!mid)await runStart(b);go('run')}]};
  return xs.map(x=>Object.assign(x,{go:how[x.k][1],btn:how[x.k][0],s:x.k==='talk'?f.s.name+'：'+f.c.t:''}))}
+/* 大按鈕帶去哪：先開寶箱，再來是還沒做完的任務；都沒有就回傳 undefined，去冒險 */
+const nextTask=T=>boxCount()?undefined:T.find(x=>!x.ok);
 const taskRow=x=>h(x.ok?'div':'button',{class:'dtask'+(x.ok?' ok':''),onclick:x.ok?null:e=>x.go(e.currentTarget)},h('i',{'aria-hidden':'true'},x.ok?'✓':''),h('span',{},x.t,x.s&&!x.ok?h('small',{},x.s):null),h('b',{},x.ok?'完成':x.goal>1?x.now+' / '+x.goal:'去做'));
 /* 今天：一個角色、一條路、一個大按鈕 */
 const wentSub=s=>s.c.map(c=>st.went[c.id]||'').sort().pop()||'';/* 這一科上次在路線上練是哪一天 */
@@ -1532,7 +1536,7 @@ const WAIT_DOTS='<svg viewBox="0 0 40 40"><g fill="#cbc4b2"><circle cx="9" cy="2
 /* 題庫還沒到之前，排出來的兩課之後會換，先寫「準備中」 */
 const homeStop=(x,ready)=>!x.f?{t:'贏回錯題',n:x.n+'\u00a0題'}:ready?{t:x.f.c.t,n:x.f.s.name+' '+x.n+'\u00a0題'}:{t:'準備中',n:''};
 VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,left=mid?now.total-now.n:null,sv=savedExam();
- const T=dayTasks((now||runPlan()).fs[0]),todo=T.filter(x=>!x.ok),nt=over&&!boxCount()?todo[0]:null;
+ const T=dayTasks((now||runPlan()).fs[0]),todo=T.filter(x=>!x.ok),nt=over?nextTask(T):null;
  const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0;
  const line=PlanCore.homeLine({over,todo:todo.length,mid,left,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0})+(over||mid?'':'今天玩「'+ModeCore.MODES[ModeCore.today(today(),gLv(),runTurn()).main].name+'」。');
  const fun=['嘿，別戳我，快出發！','今天只要 10 題，做得到的。','答錯也沒關係，會有經驗值。','我們的目標：那個寶箱！'];let k=0;
@@ -1618,14 +1622,15 @@ VIEWS.run=()=>{const R=dayRun;if(!R)return h('div',{class:'run'},h('div',{class:
    area.append(sheet(ok,cheer(ok,R.n),ok?'':'往下看為什麼，下次就會了。',R.i+1<R.steps.length?'下一題':boxCount()?'開寶箱':'看成果',next))}))};
  wrap.append(stage,area);step();return wrap};
 function runEnd(R){if(!R.paid){R.paid=true;keepRun();if(!runDone()){st.planDone=PlanCore.toggleDone(st.planDone,today(),'run');gainXp('plan','run')}save();gSound('win');setTimeout(levelPop,1600)}
- const pc=v=>v==null?0:Math.round(v*100);
- return h('div',{class:'run',style:'padding-bottom:20px'},h('div',{class:'q gres'},confetti(),h('div',{style:'display:grid;place-items:center'},meArt(140)),h('h2',{},'今天的 20 分鐘，完成！'),
+ const pc=v=>v==null?0:Math.round(v*100),T=dayTasks(R.fs[0]),nt=nextTask(T);
+ return h('div',{class:'run',style:'padding-bottom:20px'},h('div',{class:'q gres'},confetti(),h('div',{style:'display:grid;place-items:center'},meArt(104)),h('h2',{},'今天的 20 分鐘，完成！'),
   h('p',{style:'margin:0'},R.right>=8?'超強！這幾個觀念你已經抓到了。':R.right>=5?'很穩！答錯的題目明天再贏回來。':'願意做完就很厲害。答錯的都放進錯題本了，明天會更順。'),
   h('div',{class:'rgain'},h('div',{},h('b',{},R.right+'/'+R.total),'答對'),h('div',{},h('b',{},'+'+R.xp),'經驗值'),h('div',{},h('b',{},String(R.best)),'最多連對')),
-  h('div',{style:'text-align:left'},h('h3',{},'今天練了什麼'),...R.fs.map((f,i)=>{const a=pc(R.was[i]),b=pc(cScore(f.c.id));return h('div',{class:'rdid'},art(monsterOf(f)),h('div',{style:'flex:1'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},f.c.t),h('span',{class:'small mute'},'熟練度 '+b+'%'+(b>a?'（進步 '+(b-a)+'）':''))),h('div',{class:'bar'},h('i',{style:'width:'+b+'%'}))))})),
-  h('p',{style:'margin:16px 0 0;font-weight:700'},coinNow()),dayTrack(),h('button',{class:'cta',style:'margin-top:18px',onclick:()=>{gv.v=boxCount()?'box':'map';go('game')}},boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'),
-  needText()?h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:async e=>{await runStart(e.currentTarget);go('run')}},'再走一輪，拿今天的金幣'):null,
-  h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:()=>go('home')},'今天到這裡，回首頁')))}
+  h('div',{style:'text-align:left;margin-top:16px'},h('h3',{},T.every(x=>x.ok)?'今天的任務，全部完成！':'今天的任務'),h('div',{class:'dtasks'},T.map(taskRow))),
+  h('p',{style:'margin:16px 0 0;font-weight:700'},coinNow()),h('button',{class:'cta',style:'margin-top:18px',onclick:e=>{if(nt)return nt.go(e.currentTarget);gv.v=boxCount()?'box':'map';go('game')}},nt?nt.btn:boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'),
+  needText()&&!(nt&&nt.k==='n')?h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:async e=>{await runStart(e.currentTarget);go('run')}},'再走一輪，拿今天的金幣'):null,
+  h('button',{class:'btn',style:'width:100%;margin-top:18px',onclick:()=>go('home')},'今天到這裡，回首頁'),
+  h('div',{style:'text-align:left;margin-top:26px'},h('h3',{},'今天練了什麼'),...R.fs.map((f,i)=>{const a=pc(R.was[i]),b=pc(cScore(f.c.id));return h('div',{class:'rdid'},art(monsterOf(f)),h('div',{style:'flex:1'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},f.c.t),h('span',{class:'small mute'},'熟練度 '+b+'%'+(b>a?'（進步 '+(b-a)+'）':''))),h('div',{class:'bar'},h('i',{style:'width:'+b+'%'}))))})),dayTrack()))}
 
 /* 更多：其他功能都在這裡 */
 VIEWS.more=()=>{const I=GameArt.icon,t=(k,svg,n,d,f)=>h('button',{class:'mt',onclick:f||(()=>go(k))},art(svg),h('span',{},n),h('small',{},d)),sec=(n,...xs)=>[h('h2',{},n),h('div',{class:'mgrid'},...xs)],off=aiOff();
@@ -2237,7 +2242,7 @@ function wrongList(t){const box=h('div',{style:'margin-top:22px'}),done=st.wrong
  if(done.length)box.append(h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer'},h('b',{},'已經畢業的錯題（'+done.length+' 題）')),pageList(done,w=>wrongItem(w,t,true))));
  return box}
 VIEWS.review=()=>{
- const t=today(),all=dueSort(st.wrong.filter(w=>w.due<=t)),due=all.slice(0,WRONG_SET),rest=all.length-due.length,wrap=h('div',{}),head=h('p',{style:'margin:0'},rest?'先複習 ':'今天要複習 ',h('b',{class:'rnum'},String(due.length)),rest?' 題就好':' 題，全部 ',rest?null:h('b',{class:'rnum'},String(st.wrong.length)),rest?null:' 題'),note=h('p',{class:'mute small',style:'margin:4px 0 0'},(rest?'後面還有 '+rest+' 題在排隊，每天做一點就會變少。':'')+'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'),list=h('div',{});
+ const t=today(),all=dueSort(st.wrong.filter(w=>w.due<=t)),due=all.slice(0,cur.rev||WRONG_SET)/* 從今天的任務過來，只排任務寫的題數 */,rest=all.length-due.length,wrap=h('div',{}),head=h('p',{style:'margin:0'},rest?'先複習 ':'今天要複習 ',h('b',{class:'rnum'},String(due.length)),rest?' 題就好':' 題，全部 ',rest?null:h('b',{class:'rnum'},String(st.wrong.length)),rest?null:' 題'),note=h('p',{class:'mute small',style:'margin:4px 0 0'},(rest?'後面還有 '+rest+' 題在排隊，每天做一點就會變少。':'')+'隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。'),list=h('div',{});cur.rev=0;
  /* 這一輪做完：題數和下面的清單換成最新的，剛做完的題目才看得到解析 */
  const refresh=()=>{head.replaceChildren(rest?'還有 ':'今天的都複習過了，錯題本裡有 ',h('b',{class:'rnum'},String(rest||st.wrong.length)),rest?' 題在排隊':' 題');note.textContent='隔 1 天、3 天、7 天會再出現，連續答對 3 次就畢業。';list.replaceChildren(wrongList(t))};
  wrap.append(h('h2',{},'錯題本'),head,note);

@@ -124,12 +124,12 @@
     return alive > 1 ? '已經連續 ' + alive + ' 天了，今天也一起出發！' : '不用全部都會。先把最容易拿的分拿到！';
   }
 
-  /* 今天的任務，三件：聽老師講、贏回錯題、做滿題數。talk 今天聽完幾個；won 今天贏回幾題、due 還有幾題到期；n 今天做幾題、min 老師設定的最低題數。
+  /* 今天的任務，三件：聽老師講、贏回錯題、做滿題數。talk 今天聽完幾個；won 今天贏回幾題、due 還有幾題到期、tried 今天答過幾題到期的；n 今天做幾題、min 老師設定的最低題數。
    * 錯題一天最多排 WON_MAX 題，積再多也不嚇人；沒有到期的錯題就直接算完成，不留做不到的任務 */
   const WON_MAX = 3;
-  function dayTasks({ talk, won, due, n, min }) {
+  function dayTasks({ talk, won, due, tried, n, min }) {
     const w = Math.min(WON_MAX, won + due), one = (k, t, now, goal) => ({ k, t, now: Math.min(now, goal), goal, ok: now >= goal });
-    return [one('talk', '聽老師上一課', talk, 1), one('wrong', w ? '贏回 ' + w + ' 題錯題' : '今天沒有要複習的錯題', won, w), one('n', '做滿 ' + min + ' 題', n, min)];
+    return [one('talk', '聽老師上一課', talk, 1), one('wrong', w ? '贏回 ' + w + ' 題錯題' : tried ? '今天的錯題都複習過了' : '今天沒有要複習的錯題', won, w), one('n', '做滿 ' + min + ' 題', n, min)];
   }
   /* 今天贏回幾題錯題：答對到期的錯題，會往後排 past.js 的 WRONG_GAPS 天（1、3、7），畢業的看畢業日期 */
   const WON_GAPS = [1, 3, 7];
