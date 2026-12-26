@@ -1346,7 +1346,7 @@ function talkQ(q0,pick,order,hi){const b=past.find(x=>'past-'+x.id===q0.id),q=b?
 let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=b8bc3554').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
 const talkOf=c=>{const r=REC.talks[c.id],t=TALKS&&TALKS[c.id];return r&&t&&r.f===VoiceCore.talkId(t)?r:null};
 let voiceP=null,lessonWait=false;const voiceOk=()=>!!(REC.v&&TALKS),VOICE_WAIT=8000,HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
-const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=3832f84d').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
+const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=447755db').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
 /* 剛打開網頁就按，聲音的資料可能還在下載：等它到了再開始，不然整課都會變成裝置的聲音（需求 163）。真的等不到才用裝置的 */
 function withVoice(go){const open=()=>{segBad.clear();segSlow.clear();go()};if(voiceOk())return open();if(lessonWait)return;lessonWait=true;const at=location.hash;
  toast('老師正在準備，馬上開始。');clip.src=HUSH;const p=clip.play();if(p)p.catch(()=>{});/* 手機規定按下去的當下就要播，等一下才播得出來 */
