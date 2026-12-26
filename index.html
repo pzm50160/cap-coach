@@ -913,7 +913,7 @@ const seeCoin=q=>q.id&&!/^(ai|bank)-/.test(q.id)&&realCid(seeCid(q))?seeN(q.id):
 const hear=(k,cid)=>{st.heard=Object.assign(Object.fromEntries(Object.entries(st.heard).filter(([,d])=>heardOn(d))),{[k]:today()+(cid?'|'+cid:'')});save()};
 /* 今天聽完的講解。和經驗值一樣每天歸零，換裝置會合併 */
 function noteDay(kind,k){GameCore.earn(st.got,today());const K=st.got.keys,xs=K[kind]||(K[kind]=[]);if(!xs.includes(k))xs.push(k)}
-const dayNotes=kind=>st.got.d===today()?(st.got.keys[kind]||[]).length:0,talkedToday=()=>dayNotes('talk')>0;
+const dayNotes=kind=>st.got.d===today()?(st.got.keys[kind]||[]).length:0;
 function noteTalk(k){noteDay('talk',k);save()}
 function sawTalk(q){noteTalk(q.id||'q');const n=seeCoin(q);if(!n)return'';const cid=seeCid(q),c=findC(cid);hear(q.id,cid);return'看完了！再做對一題'+(c?'「'+c.c.t+'」的':'同觀念的')+'新題目，多 '+n+' 個金幣。'}
 const lesLeft=cid=>CoinCore.LES_OK-(((st.coin.days[today()]||{}).l||{})[cid]||0);
@@ -1270,7 +1270,7 @@ function whyRow(q,get){const ys=PlanCore.whysFor(q.audio||q.say?'hear':['math','
   bs.forEach((b,i)=>b.setAttribute('aria-pressed',String(ys[i].id===w.why)));tip.textContent=w.why?y.tip:''}},y.name));
  return h('div',{style:'margin-top:12px'},h('p',{class:'small mute',style:'margin:0 0 6px'},'這題為什麼錯？標一下，學習報告會告訴你最常錯在哪裡。'),h('div',{class:'row'},...bs),tip)}
 /* ===== 黑板老師：把核對過的解析一步一步講出來（要寫什麼、說什麼在 teach.js） ===== */
-const TALK_RATE=[['慢',.8],['正常',1],['快',1.3]];
+const TALK_RATE=[['慢',.8],['正常',1]];/* 沒有「快」：聽課有金幣，不能快轉（需求 179） */
 let noVoice=0,talkKeep=null,voiceBad={};/* voiceBad：哪個聲音連續幾次出不來，兩次就先不用。 noVoice：連續幾次唸不出來，兩次就改成看字幕。talkKeep：留著正在唸的話，不然有的瀏覽器會提早清掉，收不到唸完的通知 */
 /* 這個聲音像不像真人：2 最像。enFit：性別合不合，1 合、0 不知道、-1 相反 */
 const vGood=v=>/natural/i.test(v.name)?2:/google|premium|enhanced|neural|siri|samantha|daniel|karen|meijia|美佳/i.test(v.name)?1:0,enFit=(v,who)=>{const f=/\bfemale|google us|\b(zira|ava|emma|jenny|aria|ana|michelle|samantha|karen)\b/i.test(v.name),m=/\b(male|mark|david|andrew|brian|guy|christopher|eric|roger|steffan|daniel|alex)\b/i.test(v.name);return!f&&!m?0:(who==='f'?f:m)?1:-1};
@@ -1346,20 +1346,21 @@ const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?
 function withVoice(go){const open=()=>{segBad.clear();segSlow.clear();go()};if(voiceOk())return open();if(lessonWait)return;lessonWait=true;const at=location.hash;
  toast('老師正在準備，馬上開始。');clip.src=HUSH;const p=clip.play();if(p)p.catch(()=>{});/* 手機規定按下去的當下就要播，等一下才播得出來 */
  Promise.race([loadVoice(),new Promise(r=>setTimeout(r,VOICE_WAIT))]).then(()=>{lessonWait=false;if(location.hash===at)open()})}
-const openLesson=(f,end,used)=>withVoice(()=>openBoard([Object.assign(talkLesson(f,used),{seen:()=>sawLesson(f.c.id)})],end)),lessonSay=c=>lesOpen(c.id)?h('p',{class:'small'},heardNow(c.id)?'聽完了！連續做對 '+lesLeft(c.id)+' 題新題目，'+gainSay(lesGain(c.id)):'聽完整課，再連續做對 '+CoinCore.LES_OK+' 題，'+gainSay(lesGain(c.id))):null;
+/* q：為了哪一題答錯來聽的，聽完連那一題的金幣一起記。真人聲音載不到就請學生再按，不放舊的講課（需求 179） */
+const openLesson=(f,end,used,q)=>withVoice(()=>talkOf(f.c)?openBoard([Object.assign(talkLesson(f,used),{seen:()=>{const a=sawLesson(f.c.id),b=q?sawTalk(q):'';return a||b}})],end):toast('老師的聲音載不到。檢查一下網路，再按一次。')),lessonSay=c=>lesOpen(c.id)?h('p',{class:'small'},heardNow(c.id)?'聽完了！連續做對 '+lesLeft(c.id)+' 題新題目，'+gainSay(lesGain(c.id)):'聽完整課，再連續做對 '+CoinCore.LES_OK+' 題，'+gainSay(lesGain(c.id))):null;
 /* 載入老師的聲音結束 */
-function talkLesson(f,used){const rec=talkOf(f.c);if(rec)return{t:f.s.name+'・'+f.c.t,script:TeachCore.talk(f.c,TALKS[f.c.id],rec,VoiceCore.plain),draw:()=>({paper:null,opts:[]}),on:()=>{const q=f.c.q.filter(x=>!x.img).sort((a,b)=>(a.d||1)-(b.d||1))[0];if(q){saw([q]);if(used)used.add(q.id)}}};
- const q=f.c.q.filter(x=>!x.img&&!(used&&used.has(x.id))).sort((a,b)=>(a.d||1)-(b.d||1))[0]||null,d=q&&talkQ(q,null,null,'');
- const all=TeachCore.lesson(f.c,q,q?{steps:ownSteps[q.id],hear:q.say,tr:ownEn[q.id],date:!['math','sci'].includes(f.s.id)}:{});
- return{t:f.s.name+'・'+f.c.t,script:all,draw:()=>d?d.draw():{paper:null,opts:[]},on:()=>{if(q){saw([q]);if(used)used.add(q.id)}}}}
+function talkLesson(f,used){return{t:f.s.name+'・'+f.c.t,script:TeachCore.talk(f.c,TALKS[f.c.id],talkOf(f.c),VoiceCore.plain),draw:()=>({paper:null,opts:[]}),on:()=>{const q=f.c.q.filter(x=>!x.img).sort((a,b)=>(a.d||1)-(b.d||1))[0];if(q){saw([q]);if(used)used.add(q.id)}}}}
 const lessonSecs=f=>(talkOf(f.c)||{}).d||TeachCore.secs(TeachCore.lesson(f.c,f.c.q[0]||null));
 const talkBtn=(label,cls,open)=>h('button',{class:'btn tbtn'+(cls||''),type:'button',onclick:open},art(GameArt.teacher()),label);
-/* 題目旁邊的按鈕。back 是講完按下去要做的事（例如再選一次） */
-const teachBtn=(q,pick,order,back)=>{const b=talkBtn(pick!=null&&pick!==q.a?'看老師講這一題':'聽老師講這一題',pick!=null&&pick!==q.a?' pri':'',()=>withVoice(()=>openBoard([Object.assign({t:'老師講這一題',seen:()=>sawTalk(q)},talkQ(q,pick,order))],back)));
- setTimeout(()=>{const n=heardNow(q.id)?0:seeCoin(q);if(n)b.lastChild.replaceWith(h('span',{},b.lastChild.textContent,h('small',{style:'display:block'},'看懂了，多 '+n+' 個金幣')))});/* 畫按鈕的時候這題還沒記進錯題本，等一下再看 */return b};
+/* 題目旁邊的按鈕。back 是講完按下去要做的事（例如再選一次）。這一題的講解還沒有真人聲音就不出現：答錯時改看做好的那一課（需求 179） */
+const teachBtn=(q,pick,order,back)=>{const box=h('div',{});
+ setTimeout(()=>{const one=talkOf(q),f=one?null:findC(seeCid(q)),bad=pick!==q.a;if(!one&&!(f&&bad))return;
+  const n=heardNow(q.id)?0:seeCoin(q),sub=[one?'':boardMins(lessonSecs(f)),n?'看懂了，多 '+n+' 個金幣':''].filter(Boolean).join('，');
+  box.append(talkBtn(h('span',{},one?(pick!=null&&bad?'看':'聽')+'老師講這一題':'看老師上「'+f.c.t+'」',sub?h('small',{style:'display:block'},sub):null),pick!=null&&bad?' pri':'',()=>one?withVoice(()=>openBoard([Object.assign({t:'老師講這一題',seen:()=>sawTalk(q)},talkQ(q,pick,order))],back)):openLesson(f,back,null,q)))});/* 畫按鈕的時候這題還沒記進錯題本，等一下再看 */
+ return box};
 /* 舞台。list 是要講的一個或好幾個（連續播放），end=[按鈕文字, 要做的事] */
-const HEARD=.8;/* 聽過八成以上才算看完；拖進度條、按「下一步」跳過的不算 */
-function openBoard(list,end){let got='',ear=new Set(),n=0,i=0,playing=true,stop=null,cur0=null,opts=[],wait=null,drag=false;const T=st.talk,aiTag=h('span',{class:'small bai',hidden:true},'聲音由 AI 產生');
+const HEARD=.8;/* 聽過八成以上才算看完；「再聽一次」時跳著聽的不算 */
+function openBoard(list,end){let got='',ear=new Set(),n=0,i=0,playing=true,stop=null,cur0=null,opts=[],wait=null,drag=false;const top=list.map(()=>0),T=st.talk,aiTag=h('span',{class:'small bai',hidden:true},'聲音由 AI 產生');if(!TALK_RATE[T.r])T.r=1;/* top：每一段聽到第幾步，還沒聽的不能跳過去 */
  const board=h('div',{class:'bboard',tabindex:'0'}),say=h('p',{class:'bsay',role:'status'}),owl=art(GameArt.teacher()),kid=art(GameArt.hero(st.game.wear)),btalk=h('div',{class:'btalk'},owl,say,kid),bar=h('input',{type:'range',class:'bprog',min:0,value:0,'aria-label':'講到哪裡',oninput:()=>{drag=true;peek(+bar.value)},onchange:()=>drop(),onpointerup:()=>drop(),onpointercancel:()=>drop()}),ttl=h('b',{}),foot=h('div',{class:'bctl'});owl.classList.add('bowl');kid.classList.add('bowl','bkid');
  const B=(t,f,c)=>h('button',{class:'btn '+(c||''),type:'button',onclick:f},t),prev=B('上一步',()=>jump(i-1)),mid=B('暫停',()=>playing?pause():play(),'pri'),nxt=B('下一步',()=>jump(i+1)),
   rate=B('',()=>{T.r=(T.r+1)%TALK_RATE.length;save();label();if(playing)jump(i)}),vol=B('',()=>{T.off=T.off?0:1;noVoice=0;save();label();if(playing)jump(i)}),
@@ -1378,23 +1379,23 @@ function openBoard(list,end){let got='',ear=new Set(),n=0,i=0,playing=true,stop=
   else return x.k==='ask'?board.querySelector('.bpaper'):x.eg?cur0.steps.lastChild:null;
   return x.k==='hi'?cur0.ex:x.k==='tip'?cur0.tips.lastChild:x.k==='title'||x.k==='line'?cur0.notes.lastChild:cur0.steps.lastChild};
  const cue=x=>{if(x.k==='ask')return'先看題目在問什麼。';if(x.k==='passage')return'先看這段文字。';if(!x.show||x.k==='title')return x.say;return x.say.replace(x.show,'').trim()||(x.k==='hear'?'聽聽看這一句。':'看黑板 ↑')};
- const step=()=>{const S=list[n].script,x=S[i],el=put(x,true),face=x.by==='s'?kid:owl;if(el||!x.by)board.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));if(el&&el.matches('.bline'))el.classList.add('now');say.textContent=cue(x);if(x.by)say.prepend(h('b',{class:'bwho'},x.by==='s'?'同學':'老師'));btalk.classList.toggle('stu',face===kid);owl.classList.remove('no','yay');void owl.offsetWidth;face.classList.add('talk',x.k==='cut'?'no':x.k==='ring'?'yay':'talk');if(x.k==='ring')gSound('hit');see(el);
-  mark(i);label();prev.disabled=!i&&!n;foot.replaceChildren(prev,mid,nxt);mid.textContent='暫停';
+ const step=()=>{top[n]=Math.max(top[n],i);const S=list[n].script,x=S[i],el=put(x,true),face=x.by==='s'?kid:owl;if(el||!x.by)board.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));if(el&&el.matches('.bline'))el.classList.add('now');say.textContent=cue(x);if(x.by)say.prepend(h('b',{class:'bwho'},x.by==='s'?'同學':'老師'));btalk.classList.toggle('stu',face===kid);owl.classList.remove('no','yay');void owl.offsetWidth;face.classList.add('talk',x.k==='cut'?'no':x.k==='ring'?'yay':'talk');if(x.k==='ring')gSound('hit');see(el);
+  mark(i);label();prev.disabled=!i&&!n;foot.replaceChildren(prev,mid,...(i<top[n]?[nxt]:[]));mid.textContent='暫停';
   if(!T.off)warmClip(S[i+1]);stop=sayAloud(x,TALK_RATE[T.r][1],!!T.off,()=>{stop=null;ear.add(i);face.classList.remove('talk');wait=setTimeout(()=>jump(i+1),x.stay??400)})};
- /* 進度條：拖的時候安靜，黑板跟著變；放開就從那裡接著講 */
+ /* 進度條：拖的時候安靜，黑板跟著變；放開就從那裡接著講。只能拖到聽過的地方 */
  const mark=k=>{const m=list[n].script.length;bar.max=m-1;bar.value=k;bar.style.setProperty('--p',m>1?k/(m-1)*100+'%':'100%');bar.setAttribute('aria-valuetext','第 '+(k+1)+' 步，共 '+m+' 步')};
- const peek=k=>{quiet();const S=list[n].script;let el=null;setup();for(let j=0;j<=k;j++)el=put(S[j])||el;if(el)el.scrollIntoView({block:'center'});say.textContent='第 '+(k+1)+' 步，共 '+S.length+' 步。放開就從這裡講。';mark(k)};
- const drop=()=>{if(drag){drag=false;i=-1;jump(+bar.value)}};
+ const peek=to=>{quiet();const k=Math.min(to,top[n]),S=list[n].script;let el=null;setup();for(let j=0;j<=k;j++)el=put(S[j])||el;if(el)el.scrollIntoView({block:'center'});say.textContent=to>k?'還沒聽到的地方不能跳過去。放開就從這裡講。':'第 '+(k+1)+' 步，共 '+S.length+' 步。放開就從這裡講。';mark(k)};
+ const drop=()=>{if(drag){drag=false;i=-1;jump(Math.min(+bar.value,top[n]))}};
  /* 跳到第 k 步：黑板重畫一次，前面的直接寫好，從這一步開始講 */
- const jump=k=>{quiet(k===i+1);playing=true;const S=list[n].script;if(k>=S.length){if(list[n].seen&&ear.size>=S.length*HEARD)got=list[n].seen()||got;else if(list[n].seen&&!talkedToday())got='有幾段跳過了，還不算聽完。按「再聽一次」從頭聽，今天的任務才會打勾。';ear=new Set();if(n+1<list.length){n++;i=0;setup();return step()}i=S.length-1;return over()}if(k<0){if(!n)return;n--;k=0;i=-1}if(k!==i+1||k===0){setup();for(let j=0;j<k;j++)put(S[j])}i=k;step()};
+ const jump=k=>{quiet(k===i+1);playing=true;const S=list[n].script;if(k>=S.length){if(list[n].seen&&ear.size>=S.length*HEARD)got=list[n].seen()||got;ear=new Set();if(n+1<list.length){n++;i=0;setup();return step()}i=S.length-1;return over()}if(k<0){if(!n)return;n--;k=0;i=-1}if(k!==i+1||k===0){setup();for(let j=0;j<k;j++)put(S[j])}i=k;step()};
  const pause=()=>{quiet();playing=false;mid.textContent='繼續'},play=()=>jump(i);
  const over=()=>{playing=false;if(got){say.textContent=got;got=''}btalk.classList.remove('stu');gSound('win');owl.classList.add('yay');board.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));foot.replaceChildren(B('再聽一次',()=>{n=0;i=-1;jump(0)}),B(end?end[0]:'我懂了',()=>{d.close();if(end)end[1]()},'pri'))};
  const away=()=>{if(document.hidden&&playing)pause()},shut=()=>d.close();
  document.addEventListener('visibilitychange',away);window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{quiet();document.removeEventListener('visibilitychange',away);window.removeEventListener('hashchange',shut);d.remove();const at=location.hash||'#home';if(at==='#home'||at==='#run'&&dayRun&&dayRun.over)render()/* 首頁和成果頁的任務打勾 */});
  hushEn();document.body.append(d);d.showModal();setup();step();
  setTimeout(()=>{const V=zhVoice();if(d.isConnected&&!T.off&&!isRec(list[n].script[i])&&(noVoice>1||V.any&&!V.v)){toast('這台裝置沒有中文聲音，改用字幕慢慢講。');d.append(document.getElementById('toasts'))/* 放進黑板裡才看得到 */}},4500)}
-/* 可以連續聽的錯題：今天到期的要先自己做一次，做完才聽 */
-const talkList=()=>st.wrong.filter(w=>w.due>today()).slice(-10).reverse();
+/* 可以連續聽的錯題：講解做好的才有；今天到期的要先自己做一次，做完才聽 */
+const talkList=()=>st.wrong.filter(w=>w.due>today()&&talkOf(w.q)).slice(-10).reverse();
 /* 黑板老師結束 */
 function reportBtn(q){const wrap=h('span',{});const b=h('button',{class:'btn',style:'min-height:36px;padding:4px 12px;font-size:14px',onclick:()=>{
  const ta=h('input',{type:'text',placeholder:'哪裡有問題？例如：答案好像是 B'}),msg=h('span',{});
@@ -1656,10 +1657,10 @@ VIEWS.more=()=>{const I=GameArt.icon,t=(k,svg,n,d,f)=>h('button',{class:'mt',onc
  return h('div',{},h('h2',{},'教練建議'),h('div',{class:'mtips'},tips.map(x=>h('button',{class:'card',onclick:x.go},h('b',{},x.t),h('span',{class:'small mute'},x.s)))),...sec('想多練一點',t('learn',I('book'),'微課程','自己挑一課來學',()=>{cur.cid=null;go('learn')}),t('talk',GameArt.teacher(),'聽老師講課','黑板一步步講給你聽'),t('cards',I('cards'),'學習卡','單字、成語、公式'),t('mock',GameArt.boss('math'),'模擬考','小考卷、整份考古題'),t('essay',I('pen'),'作文','選級分，照著寫'),t('diag',I('find'),'程度診斷','8 題找出哪裡卡住')),
   ...sec('看看自己',t('report',I('chart'),'學習報告','進步多少、哪裡要補'),t('goals',I('flag'),'目標與等級','每科想考幾級、徽章'),t('plan',I('plan'),'讀書計畫','排好一週的進度'),t('coin',I('coin'),'金幣',solo()?'拿到幾個、買裝扮':'換獎品的紀錄、登出')),
   ...sec('幫手',off?t('ai',I('talk'),'AI 家教','要先設定才能用'):t('tutor',I('talk'),'AI 家教','卡住就問，一步步提示'),off?null:t('ai',I('calc'),'AI 設定','開啟 AI、看用量'),solo()?t('class',I('flag'),'登入班級','有老師給的連結才需要'):null))};
-VIEWS.talk=()=>{const s=subj(cur.tk||'math'),xs=talkList(),due=st.wrong.length-st.wrong.filter(w=>w.due>today()).length,talkAll=()=>xs.map(w=>Object.assign({t:wrongName(w),seen:()=>sawTalk(w.q)},talkQ(w.q,null)))/* 按下去才寫：題庫到了才有計算步驟 */,next=nextLessons(s).slice(0,3);
+VIEWS.talk=()=>{const s=subj(cur.tk||'math'),xs=talkList(),due=st.wrong.some(w=>w.due<=today()&&talkOf(w.q)),talkAll=()=>xs.map(w=>Object.assign({t:wrongName(w),seen:()=>sawTalk(w.q)},talkQ(w.q,null)))/* 按下去才寫：題庫到了才有計算步驟 */,next=nextLessons(s).slice(0,3);
  return h('div',{},h('div',{class:'lhi'},art(GameArt.teacher()),h('div',{},h('h2',{},'聽老師講課'),h('p',{},'不想看字的時候，用聽的。每一步都會寫在黑板上。'))),
-  h('div',{class:'card'},h('h3',{},'講我最近錯的題目'),xs.length?h('p',{},xs.length+' 題，'+boardMins(talkAll().reduce((n,x)=>n+TeachCore.secs(x.script),0))+'，會一題接一題講。'):h('p',{},due?'你的錯題今天都要複習。先自己做一次，做完再來聽。':'現在沒有錯題。答錯的題目會自動放進來。'),
-   xs.length?h('button',{class:'btn pri',onclick:()=>withVoice(()=>openBoard(talkAll(),['去錯題本',()=>go('review')]))},'開始聽'):due?h('button',{class:'btn pri',onclick:()=>go('review')},'先去複習'):null),
+  xs.length||due?h('div',{class:'card'},h('h3',{},'講我最近錯的題目'),xs.length?h('p',{},xs.length+' 題，'+boardMins(talkAll().reduce((n,x)=>n+TeachCore.secs(x.script),0))+'，會一題接一題講。'):h('p',{},'你的錯題今天都要複習。先自己做一次，做完再來聽。'),
+   xs.length?h('button',{class:'btn pri',onclick:()=>withVoice(()=>openBoard(talkAll(),['去錯題本',()=>go('review')]))},'開始聽'):h('button',{class:'btn pri',onclick:()=>go('review')},'先去複習')):null,
   h('h3',{style:'margin-top:22px'},'挑一課來聽'),h('div',{class:'tabs'},SUBJ.map(x=>h('button',{'aria-pressed':String(x.id===s.id),onclick:()=>{cur.tk=x.id;render()}},x.name))),
   h('div',{class:'mgrid'},[...next,...s.c.filter(c=>!next.includes(c))].map(c=>h('button',{class:'mt lt'+(next.includes(c)?' hot':''),onclick:()=>openLesson({s,c},['去練這一課',()=>goLesson({s,c})])},next.includes(c)?h('em',{},'建議先聽'):null,art(monsterOf({s,c})),h('span',{},c.t),h('small',{},boardMins(lessonSecs({s,c})))))))};
 /* 試聽老師的聲音（擁有者用，需求 149）：同一段課文，放幾種 AI 真人聲音來挑。用自己存在「AI 設定」的 Gemini */
@@ -2295,7 +2296,7 @@ const moreText=()=>{const n=CoinCore.more(st.coin,today());return n?'再學會 '
 /* 今天到現在累積幾個金幣。答錯太多會變少，所以隔天才真的入帳 */
 function coinNow(){const p=CoinCore.pending(st.coin,today()),need=needText();return p?'今天累積 +'+p+' 個金幣，明天入帳。'+(need||moreText()):need?need:'今天的答對率還不夠，再答對幾題，金幣就會出現。'}
 /* 學習的金幣怎麼拿；老師設成 0 就不寫 */
-const studyRules=R=>[R.ls&&R.lm?'聽完老師上課，再連續做對 '+CoinCore.LES_OK+' 題新題目，多 '+R.ls+' 個。':'',R.sb&&R.lm?'看完老師講一題，再做對另一題新題目，多 '+R.sb+' 個；答錯的那一題，金幣也賺回來。':R.sq&&R.lm?'答錯了，看完老師講解，再做對另一題，就把金幣賺回來。':''].filter(Boolean);
+const studyRules=R=>[R.ls&&R.lm?'聽完老師上課，再連續做對 '+CoinCore.LES_OK+' 題新題目，多 '+R.ls+' 個。':'',R.sb&&R.lm?'答錯了，看完老師講解，再做對同一課的另一題新題目，多 '+R.sb+' 個；答錯的那一題，金幣也賺回來。':R.sq&&R.lm?'答錯了，看完老師講解，再做對另一題，就把金幣賺回來。':''].filter(Boolean);
 /* 任務的金幣；老師設成 0 或試算表還是舊版就不寫 */
 const taskRules=R=>{const one=(id,x)=>R[id]?PlanCore.taskText(x).t+' '+R[id]+' 個':'',join=(h,xs,e)=>{const s=xs.filter(Boolean);return s.length?h+s.join('、')+'。'+e:''},w=Object.fromEntries(weekNow().map(x=>[x.id,x]));
  return[join('每天的任務：',[one('t1',{k:'les',goal:1}),one('t2',{k:'wrong',goal:CoinCore.DAY_WON}),one('t3',{k:'n',goal:R.min})],'沒有錯題要複習，就改成答對 '+CoinCore.DAY_NEW+' 題新題目。'),join('每週的任務：',['w1','w2','w3'].map(id=>one(id,w[id])),'星期一重新算。')].filter(Boolean)};
@@ -3105,7 +3106,7 @@ VIEWS.cards=()=>{
    p.due?h('p',{class:'small'},h('b',{},'今天要複習 '+p.due+' 張')):null,
    h('button',{class:'btn pri',disabled:!ids.length,onclick:()=>{cardRun=newCards(d,ids);render();window.scrollTo(0,0)}},ids.length?'開始（'+ids.length+' 張）':'今天這組做完了'))})));
  return wrap};
-loadVoice();loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);loadOwnEn();loadOwnSteps();dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('talk')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
+loadVoice().then(()=>{if(clsNow('talk'))render()});loadCards();bankReady=Promise.all([loadPractice(),loadPast()]);loadOwnEn();loadOwnSteps();dayRun=loadRun();bankReady.then(()=>{bankOk=true;if(clsNow('home')||clsNow('run')||clsNow('talk')||clsNow('mock')&&!mockRun&&!sprint||!location.hash)render()});/* 題庫到了，路線圖才排得準 */
 
 /* ===== 每日目標與成就徽章 ===== */
 function checkBadges(){if(!window.BadgeCore)return;
