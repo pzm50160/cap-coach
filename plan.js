@@ -124,16 +124,16 @@
     return alive > 1 ? '已經連續 ' + alive + ' 天了，今天也一起出發！' : '不用全部都會。先把最容易拿的分拿到！';
   }
 
-  /* 今天的任務，三件：聽老師講、贏回錯題、做滿題數。talk 今天聽完幾個；won 今天贏回幾題、due 還有幾題到期、tried 今天答過幾題到期的；n 今天做幾題、min 老師設定的最低題數。
-   * 錯題一天最多排 WON_MAX 題，積再多也不嚇人；沒有到期的錯題就直接算完成，不留做不到的任務 */
-  const WON_MAX = 3;
-  function dayTasks({ talk, won, due, tried, n, min }) {
-    const w = Math.min(WON_MAX, won + due), one = (k, t, now, goal) => ({ k, t, now: Math.min(now, goal), goal, ok: now >= goal });
-    return [one('talk', '聽老師上一課', talk, 1), one('wrong', w ? '贏回 ' + w + ' 題錯題' : tried ? '今天的錯題都複習過了' : '今天沒有要複習的錯題', won, w), one('n', '做滿 ' + min + ' 題', n, min)];
+  /* 任務寫給學生看的字。做到哪裡、完成了沒，由 coin.js 的 daily、weekly 算，老師的試算表用同一份規則。
+   * o：lesson 建議聽哪一課；left 這一課聽完了、還要連續做對幾題（還沒聽就不給）；p0 老師設的答對率 */
+  function taskText(x, o = {}) {
+    const full = x.now >= x.goal, T = {
+      les: ['聽懂' + (x.goal > 1 ? ' ' + x.goal + ' 課' : '一課'), o.left ? '聽完了！再連續做對 ' + o.left + ' 題新題目' : o.lesson ? '聽老師上完「' + o.lesson + '」，再連續做對 2 題' : ''],
+      wrong: ['贏回 ' + x.goal + ' 題錯題', ''], new: ['答對 ' + x.goal + ' 題新題目', full ? '題數夠了，答對率還不夠。慢慢想' : '現在沒有要複習的錯題，改做新的'],
+      n: ['做滿 ' + x.goal + ' 題', full ? '題數夠了，答對率要到 ' + o.p0 + '%。慢慢想，不要急著按' : '答對率也要到 ' + o.p0 + '%'], days: [x.goal + ' 天做完每日任務', ''],
+    }[x.k];
+    return { t: T[0], s: x.ok ? '' : T[1] };
   }
-  /* 今天贏回幾題錯題：答對到期的錯題，會往後排 past.js 的 WRONG_GAPS 天（1、3、7），畢業的看畢業日期 */
-  const WON_GAPS = [1, 3, 7];
-  const wonToday = (list, done, today) => list.filter(w => w.box > 0 && daysTo(today, w.due) === WON_GAPS[w.box]).length + (done || []).filter(w => w.doneDate === today).length;
 
   /* 今天的 20 分鐘：一共 RUN_N 題。先贏回錯題，再學主要的一課，最後換一科。
    * due 是今天該複習的錯題數；lesson 是這個階段要不要學新課（考前 30 天錯題多排一點）。
@@ -254,7 +254,7 @@
     return '這題你' + (was === 'old' ? '以前' : was === today ? '今天' : (y === today.slice(0, 4) ? ' ' : ' ' + y + ' 年 ') + +m + ' 月 ' + +d + ' 日') + '答對過，這次做錯了。';
   }
 
-  const PlanCore = { dayTasks, wonToday, slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, skipDone, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  const PlanCore = { taskText, slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, skipDone, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

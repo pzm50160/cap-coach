@@ -55,7 +55,7 @@
     wrong: list(w => w.q.id || w.q.q, weaker),
     wrongDone: list(w => w.id + '/' + w.doneDate, m => m, newest(x => x.doneDate), DONE_MAX), graduated: sum,
     streak: max, last: (b, m, t) => (m > t ? m : t),
-    cards: each(changed(weaker)), badges: each(early), recent: each(pick), diagLast: each(pick), okAt: each(pick), went: each((b, m, t) => (m > t ? m : t)), heard: each((b, m, t) => (m > t ? m : t)), check: each(pick),
+    cards: each(changed(weaker)), badges: each(early), recent: each(pick), diagLast: each(pick), okAt: each(pick), went: each((b, m, t) => (m > t ? m : t)), tbox: each((b, m, t) => (m > t ? m : t)), heard: each((b, m, t) => (m > t ? m : t)), check: each(pick),
     dailyGoal: pick, essayTarget: pick, examDate: pick, mockOpt: pick, plan: pick,
     planDone: daily({ ids: union }),
     best: each(changed((m, t) => (m.r !== t.r ? (m.r > t.r ? m : t) : m.w <= t.w ? m : t))),

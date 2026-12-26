@@ -15,8 +15,11 @@
      學習的金幣（不用先做滿 min 題，也不會變慢，因為只有做題才有金幣的話，學生就不去看講解了）：
      ls 聽完一課、連續做對那一課的新題目多給幾個；sq 答錯後看完講解、做對另一題，賺回來幾個（不能比 per 多，不然學生會故意先做錯）；
      sb 看完老師講一題、做對另一題，多給幾個（答對、答錯的題目一樣多，先做錯才不會比較賺）；lm 一天最多算幾次；
-     做滿 m1 題多給 c1 個，做滿 m2 題再多給 c2 個（預設不給，老師要用再填）。老師的試算表還是舊版時會少後面幾項，也當成關掉 */
-  const RULE = { per: 1, min: 10, p0: 40, p1: 60, b1: 5, p2: 80, b2: 5, cap: 50, ex: 3, ls: 3, sq: 1, sb: 1, lm: 30, crit: 10, gp: 10, gx: 5, gd: 1, fast: 3, low: 35, fp: 60, m1: 20, c1: 0, m2: 40, c2: 0 };
+     做滿 m1 題多給 c1 個，做滿 m2 題再多給 c2 個（預設不給，老師要用再填）；
+     任務（隔天入帳，不佔每天的額度）：t1～t3 每日任務三件、w1～w3 每週任務三件，各給幾個（0 是不給金幣）。老師的試算表還是舊版時會少後面幾項，也當成關掉 */
+  const RULE = { per: 1, min: 10, p0: 40, p1: 60, b1: 5, p2: 80, b2: 5, cap: 50, ex: 3, ls: 3, sq: 1, sb: 1, lm: 30, crit: 10, gp: 10, gx: 5, gd: 1, fast: 3, low: 35, fp: 60, m1: 20, c1: 0, m2: 40, c2: 0, t1: 5, t2: 5, t3: 5, w1: 10, w2: 10, w3: 15 };
+  /* 任務的目標：DAY_WON 一天贏回幾題錯題，沒有錯題要複習就改成答對 DAY_NEW 題新題；一週聽懂 WEEK_LES 課、贏回 WEEK_WON 題、有 WEEK_DAYS 天三件都做完 */
+  const DAY_WON = 3, DAY_NEW = 5, WEEK_LES = 5, WEEK_WON = 15, WEEK_DAYS = 5;
   const NEAR = 60; // 四選一亂猜 60 題，答對率碰巧滿 35% 的機會很小；認真做的學生就算只有四成五也過得了
   const QUICK_NEAR = 20, QUICK_MIN = 5; // 快答看最近 20 題的答對率；不到 5 題還看不出來，先當作真的會
   const QUICK_MAX = 10, SKIM = 20;      // 再長的題目，超過 10 秒就不算快答；一秒看 20 個中文字已經是很快地掃過去了
@@ -29,12 +32,15 @@
     fast: '幾秒以內作答算快答（題目長的會自動多幾秒；0 是關掉）', low: '最近 ' + NEAR + ' 題答對率至少幾 %，防止一直用猜的（0 是關掉）',
     fp: '最近 ' + QUICK_NEAR + ' 題快答的答對率至少幾 %，不到的話快答的題目不給金幣（0 是關掉）',
     m1: '做題獎勵一：當天做滿幾題', c1: '做題獎勵一：多給幾個（0 是不給）', m2: '做題獎勵二：當天做滿幾題', c2: '做題獎勵二：再多給幾個（0 是不給）',
+    t1: '每日任務（簡單）聽懂一課：聽完老師上課，再連續做對 2 題新題目，給幾個', t2: '每日任務（普通）贏回 ' + DAY_WON + ' 題錯題，沒有錯題要複習就答對 ' + DAY_NEW + ' 題新題，給幾個', t3: '每日任務（困難）做滿當天至少要做的題數，答對率也達到，給幾個',
+    w1: '每週任務（普通）一週聽懂 ' + WEEK_LES + ' 課，給幾個', w2: '每週任務（普通）一週贏回 ' + WEEK_WON + ' 題錯題，給幾個', w3: '每週任務（困難）一週有 ' + WEEK_DAYS + ' 天做完三件每日任務，給幾個',
   };
 
   /* id：這份金幣紀錄的代號，還原備份時用來認是不是同一個人。
      paid 算過的題目；days[日期]={n 做幾題, r 對幾題, k 幾題可以換金幣, g 禮物裡的金幣, s 結算拿到幾個（還沒結算就沒有）,
      u 學習拿到的金幣, un 今天算了幾次, l 聽完的課連續對了幾題,
-     fn 快答幾題, fk 快答對幾題, fg 快答拿到的禮物, x 結算時因為答得快又常常錯、沒有算的題數} */
+     fn 快答幾題, fk 快答對幾題, fg 快答拿到的禮物, x 結算時因為答得快又常常錯、沒有算的題數；
+     任務：ld 今天聽懂的課、w 贏回幾題錯題、nr 答對幾題新題、t2 贏回錯題那一件完成了、a 結算時三件是不是都做完、tk 結算時任務給了幾個} */
   const fresh = id => ({ id: id || '', earned: 0, spent: 0, paid: {}, days: {}, rule: Object.assign({}, RULE), lock: '', log: [] });
   const balance = c => Math.max(0, c.earned - c.spent);
 
@@ -56,7 +62,11 @@
      guess 從這一天往前看，看滿 NEAR 題為止；只靠一天運氣好猜中，不算會 */
   function why(c, day) {
     const R = c.rule, d = c.days[day] || { n: 0, r: 0 };
-    if (!d.n || d.n < R.min) return 'n';
+    return !d.n || d.n < R.min ? 'n' : low(c, day);
+  }
+  /* 不管題數，只看答對率：p、guess 或空字串 */
+  function low(c, day) {
+    const R = c.rule, d = c.days[day];
     if (d.r / d.n * 100 < R.p0) return 'p';
     let n = 0, r = 0;
     for (const k of Object.keys(c.days).filter(k => k <= day).sort().reverse()) { n += c.days[k].n; r += c.days[k].r; if (n >= NEAR) break; }
@@ -146,9 +156,9 @@
     let got = 0;
     if (!d || a.blank) return 0;
     if (id && !a.ok && d.l) delete d.l[id];
-    if (id && sure && c.rule.ls && !c.paid['les-' + id]) {
+    if (id && sure && !(d.ld || []).includes(id)) { // 以前聽過的課再聽一次，今天的任務也算；聽課獎勵還是一課只給一次
       d.l = d.l || {}; d.l[id] = (d.l[id] || 0) + 1;
-      if (d.l[id] >= LES_OK) { delete d.l[id]; got += study(c, 'les-' + id, c.rule.ls, today); }
+      if (d.l[id] >= LES_OK) { delete d.l[id]; d.ld = [...(d.ld || []), id]; got += study(c, 'les-' + id, c.rule.ls, today); }
     }
     if (sure && typeof a.w === 'string' && a.w !== a.id) {
       const n = study(c, 'see-' + a.w, look(c, a.w, a.inBook), today);
@@ -157,17 +167,68 @@
     }
     return got;
   }
-  /* 這一天一共拿到幾個：做題的要達標，學習的不用 */
-  const total = (c, day) => (why(c, day) ? 0 : calc(c.rule, eff(c, day))) + (c.days[day].u || 0);
+  /* ===== 任務：每天三件、每週三件。只看 days 裡的紀錄，老師的試算表用同一份規則自己算 =====
+     答完一題，在 answer、learned 之後叫。a 和 answer 的一樣，a.win 是 answer() 的結果；left 是錯題本裡今天還有幾題要複習 */
+  function task(c, a, today, left) {
+    if (a.blank || !a.id || /^(bank|ai)-/.test(a.id)) return;
+    const won = a.was && a.due && a.ok;
+    if (!won && !c.days[today]) return;
+    const d = c.days[today] || (c.days[today] = { n: 0, r: 0, k: 0 });
+    if (won) d.w = (d.w || 0) + 1;
+    if (a.win && !a.was) d.nr = (d.nr || 0) + 1;
+    const x = wrongTask(d, left);
+    if (x.ok && (x.k === 'wrong' || !low(c, today))) d.t2 = 1; // 記下來：完成以後不會又變成沒完成
+  }
+  /* 做滿題數那一件：要達標。快答又常常錯的時候，快答的題目不算，不然刪一個選項再亂按也會偶爾達標 */
+  function fullTask(c, day) {
+    const R = c.rule, d = c.days[day];
+    if (why(c, day)) return false;
+    if (!d.fn || !rushed(c, day)) return true;
+    const n = d.n - d.fn;
+    return n >= R.min && (d.r - (d.fk || 0)) / n * 100 >= R.p0;
+  }
+  function wrongTask(d, left) {
+    const w = d.w || 0, goal = Math.min(DAY_WON, w + left), k = goal ? 'wrong' : 'new', max = goal || DAY_NEW, now = goal ? w : d.nr || 0;
+    return { k, now: Math.min(now, max), goal: max, ok: now >= max };
+  }
+  /* 今天的三件。rule 沒有 t1 是老師的試算表還沒更新：照樣打勾，但金幣寫 0，不能先答應學生 */
+  function daily(c, day, left) {
+    const R = c.rule, d = c.days[day] || { n: 0 };
+    return [{ id: 't1', k: 'les', now: Math.min(1, (d.ld || []).length), goal: 1, ok: !!(d.ld || []).length }, Object.assign({ id: 't2' }, wrongTask(d, left), { ok: !!d.t2 }), { id: 't3', k: 'n', now: Math.min(d.n, R.min), goal: R.min, ok: fullTask(c, day) }]
+      .map(x => Object.assign(x, { coin: R[x.id] || 0 }));
+  }
+  /* 三件都做完了沒。結算過的看當時記下來的：老師後來改門檻，以前的日子不會變 */
+  const allDone = (c, k) => { const d = c.days[k]; return d.s !== undefined ? !!d.a : !!(d.ld || []).length && !!d.t2 && fullTask(c, k); };
+  /* 一週從星期一開始。weekLeft 是連今天在內還有幾天 */
+  const dow = day => (new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7, weekLeft = day => 7 - dow(day);
+  const monday = day => new Date(Date.parse(day + 'T00:00:00Z') - dow(day) * 864e5).toISOString().slice(0, 10);
+  /* 這一週做到哪裡。before 是只算到前一天 */
+  function weekly(c, day, before) {
+    const R = c.rule, from = monday(day), ks = Object.keys(c.days).filter(k => k >= from && (before ? k < day : k <= day));
+    const x = [['w1', 'les', new Set(ks.flatMap(k => c.days[k].ld || [])).size, WEEK_LES], ['w2', 'wrong', ks.reduce((n, k) => n + (c.days[k].w || 0), 0), WEEK_WON], ['w3', 'days', ks.filter(k => allDone(c, k)).length, WEEK_DAYS]];
+    return x.map(([id, k, n, goal]) => ({ id, k, now: Math.min(n, goal), goal, ok: n >= goal, coin: R[id] || 0 }));
+  }
+  /* 這一天任務給幾個：今天做完的每日任務，加上今天才達到的每週任務 */
+  function taskCoins(c, day) {
+    const d = c.days[day], R = c.rule, was = weekly(c, day, true);
+    if (!d) return 0;
+    return ((d.ld || []).length ? R.t1 || 0 : 0) + (d.t2 ? R.t2 || 0 : 0) + (fullTask(c, day) ? R.t3 || 0 : 0) + weekly(c, day).reduce((n, x, i) => n + (x.ok && !was[i].ok ? x.coin : 0), 0);
+  }
+  /* 舊的試算表傳回來的紀錄沒有任務：把這台裝置記的接上去，勾才不會不見 */
+  function keepTasks(c, old) {
+    for (const k in old.days) if (c.days[k]) for (const x of ['ld', 'w', 'nr', 't2', 'a']) if (c.days[k][x] === undefined) { const v = x === 'a' && c.days[k].s !== undefined ? +allDone(old, k) : old.days[k][x]; if (v !== undefined) c.days[k][x] = v; }
+  }
+  /* 這一天一共拿到幾個：做題的要達標，學習的和任務的另外算 */
+  const total = (c, day) => (why(c, day) ? 0 : calc(c.rule, eff(c, day))) + (c.days[day].u || 0) + taskCoins(c, day);
 
   /* 結算今天以前還沒結算的日子，回傳這次拿到幾個 */
   function settle(c, today) {
     let sum = 0;
-    for (const k of Object.keys(c.days)) {
+    for (const k of Object.keys(c.days).sort()) {
       const d = c.days[k];
       if (k >= today || d.s !== undefined) continue;
-      const s = total(c, k); // 先算好再改 d：改完再算，快答的會被扣兩次
-      Object.assign(d, eff(c, k), { s }); sum += d.s;
+      const s = total(c, k), tk = taskCoins(c, k), a = allDone(c, k) ? 1 : 0; // 先算好再改 d：改完再算，快答的會被扣兩次
+      Object.assign(d, eff(c, k), { s, tk, a }); sum += d.s;
     }
     c.earned += sum;
     return sum;
@@ -224,7 +285,7 @@
     if (st.game && st.game.coins !== undefined) { st.coin.earned += Math.max(0, +st.game.coins || 0); delete st.game.coins; }
   }
 
-  const CoinCore = { RULE, RULE_TEXT, guess, NEAR, QUICK_NEAR, QUICK_MIN, QUICK_MAX, fresh, balance, calc, parts, lowOf, why, rushed, eff, quickAt, hurry, sample, gift, answer, look, learned, LES_OK, settle, pending, more, setRule, spend, blank, restore, adopt };
+  const CoinCore = { RULE, RULE_TEXT, guess, NEAR, QUICK_NEAR, QUICK_MIN, QUICK_MAX, fresh, balance, calc, parts, lowOf, why, rushed, eff, quickAt, hurry, sample, gift, answer, look, learned, LES_OK, DAY_WON, DAY_NEW, task, daily, weekly, weekLeft, monday, taskCoins, keepTasks, settle, pending, more, setRule, spend, blank, restore, adopt };
   if (typeof module !== 'undefined' && module.exports) module.exports = CoinCore;
   else root.CoinCore = CoinCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -835,7 +896,7 @@ const SITE = '__SITE__';                 // 網站網址，在網站按「複製
 const TZ = 'Asia/Taipei';                // 會考只在台灣考，換日用台灣時間
 const SEATS = 40;                        // 第一次建立表格時先準備幾個座號；之後老師可以自己增減
 const S_STU = '學生', S_PAY = '換獎品', S_SET = '設定', S_DATA = '資料（請勿更改）', S_SAVE = '學習紀錄（請勿更改）';
-const VER = 8;                           // 程式版本：網站用來提醒老師貼的是不是舊版
+const VER = 9;                           // 程式版本：網站用來提醒老師貼的是不是舊版
 const MAX_SAVE = 1000000;                // 一個學生的學習紀錄最多幾個字（用很多的學生大約 5 萬）
 const MAX_EV = 200, MAX_DEV = 20, BAD_MAX = 10, BAD_SEC = 600, CHUNK = 45000; // 一格最多 50000 字，長資料切成幾格
 
@@ -971,6 +1032,7 @@ function applyOne(s, e, right, today) {
   PastCore.settleWrong(s.wrong, item, ok, today, addDays);
   const win = CoinCore.answer(s.coin, Object.assign({ id: e.i, ok, blank: !!e.g || e.p === null, due, still: !!find() }, how), today);
   CoinCore.learned(s.coin, Object.assign({ id: e.i, ok, win, blank: !!e.g || e.p === null, l: e.l, w: e.w, inBook: s.wrong.some(x => x.q.id === e.w) }, how), today);
+  CoinCore.task(s.coin, { id: e.i, ok, win, was: !!was, due, blank: !!e.g || e.p === null }, today, s.wrong.filter(x => x.due <= today).length);
   if ((s.coin.days[today] || { n: 0 }).n > n && CoinCore.hurry(s.coin, how)) { if (s.fast.d !== today) s.fast = { d: today, n: 0 }; s.fast.n++; }
 }
 
