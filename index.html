@@ -149,6 +149,7 @@ textarea{width:100%;line-height:1.8}
 .gmenu{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0 24px 22px}
 .gtile{position:relative;display:grid;justify-items:center;gap:2px;padding:10px 4px 9px;border:0;border-radius:18px;background:#fffffff0;color:#24163a;font-weight:700;cursor:pointer;box-shadow:0 10px 20px -12px #1b1030aa;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}.gtile:hover{transform:translateY(-4px)}.gtile .gart{width:58px;height:60px}
 .gtile i{position:absolute;right:8px;top:8px;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#d6262e;color:#fff;font:900 14px/24px inherit;font-style:normal;text-align:center;font-family:inherit}
+.dtasks{display:grid;gap:8px;margin-top:12px}.dtask{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,#fff);color:inherit;font:inherit;text-align:left}button.dtask{cursor:pointer}.dtask i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-weight:700}.dtask.ok i{background:#1f8f4d;border-color:#1f8f4d;color:#fff}.dtask span{flex:1;font-weight:700}.dtask small{display:block;font-weight:400;color:var(--mute)}.dtask b{flex:none;font-size:15px}.dtask.ok span,.dtask.ok b{font-weight:400;color:var(--mute)}
 .gtrack{position:relative;height:84px;margin:6px 34px 0 0}.gtrack .bar{position:absolute;left:0;right:0;top:26px;margin:0;height:14px}.gtb{position:absolute;top:0;display:grid;justify-items:center;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap}.gtb .gart{width:58px;height:60px;background:none}.gtb:not(.got) .gart{filter:saturate(.75)}
 .ggear{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}.ggear .card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 12px}.ggear .card>.gart{width:112px;height:114px}.ggear .card p{margin:2px 0 10px}.ggear .card>.btn{margin-top:auto;width:100%;padding-inline:6px}.ggear .on{box-shadow:0 0 0 3px var(--y),var(--sh)}
 .grare{display:inline-block;padding:1px 12px;border-radius:99px;color:#fff;font-size:13px;font-weight:700}
@@ -303,7 +304,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=b960838d"></script>
+<script src="plan.js?v=c8814ab3"></script>
 <script src="modes.js?v=d31c28d7"></script>
 <script src="teach.js?v=4c346295"></script>
 <script src="voice.js?v=6be6cac1"></script>
@@ -910,9 +911,11 @@ const realCid=cid=>!!cid&&!/^past-/.test(cid),lessonCoin=cid=>realCid(cid)?study
 const seeCid=q=>(findWrong(q)||(lastRec&&lastRec.q.id===q.id?lastRec:q)).cid,seeN=id=>studyOpen('see-'+id,CoinCore.look(st.coin,id,st.wrong.some(w=>w.q.id===id)));
 const seeCoin=q=>q.id&&!/^(ai|bank)-/.test(q.id)&&realCid(seeCid(q))?seeN(q.id):0;
 const hear=(k,cid)=>{st.heard=Object.assign(Object.fromEntries(Object.entries(st.heard).filter(([,d])=>heardOn(d))),{[k]:today()+(cid?'|'+cid:'')});save()};
-function sawTalk(q){const n=seeCoin(q);if(!n)return'';const cid=seeCid(q),c=findC(cid);hear(q.id,cid);return'看完了！再做對一題'+(c?'「'+c.c.t+'」的':'同觀念的')+'新題目，多 '+n+' 個金幣。'}
+/* 今天聽完幾個講解，給「今天的任務」打勾用。和經驗值一樣每天歸零，換裝置會合併 */
+function noteTalk(k){GameCore.earn(st.got,today());const K=st.got.keys,xs=K.talk||(K.talk=[]);if(!xs.includes(k)){xs.push(k);save()}}
+function sawTalk(q){noteTalk(q.id||'q');const n=seeCoin(q);if(!n)return'';const cid=seeCid(q),c=findC(cid);hear(q.id,cid);return'看完了！再做對一題'+(c?'「'+c.c.t+'」的':'同觀念的')+'新題目，多 '+n+' 個金幣。'}
 const lesLeft=cid=>CoinCore.LES_OK-(((st.coin.days[today()]||{}).l||{})[cid]||0);
-function sawLesson(cid){if(!lessonCoin(cid))return'';hear(cid);return'聽完了！現在連續做對 '+lesLeft(cid)+' 題這一課的新題目，多 '+lessonCoin(cid)+' 個金幣。'}
+function sawLesson(cid){noteTalk(cid);if(!lessonCoin(cid))return'';hear(cid);return'聽完了！現在連續做對 '+lesLeft(cid)+' 題這一課的新題目，多 '+lessonCoin(cid)+' 個金幣。'}
 function settleW(sid,cid,q,ok,blank,a=lastPick){a=Object.assign({f:typeof a.t==='number'&&a.t<CoinCore.quickAt(st.coin.rule,q)},a);const back=ok&&realCid(cid)?Object.keys(st.heard).find(k=>st.heard[k]===today()+'|'+cid&&k!==q.id&&seeN(k)):'',les=heardNow(cid)&&lessonCoin(cid);if(les)a.l=cid;if(back)a.w=back;classPush(q.id,a);lastRec={sid,cid,q};const was=findWrong(q),due=!!was&&was.due<=today(),g=PastCore.settleWrong(st.wrong,{sid,cid,q},ok,today(),addDays);
  lastRec.coin=CoinCore.answer(st.coin,{id:q.id,ok,blank,was:!!was,due,still:!!findWrong(q),t:a.t,f:a.f},today());lastRec.study=CoinCore.learned(st.coin,Object.assign({},a,{id:q.id,ok,blank,win:lastRec.coin,was:!!was,inBook:st.wrong.some(w=>w.q.id===back)}),today());lastRec.les=ok&&les&&!lastRec.study?lesLeft(cid):0;if(les&&!ok&&!blank)delete st.heard[cid];/* 答錯了：再聽一次，重新算 */
  lastRec.slip=blank?'':PlanCore.slip(st.okAt,st.coin.paid,q.id,ok,today());if(lastRec.slip){const w=findWrong(q);if(w)w.slip=true}/* 學習報告列「以前會、最近做錯」 */
@@ -1376,7 +1379,7 @@ function openBoard(list,end){let got='',ear=new Set(),n=0,i=0,playing=true,stop=
  const pause=()=>{quiet();playing=false;mid.textContent='繼續'},play=()=>jump(i);
  const over=()=>{playing=false;if(got){say.textContent=got;got=''}btalk.classList.remove('stu');gSound('win');owl.classList.add('yay');board.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));foot.replaceChildren(B('再聽一次',()=>{n=0;i=-1;jump(0)}),B(end?end[0]:'我懂了',()=>{d.close();if(end)end[1]()},'pri'))};
  const away=()=>{if(document.hidden&&playing)pause()},shut=()=>d.close();
- document.addEventListener('visibilitychange',away);window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{quiet();document.removeEventListener('visibilitychange',away);window.removeEventListener('hashchange',shut);d.remove()});
+ document.addEventListener('visibilitychange',away);window.addEventListener('hashchange',shut);d.addEventListener('close',()=>{quiet();document.removeEventListener('visibilitychange',away);window.removeEventListener('hashchange',shut);d.remove();if((location.hash||'#home')==='#home')render()/* 今天的任務打勾 */});
  hushEn();document.body.append(d);d.showModal();setup();step();
  setTimeout(()=>{const V=zhVoice();if(d.isConnected&&!T.off&&!isRec(list[n].script[i])&&(noVoice>1||V.any&&!V.v)){toast('這台裝置沒有中文聲音，改用字幕慢慢講。');d.append(document.getElementById('toasts'))/* 放進黑板裡才看得到 */}},4500)}
 /* 可以連續聽的錯題：今天到期的要先自己做一次，做完才聽 */
@@ -1509,6 +1512,12 @@ function gainCard(){const L=GameCore.levelOf(st.game.xp),by=st.got.d===today()?s
    row('答對新題（基礎／進階／挑戰）',[1,2,3].map(d=>'+'+GameCore.reward('new',d,true).xp).join('／')),row('答對今天該複習的錯題','+'+GameCore.reward('back',1,true).xp),row('答對以前看過的題目','+'+GameCore.reward('again',1,true).xp),row('答錯，但有練到','+'+GameCore.reward('new',1,false).xp),
    h('p',{class:'small',style:'margin:10px 0 4px'},h('b',{},'其他努力：'),'有經驗值，同一件事每天算一次。'),...Object.entries(GameCore.EFFORT).map(([k,x])=>row(effName(k)+'（每天最多 '+x.max+' 次）','+'+x.xp)),
    h('p',{class:'small mute',style:'margin:10px 0 0'},(solo()?'金幣可以買裝扮，只給對過答案的題目。':'金幣能換獎品，所以只給對過答案的題目。')+'經驗值會讓你升級、拿寶箱。',h('a',{href:'#game',onclick:()=>{gv.v='guide'}},'看完整玩法'))))}
+/* 今天的任務：規則在 plan.js。每一件都有「去哪裡做」 */
+function dayTasks(f){const due=dueAll().length,d=st.coin.days[today()]||{n:0},mid=dayRun&&dayRun.d===today()&&!dayRun.over;
+ const xs=PlanCore.dayTasks({talk:st.got.d===today()?(st.got.keys.talk||[]).length:0,won:PlanCore.wonToday(st.wrong,st.wrongDone,today()),due,n:d.n,min:st.coin.rule.min});
+ const how={talk:['聽老師上課',()=>openLesson(f,['換我做這一課',()=>goLesson(f)])],wrong:['去贏回錯題',()=>go('review')],n:[(mid?'接著走':'再走一輪')+'，還差 '+(st.coin.rule.min-d.n)+' 題',async b=>{if(!mid)await runStart(b);go('run')}]};
+ return xs.map(x=>Object.assign(x,{go:how[x.k][1],btn:how[x.k][0],s:x.k==='talk'?f.s.name+'：'+f.c.t:''}))}
+const taskRow=x=>h(x.ok?'div':'button',{class:'dtask'+(x.ok?' ok':''),onclick:x.ok?null:e=>x.go(e.currentTarget)},h('i',{'aria-hidden':'true'},x.ok?'✓':''),h('span',{},x.t,x.s&&!x.ok?h('small',{},x.s):null),h('b',{},x.ok?'完成':x.goal>1?x.now+' / '+x.goal:'去做'));
 /* 今天：一個角色、一條路、一個大按鈕 */
 const wentSub=s=>s.c.map(c=>st.went[c.id]||'').sort().pop()||'';/* 這一科上次在路線上練是哪一天 */
 const routeSubs=()=>PlanCore.routeSubs(SUBJ,s=>target(s)-(estLevel(s)??-1),wentSub,today());
@@ -1523,21 +1532,22 @@ const WAIT_DOTS='<svg viewBox="0 0 40 40"><g fill="#cbc4b2"><circle cx="9" cy="2
 /* 題庫還沒到之前，排出來的兩課之後會換，先寫「準備中」 */
 const homeStop=(x,ready)=>!x.f?{t:'贏回錯題',n:x.n+'\u00a0題'}:ready?{t:x.f.c.t,n:x.f.s.name+' '+x.n+'\u00a0題'}:{t:'準備中',n:''};
 VIEWS.home=()=>{const L=runLessons(),P=PlanCore.runParts(dueAll().length,L.lesson),d=Math.max(0,dayDiff(today(),st.examDate)),over=runDone(),now=dayRun&&dayRun.d===today()?dayRun:null,mid=now&&!now.over,left=mid?now.total-now.n:null,sv=savedExam();
- const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0,g=window.BadgeCore?BadgeCore.goalStatus(st.done[today()]||0,st.dailyGoal):null;
- const line=PlanCore.homeLine({over,mid,left,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0})+(over||mid?'':'今天玩「'+ModeCore.MODES[ModeCore.today(today(),gLv(),runTurn()).main].name+'」。');
+ const T=dayTasks((now||runPlan()).fs[0]),todo=T.filter(x=>!x.ok),nt=over&&!boxCount()?todo[0]:null;
+ const alive=st.last===today()||st.last===addDays(today(),-1)?st.streak:0;
+ const line=PlanCore.homeLine({over,todo:todo.length,mid,left,wrong:P.wrong,due:dueAll().length,alive,away:st.last?dayDiff(st.last,today()):0})+(over||mid?'':'今天玩「'+ModeCore.MODES[ModeCore.today(today(),gLv(),runTurn()).main].name+'」。');
  const fun=['嘿，別戳我，快出發！','今天只要 10 題，做得到的。','答錯也沒關係，會有經驗值。','我們的目標：那個寶箱！'];let k=0;
  const say=h('p',{class:'hsay',role:'status'},line),me=meArt(156),hr=new Date().getHours(),night=hr>=18||hr<5,bg=art(GameArt.scene(night?3:over?1:0));bg.className='gbg';me.setAttribute('role','button');me.setAttribute('tabindex','0');me.setAttribute('aria-label','和角色打招呼');
  const poke=()=>{me.classList.remove('hop');void me.offsetWidth;me.classList.add('hop');gSound('tap');say.textContent=fun[k++%fun.length]};me.addEventListener('click',poke);me.addEventListener('keydown',e=>{if(e.key==='Enter')poke()});me.addEventListener('animationend',()=>me.classList.remove('hop'));
  const stop=(svg,t,n,ok)=>h('li',{class:ok?'ok':''},h('span',{class:'dot'},art(svg)),h('span',{},t),h('small',{},n));
- const btn=h('button',{class:'cta'+(over?'':' go'),onclick:async()=>{if(over){gv.v=boxCount()?'box':'map';return go('game')}
-  if(!mid)await runStart(btn);gSound('tap');go('run')}},over?(boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'):mid?left?'接著走':'看今天的成果':'開始今天的 20 分鐘',over||left===0?null:h('small',{},mid?'還剩 '+left+' 題':PlanCore.RUN_N+' 題'+boxHint()));
+ const btn=h('button',{class:'cta'+(over?'':' go'),onclick:async()=>{if(nt)return nt.go(btn);if(over){gv.v=boxCount()?'box':'map';return go('game')}
+  if(!mid)await runStart(btn);gSound('tap');go('run')}},nt?nt.btn:over?(boxCount()?'去開寶箱（'+boxCount()+' 個）':'去冒險打怪'):mid?left?'接著走':'看今天的成果':'開始今天的 20 分鐘',over||left===0?null:h('small',{},mid?'還剩 '+left+' 題':PlanCore.RUN_N+' 題'+boxHint()));
  return h('div',{style:'max-width:760px;margin:0 auto'},
   h('section',{class:'hhome'+(night?' night':''),'aria-label':'今天'},bg,h('div',{class:'hcount'},'距離會考還有',h('b',{},String(d)),'天'),h('div',{class:'hact'},me,say),
    h('div',{class:'hbox'},over&&!now?null:h('ol',{class:'hpath'+(bankOk||now?'':' wait')},...PlanCore.routeStops(now||runPlan()).map(x=>{const s=homeStop(x,bankOk||!!now);return stop(!x.f?GameArt.wrong():s.n?monsterOf(x.f):WAIT_DOTS,s.t,s.n,x.ok)}),stop(GameArt.box('wood',!!now&&!!now.over),now&&now.over?'完成！':'終點','拿獎勵',!!now&&!!now.over)),
-    btn,over?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?left?'接著走，還剩 '+left+' 題':'看這一輪的成果':'還想練？再走一輪'):null)),
+    btn,over&&!(nt&&nt.k==='n')?h('button',{class:'btn',style:'width:100%;margin-top:18px;background:#fff;color:#24163a;border-color:#cbc4b2',onclick:async e=>{if(!mid)await runStart(e.currentTarget);go('run')}},mid?left?'接著走，還剩 '+left+' 題':'看這一輪的成果':'還想練？再走一輪'):null)),
   sv?h('button',{class:'card',style:'width:100%;margin-top:16px;text-align:left;cursor:pointer;color:inherit',onclick:()=>go('mock')},h('b',{},'有一份考卷寫到一半：'+subj(sv.sid).name+' '+examName(sv)),h('span',{class:'small mute',style:'display:block'},'時間幫你留著，點這裡接著寫')):null,
-  h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'今天的收穫'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
-   g?h('div',{style:'margin-top:10px'},h('b',{},g.reached?'每日目標達成！'+g.done+' 題':'做了 '+g.done+' / '+g.goal+' 題'),h('div',{class:'bar'},h('i',{style:'width:'+g.pct+'%'})),g.done?h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},coinNow()):null):null,dayTrack()),
+  h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},todo.length?'今天的任務':'今天的任務，全部完成！'),h('span',{class:'gtag'},alive?'連續 '+alive+' 天':'今天開始累積')),
+   h('div',{class:'dtasks'},T.map(taskRow)),(st.coin.days[today()]||{n:0}).n?h('p',{class:'small',style:'margin:10px 0 0;font-weight:700'},coinNow()):null,dayTrack()),
   st.plan.length?h('div',{style:'margin-top:16px'},planCard()):null,
   window.BackupCore&&!inClass()&&BackupCore.needBackup(st,today())?h('p',{class:'small mute',style:'margin-top:16px'},(st.backupAt?'好久沒備份紀錄了':'你的紀錄還沒備份過')+'，換手機或清掉瀏覽資料就會不見。',h('a',{href:'#report',onclick:e=>{e.preventDefault();saveBackup()}},'現在備份')):null,
   solo()?h('p',{class:'small mute',style:'margin-top:16px'},'紀錄存在這個瀏覽器。有老師給的班級連結？',h('a',{href:'#class'},'登入班級')):null)};
