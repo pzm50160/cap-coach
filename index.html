@@ -164,6 +164,7 @@ textarea{width:100%;line-height:1.8}
 main .gres h2{margin-inline:auto}
 .gsec{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;margin-top:14px}.gsec>.gart{width:104px;height:106px}
 .bigp{white-space:pre-line;line-height:1.75;text-align:left}.bigp p{margin:0 0 .7em}.bigp u{text-underline-offset:4px}.bigp .gap{background:var(--card);border:1.5px solid var(--edge);border-radius:6px;padding:0 10px;font-weight:700;text-decoration:none;white-space:nowrap;margin:0 3px}.near{border-left:4px solid var(--edge)}.near.bigp{margin:8px 0 0}.rnum{font-size:26px;font-weight:900}.qbig{font-weight:500;white-space:pre-line;margin:10px 0;line-height:1.7}.qnot{color:var(--red);border-bottom:4px double currentColor}.qpic{border:0;background:none;padding:6px 4px;font:inherit;font-size:13px;font-weight:400;color:var(--mute);text-decoration:underline;cursor:zoom-in}
+.rate{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--soft);font-weight:700}.rate.warn{border-left:5px solid var(--red)}
 .zoom{display:block;max-width:100%;margin:8px 0;padding:0;border:0;background:none;color:inherit;text-align:right;cursor:zoom-in}.zoom img{display:block;max-width:100%;border-radius:10px;background:#fff}@keyframes picnote{from{opacity:0}}.picnote{animation:picnote 0s .6s backwards}.zoom::before{content:'圖片載入中…';display:block;text-align:center;font-size:14px;color:var(--mute);animation:picnote 0s .6s backwards}.zoom.ok::before{display:none}.zoom.bad::before{content:'圖片載不出來，點這裡再試一次';display:block;padding:18px 10px;border:2px dashed var(--line);border-radius:12px;font-weight:700;animation:none}.zoom.bad>*{display:none}.flow{display:block;line-height:0;mix-blend-mode:multiply}.wash i{filter:brightness(.82) contrast(4.5)}.opt .flow,.fo .flow{display:inline}.flow i{display:inline-block;margin:4px 0;background:var(--u) no-repeat;background-size:var(--s) auto}@media (prefers-color-scheme:dark){.flow{mix-blend-mode:normal}.flow i{filter:invert(1);mix-blend-mode:screen}.wash i{filter:brightness(.82) contrast(4.5) invert(1)}}.cpic{margin-inline:auto}.opic{display:block;margin:6px auto 2px}.pico .opt{padding:8px 10px}.pico:not(.twopic) .opic.sq{display:inline-block;vertical-align:top;margin:0 0 0 4px;max-width:calc(100% - 36px)}.twopic{grid-template-columns:1fr 1fr}.twopic .opt{display:flex;flex-direction:column;align-items:flex-start}.twopic .orow,.widepic .orow{flex-direction:column}.twopic .cutb,.widepic .cutb{min-height:44px}.bstrip>span{flex:1;min-width:0}.cpic i{position:absolute;background:#fff}.cpic span{display:block;position:relative;overflow:hidden;border-radius:10px;background:#fff}.cpic img{position:absolute;max-width:none;border-radius:0}.zoom small{font-size:13px;color:var(--mute);text-decoration:underline}
 /* 黑板老師 */
 .tbtn{display:inline-flex;align-items:center;gap:8px;margin:12px 0 4px}.tbtn .gart{width:34px;height:34px;flex:none;background:none}
@@ -304,7 +305,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="levels.js?v=9c06470b"></script>
 <script src="diag.js?v=751ae138"></script>
 <script src="trend.js?v=b45c130d"></script>
-<script src="plan.js?v=4532c385"></script>
+<script src="plan.js?v=2b39a247"></script>
 <script src="modes.js?v=d31c28d7"></script>
 <script src="teach.js?v=4c346295"></script>
 <script src="voice.js?v=576de0af"></script>
@@ -1039,8 +1040,8 @@ function learnBar(q,pick,hide,done){const L=PlanCore.learnStart(q,pick),ons=[],s
 /* free：學會的過程裡用的確認小題，不用再擋一次 */
 function quiz(q,onDone,free,was){
  if(!free){reviveLearn();if(learn)return heldQuiz(()=>quiz(q,onDone))}
- const box=h('div',{class:'q'}),read=!q.hideP&&isRead(q),ask=h('div',{class:'jump'}),media=pastMedia(q,true),np=q.hideP?0:(q.pimg||[]).length;
- if(read)box.append(readTip(q,ask));
+ const box=h('div',{class:'q'}),read=!q.hideP&&isRead(q),ask=h('div',{class:'jump'}),media=pastMedia(q,true),np=q.hideP?0:(q.pimg||[]).length,rate=rateBox(q,free);
+ box.append(rate);if(read)box.append(readTip(q,ask));
  if(q.p&&!(q.pimg||[]).length&&!q.hideP)box.append(h('div',{class:'passage'},q.p));
  if(q.say)box.append(h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>speak(q.say)},'播放音檔'),h('span',{class:'mute small'},'可以重複播放')));
  if(q.img)box.append(h('img',{src:'/_blob/'+encodeURIComponent(q.img),alt:'題目附圖',style:'max-width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0'}));
@@ -1057,7 +1058,7 @@ function quiz(q,onDone,free,was){
   if(q.say)fb.append(h('p',{class:'small mute'},'原文：'+q.say));
   fb.hidden=false;lastRec=null;
   if(!ok&&!free){const bar=learnBar(q,oi,[list,fb],()=>{const fs=learn?learn.fns:[];learn=null;st.learnAt=null;save();fs.forEach(f=>f())});learn={box,bar,fns:[]};st.learnAt={q:Object.assign({},q,{goText:undefined,hideP:undefined,play:undefined}),p:oi};fb.after(bar.el)}
-  onDone&&onDone(ok);const rec=lastRec;if(rec&&rec.slip)fb.prepend(slipBox(rec.slip));
+  onDone&&onDone(ok);rate.redo();const rec=lastRec;if(rec&&rec.slip)fb.prepend(slipBox(rec.slip));
   const got=(document.querySelector('.rsheet')?'':xpText(rec))+(rec&&rec.coin?coinNow():rec&&rec.rush?RUSH_SAY:'');/* 有下方結果列時，經驗值寫在那裡，不說兩次 */
   if(got)fb.append(h('p',{class:'small',style:'margin:8px 0 0;font-weight:700'},got));
   if(rec&&rec.gift)fb.append(h('div',{class:'ggift'},art(GameArt.gift(),'width:64px;height:66px;flex:none'),h('div',{},h('b',{},'出現禮物！裡面有 '+rec.gift+' 個金幣'),h('div',{class:'small'},'今天達到標準，明天就拿得到。'))));
@@ -1068,6 +1069,10 @@ function quiz(q,onDone,free,was){
  let play=null;if(q.play&&q.play!=='boss'&&was==null&&ModeCore.fits(q)){list.style.display='none';play=playUI(q.play,q,order,(oi,gone,claim)=>{play.remove();list.style.display='';if(oi==null)return;btns[order.indexOf(oi)].click();for(const i of gone)btns[order.indexOf(i)].classList.add('cut');
   const w=ElimCore.normW(q.w,q.o.length);if(claim!=null&&claim!==q.a&&oi===q.a&&w)fb.querySelector(':scope>b').nextSibling.nextSibling.after(h('p',{style:'margin:8px 0'},h('b',{},'同學寫「'+optSay(q,claim)+'」，錯在：'),w[claim]))})}
  box.append(play||'',list,top?readBack(q,top):'',pad||'',fb,h('div',{class:'row small mute',style:'margin-top:8px;justify-content:space-between'},h('span',{},q.src||'原創練習題'),reportBtn(q)));if(was!=null)btns[order.indexOf(was)].click();return box}
+/* 題目上面的一行：今天答對率多少、接下來會怎樣（規則在 plan.js）。做過的、還沒到複習日的、AI 出的題目不影響答對率，就不顯示 */
+const rateOn=q=>{const w=q.id&&findWrong(q);return!!q.id&&!/^(bank|ai)-/.test(q.id)&&!st.coin.paid[q.id]&&!(w&&w.due>today())};
+const rateSay=()=>PlanCore.rateText(PlanCore.rate(CoinCore,st.coin,today()));
+function rateBox(q,free){const el=h('p',{class:'rate small'}),on=!free&&rateOn(q);el.redo=()=>{const x=on?PlanCore.rate(CoinCore,st.coin,today()):null;el.textContent=PlanCore.rateText(x);el.hidden=!x;el.classList.toggle('warn',!!x&&/^(quick|drop|rushed|low|guess)$/.test(x.kind))};el.redo();return el}
 const RUSH_SAY='最近答很快的題目常常錯，這題先不算金幣和經驗值。慢一點，把題目看完再選。';
 /* 重新整理過：把還沒弄懂的那一題照原樣放回來（不再記一次錯） */
 function reviveLearn(){const L=st.learnAt;if(learn||!L)return;st.learnAt=null;quiz(L.q,null,false,L.p)}
@@ -2137,7 +2142,7 @@ function mockResult(wrap,run,s){const wins=PastCore.easyWins(run.items,3),again=
   h('p',{},run.r===run.items.length?'全部答對，太強了！':run.r*2>=run.items.length?'答對超過一半，錯的補起來就更穩。':'現在錯，考試就不會錯。把錯的弄懂，分數就會回來。'),
   ...(run.lv==null?[h('p',{class:'small mute'},'題數比較少或指定了難度，不能代表會考程度，所以不換算等級。錯的題目已放進錯題本。')]:[h('details',{},h('summary',{class:'small mute'},'這個等級怎麼算的？'),h('p',{class:'small mute'},'依 '+LevelCore.LEVEL_YEAR+' 年會考的官方級距換算：把答對比例放大到正式考卷的題數再查表。正式會考每年門檻會依試題難度微調。'),
   h('p',{class:'small mute'},'等級是依答對比例粗估的，會考正式的等級要看全國考生的表現，這裡只供參考。')),h('p',{class:'small mute'},'錯的題目已放進錯題本。')]),
-  run.xp?h('p',{},h('b',{},'這次的收穫：'),'經驗值 +'+run.xp+(run.coin&&!run.rush?'，學會 '+run.coin+' 題':'')+(run.gift&&!run.rush?'，禮物裡有 '+run.gift+' 個金幣':'')+'。',run.coin?coinNow():''):null,run.rush?h('p',{class:'small',style:'font-weight:700'},'這份寫得很快，錯的也多，太快的題目先不算金幣和經驗值。下次把題目看完再選。'):null,
+  run.xp?h('p',{},h('b',{},'這次的收穫：'),'經驗值 +'+run.xp+(run.coin&&!run.rush?'，學會 '+run.coin+' 題':'')+(run.gift&&!run.rush?'，禮物裡有 '+run.gift+' 個金幣':'')+'。',run.coin?coinNow():''):null,rateSay()?h('p',{class:'rate small'},rateSay()):null,run.rush?h('p',{class:'small',style:'font-weight:700'},'這份寫得很快，錯的也多，太快的題目先不算金幣和經驗值。下次把題目看完再選。'):null,
   todo,
   again.length?h('p',{},h('b',{},'錯題本重考 '+again.length+' 題，這次答對 '+again.filter(x=>x.pick===x.q.a).length+' 題。'),'答對的會隔幾天再考，連續答對 3 次就畢業。'):null,
   slips.length?h('p',{class:'slip'},h('b',{},'有 '+slips.length+' 題你以前答對過，這次做錯了：'),'第 '+slips.join('、')+' 題。這幾題你本來就會，最快補回來。'):null,
@@ -2286,9 +2291,9 @@ VIEWS.review=()=>{
 const COIN_EX=[[10,4],[20,5],[20,12],[20,16],[50,40]];
 const coinTable=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;font-size:15px'},h('thead',{},h('tr',{},head.map(x=>h('th',{style:'text-align:left;padding:6px 4px'},x)))),h('tbody',{},rows.map(r=>h('tr',{style:'border-top:1px solid var(--line)'},r.map(x=>h('td',{style:'padding:6px 4px'},x)))))));
 const coinEx=rule=>coinTable(['當天做幾題','答對幾題','拿到金幣'],COIN_EX.map(([n,r])=>[n,r+'（'+Math.round(r/n*100)+'%）',h('b',{},String(CoinCore.sample(rule,n,r)))]));
-function coinToday(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0,r:0,k:0},e=d.n?CoinCore.eff(st.coin,today()):d,p=d.n?Math.round(d.r/d.n*100):0;
+function coinToday(){const R=st.coin.rule,d=st.coin.days[today()]||{n:0,r:0,k:0},e=d.n?CoinCore.eff(st.coin,today()):d,p=d.n?Math.floor(d.r/d.n*100):0;/* 不四捨五入：59.7% 寫成 60%，學生會以為到了 */
  const why=needText()?needText():d.r/d.n*100<R.p0?'答對率要滿 '+R.p0+'% 才有金幣。慢慢想，不要用猜的。':CoinCore.why(st.coin,today())==='guess'?'最近 '+CoinCore.NEAR+' 題的答對率不到 '+CoinCore.lowOf(R)+'%，像是用猜的，還沒有金幣。慢慢做，答對率回來就有了。':'今天累積 +'+CoinCore.pending(st.coin,today())+' 個金幣，明天入帳。'+moreText()+'入帳前答對率掉下來，會跟著變少。';
- return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')+(d.g?'，禮物有 '+d.g+' 個金幣':'')),h('p',{class:'small',style:'margin:4px 0 0'},why),e.x?h('p',{class:'small',style:'margin:4px 0 0'},'答得很快又常常錯，有 '+e.x+' 題先不算。接下來慢慢做，就會算回來。'):null,d.u?h('p',{class:'small',style:'margin:4px 0 0'},'今天聽課、看懂講解，拿到 '+d.u+' 個。這種不用做滿題數也有。'):null,CoinCore.taskCoins(st.coin,today())?h('p',{class:'small',style:'margin:4px 0 0'},'今天做完任務，拿到 '+CoinCore.taskCoins(st.coin,today())+' 個。'):null)}
+ return h('div',{},h('p',{style:'margin:0'},h('b',{},'今天：'),'做 '+d.n+' 題、答對 '+d.r+' 題'+(d.n?'（'+p+'%）':'')+(d.g?'，禮物有 '+d.g+' 個金幣':'')),h('p',{class:'small',style:'margin:4px 0 0'},why),e.x?h('p',{class:'small',style:'margin:4px 0 0'},'答得很快又常常錯，有 '+e.x+' 題先不算。會的題目答得快又答對，答對率回到 '+R.fp+'% 就會算回來。'):null,d.u?h('p',{class:'small',style:'margin:4px 0 0'},'今天聽課、看懂講解，拿到 '+d.u+' 個。這種不用做滿題數也有。'):null,CoinCore.taskCoins(st.coin,today())?h('p',{class:'small',style:'margin:4px 0 0'},'今天做完任務，拿到 '+CoinCore.taskCoins(st.coin,today())+' 個。'):null)}
 /* 老師定的最低題數可能比每日路線的 10 題多：寫出還差幾題，學生才不會做完一輪就走，金幣一個都沒有 */
 const needText=()=>{const n=st.coin.rule.min-(st.coin.days[today()]||{n:0}).n;return n>0?'再做 '+n+' 題，做題的金幣就會出現。':''};
 /* 今天滿了以後變慢，但是不會停：寫出再幾題會多 1 個 */

@@ -254,7 +254,45 @@
     return '這題你' + (was === 'old' ? '以前' : was === today ? '今天' : (y === today.slice(0, 4) ? ' ' : ' ' + y + ' 年 ') + +m + ' 月 ' + +d + ' 日') + '答對過，這次做錯了。';
   }
 
-  const PlanCore = { taskText, slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, skipDone, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
+  /* 做題時告訴學生：今天答對率多少、接下來會怎樣。照真正的金幣規則往下試算幾題，不另外寫一套規則；不會動到 coin。
+     回傳 null（今天還沒做題）或 {pct, all 做幾題, right 對幾題, kind}：
+     need 再做 n 題才開始算、low／guess 答對率太低（再連對 n 題會回來，0 是差太多就不寫）、rushed 有 x 題太快又常常錯先不算（快答再連對 n 題會算回來）、
+     quick 下一題太快又答錯會少 lose 個、drop 再錯 n 題會少 lose 個、up 再連對 n 題到 to %，多 gain 個、safe 再錯 n 題也不會少 */
+  const RATE_WARN = 2, RATE_UP = 3, RATE_BACK = 10; // 太遠的事先不說：再錯 2 題內才提醒、再對 3 題內才鼓勵、10 題內回得來才寫數字
+  function rate(C, coin, day) {
+    const d = coin.days[day], R = coin.rule; if (!d || !d.n) return null;
+    const out = { pct: Math.floor(d.r / d.n * 100), all: d.n, right: d.r, p0: R.p0, near: C.NEAR }, now = C.pending(coin, day);
+    const go = (ok, f, max, hit) => { // 接下來連續答對或答錯，第幾題會發生 hit；都沒有就是 0
+      const c = Object.assign({}, coin, { rule: Object.assign({}, R, { gp: 0 }), paid: Object.create(coin.paid), days: Object.assign({}, coin.days, { [day]: Object.assign({}, d) }) }); let was = now;
+      for (let i = 1; i <= max; i++) { C.answer(c, { id: 'next' + i, ok, f }, day); const p = C.pending(c, day); if (hit(p, was, c)) return { n: i, p, was, c }; was = p; }
+      return { n: 0 };
+    };
+    if (d.n < R.min) return Object.assign(out, { kind: 'need', n: R.min - d.n });
+    const why = C.why(coin, day); if (why) return Object.assign(out, { kind: why === 'p' ? 'low' : 'guess', n: go(true, false, RATE_BACK, (p, w, c) => !C.why(c, day)).n });
+    const x = C.eff(coin, day).x; if (x) return Object.assign(out, { kind: 'rushed', x, n: go(true, true, RATE_BACK, (p, w, c) => !C.eff(c, day).x).n });
+    const fall = f => go(false, f, RATE_WARN + 1, p => p < now), slow = fall(false), fast = fall(true);
+    if (fast.n === 1 && (slow.n !== 1 || fast.p < slow.p)) return Object.assign(out, { kind: 'quick', lose: now - fast.p });
+    if (slow.n && slow.n <= RATE_WARN) return Object.assign(out, { kind: 'drop', n: slow.n, lose: now - slow.p });
+    const up = go(true, false, RATE_UP, (p, w) => p - w > R.per + 1); // 多出來的不只是那一題的金幣，才是加成
+    if (up.n) return Object.assign(out, { kind: 'up', n: up.n, to: (d.r + up.n) / (d.n + up.n) * 100 >= R.p2 ? R.p2 : R.p1, gain: up.p - up.was - R.per });
+    return Object.assign(out, { kind: 'safe', n: Math.min(slow.n || RATE_WARN + 2, fast.n || RATE_WARN + 2) - 1 });
+  }
+  function rateText(x) {
+    if (!x) return '';
+    const back = x.n ? '再連對 ' + x.n + ' 題就回來了。' : '看完題目慢慢選，會升上來。';
+    return '今天答對率 ' + x.pct + '%。' + {
+      need: () => '再做 ' + x.n + ' 題，就開始算金幣。' + (x.right / x.all * 100 < x.p0 ? '答對率要滿 ' + x.p0 + '%。' : ''),
+      low: () => '要滿 ' + x.p0 + '% 才有金幣，' + back,
+      guess: () => '最近 ' + x.near + ' 題錯太多，先沒有金幣，' + back,
+      rushed: () => '有 ' + x.x + ' 題答太快又常常錯，先不算。' + (x.n ? '會的題目快快答，再連對 ' + x.n + ' 題，就全部算回來。' : '看完題目再選，不要用猜的。'),
+      quick: () => '這題如果太快又答錯，會少 ' + x.lose + ' 個金幣。看完再選。',
+      drop: () => '再錯 ' + x.n + ' 題，會少 ' + x.lose + ' 個金幣。這題慢慢想。',
+      up: () => '再連對 ' + x.n + ' 題，答對率到 ' + x.to + '%，多 ' + x.gain + ' 個金幣！',
+      safe: () => '再錯 ' + x.n + ' 題，金幣也不會少，放心做。',
+    }[x.kind]();
+  }
+
+  const PlanCore = { rate, rateText, taskText, slip, slipText, lvStep, lvOf, LEARN_MIN, LEARN_MAX, learnStart, learnTick, learnTry, learnPick, FIX_N, fixList, dayAt, clockOff, wrongOrder, reviewOrder, nextStage, RUN_N, BACK_N, runParts, routeNew, packRoute, unpackRoute, skipDone, routeStops, WARM_N, STEP_N, warmUp, REAL_N, realOnes, RECENT, lessonCount, lessonOrder, routeSubs, restLessons, homeLine, phase, dayPlan, clash, autoWeek, isDone, toggleDone, WHYS, whysFor, whyStats, SPRINT_SEC, sprintPool, vocabQs, isBest, PAPER_MIN, paperNext, packRun, unpackRun };
   if (typeof module !== 'undefined' && module.exports) module.exports = PlanCore;
   else root.PlanCore = PlanCore;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
