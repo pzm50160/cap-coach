@@ -1343,10 +1343,10 @@ function talkQ(q0,pick,order,hi){const b=past.find(x=>'past-'+x.id===q0.id),q=b?
 /* 一課要講的內容：講解＋一題示範。示範過的題目記成看過，練習時就不會馬上又出現 */
 /* 對話稿（data/talks.json，每一句都核對過）。這一課有做好的對話聲音，就用對話上課 */
 /* 載入老師的聲音：清單和對話稿都到了，課程才有新聲音 */
-let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=b8bc3554').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
+let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=4770523b').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
 const talkOf=c=>{const r=REC.talks[c.id],t=TALKS&&TALKS[c.id];return r&&t&&r.f===VoiceCore.talkId(t)?r:null};
 let voiceP=null,lessonWait=false;const voiceOk=()=>!!(REC.v&&TALKS),VOICE_WAIT=8000,HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
-const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=4ec6a4ef').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
+const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=66d6c30e').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
 /* 剛打開網頁就按，聲音的資料可能還在下載：等它到了再開始，不然整課都會變成裝置的聲音（需求 163）。真的等不到才用裝置的 */
 function withVoice(go){const open=()=>{segBad.clear();segSlow.clear();go()};if(voiceOk())return open();if(lessonWait)return;lessonWait=true;const at=location.hash;
  toast('老師正在準備，馬上開始。');clip.src=HUSH;const p=clip.play();if(p)p.catch(()=>{});/* 手機規定按下去的當下就要播，等一下才播得出來 */
@@ -1690,13 +1690,15 @@ async function voUnits(){if(vAll)return vAll;await Promise.all([bankReady,loadTa
  for(const c of deck('listen'))xs.push({units:c.lines.map(l=>({who:l.who==='A'?'f':'m',say:l.en}))});for(const q of [...all.flatMap(f=>f.c.q),...GUESS.items])if(q.say)en(q.say);
  return vAll=[...new Map(xs.flatMap(recUnits).filter(u=>u.text).map(u=>[u.id,u])).values()]}
 const vr={on:false,stop:false,msg:'',t0:0,n0:0,box:null};
-async function vRun(key0){if(vr.on)return;const T=vTeacher();let lock=null;Object.assign(vr,{on:true,stop:false,msg:'準備中…',t0:Date.now(),n0:-1});vDraw();
+/* 同時只能有一個分頁在錄：兩個分頁各錄各的，同一題會付兩次錢（2026-12-27） */
+async function vRun(key0){if(vr.on)return;let free;const mine=await new Promise(ok=>navigator.locks.request(VOICE_KEY,{ifAvailable:true},l=>{ok(!!l);return l&&new Promise(r=>free=r)}));if(vr.on)return;if(!mine){vr.msg='另一個分頁正在錄，這裡就不重複錄了，才不會付兩次錢。請回到那個分頁。';vDraw();return}
+ const T=vTeacher();let lock=null;Object.assign(vr,{on:true,stop:false,msg:'準備中…',t0:Date.now(),n0:-1});vDraw();
  try{const us=await voUnits(),have=vHave(T,await vdo('readonly',s=>s.getAllKeys())),left=us.filter(u=>!have.has(vId(T,u))),keep=async(k,v)=>{try{await vdo('readwrite',s=>s.put(v,k))}catch(e){throw new Error('這台電腦存不下了，請清出一些空間再按繼續。')}},
   o={fetch:(u,i)=>fetch(u,i),key:key0,style:T.style,stopped:()=>vr.stop,sleep:ms=>new Promise(k=>setTimeout(k,ms)),step:x=>{vr.msg=x.wait?x.wait+' 會自己等一下再試。':'';vDraw()}};vr.msg='';try{lock=await navigator.wakeLock.request('screen')}catch(e){}
   let r=await VoiceCore.recordTalks({...o,voices:{t:T.id,s:T.stu},talks:voTalks().filter(k=>!have.has(vTid(T,k))),put:(k,p,m)=>keep(vTid(T,k),{...m,b:new Blob([p])}),raw:(b,p,m)=>keep(vRaw(T,b),{...m,b:new Blob([p])})});const bad=r.skipped;
   if(r.why==='done')r=await VoiceCore.record({...o,voices:vVoices(T),units:left,put:(u,p,rate)=>keep(vId(T,u),{rate,b:new Blob([p])})});const n=bad.length+(r.skipped===bad?0:r.skipped.length);
   vr.msg=r.why==='stop'?'停下來了：'+r.message:r.why==='paused'?'已暫停，按繼續會接著做。':n?'做完了。有 '+n+' 段唸得不完整，先跳過；再按一次可以重試。':'全部做完了！請按「存成檔案」。';
- }catch(e){vr.msg=e.message}if(lock)lock.release().catch(()=>{});vr.on=false;vDraw()}
+ }catch(e){vr.msg=e.message}if(lock)lock.release().catch(()=>{});vr.on=false;free();vDraw()}
 async function vSave(){const T=vTeacher(),us=await voUnits(),info=[],parts=[],talks=[],raws=[],got=new Map(),ks=await vdo('readonly',s=>s.getAllKeys()),vs=await vdo('readonly',s=>s.getAll());ks.forEach((k,i)=>got.set(k,vs[i]));
  for(const u of us){const g=got.get(vId(T,u));if(g){info.push({id:u.id,who:u.who,text:u.text,rate:g.rate,bytes:g.b.size});parts.push(g.b)}}
  for(const k of voTalks()){const g=got.get(vTid(T,k));if(g){talks.push({id:k.id,f:k.f,t:g.t,d:g.d,rate:g.rate,bytes:g.b.size});parts.push(g.b)}}
