@@ -15,7 +15,7 @@
   /* 不把官方的錯誤原文拿出來：擁有者看不懂英文，裡面也可能夾著設定值 */
   function problem(status) {
     const why = status === 0 ? '連不上 Google，請檢查網路後再試。' : status === 429 ? '按得太快，或今天的額度用完了。等一分鐘再試；還是不行就明天再來。'
-      : status === 400 || status === 401 || status === 403 ? 'Gemini 不接受這次的要求。請到 AI 設定，按 Gemini 的測試看看有沒有過。' : status === 404 ? '找不到這個語音服務，可能改版了。' : 'Google 現在很忙，等一下再試。';
+      : status === 400 || status === 401 || status === 403 ? 'Gemini 不接受這次的要求。請到 AI 設定，按 Gemini 的測試看看有沒有過。' : status === 402 ? '儲值的錢用完了。請到 Google AI Studio 的「結算」頁儲值，再回來接著做。' : status === 404 ? '找不到這個語音服務，可能改版了。' : 'Google 現在很忙，等一下再試。';
     return Object.assign(new Error(why + (status ? '（代碼 ' + status + '）' : '')), { status });
   }
   async function call(fetch, key, url, body) {
@@ -150,9 +150,10 @@
     });
   }
   /* 產生對話。put(這一課或這一題, 波形, {t,d,rate}) 存起來。Google 每天只給一百次，所以單題（q）合起來錄，整課還是一課一次。
-   * 全部切得開就越合越多，超過一半切不開就減半，最少一題一次；切不開的排到最後再錄。一題一次還唸壞的重試一次，還是不行就跳過 */
+   * 切不開的不重錄（錢已經付了，2026-12-27 有四成的錢花在重錄）：raw(這次的每一題, 切不開的那幾題, 整段波形, {rate}) 整段存起來，之後用 tools/cut_voice.py 聽打來切。
+   * 太短的是唸到一半斷掉，留著也沒用，要重錄：超過一半這樣就減半，最少一題一次。一題一次還唸壞的重試一次，還是不行就跳過 */
   const MOST = 8, FIRST = 4; // 一次最多 8 題，大約 3 分半
-  async function recordTalks({ fetch, key, voices, style, talks, put, sleep, stopped, step = () => {} }) {
+  async function recordTalks({ fetch, key, voices, style, talks, put, raw, sleep, stopped, step = () => {} }) {
     const skipped = [], tried = new Set(), todo = talks.slice(), o = { calls: 0, sleep, stopped, step }; let size = FIRST;
     while (todo.length) {
       if (stopped()) return { why: 'paused', skipped, calls: o.calls };
@@ -160,6 +161,7 @@
       try {
         const turns = b.flatMap((k, i) => i < n - 1 ? [...k.turns.slice(0, -1), [k.turns.at(-1)[0], k.turns.at(-1)[1] + PAUSE.trimEnd()]] : k.turns), w = await ask(o, () => talk(fetch, key, { voices, style, turns })), got = w ? split(w.x, w.rate, b.map(k => k.turns)) : [];
         for (let i = 0; i < n; i++) if (got[i]) await put(b[i], got[i].x, { rate: w.rate, t: got[i].t, d: got[i].d }); else redo.push(b[i]);
+        if (n > 1 && w && redo.length && w.x.length / w.rate > .8 * secsOf(turns.map(t => ({ text: plain(t[1]) })))) { await raw(b, redo.slice(), w.x, { rate: w.rate }); redo.length = 0; }
       } catch (e) { return { why: stopped() ? 'paused' : 'stop', message: e.message, skipped, calls: o.calls }; }
       todo.splice(0, n);
       if (n === 1 && redo.length && tried.has(b[0].id)) skipped.push(b[0].id); else if (n === 1 && redo.length) { tried.add(b[0].id); todo.unshift(b[0]); } else todo.push(...redo);
@@ -190,6 +192,7 @@
   /* 官方價格：每秒聲音多少美元（2026-12-25 查到，2027 年起加倍） */
   const UP = Date.parse('2027-01-01T00:00:00-08:00'), usd = (secs, now) => secs * (new Date(now) < UP ? .000225 : .00045);
   const secsOf = units => units.reduce((n, u) => n + .3 + size(u.text) * .215, 0);
-  const VoiceCore = { MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, split, talkId, record, recordTalks, wavHead, UP, usd, secsOf };
+  const REAL = 1.18; // 真的唸出來比估的長：59 題量出來的（2026-12-27）
+  const VoiceCore = { REAL, MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, split, talkId, record, recordTalks, wavHead, UP, usd, secsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = VoiceCore; else g.VoiceCore = VoiceCore;
 })(typeof window !== 'undefined' ? window : globalThis);
