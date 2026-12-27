@@ -134,38 +134,32 @@
       catch (e) { if (e.status === undefined && /沒有聲音/.test(e.message)) return null; const again = e.status === 429 ? 2 : e.status === 0 || e.status >= 500 ? 3 : 0; if (wait >= again || o.stopped()) throw e; wait++; o.step({ wait: e.message, calls: o.calls }); await o.sleep(e.status === 429 ? 65000 : 8000 * wait); }
     }
   }
-  /* 好幾題對話連著唸的一長段，切回一題一題。回傳每一題的 {x, t, d}；前後有一邊切不準的那一題是 null，讓外面重錄。
-   * 題目裡面也會停超過 1 秒，所以不能只看停頓：先算出每一題大概從哪裡開始，那裡要剛好有一個夠長、又比附近都長的停頓。
-   * 數字是用 59 題真的錄音接起來試的：題目裡面最長停 1.21 秒，這樣切 0 錯；放寬會切錯 */
-  function split(x, rate, talks) {
-    const F = Math.round(rate / 100), L = loud(x, F), all = L && mark(x, rate, talks.flat()); if (!all) return talks.map(() => null);
-    const cuts = [[0, L.a]]; let n = 0;
-    for (const t of talks.slice(0, -1)) { n += t.length; const e = all.t[n] * 100, end = g => g[0] + g[1], near = L.gaps.filter(g => Math.abs(end(g) - e) < 400).sort((p, q) => q[1] - p[1]), g = near[0]; cuts.push(g && (g[1] >= 130 || g[1] >= 60 && Math.abs(end(g) - e) <= 60) && !(near[1] && g[1] < near[1][1] * 1.25) ? [g[0], end(g)] : null); }
-    cuts.push([L.z + 1, L.n]);
-    return talks.map((turns, i) => {
-      const p = cuts[i], q = cuts[i + 1]; if (!p || !q) return null;
-      const s = x.slice(Math.max(0, p[1] - 10) * F, Math.min(L.n, q[0] + 40) * F), m = mark(s, rate, turns); if (!m) return null;
-      const a = Math.max(0, m.t[0] - .1), sec = v => Math.round((v - a) * 100) / 100;
-      return { x: level(s.slice(Math.round(a * rate), Math.round((m.d + .4) * rate)), loud(s, F).top), t: m.t.map(sec), d: sec(m.d) };
-    });
+  /* 一段對話：去掉前後的安靜、調成一樣大聲、算出每一句從第幾秒開始。唸壞了就回傳 null */
+  function one(x, rate, turns) {
+    const F = Math.round(rate / 100), L = loud(x, F), m = L && mark(x, rate, turns); if (!m) return null;
+    const a = Math.max(0, m.t[0] - .1), sec = v => Math.round((v - a) * 100) / 100;
+    return { x: level(x.slice(Math.round(a * rate), Math.round((m.d + .4) * rate)), L.top), t: m.t.map(sec), d: sec(m.d) };
   }
   /* 產生對話。put(這一課或這一題, 波形, {t,d,rate}) 存起來。Google 每天只給一百次，所以單題（q）合起來錄，整課還是一課一次。
-   * 切不開的不重錄（錢已經付了，2026-12-27 有四成的錢花在重錄）：raw(這次的每一題, 切不開的那幾題, 整段波形, {rate}) 整段存起來，之後用 tools/cut_voice.py 聽打來切。
-   * 太短的是唸到一半斷掉，留著也沒用，要重錄：超過一半這樣就減半，最少一題一次。一題一次還唸壞的重試一次，還是不行就跳過 */
-  const MOST = 8, FIRST = 4; // 一次最多 8 題，大約 3 分半
+   * 合起來錄的不在這裡切：靠停頓猜會切錯，切不開就重錄又要再付一次錢（2026-12-27 都發生過）。raw(這次的每一題, 整段波形, {rate}) 存起來，之後用 tools/cut_voice.py 聽打來切。
+   * 太短是唸到一半斷掉，要重錄，一次的題數減半；一題一次還唸壞的重試一次，還是不行就跳過 */
+  const MOST = 8; // 一次最多 8 題，大約 3 分半
   async function recordTalks({ fetch, key, voices, style, talks, put, raw, sleep, stopped, step = () => {} }) {
-    const skipped = [], tried = new Set(), todo = talks.slice(), o = { calls: 0, sleep, stopped, step }; let size = FIRST;
+    const skipped = [], tried = new Set(), todo = talks.slice(), o = { calls: 0, sleep, stopped, step }; let size = MOST;
     while (todo.length) {
       if (stopped()) return { why: 'paused', skipped, calls: o.calls };
-      let n = 1; if (todo[0].q) while (n < size && n < todo.length && todo[n].q) n++; const b = todo.slice(0, n), redo = [];
+      let n = 1; if (todo[0].q) while (n < size && n < todo.length && todo[n].q) n++; const b = todo.slice(0, n), id = b[0].id; let ok = false;
       try {
-        const turns = b.flatMap((k, i) => i < n - 1 ? [...k.turns.slice(0, -1), [k.turns.at(-1)[0], k.turns.at(-1)[1] + PAUSE.trimEnd()]] : k.turns), w = await ask(o, () => talk(fetch, key, { voices, style, turns })), got = w ? split(w.x, w.rate, b.map(k => k.turns)) : [];
-        for (let i = 0; i < n; i++) if (got[i]) await put(b[i], got[i].x, { rate: w.rate, t: got[i].t, d: got[i].d }); else redo.push(b[i]);
-        if (n > 1 && w && redo.length && w.x.length / w.rate > .8 * secsOf(turns.map(t => ({ text: plain(t[1]) })))) { await raw(b, redo.slice(), w.x, { rate: w.rate }); redo.length = 0; }
+        const turns = b.flatMap((k, i) => i < n - 1 ? [...k.turns.slice(0, -1), [k.turns.at(-1)[0], k.turns.at(-1)[1] + PAUSE.trimEnd()]] : k.turns), w = await ask(o, () => talk(fetch, key, { voices, style, turns }));
+        /* 201 題量過：八題一起，真的長度是估的 1.04 倍以上 */
+        if (w && n > 1) { ok = w.x.length / w.rate > .95 * secsOf(turns.map(t => ({ text: plain(t[1]) }))); if (ok) await raw(b, w.x, { rate: w.rate }); }
+        else if (w) { const g = one(w.x, w.rate, b[0].turns); ok = !!g; if (g) await put(b[0], g.x, { rate: w.rate, t: g.t, d: g.d }); }
       } catch (e) { return { why: stopped() ? 'paused' : 'stop', message: e.message, skipped, calls: o.calls }; }
-      todo.splice(0, n);
-      if (n === 1 && redo.length && tried.has(b[0].id)) skipped.push(b[0].id); else if (n === 1 && redo.length) { tried.add(b[0].id); todo.unshift(b[0]); } else todo.push(...redo);
-      if (b[0].q) size = redo.length * 2 > n ? Math.max(1, n >> 1) : redo.length ? size : Math.min(MOST, size * 2); step({ calls: o.calls });
+      if (ok) { todo.splice(0, n); size = Math.min(MOST, size * 2); }
+      else if (n > 1) size = n >> 1;
+      else if (tried.has(id)) { todo.shift(); skipped.push(id); }
+      else tried.add(id);
+      step({ calls: o.calls });
     }
     return { why: 'done', skipped, calls: o.calls };
   }
@@ -193,6 +187,6 @@
   const UP = Date.parse('2027-01-01T00:00:00-08:00'), usd = (secs, now) => secs * (new Date(now) < UP ? .000225 : .00045);
   const secsOf = units => units.reduce((n, u) => n + .3 + size(u.text) * .215, 0);
   const REAL = 1.18; // 真的唸出來比估的長：59 題量出來的（2026-12-27）
-  const VoiceCore = { REAL, MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, split, talkId, record, recordTalks, wavHead, UP, usd, secsOf };
+  const VoiceCore = { REAL, MODEL, BUILTIN, STUDENTS, SOUNDS, TEACHER, PARTNER, PAUSE, MAX_UNITS, list, say, talk, plain, unit, batches, cut, mark, talkId, record, recordTalks, wavHead, UP, usd, secsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = VoiceCore; else g.VoiceCore = VoiceCore;
 })(typeof window !== 'undefined' ? window : globalThis);

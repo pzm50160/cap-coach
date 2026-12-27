@@ -308,7 +308,7 @@ addEventListener('DOMContentLoaded',function(){var n=9;try{n=+sessionStorage.get
 <script src="plan.js?v=2b39a247"></script>
 <script src="modes.js?v=d31c28d7"></script>
 <script src="teach.js?v=4c346295"></script>
-<script src="voice.js?v=62991573"></script>
+<script src="voice.js?v=4ab0bf21"></script>
 <script src="qtext.js?v=0a7efe6e"></script>
 <script src="past.js?v=7bb7c6fc"></script>
 <script src="coin.js?v=c0eb8f43"></script>
@@ -1346,7 +1346,7 @@ function talkQ(q0,pick,order,hi){const b=past.find(x=>'past-'+x.id===q0.id),q=b?
 let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=b8bc3554').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
 const talkOf=c=>{const r=REC.talks[c.id],t=TALKS&&TALKS[c.id];return r&&t&&r.f===VoiceCore.talkId(t)?r:null};
 let voiceP=null,lessonWait=false;const voiceOk=()=>!!(REC.v&&TALKS),VOICE_WAIT=8000,HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
-const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=447755db').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
+const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=4ec6a4ef').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
 /* 剛打開網頁就按，聲音的資料可能還在下載：等它到了再開始，不然整課都會變成裝置的聲音（需求 163）。真的等不到才用裝置的 */
 function withVoice(go){const open=()=>{segBad.clear();segSlow.clear();go()};if(voiceOk())return open();if(lessonWait)return;lessonWait=true;const at=location.hash;
  toast('老師正在準備，馬上開始。');clip.src=HUSH;const p=clip.play();if(p)p.catch(()=>{});/* 手機規定按下去的當下就要播，等一下才播得出來 */
@@ -1678,9 +1678,9 @@ const vdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(VOICE_KEY,1);r.onupgr
 const vdo=async(mode,f)=>{const db=await vdb();return new Promise((ok,no)=>{const t=db.transaction('u',mode),r=f(t.objectStore('u'));t.oncomplete=()=>{db.close();ok(r.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}})};
 const vPick=()=>{try{return JSON.parse(localStorage.getItem(VOICE_KEY)||'null')}catch(e){return null}},vTeacher=()=>Object.assign({stu:VoiceCore.STUDENTS[0].id},VoiceCore.TEACHER,vPick()),vSet=o=>localStorage.setItem(VOICE_KEY,JSON.stringify(Object.assign({},vPick(),o)));
 const vVoices=T=>({t:T.id,f:VoiceCore.PARTNER}),vId=(T,u)=>[vVoices(T)[u.who],T.style,u.id].join('|'),vTid=(T,k)=>['talk',T.id,T.style,T.stu,k.f].join('|'),
- /* 好幾題連著錄、還沒切開的一整段：代號裡記著依序是哪幾題、哪幾題還沒切出來。vHave：錄好的，包括還沒切開的 */
- vRaw=(T,b,need)=>['raw',T.id,T.style,T.stu,b.map(k=>k.f).join(','),need.map(k=>k.f).join(',')].join('|'),vRaws=(T,ks)=>ks.map(k=>[k,k.split('|')]).filter(([,p])=>p[0]==='raw'&&p[1]===T.id&&p[2]===T.style&&p[3]===T.stu).map(([k,p])=>({k,all:p[4].split(','),need:p[5].split(',')})),
- vHave=(T,ks)=>new Set([...ks,...vRaws(T,ks).flatMap(r=>r.need.map(f=>vTid(T,{f})))]);
+ /* 好幾題連著錄、還沒切開的一整段：代號裡記著依序是哪幾題。vHave：錄好的，包括還沒切開的 */
+ vRaw=(T,b)=>['raw',T.id,T.style,T.stu,b.map(k=>k.f).join(',')].join('|'),vRaws=(T,ks)=>ks.map(k=>[k,k.split('|')]).filter(([,p])=>p[0]==='raw'&&p[1]===T.id&&p[2]===T.style&&p[3]===T.stu).map(([k,p])=>({k,all:p[4].split(',')})),
+ vHave=(T,ks)=>new Set([...ks,...vRaws(T,ks).flatMap(r=>r.all.map(f=>vTid(T,{f})))]);
 /* 每一課的對話、單題的對話（q 是題號），加上要唸的英文：單字、例句、英聽對話、聽力題 */
 const voTalks=()=>{const les=SUBJ.flatMap(s=>s.c).map(c=>c.id).filter(id=>TALKS[id]),one=Object.keys(TALKS).filter(id=>!les.includes(id));return[...les,...one].map((id,i)=>({id,q:i>=les.length,turns:TALKS[id],f:VoiceCore.talkId(TALKS[id])}))};
 let vAll=null;
@@ -1693,14 +1693,14 @@ const vr={on:false,stop:false,msg:'',t0:0,n0:0,box:null};
 async function vRun(key0){if(vr.on)return;const T=vTeacher();let lock=null;Object.assign(vr,{on:true,stop:false,msg:'準備中…',t0:Date.now(),n0:-1});vDraw();
  try{const us=await voUnits(),have=vHave(T,await vdo('readonly',s=>s.getAllKeys())),left=us.filter(u=>!have.has(vId(T,u))),keep=async(k,v)=>{try{await vdo('readwrite',s=>s.put(v,k))}catch(e){throw new Error('這台電腦存不下了，請清出一些空間再按繼續。')}},
   o={fetch:(u,i)=>fetch(u,i),key:key0,style:T.style,stopped:()=>vr.stop,sleep:ms=>new Promise(k=>setTimeout(k,ms)),step:x=>{vr.msg=x.wait?x.wait+' 會自己等一下再試。':'';vDraw()}};vr.msg='';try{lock=await navigator.wakeLock.request('screen')}catch(e){}
-  let r=await VoiceCore.recordTalks({...o,voices:{t:T.id,s:T.stu},talks:voTalks().filter(k=>!have.has(vTid(T,k))),put:(k,p,m)=>keep(vTid(T,k),{...m,b:new Blob([p])}),raw:(b,need,p,m)=>keep(vRaw(T,b,need),{...m,b:new Blob([p])})});const bad=r.skipped;
+  let r=await VoiceCore.recordTalks({...o,voices:{t:T.id,s:T.stu},talks:voTalks().filter(k=>!have.has(vTid(T,k))),put:(k,p,m)=>keep(vTid(T,k),{...m,b:new Blob([p])}),raw:(b,p,m)=>keep(vRaw(T,b),{...m,b:new Blob([p])})});const bad=r.skipped;
   if(r.why==='done')r=await VoiceCore.record({...o,voices:vVoices(T),units:left,put:(u,p,rate)=>keep(vId(T,u),{rate,b:new Blob([p])})});const n=bad.length+(r.skipped===bad?0:r.skipped.length);
   vr.msg=r.why==='stop'?'停下來了：'+r.message:r.why==='paused'?'已暫停，按繼續會接著做。':n?'做完了。有 '+n+' 段唸得不完整，先跳過；再按一次可以重試。':'全部做完了！請按「存成檔案」。';
  }catch(e){vr.msg=e.message}if(lock)lock.release().catch(()=>{});vr.on=false;vDraw()}
 async function vSave(){const T=vTeacher(),us=await voUnits(),info=[],parts=[],talks=[],raws=[],got=new Map(),ks=await vdo('readonly',s=>s.getAllKeys()),vs=await vdo('readonly',s=>s.getAll());ks.forEach((k,i)=>got.set(k,vs[i]));
  for(const u of us){const g=got.get(vId(T,u));if(g){info.push({id:u.id,who:u.who,text:u.text,rate:g.rate,bytes:g.b.size});parts.push(g.b)}}
  for(const k of voTalks()){const g=got.get(vTid(T,k));if(g){talks.push({id:k.id,f:k.f,t:g.t,d:g.d,rate:g.rate,bytes:g.b.size});parts.push(g.b)}}
- const idOf=new Map(voTalks().map(k=>[k.f,k.id]));for(const r of vRaws(T,ks))if(r.all.every(f=>idOf.has(f))){const g=got.get(r.k);raws.push({ids:r.all.map(f=>idOf.get(f)),fs:r.all,need:r.need,rate:g.rate,bytes:g.b.size});parts.push(g.b)}
+ const idOf=new Map(voTalks().map(k=>[k.f,k.id]));for(const r of vRaws(T,ks))if(r.all.every(f=>idOf.has(f))){const g=got.get(r.k);raws.push({ids:r.all.map(f=>idOf.get(f)),fs:r.all,rate:g.rate,bytes:g.b.size});parts.push(g.b)}
  const url=URL.createObjectURL(new Blob([JSON.stringify({kind:'teacher-voice',voice:T.id,partner:VoiceCore.PARTNER,style:T.style,student:T.stu,units:info,talks,...(raws.length?{raws}:null)})+'\n',...parts])),a=h('a',{href:url,download:'老師的聲音.voice'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),600000);toast('正在存檔，會放在「下載」資料夾。')}
 async function vDraw(){const box=vr.box;if(!box)return;const T=vTeacher(),key0=((aiCore&&aiCore.settings().keys)||{}).gemini;let us,have,keys;try{us=await voUnits();keys=new Set(await vdo('readonly',s=>s.getAllKeys()));have=vHave(T,[...keys])}catch(e){box.replaceChildren(h('p',{},e.message||'這個瀏覽器不能存聲音，請換 Chrome 或 Edge。'));return}
  if(vr.box!==box)return;const ks=voTalks(),okN=q=>ks.filter(k=>k.q===q&&have.has(vTid(T,k))).length+' / '+ks.filter(k=>k.q===q).length,ready=ks.filter(k=>k.q&&keys.has(vTid(T,k))),kl=ks.filter(k=>!have.has(vTid(T,k))),ul=us.filter(u=>!have.has(vId(T,u))),left=[...kl,...ul],secs=(k,u)=>VoiceCore.secsOf([...k.flatMap(x=>x.turns.map(t=>({text:VoiceCore.plain(t[1])}))),...u]),S=secs(kl,ul),all=secs(ks,us),n=all-S;if(vr.on&&vr.n0<0)vr.n0=n;const done=n-vr.n0,mins=vr.on&&done>200?Math.ceil((Date.now()-vr.t0)/done*S/60000):0;
