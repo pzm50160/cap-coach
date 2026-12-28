@@ -256,7 +256,7 @@
 
   /* 做題時告訴學生：今天答對率多少、接下來會怎樣。照真正的金幣規則往下試算幾題，不另外寫一套規則；不會動到 coin。
      回傳 null（今天還沒做題）或 {pct, all 做幾題, right 對幾題, kind}：
-     need 再做 n 題才開始算、low／guess 答對率太低（再連對 n 題會回來，0 是差太多就不寫）、rushed 有 x 題太快又常常錯先不算（快答再連對 n 題會算回來）、
+     need 再做 n 題才開始算、start 還沒做滿而且答對率不夠（再做 n 題、其中對 must 題就夠；must 是 0 代表要連對 n 題）、low／guess 答對率太低（再連對 n 題會回來，0 是差太多就不寫）、rushed 有 x 題太快又常常錯先不算（快答再連對 n 題會算回來）、
      quick 下一題太快又答錯會少 lose 個、drop 再錯 n 題會少 lose 個、up 再連對 n 題到 to %，多 gain 個、safe 再錯 n 題也不會少 */
   const RATE_WARN = 2, RATE_UP = 3, RATE_BACK = 10; // 太遠的事先不說：再錯 2 題內才提醒、再對 3 題內才鼓勵、10 題內回得來才寫數字
   function rate(C, coin, day) {
@@ -267,7 +267,13 @@
       for (let i = 1; i <= max; i++) { C.answer(c, { id: 'next' + i, ok, f }, day); const p = C.pending(c, day); if (hit(p, was, c)) return { n: i, p, was, c }; was = p; }
       return { n: 0 };
     };
-    if (d.n < R.min) return Object.assign(out, { kind: 'need', n: R.min - d.n });
+    if (d.n < R.min) {
+      const n = R.min - d.n, must = Math.ceil(R.p0 * R.min / 100) - d.r; // 做滿那時還要對 must 題
+      if (d.r / d.n * 100 >= R.p0) return Object.assign(out, { kind: 'need', n });
+      if (must <= n) return Object.assign(out, { kind: 'start', n, must });
+      let k = n; while (k <= RATE_BACK && (d.r + k) / (d.n + k) * 100 < R.p0) k++; // 剩下的全對也不夠：再連對幾題才夠
+      return Object.assign(out, { kind: 'start', n: k <= RATE_BACK ? k : 0, must: 0 });
+    }
     const why = C.why(coin, day); if (why) return Object.assign(out, { kind: why === 'p' ? 'low' : 'guess', n: go(true, false, RATE_BACK, (p, w, c) => !C.why(c, day)).n });
     const x = C.eff(coin, day).x; if (x) return Object.assign(out, { kind: 'rushed', x, n: go(true, true, RATE_BACK, (p, w, c) => !C.eff(c, day).x).n });
     const fall = f => go(false, f, RATE_WARN + 1, p => p < now), slow = fall(false), fast = fall(true);
@@ -279,9 +285,11 @@
   }
   function rateText(x) {
     if (!x) return '';
+    // 才剛開始就答錯的，不寫「答對率 0%」和「答對 0 題」：每一題都看到會想放棄
+    if (x.kind === 'start') return (x.right ? '今天答對 ' + x.right + ' 題。' : '') + (x.must ? '再做 ' + x.n + ' 題，其中對 ' + x.must + ' 題，就開始算金幣。' : x.n ? '再連對 ' + x.n + ' 題，就開始算金幣。' : '看完題目慢慢選，答對率會升上來。');
     const back = x.n ? '再連對 ' + x.n + ' 題就回來了。' : '看完題目慢慢選，會升上來。';
     return '今天答對率 ' + x.pct + '%。' + {
-      need: () => '再做 ' + x.n + ' 題，就開始算金幣。' + (x.right / x.all * 100 < x.p0 ? '答對率要滿 ' + x.p0 + '%。' : ''),
+      need: () => '再做 ' + x.n + ' 題，就開始算金幣。',
       low: () => '要滿 ' + x.p0 + '% 才有金幣，' + back,
       guess: () => '最近 ' + x.near + ' 題錯太多，先沒有金幣，' + back,
       rushed: () => '有 ' + x.x + ' 題答太快又常常錯，先不算。' + (x.n ? '會的題目快快答，再連對 ' + x.n + ' 題，就全部算回來。' : '看完題目再選，不要用猜的。'),
