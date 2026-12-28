@@ -1337,13 +1337,13 @@ const askText=q=>isGap(q)?q.q:QText.bigText(q)||(stemOf(q)?stemOf(q).t.join('').
 function talkQ(q0,pick,order,hi){const b=past.find(x=>'past-'+x.id===q0.id),q=b?PastCore.fromPast(b):q0,h1=hearOf(q),ord=order||q.o.map((_,i)=>i);
  const rec=talkOf(q0),script=rec?TeachCore.talkQ(q,TALKS[q0.id],rec,VoiceCore.plain,pick):TeachCore.question(q,{pick,order:ord,hi,steps:b?b.steps:ownSteps[q.id],hear:h1?h1.hear:q.say,gist:b&&b.gist,tr:b?b.tr:ownEn[q.id],ask:askText(q),askDate:!!b&&sidOf(q)==='sci',date:!['math','sci'].includes(sidOf(q))});
  const long=(q.pimg||[]).length||(q.p||'').length>200,own=!(q.pics||[]).length&&!q.audio;
- const draw=()=>{const paper=h('div',{class:'bpaper'},long?h('details',{},h('summary',{},'看文章'),...(q.pimg||[]).length?pastMedia({pimg:q.pimg}):[h('div',{class:'passage'},q.p)]):q.p?h('div',{class:'passage'},q.p):null,...pastMedia(Object.assign({},q,{hideP:long}),true),own?h('p',{class:'qt'},notMarks(q.q)):null);
+ const draw=()=>{const paper=h('div',{class:'bpaper'},long?h('details',{},h('summary',{},'看文章'),...(q.pimg||[]).length?pastMedia({pimg:q.pimg}):[h('div',{class:'passage'},q.p)]):q.p?h('div',{class:'passage'},q.p):null,rec&&q.say?h('div',{class:'passage'},h('small',{class:'mute'},'聽到的是：\n'),h('span',{lang:'en'},q.say)):null,...pastMedia(Object.assign({},q,{hideP:long}),true),own?h('p',{class:'qt'},notMarks(q.q)):null);
   const opts=ord.map((i,k)=>({i,el:h('div',{class:'bopt'},h('div',{class:'bstrip'},h('b',{},'('+'ABCD'[k]+')'),h('span',{},optBody(q,i))),h('p',{class:'bwhy'}))}));return{paper,opts}};
  return{script,draw}}
 /* 一課要講的內容：講解＋一題示範。示範過的題目記成看過，練習時就不會馬上又出現 */
 /* 對話稿（data/talks.json，每一句都核對過）。這一課有做好的對話聲音，就用對話上課 */
 /* 載入老師的聲音：清單和對話稿都到了，課程才有新聲音 */
-let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=58aac8da').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
+let TALKS=null,talksP=null;const loadTalks=()=>talksP||(talksP=fetch('data/talks.json?v=a1d21f41').then(r=>r.json()).then(d=>TALKS=d).catch(()=>{talksP=null}));
 const talkOf=c=>{const r=REC.talks[c.id],t=TALKS&&TALKS[c.id];return r&&t&&r.f===VoiceCore.talkId(t)?r:null};
 let voiceP=null,lessonWait=false;const voiceOk=()=>!!(REC.v&&TALKS),VOICE_WAIT=8000,HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 const loadVoice=()=>voiceP||(voiceP=Promise.all([REC.v?0:fetch('data/voice.json?v=89886861').then(r=>r.json()).then(d=>{REC={v:d.v,ids:new Set(d.ids),talks:d.talks}}).catch(()=>{}),loadTalks()]).then(()=>{if(!voiceOk())voiceP=null}));
